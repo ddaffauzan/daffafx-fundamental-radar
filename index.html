@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DaffaFX Fundamental Radar</title>
+  <style>
+    :root {
+      --bg: #080c12; --panel: #0e141f; --panel2: #131c2b; --line: #233044;
+      --text: #e2e8f0; --muted: #94a3b8; --accent: #38bdf8;
+      --buy: #22c55e; --sell: #f43f5e; --warn: #facc15; --hold: #94a3b8;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { background: var(--bg); color: var(--text); font-family: "Segoe UI", sans-serif; font-size: 13px; }
+    header {
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px;
+      padding: 12px 18px; background: var(--panel); border-bottom: 1px solid var(--line); position: sticky; top: 0; z-index: 20;
+    }
+    .btn {
+      background: var(--panel2); color: var(--text); border: 1px solid var(--line);
+      padding: 5px 10px; border-radius: 6px; font-size: 12px; font-weight: 600; cursor: pointer;
+    }
+    .btn:hover { border-color: var(--accent); color: var(--accent); }
+    .container { max-width: 1480px; margin: 0 auto; padding: 14px 18px 36px; display: grid; gap: 14px; }
+    .macro-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
+    .card { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; }
+    .card-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; gap: 8px; }
+    .card-title { font-size: 11px; color: var(--muted); font-weight: 700; text-transform: uppercase; }
+    .metric-val { font-size: 20px; font-weight: 700; font-family: Consolas, monospace; }
+    .metric-sub { font-size: 12px; color: var(--muted); margin-top: 2px; }
+    .badge { padding: 2px 7px; border-radius: 5px; font-size: 11px; font-weight: 700; font-family: Consolas, monospace; display: inline-block; }
+    .b-buy { background: rgba(34,197,94,0.16); color: #4ade80; border: 1px solid rgba(34,197,94,0.4); }
+    .b-sell { background: rgba(244,63,94,0.16); color: #fb7185; border: 1px solid rgba(244,63,94,0.4); }
+    .b-warn { background: rgba(250,204,21,0.16); color: #fde047; border: 1px solid rgba(250,204,21,0.4); }
+    .b-hold { background: rgba(148,163,184,0.16); color: #cbd5e1; border: 1px solid rgba(148,163,184,0.35); }
+    .main-grid { display: grid; grid-template-columns: 1.5fr 1fr; gap: 14px; align-items: start; }
+    @media (max-width: 1060px) { .main-grid { grid-template-columns: 1fr; } }
+    .table-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 8px; margin-top: 8px; max-height: 460px; overflow-y: auto; }
+    table { width: 100%; border-collapse: collapse; font-family: Consolas, monospace; font-size: 12px; }
+    th { background: var(--panel2); color: var(--muted); text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--line); font-size: 11px; position: sticky; top: 0; z-index: 2; }
+    td { padding: 8px 10px; border-bottom: 1px solid rgba(35,48,68,0.65); white-space: nowrap; }
+    tr.next-up { background: rgba(56, 189, 248, 0.08); }
+    .act-inp { width: 64px; background: var(--bg); color: var(--text); border: 1px solid var(--line); border-radius: 4px; padding: 2px 5px; font-family: Consolas, monospace; font-size: 12px; }
+    .reason-box { margin-top: 12px; background: var(--panel2); border: 1px solid var(--accent); border-radius: 8px; padding: 12px; }
+    .guide-item { background: var(--panel2); border-left: 3px solid var(--accent); padding: 8px 10px; border-radius: 0 6px 6px 0; margin-bottom: 8px; }
+    .news-item { background: var(--panel2); border: 1px solid var(--line); border-radius: 8px; padding: 9px 11px; margin-bottom: 8px; cursor: pointer; }
+    .news-item:hover, .news-item.active { border-color: var(--accent); background: #182336; }
+    .article-reader { margin-top: 8px; background: var(--bg); border: 1px solid var(--accent); border-radius: 8px; padding: 11px 12px; display: grid; gap: 6px; }
+  </style>
+</head>
+<body>
+  <header>
+    <div style="display:flex;align-items:center;gap:10px;">
+      <strong style="font-size:15px;">DAFFAFX FUNDAMENTAL RADAR</strong>
+      <span class="badge b-buy" id="connStatus">CLOUD LIVE</span>
+    </div>
+    <div style="display:flex;align-items:center;gap:10px;font-family:Consolas,monospace;">
+      <span id="wibClock">--:--:-- WIB</span>
+      <button class="btn" id="btnRefreshNow">REFRESH</button>
+    </div>
+  </header>
+
+  <div class="container">
+    <section class="macro-grid">
+      <div class="card">
+        <div class="card-top"><span class="card-title">DXY (US Dollar Index)</span><span class="badge b-hold" id="dxyBias">WAIT</span></div>
+        <div class="metric-val" id="dxyVal">-</div>
+        <div class="metric-sub" id="dxySub">Memuat DXY...</div>
+      </div>
+      <div class="card">
+        <div class="card-top"><span class="card-title">US 10-Year Yield</span><span class="badge b-hold" id="yieldBias">WAIT</span></div>
+        <div class="metric-val" id="yieldVal">-</div>
+        <div class="metric-sub" id="yieldSub">Memuat Yield...</div>
+      </div>
+      <div class="card">
+        <div class="card-top"><span class="card-title">Brent Oil (BZ=F)</span><span class="badge b-hold" id="brentBias">WAIT</span></div>
+        <div class="metric-val" id="brentVal">-</div>
+        <div class="metric-sub" id="brentSub">Memuat Brent...</div>
+      </div>
+      <div class="card">
+        <div class="card-top"><span class="card-title">WTI Oil (CL=F)</span><span class="badge b-hold" id="wtiBias">WAIT</span></div>
+        <div class="metric-val" id="wtiVal">-</div>
+        <div class="metric-sub" id="wtiSub">Memuat WTI...</div>
+      </div>
+    </section>
+
+    <div class="main-grid">
+      <section class="card">
+        <div class="card-top">
+          <strong>Jadwal Kalender News US (Terdekat di Atas)</strong>
+          <span style="font-size:11px;color:var(--muted);" id="calCountInfo">Memuat...</span>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>WAKTU (WIB)</th>
+                <th>IMPACT</th>
+                <th>EVENT</th>
+                <th>PREV</th>
+                <th>FCST</th>
+                <th>ACTUAL</th>
+                <th>BIAS XAU</th>
+                <th>AKSI</th>
+              </tr>
+            </thead>
+            <tbody id="calBody"></tbody>
+          </table>
+        </div>
+        <div class="reason-box">
+          <strong style="color:var(--accent);display:block;margin-bottom:6px;" id="reasonTitle">REASON — Klik REASON pada baris news</strong>
+          <div id="reasonBody" style="display:grid;gap:4px;"></div>
+        </div>
+      </section>
+
+      <div style="display:grid;gap:14px;">
+        <section class="card">
+          <div class="card-top"><span class="card-title">Panduan Membaca News US &amp; PREV vs FCST</span><span class="badge b-warn">NFP • CPI • PPI • FOMC</span></div>
+          <div class="guide-item">
+            <strong style="color:#fde047;">Contoh NFP: PREV Lebih Tinggi dari FCST (Misal PREV 172K vs FCST 150K)</strong>
+            Artinya bulan lalu penambahan kerja 172 ribu, sedangkan konsensus kali ini memperkirakan melambat ke 150 ribu. Ekspektasi awal cenderung kurang mendukung penguatan USD dan berpotensi membuka peluang XAU/USD bila reaksi pasar searah—tetap bandingkan <strong>ACTUAL</strong> vs <strong>FCST</strong> saat rilis.
+          </div>
+          <div class="guide-item">
+            <strong style="color:#fde047;">CPI (Konsumen), PPI (Produsen) &amp; FOMC</strong>
+            CPI mengukur inflasi konsumen; PPI mengukur inflasi produsen (sinyal awal biaya ke CPI). FOMC menentukan suku bunga, statement, dot plot, dan konferensi pers. Angka panas/hawkish cenderung menopang USD &amp; menekan XAU/USD; sebaliknya lebih dingin/dovish cenderung melemahkan USD.
+          </div>
+          <div class="guide-item">
+            <strong style="color:#fde047;">Jika FCST == PREV atau ACTUAL == FCST (HOLD)</strong>
+            Tidak ada kejutan data baru → rawan whipsaw/fakeout. Pantau gerak DXY 1–5 menit pertama, cek revisi data, dan tunggu konfirmasi struktur sebelum entry.
+          </div>
+        </section>
+
+        <section class="card">
+          <div class="card-top"><span class="card-title">Berita Ekonomi US (Klik untuk Membuka)</span><span class="badge b-buy">KLIK BERITA</span></div>
+          <div id="newsBox">Memuat berita...</div>
+          <div class="article-reader">
+            <div style="font-size:11px;color:var(--accent);font-weight:700;" id="readerMeta">DETAIL BERITA</div>
+            <div style="font-weight:700;font-size:13.5px;" id="readerTitle">Klik salah satu berita di atas untuk menampilkan isi beritanya.</div>
+            <div style="font-size:12.5px;color:#cbd5e1;" id="readerSummary"></div>
+            <div id="readerLinkWrap"></div>
+          </div>
+        </section>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let sortedEvents = [];
+    let latestNews = [];
+    let selectedEventIdx = 0;
+    let selectedNewsIdx = 0;
+
+    function parseVal(str) {
+      if (!str || str === "-") return NaN;
+      const clean = String(str).trim().toUpperCase().replace("%", "").replace(/,/g, "");
+      let mult = 1, num = clean;
+      if (clean.endsWith("K")) { mult = 1e3; num = clean.slice(0, -1); }
+      else if (clean.endsWith("M")) { mult = 1e6; num = clean.slice(0, -1); }
+      else if (clean.endsWith("B")) { mult = 1e9; num = clean.slice(0, -1); }
+      const v = parseFloat(num);
+      return Number.isNaN(v) ? NaN : v * mult;
+    }
+
+    function sortNearestFirst(events) {
+      const nowMs = Date.now();
+      return [...events].sort((a, b) => {
+        const ta = new Date(a.date).getTime();
+        const tb = new Date(b.date).getTime();
+        if (Number.isNaN(ta) && Number.isNaN(tb)) return 0;
+        if (Number.isNaN(ta)) return 1;
+        if (Number.isNaN(tb)) return -1;
+        const upA = ta >= nowMs - 60000;
+        const upB = tb >= nowMs - 60000;
+        if (upA && !upB) return -1;
+        if (!upA && upB) return 1;
+        if (upA && upB) return ta - tb;
+        return Math.abs(nowMs - ta) - Math.abs(nowMs - tb);
+      });
+    }
+
+    function analyzeEvent(ev) {
+      const isClaims = /jobless claims/i.test(ev.title);
+      const p = parseVal(ev.previous), f = parseVal(ev.forecast), a = parseVal(ev.actual);
+      const hasAct = ev.actual && ev.actual.trim() !== "" && ev.actual !== "-";
+
+      if (!hasAct) {
+        if (!Number.isNaN(p) && !Number.isNaN(f)) {
+          if (Math.abs(f - p) < 1e-9) {
+            return { bias: "HOLD", cls: "b-hold", reasons: [`PREV (${ev.previous}) == FCST (${ev.forecast}) → ekspektasi awal datar; cek reaksi DXY & struktur saat rilis.`] };
+          }
+          const higher = f > p;
+          const expBuy = isClaims ? higher : !higher;
+          return {
+            bias: expBuy ? "EXP BUY XAU" : "EXP SELL XAU",
+            cls: expBuy ? "b-buy" : "b-sell",
+            reasons: [
+              `PREV (${ev.previous}) vs FCST (${ev.forecast}): perkiraan ${higher ? "lebih tinggi" : "lebih rendah"} dari periode sebelumnya.`,
+              `Alasan: ${expBuy ? "Ekspektasi melambat/dingin cenderung kurang mendukung USD (peluang XAU bila searah reaksi)." : "Ekspektasi tinggi/panas cenderung menguatkan USD (tekanan XAU bila searah reaksi)."}`
+            ]
+          };
+        }
+        return { bias: "WAIT", cls: "b-warn", reasons: [`Menunggu rilis ACTUAL untuk ${ev.title} (PREV: ${ev.previous} | FCST: ${ev.forecast}).`] };
+      }
+
+      const ref = !Number.isNaN(f) ? f : p;
+      const refTxt = !Number.isNaN(f) ? `FCST (${ev.forecast})` : `PREV (${ev.previous})`;
+      if (Number.isNaN(ref) || Math.abs(a - ref) < 1e-9) {
+        return { bias: "HOLD", cls: "b-hold", reasons: [`ACTUAL (${ev.actual}) == ${refTxt} → tidak ada kejutan data; pantau DXY & revisi data.`] };
+      }
+      const actHigher = a > ref;
+      const isBuy = isClaims ? actHigher : !actHigher;
+      return {
+        bias: isBuy ? "BUY XAU" : "SELL XAU",
+        cls: isBuy ? "b-buy" : "b-sell",
+        reasons: [
+          `ACTUAL (${ev.actual}) vs ${refTxt} → hasil ${actHigher ? "LEBIH TINGGI" : "LEBIH RENDAH"} dari perkiraan.`,
+          `Alasan bias ${isBuy ? "BUY XAU" : "SELL XAU"}: ${isBuy ? "Data lebih lemah/dingin cenderung melemahkan USD & mendukung XAU/USD." : "Data lebih kuat/panas cenderung menguatkan USD & menekan XAU/USD."}`
+        ]
+      };
+    }
+
+    function formatWIB(isoStr) {
+      if (!isoStr) return "-";
+      const d = new Date(isoStr);
+      if (Number.isNaN(d.getTime())) return isoStr;
+      return d.toLocaleString("id-ID", { timeZone: "Asia/Jakarta", day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit" });
+    }
+
+    function renderReason(idx) {
+      const ev = sortedEvents[idx];
+      if (!ev) return;
+      selectedEventIdx = idx;
+      const res = analyzeEvent(ev);
+      document.getElementById("reasonTitle").textContent =
+        `REASON — ${ev.title} • PREV: ${ev.previous} | FCST: ${ev.forecast} | ACT: ${ev.actual || "WAIT"} → ${res.bias}`;
+      document.getElementById("reasonBody").innerHTML = res.reasons.map(r => `<div>• ${r}</div>`).join("");
+    }
+
+    function openNewsArticle(idx) {
+      const n = latestNews[idx];
+      if (!n) return;
+      selectedNewsIdx = idx;
+      document.querySelectorAll(".news-item").forEach((el, i) => el.classList.toggle("active", i === idx));
+      document.getElementById("readerMeta").textContent = `${n.source} • ${formatWIB(n.pubDate)}`;
+      document.getElementById("readerTitle").textContent = n.title;
+      document.getElementById("readerSummary").textContent = n.summary;
+      document.getElementById("readerLinkWrap").innerHTML = n.link
+        ? `<a href="${n.link}" target="_blank" rel="noopener noreferrer" style="color:var(--accent);font-size:12px;">Buka Sumber Berita →</a>`
+        : "";
+    }
+
+    function renderCalTable() {
+      const nowMs = Date.now();
+      document.getElementById("calBody").innerHTML = sortedEvents.map((ev, i) => {
+        const res = analyzeEvent(ev);
+        const up = new Date(ev.date).getTime() >= nowMs - 60000;
+        return `
+          <tr class="${i === 0 && up ? "next-up" : ""}">
+            <td>${formatWIB(ev.date)} ${i === 0 && up ? '<span class="badge b-warn">TERDEKAT</span>' : ""}</td>
+            <td>${ev.impact}</td>
+            <td><strong>${ev.title}</strong></td>
+            <td>${ev.previous || "-"}</td>
+            <td>${ev.forecast || "-"}</td>
+            <td><input class="act-inp" value="${ev.actual || ""}" placeholder="WAIT" onchange="updateActual(${i}, this.value)" /></td>
+            <td><span class="badge ${res.cls}">${res.bias}</span></td>
+            <td><button class="btn" onclick="renderReason(${i})">REASON</button></td>
+          </tr>
+        `;
+      }).join("");
+    }
+
+    function updateActual(idx, val) {
+      if (!sortedEvents[idx]) return;
+      sortedEvents[idx].actual = val.trim();
+      renderCalTable();
+      renderReason(idx);
+    }
+
+    async function loadLive() {
+      try {
+        const res = await fetch("/api/live");
+        const data = await res.json();
+        if (!data.ok) return;
+
+        if (data.dxy) {
+          document.getElementById("dxyVal").textContent = Number(data.dxy.price).toFixed(2);
+          document.getElementById("dxySub").textContent = `Perubahan: ${data.dxy.chgPct >= 0 ? "+" : ""}${Number(data.dxy.chgPct).toFixed(2)}%`;
+          const b = document.getElementById("dxyBias");
+          b.textContent = data.dxy.chgPct < -0.05 ? "BUY XAU" : (data.dxy.chgPct > 0.05 ? "SELL XAU" : "FLAT");
+          b.className = "badge " + (data.dxy.chgPct < -0.05 ? "b-buy" : (data.dxy.chgPct > 0.05 ? "b-sell" : "b-hold"));
+        }
+        if (data.us10y) {
+          document.getElementById("yieldVal").textContent = Number(data.us10y.price).toFixed(3) + "%";
+          document.getElementById("yieldSub").textContent = `Perubahan: ${data.us10y.chgPct >= 0 ? "+" : ""}${Number(data.us10y.chgPct).toFixed(2)}%`;
+        }
+        if (data.brent) {
+          document.getElementById("brentVal").textContent = "$" + Number(data.brent.price).toFixed(2);
+          document.getElementById("brentSub").textContent = `Perubahan: ${data.brent.chgPct >= 0 ? "+" : ""}${Number(data.brent.chgPct).toFixed(2)}%`;
+        }
+        if (data.wti) {
+          document.getElementById("wtiVal").textContent = "$" + Number(data.wti.price).toFixed(2);
+          document.getElementById("wtiSub").textContent = `Perubahan: ${data.wti.chgPct >= 0 ? "+" : ""}${Number(data.wti.chgPct).toFixed(2)}%`;
+        }
+
+        sortedEvents = sortNearestFirst(data.calendar || []);
+        document.getElementById("calCountInfo").textContent = `${sortedEvents.length} Jadwal US`;
+        renderCalTable();
+        if (sortedEvents.length > 0) renderReason(Math.min(selectedEventIdx, sortedEvents.length - 1));
+
+        latestNews = data.news || [];
+        document.getElementById("newsBox").innerHTML = latestNews.map((n, i) => `
+          <div class="news-item ${i === selectedNewsIdx ? "active" : ""}" onclick="openNewsArticle(${i})">
+            <div style="font-size:11px;color:var(--muted);">${n.source} • ${formatWIB(n.pubDate)} • <em>Klik baca</em></div>
+            <div style="font-weight:700;margin-top:2px;">${n.title}</div>
+          </div>
+        `).join("") || "Tidak ada berita.";
+        if (latestNews.length > 0) openNewsArticle(Math.min(selectedNewsIdx, latestNews.length - 1));
+      } catch (e) {}
+    }
+
+    document.getElementById("btnRefreshNow").addEventListener("click", loadLive);
+    setInterval(() => {
+      document.getElementById("wibClock").textContent =
+        new Date().toLocaleTimeString("id-ID", { timeZone: "Asia/Jakarta" }) + " WIB";
+    }, 1000);
+
+    loadLive();
+    setInterval(loadLive, 15000);
+  </script>
+</body>
+</html>
