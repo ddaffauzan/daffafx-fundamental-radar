@@ -1,21 +1,5 @@
 const FALLBACK_US_CALENDAR = [
   {
-    title: "Nonfarm Payrolls (NFP)",
-    date: "2026-12-04T13:30:00-05:00",
-    impact: "High",
-    previous: "172K",
-    forecast: "165K",
-    actual: "148K"
-  },
-  {
-    title: "Unemployment Rate",
-    date: "2026-12-04T13:30:00-05:00",
-    impact: "High",
-    previous: "4.0%",
-    forecast: "4.0%",
-    actual: "4.0%"
-  },
-  {
     title: "FOMC Interest Rate Decision",
     date: "2026-12-09T14:00:00-05:00",
     impact: "High",
@@ -48,39 +32,87 @@ const FALLBACK_US_CALENDAR = [
     actual: ""
   },
   {
+    title: "Nonfarm Payrolls (NFP)",
+    date: "2026-12-04T13:30:00-05:00",
+    impact: "High",
+    previous: "172K",
+    forecast: "165K",
+    actual: "148K"
+  },
+  {
+    title: "Unemployment Rate",
+    date: "2026-12-04T13:30:00-05:00",
+    impact: "High",
+    previous: "4.0%",
+    forecast: "4.0%",
+    actual: "4.0%"
+  },
+  {
     title: "Producer Price Index (PPI m/m)",
     date: "2026-12-15T08:30:00-05:00",
     impact: "High",
     previous: "0.3%",
     forecast: "0.3%",
     actual: ""
+  },
+  {
+    title: "Retail Sales m/m",
+    date: "2026-12-16T08:30:00-05:00",
+    impact: "High",
+    previous: "0.4%",
+    forecast: "0.3%",
+    actual: ""
+  },
+  {
+    title: "GDP q/q",
+    date: "2026-12-22T08:30:00-05:00",
+    impact: "High",
+    previous: "2.8%",
+    forecast: "2.6%",
+    actual: ""
+  },
+  {
+    title: "Core PCE Price Index m/m",
+    date: "2026-12-23T08:30:00-05:00",
+    impact: "High",
+    previous: "0.3%",
+    forecast: "0.2%",
+    actual: ""
   }
 ];
 
 const FALLBACK_US_NEWS = [
   {
-    title: "FOMC Rate Decision & Yield US 10Y Menjelang Pertemuan Desember",
-    source: "Macro Desk US",
+    title: "Federal Reserve Monetary Policy & FOMC Updates",
+    source: "Federal Reserve",
     pubDate: "2026-12-07T14:00:00Z",
-    link: "https://www.federalreserve.gov/",
+    link: "https://www.federalreserve.gov/monetarypolicy.htm",
     summary:
-      "Pasar memantau keputusan suku bunga The Fed, proyeksi ekonomi (dot plot), serta nada konferensi pers terhadap inflasi dan tenaga kerja AS."
+      "Halaman resmi kebijakan moneter Federal Reserve (FOMC), pernyataan suku bunga, proyeksi ekonomi, dan jadwal pertemuan komite."
   },
   {
-    title: "Inflasi Konsumen (CPI) & Produsen (PPI) sebagai Penentu Arah USD dan XAU/USD",
-    source: "Inflation Watch",
+    title: "Consumer Price Index (CPI) Latest Release — U.S. Bureau of Labor Statistics",
+    source: "U.S. BLS",
     pubDate: "2026-12-07T12:00:00Z",
     link: "https://www.bls.gov/cpi/",
     summary:
-      "Bandingkan angka aktual CPI dan PPI terhadap forecast. Angka aktual yang lebih panas dari perkiraan cenderung memperkuat USD & yield serta menekan XAU/USD."
+      "Rilis resmi data inflasi konsumen AS (CPI & Core CPI) dari Bureau of Labor Statistics untuk memantau tren harga barang dan jasa."
   },
   {
-    title: "Data Tenaga Kerja US (NFP & Jobless Claims) dan Respons DXY",
-    source: "Labor Market Brief",
-    pubDate: "2026-12-07T10:00:00Z",
+    title: "Producer Price Index (PPI) Latest Release — U.S. Bureau of Labor Statistics",
+    source: "U.S. BLS",
+    pubDate: "2026-12-07T10:30:00Z",
+    link: "https://www.bls.gov/ppi/",
+    summary:
+      "Rilis resmi inflasi tingkat produsen (PPI) dari BLS yang mencerminkan perubahan harga jual di tingkat produsen sebelum diteruskan ke konsumen."
+  },
+  {
+    title: "Employment Situation (Nonfarm Payrolls & Unemployment) — U.S. BLS",
+    source: "U.S. BLS",
+    pubDate: "2026-12-07T09:00:00Z",
     link: "https://www.bls.gov/news.release/empsit.nr0.htm",
     summary:
-      "Perbedaan antara data bulan lalu (PREV), perkiraan konsensus (FCST), dan rilis aktual (ACTUAL) menjadi pemicu utama volatilitas jangka pendek di DXY dan XAU/USD."
+      "Laporan ketenagakerjaan resmi AS mencakup Nonfarm Payrolls (NFP), tingkat pengangguran, upah rata-rata per jam, serta revisi data bulan sebelumnya."
   }
 ];
 
@@ -130,7 +162,7 @@ function cleanHtmlText(str) {
 }
 
 async function fetchUsNews() {
-  const q = encodeURIComponent("US inflation CPI PPI FOMC Federal Reserve jobs NFP");
+  const q = encodeURIComponent("Federal Reserve FOMC CPI PPI Nonfarm Payrolls US economy");
   const url = `https://news.google.com/rss/search?q=${q}&hl=en-US&gl=US&ceid=US:en`;
   const res = await fetch(url, { headers: { "User-Agent": "Mozilla/5.0" } });
   const xml = await res.text();
@@ -141,16 +173,20 @@ async function fetchUsNews() {
     const block = match[1];
     const title = cleanHtmlText((block.match(/<title>([\s\S]*?)<\/title>/) || [])[1] || "");
     const pubDate = cleanHtmlText((block.match(/<pubDate>([\s\S]*?)<\/pubDate>/) || [])[1] || "");
-    const source = cleanHtmlText((block.match(/<source[^>]*>([\s\S]*?)<\/source>/) || [])[1] || "Google News US");
-    const link = cleanHtmlText((block.match(/<link>([\s\S]*?)<\/link>/) || [])[1] || "");
+    const source = cleanHtmlText((block.match(/<source[^>]*>([\s\S]*?)<\/source>/) || [])[1] || "Google News");
+    const linkMatch = (block.match(/<link>([\s\S]*?)<\/link>/) || block.match(/<link\s+href="([^"]+)"/i) || []);
+    const link = cleanHtmlText(linkMatch[1] || "");
     const descRaw = cleanHtmlText((block.match(/<description>([\s\S]*?)<\/description>/) || [])[1] || "");
-    if (title) {
+    if (title && /^https?:\/\//i.test(link)) {
       items.push({
         title,
         pubDate,
         source,
         link,
-        summary: descRaw || `${title} — Sumber: ${source}.`
+        summary:
+          descRaw && descRaw.toLowerCase() !== title.toLowerCase()
+            ? descRaw
+            : `${title} — Sumber resmi/pemberitaan: ${source}. Klik tautan di bawah untuk membuka artikel aslinya.`
       });
     }
   }
