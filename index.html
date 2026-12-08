@@ -266,8 +266,11 @@
     .chart-shell.is-fullscreen .tv-embed {
       height: calc(100vh - 80px) !important;
     }
+    .chart-shell.is-fullscreen .svg-chart {
+      height: calc(100vh - 80px) !important;
+    }
     .tv-embed { width: 100%; height: 460px; }
-    .svg-chart { width: 100%; height: 220px; display: block; }
+    .svg-chart { width: 100%; height: 245px; display: block; }
     .chart-tooltip {
       position: fixed;
       pointer-events: none;
@@ -360,6 +363,20 @@
       border: 1px solid var(--border);
       border-radius: 8px;
       padding: 11px 13px;
+    }
+
+    .dc-detail-grid {
+      display: grid;
+      gap: 8px;
+      margin-top: 8px;
+    }
+    .dc-detail-row {
+      background: var(--bg-elev);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 8px 10px;
+      font-size: 12px;
+      line-height: 1.5;
     }
 
     .chat-log {
@@ -569,7 +586,7 @@
         <section class="page-view" id="pg-calendar">
           <div class="card">
             <div class="card-head">
-              <span class="card-title">02. Economic Calendar (Desember 2026 – 2027, Terpisah per Tanggal)</span>
+              <span class="card-title">02. Economic Calendar US (Mulai Hari Ini di Paling Atas)</span>
               <span class="badge b-neut" id="nextCountdownBadge">Countdown: -</span>
             </div>
 
@@ -640,13 +657,19 @@
                   <span class="card-title" id="dcChartTitle">Grafik Historis Indikator</span>
                   <button class="btn" onclick="toggleFullscreen('dcChartShell')">FULLSCREEN</button>
                 </div>
-                <svg class="svg-chart" id="dcHistSvg" viewBox="0 0 600 220" preserveAspectRatio="none"></svg>
+                <svg class="svg-chart" id="dcHistSvg" viewBox="0 0 640 245" preserveAspectRatio="none"></svg>
               </div>
               <div class="box-note" id="dcInspector">
-                <div class="kpi-top"><span>Detail &amp; Interpretasi Dampak Gold</span><span class="badge b-neut" id="dcFreqBadge">MONTHLY</span></div>
-                <h4 style="margin:6px 0;" id="dcIndName">Pilih indikator dari tabel di bawah</h4>
-                <p id="dcIndMeta" style="color:var(--muted);margin-bottom:6px;">Sumber resmi &amp; tanggal rilis</p>
-                <p id="dcIndDesc">Klik baris indikator mana saja pada tabel untuk melihat grafik historis, Actual, Forecast, Previous, dan interpretasi dampaknya terhadap USD &amp; XAUUSD.</p>
+                <div class="kpi-top">
+                  <span>Detail, Dampak Gold &amp; Proyeksi Bulan Ini</span>
+                  <div>
+                    <span class="badge b-bull" id="dcOutlookBadge">OUTLOOK</span>
+                    <span class="badge b-neut" id="dcFreqBadge">MONTHLY</span>
+                  </div>
+                </div>
+                <h4 style="margin:6px 0 2px;font-size:14px;" id="dcIndName">Pilih indikator dari tabel di bawah</h4>
+                <p id="dcIndMeta" style="color:var(--muted);font-size:11.5px;margin-bottom:8px;">Sumber resmi &amp; tanggal rilis</p>
+                <div class="dc-detail-grid" id="dcIndAnalysisBox"></div>
               </div>
             </div>
 
@@ -927,33 +950,222 @@
   <script src="https://s3.tradingview.com/tv.js"></script>
   <script>
     const US_INDICATORS = [
-      { id: 1, name: "CPI YoY", cat: "Inflation", fred: "CPIAUCSL", freq: "MONTHLY", src: "U.S. BLS", higherGold: false, desc: "Inflasi konsumen tahunan. Kenaikan di atas Forecast memperkuat ekspektasi suku bunga ketat (bearish Gold)." },
-      { id: 2, name: "CPI MoM", cat: "Inflation", fred: "CPIAUCSL", freq: "MONTHLY", src: "U.S. BLS", higherGold: false, desc: "Perubahan inflasi konsumen bulanan. Mengukur momentum tekanan harga jangka pendek." },
-      { id: 3, name: "Core CPI YoY", cat: "Inflation", fred: "CPILFESL", freq: "MONTHLY", src: "U.S. BLS", higherGold: false, desc: "Inflasi inti tahunan tanpa makanan & energi. Sangat diperhatikan The Fed." },
-      { id: 4, name: "Core CPI MoM", cat: "Inflation", fred: "CPILFESL", freq: "MONTHLY", src: "U.S. BLS", higherGold: false, desc: "Momentum inflasi inti bulanan; kejutan positif sering memicu penguatan DXY & US10Y." },
-      { id: 5, name: "PCE Price Index", cat: "Inflation", fred: "PCEPI", freq: "MONTHLY", src: "U.S. BEA", higherGold: false, desc: "Indeks harga pengeluaran konsumsi pribadi AS." },
-      { id: 6, name: "Core PCE", cat: "Inflation", fred: "PCEPILFE", freq: "MONTHLY", src: "U.S. BEA", higherGold: false, desc: "Acuan inflasi utama Federal Reserve dalam menentukan kebijakan suku bunga." },
-      { id: 7, name: "PPI", cat: "Inflation", fred: "PPIACO", freq: "MONTHLY", src: "U.S. BLS", higherGold: false, desc: "Inflasi tingkat produsen; indikator awal tekanan biaya yang dapat diteruskan ke CPI." },
-      { id: 8, name: "Core PPI", cat: "Inflation", fred: "PPIACO", freq: "MONTHLY", src: "U.S. BLS", higherGold: false, desc: "Inflasi produsen inti di luar komponen volatil makanan dan energi." },
-      { id: 9, name: "Inflation Expectations", cat: "Inflation", fred: null, freq: "MONTHLY", src: "Univ. of Michigan / Fed", higherGold: false, desc: "Ekspektasi inflasi konsumen 1 tahun & 5 tahun ke depan." },
-      { id: 10, name: "5Y & 10Y Breakeven Inflation", cat: "Inflation", fred: null, freq: "DAILY", src: "FRED / US Treasury", higherGold: true, desc: "Ekspektasi inflasi tersirat pasar obligasi (Nominal Yield dikurangi TIPS Real Yield)." },
-      { id: 11, name: "Nonfarm Payrolls (NFP)", cat: "Employment", fred: "PAYEMS", freq: "MONTHLY", src: "U.S. BLS", higherGold: false, desc: "Perubahan jumlah tenaga kerja non-pertanian AS. Data jauh lebih rendah dari Forecast mendukung Gold." },
-      { id: 12, name: "Unemployment Rate", cat: "Employment", fred: "UNRATE", freq: "MONTHLY", src: "U.S. BLS", higherGold: true, desc: "Tingkat pengangguran AS. Kenaikan di atas Forecast melemahkan USD dan mendukung XAUUSD." },
-      { id: 13, name: "Average Hourly Earnings", cat: "Employment", fred: null, freq: "MONTHLY", src: "U.S. BLS", higherGold: false, desc: "Pertumbuhan upah per jam; upah panas memicu kekhawatiran inflasi jasa (bearish Gold)." },
-      { id: 14, name: "Initial Jobless Claims", cat: "Employment", fred: "ICSA", freq: "WEEKLY", src: "U.S. Dept. of Labor", higherGold: true, desc: "Klaim tunjangan pengangguran awal mingguan; kenaikan menandakan pelonggaran pasar kerja." },
-      { id: 15, name: "Continuing Jobless Claims", cat: "Employment", fred: "CCSA", freq: "WEEKLY", src: "U.S. Dept. of Labor", higherGold: true, desc: "Jumlah penerima tunjangan pengangguran lanjutan; mencerminkan lama waktu mencari kerja." },
-      { id: 16, name: "Labor Force Participation", cat: "Employment", fred: null, freq: "MONTHLY", src: "U.S. BLS", higherGold: false, desc: "Tingkat partisipasi angkatan kerja AS." },
-      { id: 17, name: "JOLTS Job Openings", cat: "Employment", fred: null, freq: "MONTHLY", src: "U.S. BLS", higherGold: false, desc: "Jumlah lowongan kerja tersedia; penurunan tajam menandakan pendinginan permintaan tenaga kerja." },
-      { id: 18, name: "ADP Employment", cat: "Employment", fred: null, freq: "MONTHLY", src: "ADP Research", higherGold: false, desc: "Estimasi perubahan tenaga kerja sektor swasta sebelum rilis resmi NFP." },
-      { id: 19, name: "GDP Growth", cat: "Growth", fred: "GDP", freq: "QUARTERLY", src: "U.S. BEA", higherGold: false, desc: "Pertumbuhan Produk Domestik Bruto riil AS; perlambatan tajam mendukung ekspektasi dovish." },
-      { id: 20, name: "Retail Sales", cat: "Growth", fred: null, freq: "MONTHLY", src: "U.S. Census Bureau", higherGold: false, desc: "Penjualan ritel bulanan sebagai barometer belanja konsumen AS." },
-      { id: 21, name: "Industrial Production", cat: "Growth", fred: null, freq: "MONTHLY", src: "Federal Reserve", higherGold: false, desc: "Output sektor manufaktur, pertambangan, dan utilitas AS." },
-      { id: 22, name: "ISM Manufacturing PMI", cat: "Growth", fred: null, freq: "MONTHLY", src: "ISM", higherGold: false, desc: "Indeks aktivitas manufaktur (<50 kontraksi, >50 ekspansi)." },
-      { id: 23, name: "ISM Services PMI", cat: "Growth", fred: null, freq: "MONTHLY", src: "ISM", higherGold: false, desc: "Indeks aktivitas sektor jasa yang menyumbang porsi terbesar ekonomi AS." },
-      { id: 24, name: "Consumer Confidence", cat: "Growth", fred: null, freq: "MONTHLY", src: "Conference Board", higherGold: false, desc: "Sentimen kepercayaan konsumen terhadap kondisi bisnis dan lapangan kerja." },
-      { id: 25, name: "Durable Goods Orders", cat: "Growth", fred: null, freq: "MONTHLY", src: "U.S. Census Bureau", higherGold: false, desc: "Pesanan barang tahan lama sebagai indikator investasi bisnis." },
-      { id: 26, name: "Housing Starts", cat: "Growth", fred: null, freq: "MONTHLY", src: "U.S. Census Bureau", higherGold: false, desc: "Pembangunan rumah baru yang sensitif terhadap tingkat suku bunga KPR." },
-      { id: 27, name: "Existing Home Sales", cat: "Growth", fred: null, freq: "MONTHLY", src: "NAR", higherGold: false, desc: "Penjualan rumah eksisting di pasar properti AS." }
+      {
+        id: 1, name: "CPI YoY", cat: "Inflation", fred: "CPIAUCSL", freq: "MONTHLY", src: "U.S. BLS", higherGold: false,
+        goldImpact: "Jika CPI YoY rilis di atas Forecast (panas), pasar menilai The Fed akan menahan suku bunga tinggi lebih lama -> US10Y & DXY naik -> Bearish XAUUSD. Sebaliknya, CPI YoY melandai -> peluang rate cut naik -> Bullish XAUUSD.",
+        outlookDir: "CENDERUNG NAIK TIPIS / TERTAHAN (2.6% → 2.7%)",
+        outlookCls: "b-bear",
+        outlookReason: "Komponen biaya sewa perumahan (Shelter), asuransi kendaraan, dan jasa medis masih kaku (sticky), sementara efek basis (base effect) akhir tahun membuat laju tahunan sedikit terdorong naik.",
+        triggerNote: "Jika CPI YoY ≤ 2.5% = sinyal Bullish kuat untuk Gold; jika ≥ 2.8% = tekanan jual cepat pada XAUUSD."
+      },
+      {
+        id: 2, name: "CPI MoM", cat: "Inflation", fred: "CPIAUCSL", freq: "MONTHLY", src: "U.S. BLS", higherGold: false,
+        goldImpact: "Mengukur kecepatan kenaikan harga dalam 1 bulan terakhir. Angka ≥ 0.4% MoM langsung memicu lonjakan yield obligasi AS dan menekan emas; angka ≤ 0.1% MoM memicu reli XAUUSD.",
+        outlookDir: "STABIL DI SEKITAR +0.2% s.d. +0.3% MoM",
+        outlookCls: "b-neut",
+        outlookReason: "Harga bahan bakar & energi relatif terkendali bulan ini sehingga menahan lonjakan ekstrem, namun inflasi sektor jasa dan transportasi menjaga laju bulanan tetap positif di area 0.2%–0.3%.",
+        triggerNote: "Fokus perbandingan langsung Actual vs Forecast 0.3%: selisih 0.1% saja cukup menggerakkan XAUUSD 80–150 pips."
+      },
+      {
+        id: 3, name: "Core CPI YoY", cat: "Inflation", fred: "CPILFESL", freq: "MONTHLY", src: "U.S. BLS", higherGold: false,
+        goldImpact: "Lebih berbobot daripada Headline CPI bagi institusi karena mengeluarkan volatilitas pangan & energi. Core CPI YoY yang sulit turun menahan ekspektasi pemangkasan suku bunga Fed (Bearish Gold).",
+        outlookDir: "BERTAHAN TINGGI (~3.2% – 3.3% YoY)",
+        outlookCls: "b-bear",
+        outlookReason: "Inflasi jasa inti (Core Services ex-Housing) masih ditopang pertumbuhan upah sektor jasa dan tarif sewa rumah yang turun sangat lambat.",
+        triggerNote: "Penurunan Core CPI YoY ke bawah 3.1% akan menjadi katalis bullish jangka menengah bagi XAUUSD."
+      },
+      {
+        id: 4, name: "Core CPI MoM", cat: "Inflation", fred: "CPILFESL", freq: "MONTHLY", src: "U.S. BLS", higherGold: false,
+        goldImpact: "Pemicu volatilitas menit pertama terbesar pada pasangan XAUUSD saat rilis BLS. Core CPI MoM panas -> Real Yield (DFII10) melonjak -> XAUUSD drop tajam.",
+        outlookDir: "POTENSI MELANDAI TIPIS (+0.3% → +0.2% MoM)",
+        outlookCls: "b-bull",
+        outlookReason: "Normalisasi harga tiket pesawat, mobil bekas, dan perlambatan bertahap komponen Owners' Equivalent Rent (OER) memberi ruang Core CPI bulanan turun ke 0.2%.",
+        triggerNote: "Jika benar rilis 0.2% atau 0.1%, XAUUSD berpotensi menembus resistance intraday setelah sweep likuiditas."
+      },
+      {
+        id: 5, name: "PCE Price Index", cat: "Inflation", fred: "PCEPI", freq: "MONTHLY", src: "U.S. BEA", higherGold: false,
+        goldImpact: "Mengukur perubahan perilaku belanja konsumen (efek substitusi barang). Kenaikan PCE mempersempit ruang pelonggaran moneter Fed sehingga menekan emas.",
+        outlookDir: "NAIK MODERAT (~+0.2% MoM / ~2.3% YoY)",
+        outlookCls: "b-neut",
+        outlookReason: "Didorong konsumsi jasa akhir tahun dan penyesuaian harga kesehatan, namun tertahan oleh diskon barang ritel dan harga energi yang stabil.",
+        triggerNote: "Konfirmasi lanjutan setelah rilis CPI & PPI pada bulan yang sama."
+      },
+      {
+        id: 6, name: "Core PCE", cat: "Inflation", fred: "PCEPILFE", freq: "MONTHLY", src: "U.S. BEA", higherGold: false,
+        goldImpact: "Kompas utama Federal Reserve untuk target inflasi 2.0%. Jika Core PCE turun mendekati target, The Fed lebih leluasa dovish -> US10Y turun -> Bullish struktural untuk Gold.",
+        outlookDir: "CENDERUNG MELANDAI (+0.3% → +0.2% MoM)",
+        outlookCls: "b-bull",
+        outlookReason: "Komponen jasa keuangan (portfolio management) yang mengikuti volatilitas pasar saham serta biaya layanan kesehatan diperkirakan lebih moderat dibanding bulan sebelumnya.",
+        triggerNote: "Core PCE ≤ 0.2% MoM menjaga bias bullish makro XAUUSD tetap valid."
+      },
+      {
+        id: 7, name: "PPI", cat: "Inflation", fred: "PPIACO", freq: "MONTHLY", src: "U.S. BLS", higherGold: false,
+        goldImpact: "Indikator awal (leading indicator) inflasi konsumen. Kenaikan PPI menandakan produsen menaikkan harga jual yang berisiko diteruskan ke CPI bulan depan (Bearish Gold).",
+        outlookDir: "STABIL / NAIK TERBATAS (~+0.2% MoM)",
+        outlookCls: "b-neut",
+        outlookReason: "Biaya logistik dan margin jasa perdagangan sedikit meningkat, namun biaya bahan baku energi dan komoditas industri masih terkendali.",
+        triggerNote: "Perhatikan komponen jasa kesehatan & penerbangan di dalam PPI karena langsung masuk ke perhitungan Core PCE."
+      },
+      {
+        id: 8, name: "Core PPI", cat: "Inflation", fred: "PPIACO", freq: "MONTHLY", src: "U.S. BLS", higherGold: false,
+        goldImpact: "Mengukur tekanan harga di tingkat pabrik tanpa pangan dan energi. Kenaikan di atas Forecast mendorong DXY menguat dan menekan XAUUSD.",
+        outlookDir: "CENDERUNG MELANDAI (+0.3% → +0.2% MoM)",
+        outlookCls: "b-bull",
+        outlookReason: "Rantai pasok manufaktur global yang lancar serta lemahnya PMI manufaktur membatasi kemampuan produsen menaikkan harga barang inti.",
+        triggerNote: "Jika Core PPI turun ke 0.1%–0.2%, ekspektasi Core PCE ikut dingin dan mendukung kenaikan Gold."
+      },
+      {
+        id: 9, name: "Inflation Expectations", cat: "Inflation", fred: null, freq: "MONTHLY", src: "Univ. of Michigan / Fed", higherGold: false,
+        goldImpact: "The Fed sangat takut ekspektasi inflasi publik tidak terkendali (unanchored). Jika ekspektasi 1Y/5Y melonjak, Fed bersikap hawkish (Bearish Gold jangka pendek).",
+        outlookDir: "NAIK TIPIS (2.6% → 2.7%)",
+        outlookCls: "b-bear",
+        outlookReason: "Kekhawatiran konsumen terhadap rencana kenaikan tarif impor AS dan harga kebutuhan pokok membuat ekspektasi inflasi 1 tahun ke depan sedikit menguat.",
+        triggerNote: "Lonjakan di atas 3.0% bisa memicu aksi profit taking sementara pada XAUUSD."
+      },
+      {
+        id: 10, name: "5Y & 10Y Breakeven Inflation", cat: "Inflation", fred: null, freq: "DAILY", src: "FRED / US Treasury", higherGold: true,
+        goldImpact: "Jika Breakeven Inflation naik sementara Nominal Yield tertahan, maka Real Yield turun -> sangat Bullish bagi emas sebagai aset lindung nilai inflasi.",
+        outlookDir: "CENDERUNG NAIK BERTAHAP (~2.30% – 2.40%)",
+        outlookCls: "b-bull",
+        outlookReason: "Ekspektasi defisit fiskal AS dan kebijakan tarif perdagangan menjaga permintaan obligasi terlindung inflasi (TIPS) tetap tinggi.",
+        triggerNote: "Pantau bersamaan dengan DFII10 (Real Yield): Breakeven naik + Real Yield turun = kombinasi terbaik untuk BUY Gold."
+      },
+      {
+        id: 11, name: "Nonfarm Payrolls (NFP)", cat: "Employment", fred: "PAYEMS", freq: "MONTHLY", src: "U.S. BLS", higherGold: false,
+        goldImpact: "Data tenaga kerja paling volatil. NFP jauh di bawah Forecast (<130K) menandakan pasar kerja melemah -> ekspektasi rate cut melonjak -> XAUUSD terbang. NFP panas (>200K) -> DXY reli & Gold turun.",
+        outlookDir: "PERTUMBUHAN MELAMBAT / MODERAT (~145K – 165K)",
+        outlookCls: "b-bull",
+        outlookReason: "Suku bunga tinggi yang bertahan lama mulai menahan ekspansi perekrutan sektor swasta dan manufaktur, sejalan dengan turunnya lowongan kerja JOLTS.",
+        triggerNote: "Wajib cek revisi NFP 2 bulan sebelumnya + Unemployment Rate sebelum eksekusi posisi."
+      },
+      {
+        id: 12, name: "Unemployment Rate", cat: "Employment", fred: "UNRATE", freq: "MONTHLY", src: "U.S. BLS", higherGold: true,
+        goldImpact: "Korelasi positif dengan emas: tingkat pengangguran naik (misal 4.0% -> 4.2%) memicu kekhawatiran perlambatan ekonomi & kebijakan dovish Fed -> Bullish XAUUSD.",
+        outlookDir: "POTENSI NAIK TIPIS (4.0% → 4.1%)",
+        outlookCls: "b-bull",
+        outlookReason: "Masuknya kembali pencari kerja baru (labor supply) sementara laju penyerapan tenaga kerja melambat berpotensi mendorong angka pengangguran naik 0.1%.",
+        triggerNote: "Jika NFP lemah DAN Unemployment Rate naik bersamaan, probabilitas reli XAUUSD sangat tinggi."
+      },
+      {
+        id: 13, name: "Average Hourly Earnings", cat: "Employment", fred: null, freq: "MONTHLY", src: "U.S. BLS", higherGold: false,
+        goldImpact: "Mengukur inflasi upah. Kenaikan upah ≥ 0.4% MoM meningkatkan daya beli dan risiko inflasi jasa berkelanjutan -> Bearish Gold meski angka NFP biasa saja.",
+        outlookDir: "MELANDAI MODERAT (~+0.3% MoM)",
+        outlookCls: "b-neut",
+        outlookReason: "Berkurangnya tingkat perpindahan kerja (quits rate) menurunkan tekanan perusahaan untuk menaikkan gaji secara agresif.",
+        triggerNote: "Sering memicu pembalikan arah (whipsaw) 5–15 menit setelah rilis NFP jika arah upah berlawanan dengan jumlah NFP."
+      },
+      {
+        id: 14, name: "Initial Jobless Claims", cat: "Employment", fred: "ICSA", freq: "WEEKLY", src: "U.S. Dept. of Labor", higherGold: true,
+        goldImpact: "Indikator frekuensi mingguan paling cepat mendeteksi PHK. Lonjakan klaim di atas 235K–240K melemahkan USD dan mendorong kenaikan XAUUSD.",
+        outlookDir: "NAIK TIPIS (218K → ~220K – 225K)",
+        outlookCls: "b-bull",
+        outlookReason: "Penyesuaian musiman akhir tahun dan efisiensi tenaga kerja di sektor ritel serta teknologi mulai menambah klaim pengangguran mingguan.",
+        triggerNote: "Rilis setiap Kamis 20:30 WIB; efektif sebagai konfirmasi intraminggu menjelang NFP."
+      },
+      {
+        id: 15, name: "Continuing Jobless Claims", cat: "Employment", fred: "CCSA", freq: "WEEKLY", src: "U.S. Dept. of Labor", higherGold: true,
+        goldImpact: "Jika terus menanjak di atas 1.88M–1.90M, artinya penganggur semakin sulit mendapat pekerjaan baru -> sinyal pendinginan ekonomi -> Bullish Gold.",
+        outlookDir: "TREN NAIK BERTAHAP (1.87M → 1.88M)",
+        outlookCls: "b-bull",
+        outlookReason: "Perusahaan cenderung menahan pembukaan posisi baru sehingga durasi pencarian kerja masyarakat semakin panjang.",
+        triggerNote: "Tren kenaikan 4 minggu berturut-turut memperkuat sinyal pelonggaran pasar tenaga kerja AS."
+      },
+      {
+        id: 16, name: "Labor Force Participation", cat: "Employment", fred: null, freq: "MONTHLY", src: "U.S. BLS", higherGold: false,
+        goldImpact: "Kenaikan partisipasi kerja menambah pasokan tenaga kerja dan meredam tekanan inflasi upah, namun menandakan kepercayaan pencari kerja.",
+        outlookDir: "STABIL DI AREA 62.6% – 62.7%",
+        outlookCls: "b-neut",
+        outlookReason: "Demografi pekerja usia produktif (prime-age) sudah mendekati puncak siklus sehingga perubahan bulanan cenderung kecil.",
+        triggerNote: "Gunakan sebagai konteks tambahan saat menganalisis perubahan Unemployment Rate."
+      },
+      {
+        id: 17, name: "JOLTS Job Openings", cat: "Employment", fred: null, freq: "MONTHLY", src: "U.S. BLS", higherGold: false,
+        goldImpact: "Penurunan tajam jumlah lowongan kerja (<7.4M) menandakan permintaan tenaga kerja mendingin tanpa harus terjadi PHK massal -> US10Y turun & Bullish XAUUSD.",
+        outlookDir: "CENDERUNG TURUN (~7.5M – 7.6M)",
+        outlookCls: "b-bull",
+        outlookReason: "Sektor jasa profesional, konstruksi, dan perhotelan mengurangi iklan lowongan kerja akibat biaya pinjaman yang masih ketat.",
+        triggerNote: "Perhatikan juga rasio lowongan per penganggur; jika turun di bawah 1.1x, pasar semakin yakin Fed akan dovish."
+      },
+      {
+        id: 18, name: "ADP Employment", cat: "Employment", fred: null, freq: "MONTHLY", src: "ADP Research", higherGold: false,
+        goldImpact: "Pemanasan 2 hari sebelum NFP. Angka ADP jauh di bawah Forecast memicu pelemahan DXY lebih awal dan mendorong akumulasi beli pada XAUUSD.",
+        outlookDir: "MODERAT (~140K – 155K)",
+        outlookCls: "b-neut",
+        outlookReason: "Perusahaan skala kecil dan menengah masih menahan ekspansi karyawan karena suku bunga kredit modal kerja yang tinggi.",
+        triggerNote: "Jangan jadikan patokan tunggal NFP, gunakan untuk membaca sentimen awal sesi New York hari Rabu."
+      },
+      {
+        id: 19, name: "GDP Growth", cat: "Growth", fred: "GDP", freq: "QUARTERLY", src: "U.S. BEA", higherGold: false,
+        goldImpact: "Pertumbuhan GDP yang melambat di bawah ekspektasi (<2.0%) meningkatkan peluang pelonggaran moneter & safe haven -> Bullish Gold. GDP kuat (>2.8%) -> USD menguat.",
+        outlookDir: "STABIL DI SEKITAR +2.8% (FINAL Q3) / MELAMBAT Q4",
+        outlookCls: "b-neut",
+        outlookReason: "Konsumsi rumah tangga dan belanja pemerintah masih menopang angka kuartal lalu, namun investasi residensial dan ekspor bersih mulai tertahan.",
+        triggerNote: "Rilis GDP Final umumnya berdampak moderat kecuali ada revisi besar pada komponen PCE Price Index."
+      },
+      {
+        id: 20, name: "Retail Sales", cat: "Growth", fred: null, freq: "MONTHLY", src: "U.S. Census Bureau", higherGold: false,
+        goldImpact: "Belanja konsumen menyumbang ~70% ekonomi AS. Retail Sales turun/negatif -> kekhawatiran perlambatan ekonomi -> US10Y turun -> Bullish XAUUSD.",
+        outlookDir: "MELAMBAT TIPIS (+0.4% → +0.3% MoM)",
+        outlookCls: "b-bull",
+        outlookReason: "Tabungan berlebih rumah tangga AS sudah menipis dan bunga kartu kredit berada di level tinggi sehingga belanja non-primer mulai selektif.",
+        triggerNote: "Fokus pada Retail Sales Control Group karena langsung masuk ke perhitungan komponen GDP."
+      },
+      {
+        id: 21, name: "Industrial Production", cat: "Growth", fred: null, freq: "MONTHLY", src: "Federal Reserve", higherGold: false,
+        goldImpact: "Output pabrik & utilitas yang melemah mempertegas perlambatan sektor riil dan menekan imbal hasil obligasi AS (mendukung Gold).",
+        outlookDir: "REBOUND TERBATAS (-0.3% → +0.2% MoM)",
+        outlookCls: "b-neut",
+        outlookReason: "Pemulihan pasca gangguan produksi bulan sebelumnya memberi pantulan teknis, namun permintaan ekspor global masih lemah.",
+        triggerNote: "Dampak intraday sedang; lebih efektif sebagai konfirmasi kondisi sektor manufaktur."
+      },
+      {
+        id: 22, name: "ISM Manufacturing PMI", cat: "Growth", fred: null, freq: "MONTHLY", src: "ISM", higherGold: false,
+        goldImpact: "Angka di bawah 50.0 menandakan kontraksi manufaktur. Jika turun lebih dalam di bawah Forecast (<48.5), DXY melemah dan XAUUSD menguat.",
+        outlookDir: "MASIH DI ZONA KONTRAKSI (~48.5 – 49.5)",
+        outlookCls: "b-bull",
+        outlookReason: "Pesanan baru (New Orders) tertahan oleh suku bunga tinggi, penguatan dolar beberapa bulan terakhir, dan ketidakpastian tarif dagang.",
+        triggerNote: "Cek sub-indeks Prices Paid: jika PMI turun tapi Prices Paid melonjak, pasar bisa merespons campuran."
+      },
+      {
+        id: 23, name: "ISM Services PMI", cat: "Growth", fred: null, freq: "MONTHLY", src: "ISM", higherGold: false,
+        goldImpact: "Sektor jasa adalah mesin utama ekonomi AS. Jika ISM Services jatuh mendekati 50.0 atau jauh di bawah Forecast, XAUUSD sering reli tajam.",
+        outlookDir: "EKSPANSI MELAMBAT (~54.0 – 55.5)",
+        outlookCls: "b-neut",
+        outlookReason: "Aktivitas jasa kesehatan, keuangan, dan teknologi masih tumbuh positif, namun lajunya mulai moderat dibanding lonjakan bulan sebelumnya.",
+        triggerNote: "Salah satu rilis non-NFP/CPI dengan dampak terkuat pada sesi New York pukul 22:00 WIB."
+      },
+      {
+        id: 24, name: "Consumer Confidence", cat: "Growth", fred: null, freq: "MONTHLY", src: "Conference Board", higherGold: false,
+        goldImpact: "Penurunan tajam kepercayaan konsumen mencerminkan pesimisme terhadap prospek lapangan kerja ke depan -> cenderung Bullish untuk XAUUSD.",
+        outlookDir: "NAIK TIPIS (111.7 → 113.0)",
+        outlookCls: "b-bear",
+        outlookReason: "Reli pasar saham AS dan ekspektasi pemangkasan suku bunga bertahap memperbaiki persepsi rumah tangga terhadap kondisi keuangan.",
+        triggerNote: "Perhatikan selisih indeks 'Jobs Plentiful' vs 'Jobs Hard to Get' sebagai sinyal awal pengangguran."
+      },
+      {
+        id: 25, name: "Durable Goods Orders", cat: "Growth", fred: null, freq: "MONTHLY", src: "U.S. Census Bureau", higherGold: false,
+        goldImpact: "Penurunan pesanan barang tahan lama (mesin, peralatan bisnis) menunjukkan perusahaan menunda belanja modal -> USD melemah & Gold menguat.",
+        outlookDir: "TUMBUH TIPIS (+0.2% → +0.3% MoM)",
+        outlookCls: "b-neut",
+        outlookReason: "Pesanan sektor pertahanan dan transportasi memberi dukungan moderat, sementara belanja modal inti bisnis masih berhati-hati.",
+        triggerNote: "Fokus pada Core Durable Goods (Non-Defense Capital Goods ex-Aircraft)."
+      },
+      {
+        id: 26, name: "Housing Starts", cat: "Growth", fred: null, freq: "MONTHLY", src: "U.S. Census Bureau", higherGold: false,
+        goldImpact: "Sektor properti paling cepat terpukul oleh yield US10Y yang tinggi. Penurunan Housing Starts memperkuat argumen bahwa suku bunga terlalu ketat (Bullish Gold).",
+        outlookDir: "CENDERUNG TERTEKAN (~1.31M – 1.34M)",
+        outlookCls: "b-bull",
+        outlookReason: "Bunga KPR 30-tahun AS yang bertahan di atas 6.5% menahan pengembang memulai proyek konstruksi perumahan baru.",
+        triggerNote: "Konfirmasi pelemahan sektor yang sensitif terhadap suku bunga."
+      },
+      {
+        id: 27, name: "Existing Home Sales", cat: "Growth", fred: null, freq: "MONTHLY", src: "NAR", higherGold: false,
+        goldImpact: "Penjualan rumah eksisting yang lemah mencerminkan daya beli properti tertekan bunga tinggi -> mendukung ekspektasi pelonggaran Fed (Bullish Gold).",
+        outlookDir: "REBOUND MODERAT (3.96M → 4.05M)",
+        outlookCls: "b-neut",
+        outlookReason: "Sedikit peningkatan stok rumah tersedia di pasar mendorong transaksi tertunda selesai, meski keterjangkauan harga masih rendah.",
+        triggerNote: "Dampak intraday ringan-sedang pada XAUUSD."
+      }
     ];
 
     const HIST_REACTIONS = [
@@ -1070,21 +1282,28 @@
       const cat = document.getElementById("calCatFilter").value;
       const dt = document.getElementById("calDateFilter").value;
 
-      const filtered = state.calendar.filter((ev) => {
+      const todayWibIso = new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Jakarta" });
+      const startTodayMs = new Date(`${todayWibIso}T00:00:00+07:00`).getTime();
+
+      const indexed = state.calendar.map((ev, origIdx) => ({ ev, origIdx }));
+      const filtered = indexed.filter(({ ev }) => {
         if (q && !ev.title.toLowerCase().includes(q)) return false;
         if (imp !== "ALL" && String(ev.impact).toLowerCase() !== imp.toLowerCase()) return false;
         if (cat !== "ALL" && classifyCategory(ev.title) !== cat) return false;
-        if (dt && ev.date && !ev.date.startsWith(dt)) return false;
+        if (dt) {
+          const evWibIso = new Date(ev.date).toLocaleDateString("en-CA", { timeZone: "Asia/Jakarta" });
+          if (evWibIso !== dt) return false;
+        }
         return true;
       });
 
       const nowMs = Date.now();
-      const nextEv = filtered.find((e) => new Date(e.date).getTime() > nowMs);
-      if (nextEv) {
-        const mins = Math.max(0, Math.round((new Date(nextEv.date).getTime() - nowMs) / 60000));
-        document.getElementById("nextCountdownBadge").textContent = `Next: ${nextEv.title} (${mins}m)`;
+      const nextItem = filtered.find(({ ev }) => new Date(ev.date).getTime() > nowMs);
+      if (nextItem) {
+        const mins = Math.max(0, Math.round((new Date(nextItem.ev.date).getTime() - nowMs) / 60000));
+        document.getElementById("nextCountdownBadge").textContent = `Next: ${nextItem.ev.title} (${mins}m)`;
       } else {
-        document.getElementById("nextCountdownBadge").textContent = `${filtered.length} Event (2026–2027)`;
+        document.getElementById("nextCountdownBadge").textContent = `${filtered.length} Event USD`;
       }
 
       const tbody = document.getElementById("calTableBody");
@@ -1094,19 +1313,37 @@
       }
 
       let lastDateKey = "";
+      let pastHeaderShown = false;
       let html = "";
-      filtered.forEach((ev, i) => {
+
+      filtered.forEach(({ ev, origIdx }) => {
         const dObj = new Date(ev.date);
+        const evWibIso = Number.isNaN(dObj.getTime()) ? "" : dObj.toLocaleDateString("en-CA", { timeZone: "Asia/Jakarta" });
+        const isToday = evWibIso === todayWibIso;
+        const isPast = !Number.isNaN(dObj.getTime()) && dObj.getTime() < startTodayMs;
+
+        if (isPast && !pastHeaderShown) {
+          pastHeaderShown = true;
+          html += `
+            <tr>
+              <td colspan="10" style="background:#1c1917;color:#fca5a5;font-weight:800;padding:8px 12px;border-top:2px solid var(--border);">
+                ARSIP RILIS SEBELUMNYA (SUDAH LEWAT)
+              </td>
+            </tr>
+          `;
+        }
+
         const dateKey = Number.isNaN(dObj.getTime())
           ? "TANPA TANGGAL"
           : dObj.toLocaleDateString("id-ID", { timeZone: "Asia/Jakarta", weekday: "long", day: "2-digit", month: "long", year: "numeric" });
 
         if (dateKey !== lastDateKey) {
           lastDateKey = dateKey;
+          const tag = isToday ? ` <span class="badge b-bull" style="margin-left:6px;">HARI INI</span>` : "";
           html += `
             <tr>
               <td colspan="10" style="background:var(--panel-2);color:var(--bull-txt);font-weight:800;padding:8px 12px;border-top:2px solid var(--border);">
-                ${dateKey}
+                ${dateKey}${tag}
               </td>
             </tr>
           `;
@@ -1120,26 +1357,26 @@
             <td data-label="Event"><strong>${ev.title}</strong></td>
             <td data-label="Previous">${ev.previous || "-"}</td>
             <td data-label="Forecast">${ev.forecast || "-"}</td>
-            <td data-label="Actual"><input class="act-inp" value="${ev.actual || ""}" placeholder="WAIT" onchange="setManualActual(${i}, this.value)" /></td>
+            <td data-label="Actual"><input class="act-inp" value="${ev.actual || ""}" placeholder="WAIT" onchange="setManualActual(${origIdx}, this.value)" /></td>
             <td data-label="Surprise">${res.surpriseTxt}</td>
             <td data-label="Pre-Bias"><span class="badge ${res.preBias.cls}">${res.preBias.txt}</span></td>
             <td data-label="Post-Bias"><span class="badge ${res.postBias.cls}">${res.postBias.txt}</span></td>
-            <td data-label="Detail"><button class="btn" onclick="inspectCalEvent(${i})">Analisis</button></td>
+            <td data-label="Detail"><button class="btn" onclick="inspectCalEvent(${origIdx})">Analisis</button></td>
           </tr>
         `;
       });
       tbody.innerHTML = html;
     }
 
-    function setManualActual(idx, val) {
-      if (!state.calendar[idx]) return;
-      state.calendar[idx].actual = val.trim();
+    function setManualActual(origIdx, val) {
+      if (!state.calendar[origIdx]) return;
+      state.calendar[origIdx].actual = val.trim();
       renderCalendarTable();
-      inspectCalEvent(idx);
+      inspectCalEvent(origIdx);
     }
 
-    function inspectCalEvent(idx) {
-      const ev = state.calendar[idx];
+    function inspectCalEvent(origIdx) {
+      const ev = state.calendar[origIdx];
       if (!ev) return;
       const res = evaluateCalItem(ev);
       document.getElementById("calDetailPanel").innerHTML = `
@@ -1156,7 +1393,7 @@
       }
       const base = 50 + (ind.id % 12) * 2.4;
       const pts = [0, 1, 2, 3, 4, 5].map((k) => ({
-        date: `P-${6 - k}`,
+        date: `2026-0${k + 5}`,
         value: Number((base + Math.sin(k + ind.id) * 1.8).toFixed(2))
       }));
       return {
@@ -1166,6 +1403,14 @@
         status: "SCHEDULE_REF",
         history: pts
       };
+    }
+
+    function formatShortNum(v) {
+      const num = Number(v);
+      if (Number.isNaN(num)) return String(v);
+      if (Math.abs(num) >= 1000000) return (num / 1000000).toFixed(2) + "M";
+      if (Math.abs(num) >= 10000) return (num / 1000).toFixed(1) + "K";
+      return Number.isInteger(num) ? String(num) : num.toFixed(2);
     }
 
     function renderDataCenter() {
@@ -1205,9 +1450,25 @@
 
       document.getElementById("dcChartTitle").textContent = `Grafik Historis — ${ind.name}`;
       document.getElementById("dcFreqBadge").textContent = ind.freq;
+      document.getElementById("dcOutlookBadge").textContent = ind.outlookDir.split("(")[0].trim();
+      document.getElementById("dcOutlookBadge").className = `badge ${ind.outlookCls}`;
       document.getElementById("dcIndName").textContent = `${ind.id}. ${ind.name} (${ind.cat})`;
-      document.getElementById("dcIndMeta").textContent = `Sumber: ${ind.src} • Mode: ${sData.status} • Tanggal: ${sData.date}`;
-      document.getElementById("dcIndDesc").textContent = ind.desc;
+      document.getElementById("dcIndMeta").textContent = `Sumber: ${ind.src} • Actual Terakhir: ${sData.actual} • Previous: ${sData.previous || "-"} • Tanggal: ${sData.date}`;
+
+      document.getElementById("dcIndAnalysisBox").innerHTML = `
+        <div class="dc-detail-row">
+          <strong style="color:var(--text);">1. Dampak ke USD &amp; XAUUSD:</strong><br/>
+          <span style="color:var(--muted);">${ind.goldImpact}</span>
+        </div>
+        <div class="dc-detail-row">
+          <strong style="color:var(--bull-txt);">2. Proyeksi Bulan Ini (${ind.outlookDir}):</strong><br/>
+          <span style="color:var(--text);">${ind.outlookReason}</span>
+        </div>
+        <div class="dc-detail-row">
+          <strong style="color:var(--neut-txt);">3. Trigger Eksekusi SOP:</strong><br/>
+          <span style="color:var(--muted);">${ind.triggerNote}</span>
+        </div>
+      `;
 
       const svg = document.getElementById("dcHistSvg");
       const pts = sData.history || [];
@@ -1217,23 +1478,50 @@
       }
 
       const vals = pts.map((p) => Number(p.value));
-      const minV = Math.min(...vals), maxV = Math.max(...vals);
+      const minV = Math.min(...vals);
+      const maxV = Math.max(...vals);
+      const midV = (minV + maxV) / 2;
       const span = maxV - minV || 1;
+
+      const padLeft = 58;
+      const padRight = 612;
+      const topY = 34;
+      const botY = 202;
+
       const coords = pts.map((p, idx) => {
-        const x = 42 + (idx / (pts.length - 1)) * 516;
-        const y = 185 - ((Number(p.value) - minV) / span) * 145;
-        return { x, y, label: `${p.date}: ${p.value}` };
+        const x = padLeft + (idx / (pts.length - 1)) * (padRight - padLeft);
+        const y = botY - ((Number(p.value) - minV) / span) * (botY - topY);
+        const valText = formatShortNum(p.value);
+        return { x, y, valText, date: p.date, label: `${p.date}: ${p.value}` };
       });
 
       const poly = coords.map((c) => `${c.x},${c.y}`).join(" ");
-      const circles = coords.map((c) =>
-        `<circle cx="${c.x}" cy="${c.y}" r="4.5" fill="#4ade80" data-tip="${c.label}" />`
-      ).join("");
+
+      const yGrid = [
+        { y: topY, val: formatShortNum(maxV) },
+        { y: (topY + botY) / 2, val: formatShortNum(midV) },
+        { y: botY, val: formatShortNum(minV) }
+      ].map((g) => `
+        <line x1="${padLeft}" y1="${g.y}" x2="${padRight}" y2="${g.y}" stroke="#222e40" stroke-dasharray="3,3" stroke-width="1" />
+        <text x="${padLeft - 6}" y="${g.y + 4}" fill="#8b9bb4" font-family="Consolas, monospace" font-size="10.5" text-anchor="end">${g.val}</text>
+      `).join("");
+
+      const pointsHtml = coords.map((c, idx) => {
+        const isLast = idx === coords.length - 1;
+        const dotColor = isLast ? "#facc15" : "#4ade80";
+        const labelY = c.y < 52 ? c.y + 16 : c.y - 9;
+        return `
+          <line x1="${c.x}" y1="${c.y}" x2="${c.x}" y2="${botY}" stroke="#1e293b" stroke-width="1" />
+          <circle cx="${c.x}" cy="${c.y}" r="${isLast ? 5.5 : 4.5}" fill="${dotColor}" stroke="#080c12" stroke-width="1.5" data-tip="${c.label}" />
+          <text x="${c.x}" y="${labelY}" fill="${isLast ? "#facc15" : "#e2e8f0"}" font-family="Consolas, monospace" font-size="10.5" font-weight="700" text-anchor="middle">${c.valText}</text>
+          <text x="${c.x}" y="224" fill="#8b9bb4" font-family="Consolas, monospace" font-size="10" text-anchor="middle">${c.date}</text>
+        `;
+      }).join("");
 
       svg.innerHTML = `
-        <line x1="42" y1="185" x2="558" y2="185" stroke="#222e40" stroke-width="1" />
-        <polyline fill="none" stroke="#4ade80" stroke-width="2.2" points="${poly}" />
-        ${circles}
+        ${yGrid}
+        <polyline fill="none" stroke="#4ade80" stroke-width="2.4" points="${poly}" />
+        ${pointsHtml}
       `;
 
       svg.querySelectorAll("circle").forEach((c) => {
