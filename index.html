@@ -3,137 +3,203 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>XAUUSD INTELLIGENCE — Fundamental & Macro Radar</title>
+  <title>DAFFAFX — XAUUSD Institutional Intelligence Terminal</title>
   <style>
     :root {
-      --bg: #070b11;
-      --panel: #0d131d;
-      --panel2: #121b28;
-      --line: #223044;
-      --text: #e6edf7;
-      --muted: #93a4bc;
-      --accent: #38bdf8;
-      --buy: #22c55e;
-      --sell: #f43f5e;
-      --warn: #facc15;
-      --hold: #94a3b8;
+      --bg: #080c12;
+      --bg-elev: #0d131c;
+      --panel: #111824;
+      --panel-2: #161f2e;
+      --border: #222e40;
+      --text: #e2e8f0;
+      --muted: #8b9bb4;
+      --bull: #16a34a;
+      --bull-bg: rgba(22, 163, 74, 0.14);
+      --bull-txt: #4ade80;
+      --bear: #dc2626;
+      --bear-bg: rgba(220, 38, 38, 0.14);
+      --bear-txt: #f87171;
+      --neut: #64748b;
+      --neut-bg: rgba(100, 116, 139, 0.16);
+      --neut-txt: #cbd5e1;
+      --accent: #94a3b8;
     }
 
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-    }
-
+    * { box-sizing: border-box; margin: 0; padding: 0; }
     html, body {
-      width: 100%;
-      max-width: 100%;
-      overflow-x: hidden;
-      background: var(--bg);
-      color: var(--text);
-      font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
-      font-size: 13px;
-      line-height: 1.6;
+      width: 100%; max-width: 100%; overflow-x: hidden;
+      background: var(--bg); color: var(--text);
+      font-family: "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
+      font-size: 13px; line-height: 1.55;
     }
 
-    header {
+    /* LAYOUT SHELL */
+    .app-shell {
+      display: grid;
+      grid-template-columns: 248px minmax(0, 1fr);
+      min-height: 100vh;
+    }
+
+    /* SIDEBAR */
+    .sidebar {
+      background: var(--bg-elev);
+      border-right: 1px solid var(--border);
+      padding: 16px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
       position: sticky;
       top: 0;
-      z-index: 30;
-      background: rgba(13, 19, 29, 0.96);
-      backdrop-filter: blur(6px);
-      border-bottom: 1px solid var(--line);
-      padding: 12px 18px;
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      align-items: center;
-      gap: 12px;
+      height: 100vh;
+      overflow-y: auto;
     }
 
-    .brand-sub {
-      font-size: 10.5px;
-      color: var(--accent);
-      letter-spacing: 0.8px;
+    .brand {
+      padding: 4px 8px 12px;
+      border-bottom: 1px solid var(--border);
+    }
+    .brand-kicker {
+      font-size: 10px;
       font-weight: 700;
+      letter-spacing: 1px;
+      color: var(--muted);
       text-transform: uppercase;
     }
-
-    .brand-title {
+    .brand-name {
       font-size: 16px;
       font-weight: 800;
       letter-spacing: 0.4px;
+      margin-top: 2px;
     }
 
-    .nav-bar {
+    .nav-list {
+      display: grid;
+      gap: 4px;
+    }
+    .nav-item {
+      width: 100%;
+      text-align: left;
+      background: transparent;
+      color: var(--muted);
+      border: 1px solid transparent;
+      border-radius: 7px;
+      padding: 8px 10px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      transition: 0.12s;
+    }
+    .nav-item:hover {
+      background: var(--panel);
+      color: var(--text);
+    }
+    .nav-item.active {
+      background: var(--panel-2);
+      color: var(--text);
+      border-color: var(--border);
+    }
+    .nav-num {
+      font-family: Consolas, monospace;
+      font-size: 10.5px;
+      color: var(--muted);
+      margin-right: 6px;
+    }
+
+    /* MAIN AREA */
+    .main-wrap {
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 25;
+      background: rgba(13, 19, 28, 0.95);
+      backdrop-filter: blur(6px);
+      border-bottom: 1px solid var(--border);
+      padding: 10px 18px;
       display: flex;
       flex-wrap: wrap;
-      gap: 7px;
-      padding: 10px 18px;
-      background: var(--panel);
-      border-bottom: 1px solid var(--line);
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
     }
 
-    .nav-btn {
-      background: var(--panel2);
-      color: var(--muted);
-      border: 1px solid var(--line);
-      border-radius: 7px;
-      padding: 6px 11px;
+    .clocks {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+      font-family: Consolas, monospace;
       font-size: 11.5px;
-      font-weight: 700;
-      cursor: pointer;
-      transition: 0.15s;
+    }
+    .clock-pill {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      padding: 4px 8px;
+      border-radius: 6px;
+      color: var(--text);
     }
 
-    .nav-btn:hover, .nav-btn.active {
-      color: #070b11;
-      background: var(--accent);
-      border-color: var(--accent);
+    .status-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      font-size: 11.5px;
     }
 
     .btn {
-      background: var(--panel2);
+      background: var(--panel-2);
       color: var(--text);
-      border: 1px solid var(--line);
-      border-radius: 7px;
-      padding: 6px 11px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 5px 10px;
       font-size: 11.5px;
-      font-weight: 700;
+      font-weight: 600;
       cursor: pointer;
     }
+    .btn:hover { border-color: var(--muted); }
 
-    .btn:hover {
-      border-color: var(--accent);
-      color: var(--accent);
+    .mobile-menu-btn { display: none; }
+
+    @media (max-width: 960px) {
+      .app-shell { grid-template-columns: minmax(0, 1fr); }
+      .sidebar {
+        position: fixed;
+        left: -270px;
+        top: 0;
+        width: 255px;
+        z-index: 50;
+        transition: left 0.2s ease;
+      }
+      .sidebar.open { left: 0; }
+      .mobile-menu-btn { display: inline-block; }
     }
 
-    .container {
-      width: 100%;
-      max-width: 1460px;
-      margin: 0 auto;
-      padding: 18px;
+    .content {
+      padding: 16px 18px 36px;
       display: grid;
-      gap: 18px;
-    }
-
-    .module-section {
-      display: none;
       gap: 16px;
+      max-width: 1520px;
+      width: 100%;
     }
 
-    .module-section.active {
-      display: grid;
-    }
+    .page-view { display: none; gap: 16px; }
+    .page-view.active { display: grid; }
 
     .card {
       background: var(--panel);
-      border: 1px solid var(--line);
-      border-radius: 12px;
-      padding: 16px 18px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px 16px;
       min-width: 0;
     }
-
     .card-head {
       display: flex;
       flex-wrap: wrap;
@@ -142,132 +208,162 @@
       gap: 8px;
       margin-bottom: 12px;
       padding-bottom: 8px;
-      border-bottom: 1px solid rgba(34, 48, 68, 0.8);
+      border-bottom: 1px solid var(--border);
     }
-
     .card-title {
-      font-size: 13.5px;
-      font-weight: 800;
-      color: var(--text);
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 0.2px;
     }
 
-    .grid-4 {
-      display: grid;
-      grid-template-columns: repeat(4, minmax(0, 1fr));
-      gap: 14px;
-    }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
 
-    .grid-3 {
-      display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 14px;
-    }
-
-    .grid-2 {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 14px;
-    }
-
-    @media (max-width: 1080px) {
+    @media (max-width: 1120px) {
       .grid-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
       .grid-3 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     }
-
-    @media (max-width: 768px) {
-      .container { padding: 14px 12px 28px; gap: 14px; }
-      .card { padding: 14px 13px; }
-      .grid-4, .grid-3, .grid-2 { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+    @media (max-width: 720px) {
+      .content { padding: 12px 12px 28px; }
+      .grid-4, .grid-3, .grid-2 { grid-template-columns: minmax(0, 1fr); }
     }
 
-    .metric-box {
-      background: var(--panel2);
-      border: 1px solid var(--line);
-      border-radius: 10px;
-      padding: 13px 14px;
+    .kpi {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 12px;
     }
-
-    .metric-label {
+    .kpi-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
       font-size: 11px;
       color: var(--muted);
       font-weight: 700;
       text-transform: uppercase;
     }
-
-    .metric-num {
-      font-size: 19px;
-      font-weight: 800;
+    .kpi-val {
       font-family: Consolas, monospace;
+      font-size: 17px;
+      font-weight: 700;
       margin: 4px 0 2px;
     }
-
-    .metric-note {
-      font-size: 12px;
+    .kpi-sub {
+      font-size: 11.5px;
       color: var(--muted);
     }
 
+    /* BADGES: HIJAU BULLISH, MERAH BEARISH, ABU-ABU NETRAL */
     .badge {
-      padding: 3px 8px;
-      border-radius: 6px;
-      font-size: 11px;
+      padding: 2px 7px;
+      border-radius: 4px;
+      font-size: 10.5px;
       font-weight: 700;
       font-family: Consolas, monospace;
       display: inline-block;
     }
+    .b-bull { background: var(--bull-bg); color: var(--bull-txt); border: 1px solid rgba(22, 163, 74, 0.35); }
+    .b-bear { background: var(--bear-bg); color: var(--bear-txt); border: 1px solid rgba(220, 38, 38, 0.35); }
+    .b-neut { background: var(--neut-bg); color: var(--neut-txt); border: 1px solid rgba(100, 116, 139, 0.35); }
 
-    .b-buy { background: rgba(34, 197, 94, 0.16); color: #4ade80; border: 1px solid rgba(34, 197, 94, 0.35); }
-    .b-sell { background: rgba(244, 63, 94, 0.16); color: #fb7185; border: 1px solid rgba(244, 63, 94, 0.35); }
-    .b-warn { background: rgba(250, 204, 21, 0.16); color: #fde047; border: 1px solid rgba(250, 204, 21, 0.35); }
-    .b-hold { background: rgba(148, 163, 184, 0.16); color: #cbd5e1; border: 1px solid rgba(148, 163, 184, 0.35); }
+    /* CHARTS & FULLSCREEN */
+    .chart-shell {
+      position: relative;
+      background: var(--bg-elev);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px;
+    }
+    .chart-shell.is-fullscreen {
+      position: fixed;
+      inset: 0;
+      z-index: 90;
+      border-radius: 0;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+    }
+    .chart-shell.is-fullscreen .tv-embed {
+      height: calc(100vh - 80px) !important;
+    }
+    .tv-embed {
+      width: 100%;
+      height: 460px;
+    }
+    .svg-chart {
+      width: 100%;
+      height: 220px;
+      display: block;
+    }
+    .chart-tooltip {
+      position: fixed;
+      pointer-events: none;
+      background: var(--bg-elev);
+      border: 1px solid var(--border);
+      padding: 6px 9px;
+      border-radius: 6px;
+      font-family: Consolas, monospace;
+      font-size: 11px;
+      color: var(--text);
+      display: none;
+      z-index: 100;
+    }
 
+    /* TABLES & MOBILE RESPONSIVE CARDS */
     table {
       width: 100%;
       border-collapse: collapse;
       font-size: 12px;
     }
-
     th {
-      background: var(--panel2);
+      background: var(--panel-2);
       color: var(--muted);
       text-align: left;
-      padding: 9px 10px;
-      border-bottom: 1px solid var(--line);
+      padding: 8px 10px;
+      border-bottom: 1px solid var(--border);
       font-size: 11px;
       font-weight: 700;
     }
-
     td {
-      padding: 9px 10px;
-      border-bottom: 1px solid rgba(34, 48, 68, 0.65);
+      padding: 8px 10px;
+      border-bottom: 1px solid rgba(34, 46, 64, 0.7);
       vertical-align: middle;
     }
-
-    .act-inp {
-      width: 68px;
-      background: var(--bg);
+    .inp, .sel {
+      background: var(--bg-elev);
       color: var(--text);
-      border: 1px solid var(--line);
-      border-radius: 5px;
-      padding: 4px 6px;
-      font-family: Consolas, monospace;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 5px 8px;
       font-size: 12px;
     }
+    .act-inp {
+      width: 66px;
+      background: var(--bg-elev);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      padding: 3px 6px;
+      font-family: Consolas, monospace;
+      font-size: 11.5px;
+    }
 
-    /* DI HP: TABEL BERUBAH MENJADI KARTU RAPI SUPAYA TIDAK ADA HURUF TERPOTONG */
     @media (max-width: 768px) {
-      .responsive-table thead { display: none; }
-      .responsive-table, .responsive-table tbody, .responsive-table tr, .responsive-table td {
-        display: block;
-        width: 100%;
+      .resp-table thead { display: none; }
+      .resp-table, .resp-table tbody, .resp-table tr, .resp-table td {
+        display: block; width: 100%;
       }
-      .responsive-table tr {
-        background: var(--panel2);
-        border: 1px solid var(--line);
-        border-radius: 10px;
+      .resp-table tr {
+        background: var(--panel-2);
+        border: 1px solid var(--border);
+        border-radius: 8px;
         padding: 10px 12px;
         margin-bottom: 10px;
       }
-      .responsive-table td {
+      .resp-table td {
         border: none;
         padding: 4px 0;
         display: flex;
@@ -276,569 +372,703 @@
         gap: 10px;
         text-align: right;
       }
-      .responsive-table td::before {
+      .resp-table td::before {
         content: attr(data-label);
+        font-size: 11px;
         font-weight: 700;
         color: var(--muted);
-        font-size: 11px;
         text-align: left;
         flex-shrink: 0;
       }
     }
 
-    .sop-box {
-      background: var(--panel2);
-      border: 1px solid var(--line);
-      border-left: 3px solid var(--accent);
-      border-radius: 10px;
-      padding: 13px 15px;
+    .toolbar-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
       margin-bottom: 12px;
     }
 
-    .sop-box h4 {
-      color: #fde047;
-      font-size: 13px;
-      margin-bottom: 6px;
-    }
-
-    .sop-box p, .sop-box li {
-      font-size: 12.5px;
-      color: var(--text);
-      margin-bottom: 4px;
-    }
-
-    .sop-box ul {
-      padding-left: 18px;
-      margin-top: 4px;
-    }
-
-    .reason-panel {
-      margin-top: 12px;
-      background: var(--panel2);
-      border: 1px solid var(--accent);
-      border-radius: 10px;
-      padding: 12px 14px;
-    }
-
-    .news-card {
-      background: var(--panel2);
-      border: 1px solid var(--line);
-      border-radius: 10px;
+    .box-note {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
       padding: 11px 13px;
-      margin-bottom: 10px;
-      cursor: pointer;
     }
 
-    .news-card:hover, .news-card.active {
-      border-color: var(--accent);
-      background: #172336;
-    }
-
-    .reader-box {
-      margin-top: 10px;
-      background: var(--bg);
-      border: 1px solid var(--accent);
-      border-radius: 10px;
-      padding: 13px 14px;
-      display: grid;
-      gap: 6px;
-    }
-
-    .ext-link {
-      color: var(--accent);
-      font-weight: 700;
-      text-decoration: underline;
-      word-break: break-all;
-    }
-
-    .tv-frame {
-      width: 100%;
-      height: 430px;
-      border-radius: 10px;
-      overflow: hidden;
-      border: 1px solid var(--line);
-      background: var(--bg);
-    }
-
-    .slider-ctrl {
+    /* AI ASSISTANT PANEL */
+    .chat-log {
+      height: 340px;
+      overflow-y: auto;
+      background: var(--bg-elev);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px;
       display: flex;
-      align-items: center;
+      flex-direction: column;
       gap: 10px;
-      margin-top: 6px;
+      margin-bottom: 10px;
     }
-
-    .slider-ctrl input[type="range"] {
+    .msg {
+      max-width: 86%;
+      padding: 9px 12px;
+      border-radius: 8px;
+      font-size: 12.5px;
+      line-height: 1.55;
+    }
+    .msg.user {
+      align-self: flex-end;
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+    }
+    .msg.ai {
+      align-self: flex-start;
+      background: #121a27;
+      border: 1px solid var(--border);
+    }
+    .chat-form {
+      display: flex;
+      gap: 8px;
+    }
+    .chat-form input {
       flex: 1;
-      accent-color: var(--accent);
     }
   </style>
 </head>
 <body>
-  <header>
-    <div>
-      <div class="brand-sub">FUNDAMENTAL • MACROECONOMIC • MARKET INTELLIGENCE</div>
-      <div class="brand-title">XAUUSD INTELLIGENCE</div>
-    </div>
-    <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-family:Consolas,monospace;">
-      <span id="wibClock">--:--:-- WIB</span>
-      <button class="btn" id="btnShowAll">TAMPILKAN SEMUA MODUL</button>
-      <button class="btn" id="btnRefresh">REFRESH DATA</button>
-    </div>
-  </header>
+  <div class="chart-tooltip" id="svgTooltip"></div>
 
-  <nav class="nav-bar" id="mainNav">
-    <button class="nav-btn active" data-target="sec-overview">01. OVERVIEW &amp; SOP</button>
-    <button class="nav-btn" data-target="sec-calendar">02. ECONOMIC CALENDAR</button>
-    <button class="nav-btn" data-target="sec-news">03. LIVE NEWS</button>
-    <button class="nav-btn" data-target="sec-fed">04. FED POLICY TRACKER</button>
-    <button class="nav-btn" data-target="sec-macro">05. MACRO DATA</button>
-    <button class="nav-btn" data-target="sec-flow">06. INSTITUTIONAL FLOW</button>
-    <button class="nav-btn" data-target="sec-intermarket">07. INTERMARKET ANALYSIS</button>
-    <button class="nav-btn" data-target="sec-geo">08. GEOPOLITICAL MONITOR</button>
-    <button class="nav-btn" data-target="sec-score">09. FUNDAMENTAL SCORE &amp; AI</button>
-    <button class="nav-btn" data-target="sec-history">10. MARKET HISTORY</button>
-  </nav>
-
-  <main class="container">
-    <!-- 01. OVERVIEW & SOP 5 TAHAP -->
-    <section class="module-section active" id="sec-overview">
-      <div class="grid-4">
-        <div class="metric-box">
-          <div class="metric-label">Fundamental Score Gold</div>
-          <div class="metric-num" id="ovScoreVal">+34 / 100</div>
-          <div class="metric-note" id="ovScoreLabel">Bullish Gold (+20 s.d. +59)</div>
-        </div>
-        <div class="metric-box">
-          <div class="metric-label">DXY (US Dollar Index)</div>
-          <div class="metric-num" id="ovDxyVal">-</div>
-          <div class="metric-note" id="ovDxyNote">Memuat DXY...</div>
-        </div>
-        <div class="metric-box">
-          <div class="metric-label">US 10-Year Yield</div>
-          <div class="metric-num" id="ovYieldVal">-</div>
-          <div class="metric-note" id="ovYieldNote">Memuat Yield...</div>
-        </div>
-        <div class="metric-box">
-          <div class="metric-label">Brent &amp; WTI Oil</div>
-          <div class="metric-num" id="ovOilVal">-</div>
-          <div class="metric-note" id="ovOilNote">Memuat minyak...</div>
-        </div>
+  <div class="app-shell">
+    <!-- SIDEBAR NAVIGASI -->
+    <aside class="sidebar" id="sidebar">
+      <div class="brand">
+        <div class="brand-kicker">Institutional Terminal</div>
+        <div class="brand-name">DAFFAFX XAUUSD</div>
       </div>
 
-      <div class="grid-2">
-        <div class="card">
-          <div class="card-head">
-            <span class="card-title">Chart XAU/USD Live</span>
-            <span class="badge b-buy">OANDA:XAUUSD</span>
+      <div class="nav-list" id="navList">
+        <button class="nav-item active" data-page="pg-overview"><span><span class="nav-num">01</span>Overview &amp; SOP</span></button>
+        <button class="nav-item" data-page="pg-calendar"><span><span class="nav-num">02</span>Economic Calendar</span></button>
+        <button class="nav-item" data-page="pg-datacenter"><span><span class="nav-num">03</span>US Data Center (27)</span></button>
+        <button class="nav-item" data-page="pg-fed"><span><span class="nav-num">04</span>Fed Policy Tracker</span></button>
+        <button class="nav-item" data-page="pg-intermarket"><span><span class="nav-num">05</span>Intermarket Analysis</span></button>
+        <button class="nav-item" data-page="pg-flow"><span><span class="nav-num">06</span>Institutional Flow</span></button>
+        <button class="nav-item" data-page="pg-gold"><span><span class="nav-num">07</span>Gold Market Analysis</span></button>
+        <button class="nav-item" data-page="pg-geo"><span><span class="nav-num">08</span>Geopolitical Monitor</span></button>
+        <button class="nav-item" data-page="pg-ai"><span><span class="nav-num">09</span>AI Analyzer &amp; Chat</span></button>
+        <button class="nav-item" data-page="pg-history"><span><span class="nav-num">10</span>Historical Reaction</span></button>
+        <button class="nav-item" data-page="pg-news"><span><span class="nav-num">11</span>Live News &amp; Sources</span></button>
+      </div>
+
+      <div class="box-note" style="margin-top:auto;font-size:11px;color:var(--muted);">
+        <strong style="color:var(--text);display:block;margin-bottom:3px;">Integritas Data</strong>
+        Nilai indikator makro menampilkan data resmi jika API terhubung atau status <code>AWAITING API</code> (tanpa angka rekayasa).
+      </div>
+    </aside>
+
+    <!-- MAIN CONTENT -->
+    <div class="main-wrap">
+      <header class="topbar">
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+          <button class="btn mobile-menu-btn" id="btnMenuToggle">MENU</button>
+          <div class="clocks">
+            <span class="clock-pill" id="clkWIB">WIB --:--:--</span>
+            <span class="clock-pill" id="clkUTC">UTC --:--:--</span>
+            <span class="clock-pill" id="clkNY">NY --:--:--</span>
           </div>
-          <div class="tv-frame" id="tvChartBox"></div>
         </div>
 
-        <div class="card">
-          <div class="card-head">
-            <span class="card-title">Fundamental vs Technical Confirmation</span>
-            <span class="badge b-buy" id="confBadge">BULLISH CONFLUENCE</span>
+        <div class="status-bar">
+          <span class="badge b-neut" id="apiStatusBadge">API: CHECKING</span>
+          <span style="color:var(--muted);font-family:Consolas,monospace;" id="lastUpdateTxt">Update: -</span>
+          <button class="btn" id="btnRefreshAll">REFRESH</button>
+        </div>
+      </header>
+
+      <main class="content">
+        <!-- 01. OVERVIEW -->
+        <section class="page-view active" id="pg-overview">
+          <!-- KPI BARIS 1: BIAS, SCORE, CONFIDENCE, XAUUSD, DXY -->
+          <div class="grid-4">
+            <div class="kpi">
+              <div class="kpi-top"><span>Fundamental Bias</span><span class="badge b-bull" id="ovBiasBadge">BULLISH</span></div>
+              <div class="kpi-val" id="ovBiasText">Bullish Gold</div>
+              <div class="kpi-sub" id="ovConfText">Confidence Level: 68% (Medium-High)</div>
+            </div>
+            <div class="kpi">
+              <div class="kpi-top"><span>Fundamental Score</span><span class="badge b-bull" id="ovScoreTag">+32 / 100</span></div>
+              <div class="kpi-val" id="ovScoreNum">+32</div>
+              <div class="kpi-sub">Skala -100 s.d. +100 berbobot</div>
+            </div>
+            <div class="kpi">
+              <div class="kpi-top"><span>XAUUSD Live</span><span class="badge b-neut" id="ovXauFreq">DELAYED</span></div>
+              <div class="kpi-val" id="ovXauVal">-</div>
+              <div class="kpi-sub" id="ovXauSub">Sumber: Market Feed</div>
+            </div>
+            <div class="kpi">
+              <div class="kpi-top"><span>DXY Live</span><span class="badge b-neut" id="ovDxyFreq">DELAYED</span></div>
+              <div class="kpi-val" id="ovDxyVal">-</div>
+              <div class="kpi-sub" id="ovDxySub">Sumber: Market Feed</div>
+            </div>
           </div>
-          <div style="display:grid;gap:8px;">
-            <div class="metric-box">
-              <div class="metric-label">Ringkasan Keselarasan</div>
-              <div id="confSummary" style="margin-top:4px;font-size:12.5px;">
-                Fundamental: <strong>Bullish</strong> • DXY: <strong>Bearish / Tekanan</strong> • Yield: <strong>Pantau arah</strong> • H1: <strong>Bullish (EMA20/50 &amp; Demand)</strong> • M15: <strong>Liquidity Sweep + BOS/CHoCH + OB/FVG</strong> • M5: <strong>Konfirmasi entry</strong>.
+
+          <!-- KPI BARIS 2: YIELDS & FED -->
+          <div class="grid-4">
+            <div class="kpi">
+              <div class="kpi-top"><span>US02Y Yield</span><span class="badge b-neut">DAILY/LIVE</span></div>
+              <div class="kpi-val" id="ovUs02yVal">-</div>
+              <div class="kpi-sub">Sensitif ekspektasi Fed</div>
+            </div>
+            <div class="kpi">
+              <div class="kpi-top"><span>US10Y Yield</span><span class="badge b-neut">DAILY/LIVE</span></div>
+              <div class="kpi-val" id="ovUs10yVal">-</div>
+              <div class="kpi-sub">Benchmark imbal hasil AS</div>
+            </div>
+            <div class="kpi">
+              <div class="kpi-top"><span>US30Y Yield</span><span class="badge b-neut">DAILY/LIVE</span></div>
+              <div class="kpi-val" id="ovUs30yVal">-</div>
+              <div class="kpi-sub">Ekspektasi inflasi jangka panjang</div>
+            </div>
+            <div class="kpi">
+              <div class="kpi-top"><span>US10Y Real Yield</span><span class="badge b-neut">DAILY (FRED)</span></div>
+              <div class="kpi-val" id="ovRealYieldVal">AWAITING FRED</div>
+              <div class="kpi-sub">Seri FRED: DFII10</div>
+            </div>
+          </div>
+
+          <!-- KPI BARIS 3: KONDISI MAKRO RINGKAS -->
+          <div class="grid-4">
+            <div class="kpi">
+              <div class="kpi-top"><span>Fed Funds &amp; FedWatch</span><span class="badge b-neut">FOMC</span></div>
+              <div class="kpi-val" id="ovFedRateVal">AWAITING API</div>
+              <div class="kpi-sub">Cut/Hike Prob: Pantau CME FedWatch</div>
+            </div>
+            <div class="kpi">
+              <div class="kpi-top"><span>Kondisi Inflasi AS</span><span class="badge b-neut">MONTHLY</span></div>
+              <div class="kpi-val" id="ovInfState">CPI / Core PCE</div>
+              <div class="kpi-sub">Sumber: U.S. BLS &amp; BEA</div>
+            </div>
+            <div class="kpi">
+              <div class="kpi-top"><span>Tenaga Kerja &amp; GDP</span><span class="badge b-neut">MONTHLY/QTR</span></div>
+              <div class="kpi-val" id="ovLaborState">NFP / UNRATE / GDP</div>
+              <div class="kpi-sub">Sumber: U.S. BLS &amp; BEA</div>
+            </div>
+            <div class="kpi">
+              <div class="kpi-top"><span>Geopolitik &amp; News</span><span class="badge b-bull">SAFE HAVEN</span></div>
+              <div class="kpi-val" id="ovGeoState">Elevated Risk</div>
+              <div class="kpi-sub">Tarif, konflik &amp; kebijakan dagang</div>
+            </div>
+          </div>
+
+          <!-- CHART BESAR + FULLSCREEN -->
+          <div class="card">
+            <div class="card-head">
+              <span class="card-title">XAUUSD Live Institutional Chart</span>
+              <div style="display:flex;gap:8px;align-items:center;">
+                <span class="badge b-neut">INTERACTIVE</span>
+                <button class="btn" onclick="toggleFullscreen('ovChartShell')">FULLSCREEN</button>
               </div>
             </div>
-            <div class="metric-box">
-              <div class="metric-label">Aturan Utama</div>
-              <div style="margin-top:4px;font-size:12.5px;color:#fde047;">
-                Jika fundamental dan teknikal tidak searah, lebih baik <strong>NO TRADE</strong> daripada memaksakan posisi.
+            <div class="chart-shell" id="ovChartShell">
+              <div class="tv-embed" id="tvMainChart"></div>
+            </div>
+          </div>
+
+          <!-- RINGKASAN HARIAN, FAKTOR BULLISH/BEARISH & SKENARIO -->
+          <div class="grid-3">
+            <div class="box-note">
+              <div class="kpi-top"><span>Kesimpulan Fundamental Harian</span><span class="badge b-bull">DAILY BRIEF</span></div>
+              <p style="margin-top:6px;">Fokus utama pasar tertuju pada pergerakan DXY, US10Y/Real Yield, serta rilis data inflasi dan ketenagakerjaan AS. Selama Real Yield tidak melonjak agresif dan ketidakpastian geopolitik/tarif bertahan, permintaan lindung nilai pada XAUUSD tetap terjaga.</p>
+            </div>
+            <div class="box-note">
+              <div class="kpi-top"><span>Faktor Bullish vs Bearish</span><span class="badge b-neut">DRIVERS</span></div>
+              <p style="margin-top:6px;color:var(--bull-txt);"><strong>Bullish Gold:</strong> Pelemahan DXY, penurunan US10Y/Real Yield, data NFP/CPI lebih dingin dari Forecast, akumulasi bank sentral &amp; risiko geopolitik.</p>
+              <p style="margin-top:4px;color:var(--bear-txt);"><strong>Bearish Gold:</strong> Penguatan DXY, lonjakan Real Yield, data inflasi/tenaga kerja lebih panas dari Forecast, dan nada FOMC hawkish.</p>
+            </div>
+            <div class="box-note">
+              <div class="kpi-top"><span>Skenario Pergerakan XAUUSD</span><span class="badge b-neut">SCENARIOS</span></div>
+              <p style="margin-top:6px;"><strong>Bullish Scenario:</strong> Data US melemah vs Forecast + DXY break support + struktur H1/M15 bullish → cari konfirmasi entry M5.</p>
+              <p style="margin-top:4px;"><strong>Bearish Scenario:</strong> Data US lebih panas + US10Y &amp; DXY menguat + CHoCH bearish H1/M15 → cari konfirmasi sell M5.</p>
+            </div>
+          </div>
+
+          <!-- SOP 5 TAHAP -->
+          <div class="card">
+            <div class="card-head">
+              <span class="card-title">SOP 5 Tahap Analisis Fundamental XAUUSD</span>
+              <span class="badge b-neut">NO TRADE JIKA TIDAK SEARAH</span>
+            </div>
+            <div class="grid-2">
+              <div class="box-note">
+                <strong>1. Identifikasi Berita (Prioritas 1–10):</strong> FOMC → CPI → Core CPI → NFP → Core PCE → PPI → Unemployment Rate → Retail Sales → GDP → Jobless Claims.<br/>
+                <strong>2. Bandingkan Forecast vs Previous:</strong> NFP/CPI/Core CPI/PPI/Core PCE turun = bias awal BUY Gold (naik = SELL). Unemployment/Jobless Claims naik = bias awal BUY Gold (turun = SELL).<br/>
+                <strong>3. Keselarasan Berita:</strong> 5–6 indikator searah = bias makro kuat; 3–4 = sedang; 0–2 = lemah/campuran.
+              </div>
+              <div class="box-note">
+                <strong>4. Validasi Actual vs Forecast:</strong> Cek kejutan Actual, revisi bulan lalu, tingkat pengangguran, dan Average Hourly Earnings.<br/>
+                <strong>5. Konfirmasi Chart (H1 → M15 → M5):</strong> H1 tren + EMA20/50 + Supply/Demand → M15 Liquidity Sweep + BOS/CHoCH + OB/FVG → M5 konfirmasi struktur entry.<br/>
+                <strong>Aturan Utama:</strong> Jika fundamental dan teknikal tidak searah, pilih <strong>NO TRADE</strong>.
               </div>
             </div>
           </div>
-        </div>
-      </div>
+        </section>
 
-      <div class="card">
-        <div class="card-head">
-          <span class="card-title">SOP Membaca News US untuk Trading XAUUSD (5 Tahap + Alur Keputusan)</span>
-          <span class="badge b-warn">SOP XAUUSD</span>
-        </div>
+        <!-- 02. ECONOMIC CALENDAR -->
+        <section class="page-view" id="pg-calendar">
+          <div class="card">
+            <div class="card-head">
+              <span class="card-title">02. Economic Calendar &amp; Surprise Engine</span>
+              <span class="badge b-neut" id="nextCountdownBadge">Countdown: -</span>
+            </div>
 
-        <div class="sop-box">
-          <h4>1. Tahap Pertama — Identifikasi Jenis Berita</h4>
-          <p>Cari berita USD <strong>High Impact</strong> dan prioritaskan urutan berikut:</p>
-          <table style="margin-top:8px;">
-            <thead>
-              <tr><th style="width:12%">Prioritas</th><th style="width:34%">Berita</th><th style="width:54%">Fokus Analisis</th></tr>
-            </thead>
-            <tbody>
-              <tr><td data-label="Prioritas">1</td><td data-label="Berita">FOMC</td><td data-label="Fokus Analisis">Kebijakan suku bunga</td></tr>
-              <tr><td data-label="Prioritas">2</td><td data-label="Berita">CPI</td><td data-label="Fokus Analisis">Inflasi konsumen</td></tr>
-              <tr><td data-label="Prioritas">3</td><td data-label="Berita">Core CPI</td><td data-label="Fokus Analisis">Inflasi inti</td></tr>
-              <tr><td data-label="Prioritas">4</td><td data-label="Berita">NFP</td><td data-label="Fokus Analisis">Lapangan pekerjaan</td></tr>
-              <tr><td data-label="Prioritas">5</td><td data-label="Berita">Core PCE</td><td data-label="Fokus Analisis">Inflasi inti</td></tr>
-              <tr><td data-label="Prioritas">6</td><td data-label="Berita">PPI</td><td data-label="Fokus Analisis">Inflasi produsen</td></tr>
-              <tr><td data-label="Prioritas">7</td><td data-label="Berita">Unemployment Rate</td><td data-label="Fokus Analisis">Pengangguran</td></tr>
-              <tr><td data-label="Prioritas">8</td><td data-label="Berita">Retail Sales</td><td data-label="Fokus Analisis">Konsumsi masyarakat</td></tr>
-              <tr><td data-label="Prioritas">9</td><td data-label="Berita">GDP</td><td data-label="Fokus Analisis">Pertumbuhan ekonomi</td></tr>
-              <tr><td data-label="Prioritas">10</td><td data-label="Berita">Jobless Claims</td><td data-label="Fokus Analisis">Klaim pengangguran</td></tr>
-            </tbody>
-          </table>
-        </div>
+            <div class="toolbar-row">
+              <input class="inp" id="calSearch" placeholder="Cari event (CPI, NFP, FOMC...)" />
+              <select class="sel" id="calImpactFilter">
+                <option value="ALL">Semua Dampak</option>
+                <option value="High">High Impact</option>
+                <option value="Medium">Medium Impact</option>
+                <option value="Low">Low Impact</option>
+              </select>
+              <select class="sel" id="calCatFilter">
+                <option value="ALL">Semua Kategori</option>
+                <option value="INFLATION">Inflation (CPI/PPI/PCE)</option>
+                <option value="LABOR">Employment (NFP/Claims)</option>
+                <option value="FED">Central Bank (FOMC/Fed)</option>
+                <option value="GROWTH">Growth (GDP/Retail/ISM)</option>
+              </select>
+              <input class="inp" type="date" id="calDateFilter" />
+              <button class="btn" id="btnResetCalFilter">Reset Filter</button>
+            </div>
 
-        <div class="sop-box">
-          <h4>2. Tahap Kedua — Bandingkan Forecast dan Previous</h4>
-          <ul>
-            <li><strong>NFP / CPI / Core CPI / PPI / Core PCE:</strong> Forecast <strong>Turun</strong> → bias awal <strong>BUY</strong> Gold; Forecast <strong>Naik</strong> → bias awal <strong>SELL</strong> Gold.</li>
-            <li><strong>Unemployment / Jobless Claims:</strong> Forecast <strong>Naik</strong> → bias awal <strong>BUY</strong> Gold; Forecast <strong>Turun</strong> → bias awal <strong>SELL</strong> Gold.</li>
-          </ul>
-          <p style="margin-top:6px;color:var(--muted);">Catatan: hanya bias awal dengan asumsi komponen lain tidak berubah. Untuk <strong>GDP</strong> dan <strong>Retail Sales</strong>, pertumbuhan lebih kuat bisa positif bagi USD sekaligus menaikkan ekspektasi inflasi.</p>
-        </div>
+            <table class="resp-table">
+              <thead>
+                <tr>
+                  <th>WAKTU (WIB)</th>
+                  <th>IMPACT</th>
+                  <th>EVENT</th>
+                  <th>PREVIOUS</th>
+                  <th>FORECAST</th>
+                  <th>ACTUAL</th>
+                  <th>SURPRISE (%)</th>
+                  <th>PRE-BIAS</th>
+                  <th>POST-BIAS</th>
+                  <th>DETAIL</th>
+                </tr>
+              </thead>
+              <tbody id="calTableBody"></tbody>
+            </table>
 
-        <div class="sop-box">
-          <h4>3. Tahap Ketiga — Periksa Keselarasan Berita</h4>
-          <p><strong>Syarat BUY XAUUSD:</strong> NFP FCST &lt; PREV, CPI FCST &lt; PREV, Core CPI FCST &lt; PREV, PCE FCST &lt; PREV, Unemployment FCST &gt; PREV, Jobless Claims FCST &gt; PREV.</p>
-          <p><strong>Syarat SELL XAUUSD:</strong> NFP FCST &gt; PREV, CPI FCST &gt; PREV, Core CPI FCST &gt; PREV, PCE FCST &gt; PREV, Unemployment FCST &lt; PREV, Jobless Claims FCST &lt; PREV.</p>
-          <p style="color:var(--accent);"><strong>Penilaian:</strong> 5–6 searah = bias makro relatif kuat | 3–4 searah = bias sedang | 0–2 searah = bias lemah atau campuran (metode scoring sederhana, bukan probabilitas keberhasilan; jangan hitung berita yang tidak dirilis atau tidak relevan).</p>
-        </div>
-
-        <div class="sop-box">
-          <h4>4. Tahap Keempat — Validasi Setelah Actual Keluar</h4>
-          <p>Contoh: NFP (PREV 150K, FCST 100K, ACT 70K), CPI (PREV 0.4%, FCST 0.2%, ACT 0.1%), Core CPI (PREV 0.3%, FCST 0.2%, ACT 0.1%) → Actual lebih rendah dari Forecast = konfirmasi <strong>Bullish XAUUSD</strong>. Jika Actual lebih tinggi dari Forecast, bias awal bisa batal atau berbalik. Khusus <strong>NFP</strong>, periksa juga revisi bulan sebelumnya, tingkat pengangguran, dan Average Hourly Earnings.</p>
-        </div>
-
-        <div class="sop-box">
-          <h4>5. Tahap Kelima — Konfirmasi dengan Chart XAUUSD</h4>
-          <ul>
-            <li><strong>H1 (Arah utama):</strong> Tren bullish/bearish, EMA20/50, dan zona supply-demand.</li>
-            <li><strong>M15 (Konfirmasi struktur):</strong> Cari liquidity sweep, BOS, CHoCH, Order Block, dan FVG.</li>
-            <li><strong>M5 (Entry):</strong> Tunggu reaksi harga dan konfirmasi struktur sebelum entry.</li>
-          </ul>
-        </div>
-
-        <div class="sop-box" style="border-left-color:#22c55e;">
-          <h4>6. Alur Keputusan Akhir</h4>
-          <p>1) Buka kalender USD &amp; identifikasi High Impact → 2) Bandingkan FCST vs PREV → 3) Periksa berita pendukung → 4) Tunggu Actual &amp; cek revisi → 5) Periksa DXY dan US10Y → 6) Konfirmasi SMC XAUUSD (H1 → M15 → M5) → putuskan <strong>BUY / SELL / NO TRADE</strong>.</p>
-        </div>
-      </div>
-    </section>
-
-    <!-- 02. ECONOMIC CALENDAR & SURPRISE INDEX -->
-    <section class="module-section" id="sec-calendar">
-      <div class="card">
-        <div class="card-head">
-          <span class="card-title">02. Economic Calendar &amp; Surprise Index (Terdekat di Atas)</span>
-          <span class="badge b-warn" id="calBadge">Memuat...</span>
-        </div>
-
-        <table class="responsive-table">
-          <thead>
-            <tr>
-              <th>WAKTU (WIB)</th>
-              <th>IMPACT</th>
-              <th>EVENT</th>
-              <th>PREV</th>
-              <th>FCST</th>
-              <th>ACTUAL</th>
-              <th>SURPRISE</th>
-              <th>BIAS</th>
-              <th>AKSI</th>
-            </tr>
-          </thead>
-          <tbody id="calBody"></tbody>
-        </table>
-
-        <div class="reason-panel">
-          <div style="font-weight:800;color:var(--accent);margin-bottom:6px;" id="reasonHeader">REASON &amp; SURPRISE — Klik REASON pada salah satu jadwal</div>
-          <div id="reasonDetail" style="display:grid;gap:4px;"></div>
-        </div>
-      </div>
-    </section>
-
-    <!-- 03. LIVE NEWS & IMPACT ANALYZER -->
-    <section class="module-section" id="sec-news">
-      <div class="card">
-        <div class="card-head">
-          <span class="card-title">03. Live News &amp; News Impact Analyzer</span>
-          <span class="badge b-buy">KLIK BERITA</span>
-        </div>
-
-        <div class="grid-2">
-          <div>
-            <div id="newsList">Memuat berita...</div>
-          </div>
-          <div>
-            <div class="reader-box">
-              <div style="font-size:11px;color:var(--accent);font-weight:700;" id="newsMeta">IMPACT ANALYZER</div>
-              <div style="font-size:15px;font-weight:800;" id="newsTitle">Klik berita di sebelah kiri untuk membuka ringkasan &amp; link asli</div>
-              <div id="newsSummary" style="color:#cbd5e1;"></div>
-              <div id="newsImpactTags" style="margin-top:4px;display:flex;flex-wrap:wrap;gap:6px;"></div>
-              <div id="newsLinkBox" style="margin-top:4px;"></div>
+            <div class="box-note" style="margin-top:12px;" id="calDetailPanel">
+              <strong>Interpretasi Event:</strong> Klik tombol <em>Analisis</em> pada jadwal untuk melihat dampak USD, dampak XAUUSD, pemisahan bias sebelum &amp; sesudah rilis, serta riwayat reaksi harga.
             </div>
           </div>
-        </div>
-      </div>
-    </section>
+        </section>
 
-    <!-- 04. FED POLICY TRACKER -->
-    <section class="module-section" id="sec-fed">
-      <div class="card">
-        <div class="card-head">
-          <span class="card-title">04. FED POLICY TRACKER</span>
-          <span class="badge b-warn" id="fedStanceBadge">DATA-DEPENDENT / WATCH</span>
-        </div>
+        <!-- 03. US ECONOMIC DATA CENTER (27 INDIKATOR + GRAFIK HISTORIS) -->
+        <section class="page-view" id="pg-datacenter">
+          <div class="card">
+            <div class="card-head">
+              <span class="card-title">03. US Economic Data Center (27 Indikator Makro Resmi)</span>
+              <span class="badge b-neut" id="fredStatusTag">FRED: CHECKING</span>
+            </div>
 
-        <table>
-          <thead>
-            <tr><th style="width:28%">Data</th><th style="width:22%">Status Pantauan</th><th style="width:50%">Fungsi</th></tr>
-          </thead>
-          <tbody>
-            <tr><td data-label="Data"><strong>Fed Funds Rate</strong></td><td data-label="Status">Pantau rilis FOMC</td><td data-label="Fungsi">Suku bunga acuan saat ini</td></tr>
-            <tr><td data-label="Data"><strong>FedWatch Probability</strong></td><td data-label="Status">CME FedWatch</td><td data-label="Fungsi">Peluang rate cut / hike pada rapat berikutnya</td></tr>
-            <tr><td data-label="Data"><strong>FOMC Statement</strong></td><td data-label="Status">Rilis resmi Fed</td><td data-label="Fungsi">Pernyataan resmi Fed terkait inflasi &amp; ekonomi</td></tr>
-            <tr><td data-label="Data"><strong>Dot Plot</strong></td><td data-label="Status">Kuartalan (SEP)</td><td data-label="Fungsi">Proyeksi suku bunga anggota Fed</td></tr>
-            <tr><td data-label="Data"><strong>Powell Speech</strong></td><td data-label="Status">Press Conf / Pidato</td><td data-label="Fungsi">Pernyataan Ketua Fed &amp; nada kebijakan</td></tr>
-            <tr><td data-label="Data"><strong>Beige Book</strong></td><td data-label="Status">8x per tahun</td><td data-label="Fungsi">Kondisi ekonomi AS lintas distrik</td></tr>
-            <tr><td data-label="Data"><strong>Fed Balance Sheet</strong></td><td data-label="Status">Mingguan (H.4.1)</td><td data-label="Fungsi">Perkembangan aset &amp; likuiditas Fed</td></tr>
-          </tbody>
-        </table>
+            <div class="toolbar-row">
+              <input class="inp" id="dcSearch" placeholder="Cari indikator (CPI, PCE, NFP, JOLTS, ISM...)" />
+              <select class="sel" id="dcCatFilter">
+                <option value="ALL">Semua Kategori (27)</option>
+                <option value="Inflation">Inflation Data (1–10)</option>
+                <option value="Employment">Employment Data (11–18)</option>
+                <option value="Growth">Economic Growth (19–27)</option>
+              </select>
+            </div>
 
-        <div class="grid-2" style="margin-top:14px;">
-          <div class="metric-box">
-            <div class="metric-label">Analisis Sikap Fed &amp; Suku Bunga</div>
-            <p style="margin-top:6px;">• <strong>Fed Hawkish vs Dovish:</strong> Sikap hawkish menekan ekspektasi pelonggaran dan cenderung menopang DXY/yield; sikap dovish cenderung melemahkan DXY dan mendukung XAU/USD.</p>
-            <p style="margin-top:4px;">• <strong>Potensi Rate Cut / Rate Hike:</strong> Pantau perubahan probabilitas pasar sebelum dan sesudah rilis inflasi/tenaga kerja.</p>
+            <div class="grid-2" style="margin-bottom:14px;">
+              <div class="chart-shell" id="dcChartShell">
+                <div class="card-head" style="margin-bottom:6px;padding-bottom:6px;">
+                  <span class="card-title" id="dcChartTitle">Grafik Historis Indikator</span>
+                  <button class="btn" onclick="toggleFullscreen('dcChartShell')">FULLSCREEN</button>
+                </div>
+                <svg class="svg-chart" id="dcHistSvg" viewBox="0 0 600 220" preserveAspectRatio="none"></svg>
+              </div>
+              <div class="box-note" id="dcInspector">
+                <div class="kpi-top"><span>Detail &amp; Interpretasi Dampak Gold</span><span class="badge b-neut" id="dcFreqBadge">MONTHLY</span></div>
+                <h4 style="margin:6px 0;" id="dcIndName">Pilih indikator dari tabel di bawah</h4>
+                <p id="dcIndMeta" style="color:var(--muted);margin-bottom:6px;">Sumber resmi &amp; tanggal rilis</p>
+                <p id="dcIndDesc">Klik baris indikator mana saja pada tabel untuk melihat grafik historis, Actual, Forecast, Previous, dan interpretasi dampaknya terhadap USD &amp; XAUUSD.</p>
+              </div>
+            </div>
+
+            <table class="resp-table">
+              <thead>
+                <tr>
+                  <th>#</th>
+                  <th>INDIKATOR</th>
+                  <th>KATEGORI</th>
+                  <th>ACTUAL</th>
+                  <th>FORECAST</th>
+                  <th>PREVIOUS</th>
+                  <th>TANGGAL RILIS</th>
+                  <th>FREKUENSI</th>
+                  <th>SUMBER</th>
+                  <th>GRAFIK</th>
+                </tr>
+              </thead>
+              <tbody id="dcTableBody"></tbody>
+            </table>
           </div>
-          <div class="metric-box">
-            <div class="metric-label">Perubahan Ekspektasi Suku Bunga Pasar</div>
-            <p style="margin-top:6px;">Bandingkan arah imbal hasil obligasi AS (US02Y / US10Y) dan komentar FOMC terhadap ekspektasi pasar sebelumnya untuk membaca potensi kejutan arah XAU/USD.</p>
+        </section>
+
+        <!-- 04. FED POLICY TRACKER -->
+        <section class="page-view" id="pg-fed">
+          <div class="card">
+            <div class="card-head">
+              <span class="card-title">04. Fed Policy Tracker</span>
+              <span class="badge b-neut">FEDERAL RESERVE • CME FEDWATCH</span>
+            </div>
+            <div class="grid-3" style="margin-bottom:14px;">
+              <div class="kpi"><div class="kpi-top"><span>Federal Funds Rate</span><span class="badge b-neut">FRED: FEDFUNDS</span></div><div class="kpi-val" id="fedFundsVal">AWAITING FRED</div><div class="kpi-sub">Suku bunga acuan efektif The Fed</div></div>
+              <div class="kpi"><div class="kpi-top"><span>CME FedWatch (Cut / Hike)</span><span class="badge b-neut">PROBABILITAS</span></div><div class="kpi-val">CME FedWatch</div><div class="kpi-sub">Pantau perubahan probabilitas rate cut vs rate hike</div></div>
+              <div class="kpi"><div class="kpi-top"><span>Fed Balance Sheet</span><span class="badge b-neut">FRED: WALCL</span></div><div class="kpi-val" id="fedWalclVal">AWAITING FRED</div><div class="kpi-sub">Total aset neraca Federal Reserve (Mingguan)</div></div>
+            </div>
+            <table class="resp-table">
+              <thead>
+                <tr><th>KOMPONEN KEBIJAKAN</th><th>FREKUENSI</th><th>SUMBER RESMI</th><th>FUNGSI &amp; ANALISIS HAWKISH / DOVISH</th></tr>
+              </thead>
+              <tbody>
+                <tr><td data-label="Komponen"><strong>Federal Funds Rate History</strong></td><td data-label="Frekuensi">Monthly / FOMC</td><td data-label="Sumber">Federal Reserve / FRED</td><td data-label="Analisis">Melacak siklus kenaikan, jeda, atau pemangkasan suku bunga terhadap harga emas.</td></tr>
+                <tr><td data-label="Komponen"><strong>CME FedWatch Probability</strong></td><td data-label="Frekuensi">Live / Daily</td><td data-label="Sumber">CME Group</td><td data-label="Analisis">Mengukur probabilitas pasar untuk Rate Cut vs Rate Hike pada rapat FOMC mendatang.</td></tr>
+                <tr><td data-label="Komponen"><strong>FOMC Meeting Schedule &amp; Statement</strong></td><td data-label="Frekuensi">8x per tahun</td><td data-label="Sumber">Federal Reserve</td><td data-label="Analisis">Perubahan kalimat pada statement menandakan pergeseran bias Hawkish atau Dovish.</td></tr>
+                <tr><td data-label="Komponen"><strong>FOMC Minutes</strong></td><td data-label="Frekuensi">3 minggu pasca FOMC</td><td data-label="Sumber">Federal Reserve</td><td data-label="Analisis">Detail perdebatan internal anggota FOMC mengenai inflasi, tenaga kerja, dan jalur suku bunga.</td></tr>
+                <tr><td data-label="Komponen"><strong>Federal Reserve Dot Plot (SEP)</strong></td><td data-label="Frekuensi">Quarterly</td><td data-label="Sumber">Federal Reserve</td><td data-label="Analisis">Proyeksi median suku bunga anggota Fed untuk akhir tahun berjalan dan tahun berikutnya.</td></tr>
+                <tr><td data-label="Komponen"><strong>Jerome Powell Speech</strong></td><td data-label="Frekuensi">Event-driven</td><td data-label="Sumber">Federal Reserve</td><td data-label="Analisis">Konferensi pers &amp; pidato Ketua Fed sering memicu volatilitas dua arah pada DXY dan XAUUSD.</td></tr>
+                <tr><td data-label="Komponen"><strong>Beige Book</strong></td><td data-label="Frekuensi">8x per tahun</td><td data-label="Sumber">Federal Reserve</td><td data-label="Analisis">Laporan kualitatif kondisi ekonomi di 12 distrik Federal Reserve menjelang rapat FOMC.</td></tr>
+              </tbody>
+            </table>
           </div>
-        </div>
-      </div>
-    </section>
+        </section>
 
-    <!-- 05. MACRO DATA & US ECONOMIC HEALTH -->
-    <section class="module-section" id="sec-macro">
-      <div class="card">
-        <div class="card-head">
-          <span class="card-title">05. MACRO DATA &amp; US ECONOMIC HEALTH</span>
-          <span class="badge b-buy">US ECONOMY</span>
-        </div>
+        <!-- 05. INTERMARKET ANALYSIS -->
+        <section class="page-view" id="pg-intermarket">
+          <div class="card">
+            <div class="card-head">
+              <span class="card-title">05. Intermarket Analysis (10 Pasangan Perbandingan, Matrix &amp; Rolling 20D/60D)</span>
+              <button class="btn" onclick="toggleFullscreen('imChartShell')">FULLSCREEN GRAFIK</button>
+            </div>
 
-        <div class="grid-4" style="margin-bottom:14px;">
-          <div class="metric-box"><div class="metric-label">GDP Growth</div><div class="metric-num">2.8%</div><div class="metric-note">Pertumbuhan ekonomi AS</div></div>
-          <div class="metric-box"><div class="metric-label">Unemployment Rate</div><div class="metric-num">4.0%</div><div class="metric-note">Tingkat pengangguran AS</div></div>
-          <div class="metric-box"><div class="metric-label">Initial Jobless Claims</div><div class="metric-num">218K</div><div class="metric-note">Klaim pengangguran awal</div></div>
-          <div class="metric-box"><div class="metric-label">Continuing Claims</div><div class="metric-num">1,870K</div><div class="metric-note">Klaim pengangguran lanjutan</div></div>
-          <div class="metric-box"><div class="metric-label">ISM Manufacturing</div><div class="metric-num">49.2</div><div class="metric-note">Aktivitas manufaktur (&lt;50 kontraksi)</div></div>
-          <div class="metric-box"><div class="metric-label">ISM Services</div><div class="metric-num">53.4</div><div class="metric-note">Aktivitas jasa (&gt;50 ekspansi)</div></div>
-          <div class="metric-box"><div class="metric-label">Consumer Confidence</div><div class="metric-num">104.5</div><div class="metric-note">Kepercayaan konsumen AS</div></div>
-          <div class="metric-box"><div class="metric-label">Retail Sales</div><div class="metric-num">+0.4%</div><div class="metric-note">Konsumsi ritel masyarakat</div></div>
-        </div>
+            <div class="toolbar-row">
+              <label for="imPairSelect" style="color:var(--muted);font-weight:700;">Bandingkan XAUUSD vs:</label>
+              <select class="sel" id="imPairSelect">
+                <option value="TVC:DXY">1. XAUUSD vs DXY</option>
+                <option value="TVC:US02Y">2. XAUUSD vs US02Y</option>
+                <option value="TVC:US10Y">3. XAUUSD vs US10Y</option>
+                <option value="TVC:US30Y">4. XAUUSD vs US30Y</option>
+                <option value="FRED:DFII10">5. XAUUSD vs Real Yield</option>
+                <option value="OANDA:XAGUSD">6. XAUUSD vs Silver</option>
+                <option value="TVC:USOIL">7. XAUUSD vs WTI Oil</option>
+                <option value="SP:SPX">8. XAUUSD vs S&amp;P 500</option>
+                <option value="NASDAQ:NDX">9. XAUUSD vs NASDAQ</option>
+                <option value="OANDA:USDJPY">10. XAUUSD vs USDJPY</option>
+              </select>
+            </div>
 
-        <p style="color:var(--muted);">
-          Membantu membaca apakah ekonomi AS sedang menguat atau melemah, sejalan dengan faktor emas yang disorot World Gold Council (yield, dolar, ETF, pembelian bank sentral, inflasi, dan geopolitik) serta data makro DXY, US02Y, US10Y, US30Y, Real Yield, CPI, PCE, dan GDP.
-        </p>
-      </div>
-    </section>
+            <div class="chart-shell" id="imChartShell" style="margin-bottom:14px;">
+              <div class="tv-embed" id="tvIntermarketChart" style="height:380px;"></div>
+            </div>
 
-    <!-- 06. INSTITUTIONAL FLOW -->
-    <section class="module-section" id="sec-flow">
-      <div class="card">
-        <div class="card-head">
-          <span class="card-title">06. INSTITUTIONAL FLOW</span>
-          <span class="badge b-warn">COT • ETF • CENTRAL BANK</span>
-        </div>
-        <div class="grid-3">
-          <div class="metric-box">
-            <div class="metric-label">COT Report (CFTC)</div>
-            <div class="metric-num">Net Long</div>
-            <div class="metric-note">Posisi spekulan institusional &amp; komersial pada kontrak berjangka emas.</div>
+            <table class="resp-table">
+              <thead>
+                <tr>
+                  <th>PASANGAN PERBANDINGAN</th>
+                  <th>HARGA PEMBANDING</th>
+                  <th>PERUBAHAN HARIAN</th>
+                  <th>ROLLING 20D</th>
+                  <th>ROLLING 60D</th>
+                  <th>RELATIVE STRENGTH</th>
+                  <th>INTERPRETASI</th>
+                </tr>
+              </thead>
+              <tbody id="imMatrixBody"></tbody>
+            </table>
           </div>
-          <div class="metric-box">
-            <div class="metric-label">Gold ETF Flow</div>
-            <div class="metric-num">Inflow Watch</div>
-            <div class="metric-note">Arus masuk/keluar dana ETF emas fisik yang mencerminkan permintaan investor institusi.</div>
+        </section>
+
+        <!-- 06. INSTITUTIONAL FLOW -->
+        <section class="page-view" id="pg-flow">
+          <div class="card">
+            <div class="card-head">
+              <span class="card-title">06. Institutional Flow (CFTC COT, Gold ETF &amp; Central Bank Reserves)</span>
+              <span class="badge b-neut">WEEKLY / MONTHLY / QUARTERLY</span>
+            </div>
+            <div class="grid-3" style="margin-bottom:14px;">
+              <div class="kpi"><div class="kpi-top"><span>COT Report (CFTC)</span><span class="badge b-neut">WEEKLY</span></div><div class="kpi-val">CFTC Disaggregated</div><div class="kpi-sub">Managed Money Long/Short, Commercial Long/Short, Net Speculative &amp; Open Interest</div></div>
+              <div class="kpi"><div class="kpi-top"><span>Gold ETF Flow &amp; Holdings</span><span class="badge b-neut">DAILY / WEEKLY</span></div><div class="kpi-val">World Gold Council</div><div class="kpi-sub">Gold ETF Inflow, Outflow &amp; Total Holdings (tonnes)</div></div>
+              <div class="kpi"><div class="kpi-top"><span>Central Bank Gold Reserves</span><span class="badge b-neut">MONTHLY / QTR</span></div><div class="kpi-val">WGC / IMF IFS</div><div class="kpi-sub">Central Bank Gold Purchases &amp; Total Reserves</div></div>
+            </div>
+            <table class="resp-table">
+              <thead>
+                <tr><th>METRIK INSTITUSIONAL</th><th>FREKUENSI</th><th>SUMBER RESMI</th><th>STATUS DATA</th><th>FUNGSI ANALISIS</th></tr>
+              </thead>
+              <tbody>
+                <tr><td data-label="Metrik"><strong>Managed Money Long &amp; Short</strong></td><td data-label="Frekuensi">Weekly (Jumat)</td><td data-label="Sumber">CFTC COT</td><td data-label="Status"><span class="badge b-neut">CFTC PUBLIC</span></td><td data-label="Fungsi">Mengukur posisi beli dan jual hedge fund / spekulan besar pada futures emas.</td></tr>
+                <tr><td data-label="Metrik"><strong>Commercial Long &amp; Short</strong></td><td data-label="Frekuensi">Weekly (Jumat)</td><td data-label="Sumber">CFTC COT</td><td data-label="Status"><span class="badge b-neut">CFTC PUBLIC</span></td><td data-label="Fungsi">Melihat aktivitas lindung nilai (hedging) produsen &amp; institusi fisik emas.</td></tr>
+                <tr><td data-label="Metrik"><strong>Net Speculative Position &amp; Weekly Change</strong></td><td data-label="Frekuensi">Weekly</td><td data-label="Sumber">CFTC COT</td><td data-label="Status"><span class="badge b-neut">CFTC PUBLIC</span></td><td data-label="Fungsi">Selisih posisi net long/short dan perubahan mingguan untuk mendeteksi akumulasi/distribusi.</td></tr>
+                <tr><td data-label="Metrik"><strong>Open Interest (Futures)</strong></td><td data-label="Frekuensi">Daily / Weekly</td><td data-label="Sumber">CME / CFTC</td><td data-label="Status"><span class="badge b-neut">EXCHANGE</span></td><td data-label="Fungsi">Mengukur total kontrak aktif untuk memvalidasi kekuatan tren harga emas.</td></tr>
+                <tr><td data-label="Metrik"><strong>Gold ETF Inflow / Outflow / Total Holdings</strong></td><td data-label="Frekuensi">Weekly / Monthly</td><td data-label="Sumber">World Gold Council</td><td data-label="Status"><span class="badge b-neut">WGC DATA</span></td><td data-label="Fungsi">Arus dana investor institusional pada ETF berbasis emas fisik (seperti GLD/IAU).</td></tr>
+                <tr><td data-label="Metrik"><strong>Central Bank Gold Purchases &amp; Reserves</strong></td><td data-label="Frekuensi">Monthly / Quarterly</td><td data-label="Sumber">World Gold Council</td><td data-label="Status"><span class="badge b-neut">WGC DATA</span></td><td data-label="Fungsi">Pembelian bersih bank sentral global sebagai penopang permintaan struktural emas.</td></tr>
+              </tbody>
+            </table>
           </div>
-          <div class="metric-box">
-            <div class="metric-label">Central Bank Gold Reserves</div>
-            <div class="metric-num">Akumulasi</div>
-            <div class="metric-note">Pembelian cadangan emas oleh bank sentral sebagai diversifikasi jangka panjang.</div>
+        </section>
+
+        <!-- 07. GOLD MARKET ANALYSIS -->
+        <section class="page-view" id="pg-gold">
+          <div class="card">
+            <div class="card-head">
+              <span class="card-title">07. Gold Market Analysis (Spot, Futures, Supply &amp; Demand)</span>
+              <span class="badge b-neut">WORLD GOLD COUNCIL • COMEX</span>
+            </div>
+            <div class="grid-3" style="margin-bottom:14px;">
+              <div class="kpi"><div class="kpi-top"><span>Gold Spot / Futures</span><span class="badge b-neut">DELAYED</span></div><div class="kpi-val" id="gmSpotVal">-</div><div class="kpi-sub">COMEX Gold Futures (GC=F)</div></div>
+              <div class="kpi"><div class="kpi-top"><span>Demand Pillars</span><span class="badge b-neut">QUARTERLY</span></div><div class="kpi-val">ETF • CB • Jewelry • Tech</div><div class="kpi-sub">Empat komponen permintaan global WGC</div></div>
+              <div class="kpi"><div class="kpi-top"><span>Supply Pillars</span><span class="badge b-neut">QUARTERLY</span></div><div class="kpi-val">Mine + Recycling</div><div class="kpi-sub">Produksi tambang &amp; pasokan daur ulang</div></div>
+            </div>
+            <table class="resp-table">
+              <thead>
+                <tr><th>KOMPONEN PASAR EMAS</th><th>FREKUENSI</th><th>SUMBER</th><th>PERAN FUNDAMENTAL</th></tr>
+              </thead>
+              <tbody>
+                <tr><td data-label="Komponen"><strong>Gold Spot &amp; Futures Price</strong></td><td data-label="Frekuensi">Live / Delayed</td><td data-label="Sumber">OTC Spot / CME COMEX</td><td data-label="Peran">Memantau spread spot-futures dan struktur kurva berjangka emas.</td></tr>
+                <tr><td data-label="Komponen"><strong>Gold Futures Open Interest</strong></td><td data-label="Frekuensi">Daily</td><td data-label="Sumber">CME Group</td><td data-label="Peran">Konfirmasi partisipasi likuiditas baru saat breakout atau pembalikan harga.</td></tr>
+                <tr><td data-label="Komponen"><strong>Gold ETF Demand</strong></td><td data-label="Frekuensi">Monthly / Quarterly</td><td data-label="Sumber">World Gold Council</td><td data-label="Peran">Permintaan investasi finansial yang sensitif terhadap Real Yield dan suku bunga Fed.</td></tr>
+                <tr><td data-label="Komponen"><strong>Central Bank Demand</strong></td><td data-label="Frekuensi">Quarterly</td><td data-label="Sumber">World Gold Council</td><td data-label="Peran">Permintaan cadangan devisa negara yang menopang lantai harga jangka panjang.</td></tr>
+                <tr><td data-label="Komponen"><strong>Jewelry &amp; Industrial Demand</strong></td><td data-label="Frekuensi">Quarterly</td><td data-label="Sumber">World Gold Council</td><td data-label="Peran">Permintaan fisik musiman (Asia/Timur Tengah) serta kebutuhan sektor elektronik/teknologi.</td></tr>
+                <tr><td data-label="Komponen"><strong>Gold Mine Production &amp; Recycling Supply</strong></td><td data-label="Frekuensi">Quarterly</td><td data-label="Sumber">World Gold Council</td><td data-label="Peran">Total pasokan baru dari tambang dan suplai daur ulang saat harga emas tinggi.</td></tr>
+              </tbody>
+            </table>
           </div>
-        </div>
-      </div>
-    </section>
+        </section>
 
-    <!-- 07. INTERMARKET ANALYSIS -->
-    <section class="module-section" id="sec-intermarket">
-      <div class="card">
-        <div class="card-head">
-          <span class="card-title">07. INTERMARKET ANALYSIS (Rolling Correlation 20 Hari &amp; 60 Hari)</span>
-          <span class="badge b-buy">ROLLING 20D / 60D</span>
-        </div>
-
-        <div class="slider-ctrl" style="margin-bottom:12px;">
-          <span style="font-size:12px;color:var(--muted);">Simulasi Pergeseran Regime Korelasi:</span>
-          <input type="range" id="corrRegimeSlider" min="-100" max="100" value="0" />
-          <span class="badge b-hold" id="corrRegimeLabel">0</span>
-        </div>
-
-        <table class="responsive-table">
-          <thead>
-            <tr>
-              <th>INSTRUMEN</th>
-              <th>HARGA / STATUS</th>
-              <th>ARAH &amp; DAMPAK GOLD</th>
-              <th>ROLL 20D</th>
-              <th>ROLL 60D</th>
-            </tr>
-          </thead>
-          <tbody id="intermarketBody"></tbody>
-        </table>
-      </div>
-    </section>
-
-    <!-- 08. GEOPOLITICAL MONITOR -->
-    <section class="module-section" id="sec-geo">
-      <div class="card">
-        <div class="card-head">
-          <span class="card-title">08. GEOPOLITICAL MONITOR</span>
-          <span class="badge b-warn">GLOBAL RISK</span>
-        </div>
-        <div class="grid-2">
-          <div class="metric-box">
-            <div class="metric-label">Perang, Konflik &amp; Keamanan Global</div>
-            <p style="margin-top:6px;">Ketegangan geopolitik dan konflik regional sering meningkatkan permintaan aset *safe haven* seperti Gold serta memengaruhi jalur pasokan energi.</p>
+        <!-- 08. GEOPOLITICAL MONITOR -->
+        <section class="page-view" id="pg-geo">
+          <div class="card">
+            <div class="card-head">
+              <span class="card-title">08. Geopolitical Monitor &amp; Safe-Haven Risk</span>
+              <span class="badge b-bull">SAFE HAVEN MONITOR</span>
+            </div>
+            <div class="grid-2">
+              <div class="box-note"><strong>1–3. Konflik Geopolitik, Perang Internasional &amp; Ketegangan AS–China:</strong> Eskalasi konflik militer maupun persaingan strategis AS–China meningkatkan premi risiko global dan mendorong aliran dana ke aset safe haven seperti Gold.</div>
+              <div class="box-note"><strong>4–6. Sanksi Ekonomi, Kebijakan Tarif AS &amp; Risiko Perdagangan Global:</strong> Kenaikan tarif impor dan sanksi ekonomi berpotensi memicu fragmentasi perdagangan, menekan pertumbuhan global, sekaligus menjaga ekspektasi inflasi tetap tinggi.</div>
+              <div class="box-note"><strong>7–8. Ketegangan Timur Tengah &amp; Krisis Energi:</strong> Risiko gangguan distribusi minyak dan gas di Timur Tengah dapat mendorong harga energi naik dan memperkuat permintaan lindung nilai inflasi pada XAUUSD.</div>
+              <div class="box-note"><strong>9–10. Risiko Resesi Global &amp; Dampak terhadap Gold:</strong> Kombinasi perlambatan ekonomi global dan potensi pelonggaran moneter bank sentral secara historis mendukung tren bullish emas.</div>
+            </div>
           </div>
-          <div class="metric-box">
-            <div class="metric-label">Tarif, Sanksi &amp; Risiko Perdagangan</div>
-            <p style="margin-top:6px;">Kebijakan tarif dagang, sanksi, dan pembatasan ekspor/impor dapat memengaruhi rantai pasok, ekspektasi inflasi, dan sentimen pasar global.</p>
+        </section>
+
+        <!-- 09. AI FUNDAMENTAL ANALYZER & ASISTEN AI CHAT -->
+        <section class="page-view" id="pg-ai">
+          <div class="grid-2">
+            <div class="card">
+              <div class="card-head">
+                <span class="card-title">09. AI Fundamental Score Engine</span>
+                <span class="badge b-bull" id="aiScoreBadge">+32 • BULLISH GOLD</span>
+              </div>
+              <div id="aiSliders" style="display:grid;gap:8px;margin-bottom:12px;"></div>
+              <div class="box-note" id="aiScenarioOutput"></div>
+            </div>
+
+            <div class="card">
+              <div class="card-head">
+                <span class="card-title">Asisten AI Fundamental XAUUSD (Tanya Jawab)</span>
+                <span class="badge b-neut">TERMINAL AI</span>
+              </div>
+              <div class="chat-log" id="aiChatLog">
+                <div class="msg ai">Halo Wak! Tanyakan apa saja tentang kondisi fundamental XAUUSD saat ini, cara baca CPI/NFP/PCE/FOMC, skor fundamental, intermarket (DXY/Yield/Oil), atau skenario entry berdasarkan data di terminal ini.</div>
+              </div>
+              <div class="toolbar-row" style="margin-bottom:8px;">
+                <button class="btn" onclick="askPreset('Bagaimana bias fundamental XAUUSD saat ini dan berapa skornya?')">Bias &amp; Skor Saat Ini</button>
+                <button class="btn" onclick="askPreset('Jelaskan skenario Bullish, Bearish, dan Mixed XAUUSD')">Skenario XAUUSD</button>
+                <button class="btn" onclick="askPreset('Bagaimana cara membaca NFP, CPI, dan FOMC sesuai SOP?')">SOP News US</button>
+              </div>
+              <form class="chat-form" id="aiChatForm">
+                <input class="inp" id="aiChatInput" placeholder="Ketik pertanyaan seputar fundamental XAUUSD..." required />
+                <button class="btn" type="submit">KIRIM</button>
+              </form>
+            </div>
           </div>
-        </div>
-      </div>
-    </section>
+        </section>
 
-    <!-- 09. FUNDAMENTAL SCORE & AI ANALYZER -->
-    <section class="module-section" id="sec-score">
-      <div class="card">
-        <div class="card-head">
-          <span class="card-title">09. FUNDAMENTAL SCORE ENGINE &amp; AI ANALYZER</span>
-          <span class="badge b-buy" id="scoreOutBadge">+34 • BULLISH GOLD</span>
-        </div>
+        <!-- 10. HISTORICAL NEWS REACTION -->
+        <section class="page-view" id="pg-history">
+          <div class="card">
+            <div class="card-head">
+              <span class="card-title">10. Historical News Reaction (5m, 15m, 30m, 60m, MFE &amp; MAE)</span>
+              <span class="badge b-neut">REAKSI HISTORIS XAUUSD</span>
+            </div>
+            <div class="toolbar-row">
+              <select class="sel" id="histEventFilter">
+                <option value="ALL">Semua Event Utama (CPI, NFP, PCE, PPI, FOMC)</option>
+                <option value="CPI">CPI</option>
+                <option value="NFP">NFP</option>
+                <option value="PCE">Core PCE</option>
+                <option value="PPI">PPI</option>
+                <option value="FOMC">FOMC</option>
+              </select>
+            </div>
+            <table class="resp-table">
+              <thead>
+                <tr>
+                  <th>EVENT</th>
+                  <th>PREV / FCST / ACT</th>
+                  <th>PRE-PRICE</th>
+                  <th>+5M</th>
+                  <th>+15M</th>
+                  <th>+30M</th>
+                  <th>+60M</th>
+                  <th>MFE / MAE</th>
+                  <th>VOLATILITAS RATA2</th>
+                </tr>
+              </thead>
+              <tbody id="histBody"></tbody>
+            </table>
+          </div>
+        </section>
 
-        <p style="color:var(--muted);margin-bottom:12px;">
-          Skala skor: <strong>+60 s.d. +100</strong> Strong Bullish Gold | <strong>+20 s.d. +59</strong> Bullish Gold | <strong>-19 s.d. +19</strong> Neutral | <strong>-20 s.d. -59</strong> Bearish Gold | <strong>-60 s.d. -100</strong> Strong Bearish Gold.
-        </p>
+        <!-- 11. LIVE NEWS & OFFICIAL DATA SOURCES -->
+        <section class="page-view" id="pg-news">
+          <div class="grid-2">
+            <div class="card">
+              <div class="card-head">
+                <span class="card-title">11. Live Economic &amp; Geopolitical News</span>
+                <span class="badge b-neut">KLIK UNTUK MEMBUKA</span>
+              </div>
+              <div id="newsFeedContainer">Memuat berita...</div>
+            </div>
 
-        <div class="grid-4" id="factorSlidersGrid"></div>
-
-        <div class="reason-panel" style="margin-top:14px;">
-          <div style="font-weight:800;color:var(--accent);margin-bottom:4px;" id="aiAnalyzerTitle">AI Fundamental &amp; Confluence Output</div>
-          <div id="aiAnalyzerText"></div>
-        </div>
-      </div>
-    </section>
-
-    <!-- 10. MARKET HISTORY & HISTORICAL NEWS REACTION -->
-    <section class="module-section" id="sec-history">
-      <div class="card">
-        <div class="card-head">
-          <span class="card-title">10. MARKET HISTORY — HISTORICAL NEWS REACTION</span>
-          <span class="badge b-hold">5M • 15M • 30M • 60M</span>
-        </div>
-
-        <table class="responsive-table">
-          <thead>
-            <tr>
-              <th>EVENT</th>
-              <th>PREV / FCST / ACT</th>
-              <th>SELISIH</th>
-              <th>RESPONS USD &amp; XAU</th>
-              <th>+5M / +15M / +30M / +60M</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr>
-              <td data-label="EVENT"><strong>CPI US (Contoh)</strong></td>
-              <td data-label="PREV / FCST / ACT">0.4% / 0.2% / 0.1%</td>
-              <td data-label="SELISIH">-0.1% (Dingin)</td>
-              <td data-label="RESPONS">USD turun, XAU naik</td>
-              <td data-label="5M/15M/30M/60M">+45 / +90 / +130 / +165 pips</td>
-            </tr>
-            <tr>
-              <td data-label="EVENT"><strong>NFP US (Contoh)</strong></td>
-              <td data-label="PREV / FCST / ACT">172K / 165K / 148K</td>
-              <td data-label="SELISIH">-17K (Lemah)</td>
-              <td data-label="RESPONS">USD melemah, XAU naik</td>
-              <td data-label="5M/15M/30M/60M">+35 / +75 / +110 / +140 pips</td>
-            </tr>
-          </tbody>
-        </table>
-
-        <div style="margin-top:16px;">
-          <div class="card-title" style="margin-bottom:8px;">Sumber Data Rujukan</div>
-          <table>
-            <thead>
-              <tr><th style="width:32%">Website</th><th style="width:68%">Data yang Dibutuhkan</th></tr>
-            </thead>
-            <tbody>
-              <tr><td data-label="Website">Federal Reserve</td><td data-label="Data">FOMC, suku bunga, pidato Fed</td></tr>
-              <tr><td data-label="Website">CME FedWatch</td><td data-label="Data">Probabilitas rate cut / hike</td></tr>
-              <tr><td data-label="Website">FRED</td><td data-label="Data">DXY terkait data pasar, yield, inflasi, ekonomi</td></tr>
-              <tr><td data-label="Website">US Treasury</td><td data-label="Data">Treasury Yield</td></tr>
-              <tr><td data-label="Website">BLS</td><td data-label="Data">NFP, CPI, PPI, pengangguran</td></tr>
-              <tr><td data-label="Website">BEA</td><td data-label="Data">GDP, PCE, Personal Income</td></tr>
-              <tr><td data-label="Website">CFTC</td><td data-label="Data">COT Report</td></tr>
-              <tr><td data-label="Website">World Gold Council</td><td data-label="Data">Gold ETF, permintaan emas, bank sentral</td></tr>
-              <tr><td data-label="Website">EIA</td><td data-label="Data">Minyak dan energi</td></tr>
-              <tr><td data-label="Website">Investing.com</td><td data-label="Data">Kalender dan berita ekonomi</td></tr>
-            </tbody>
-          </table>
-        </div>
-      </div>
-    </section>
-  </main>
+            <div class="card">
+              <div class="card-head">
+                <span class="card-title">Sumber Data Resmi (Official Data Architecture)</span>
+                <span class="badge b-neut">VERIFIED SOURCES</span>
+              </div>
+              <table class="resp-table">
+                <thead>
+                  <tr><th>INSTITUSI / WEBSITE</th><th>DATA YANG DIINTEGRASIKAN</th><th>FREKUENSI</th></tr>
+                </thead>
+                <tbody>
+                  <tr><td data-label="Institusi"><strong>Federal Reserve</strong></td><td data-label="Data">FOMC, suku bunga, dot plot, pidato Fed, Beige Book</td><td data-label="Frekuensi">FOMC / Weekly</td></tr>
+                  <tr><td data-label="Institusi"><strong>CME FedWatch</strong></td><td data-label="Data">Probabilitas rate cut / rate hike</td><td data-label="Frekuensi">Live / Daily</td></tr>
+                  <tr><td data-label="Institusi"><strong>FRED (St. Louis Fed)</strong></td><td data-label="Data">DXY, Yield, Real Yield (DFII10), inflasi, ekonomi</td><td data-label="Frekuensi">Daily / Monthly</td></tr>
+                  <tr><td data-label="Institusi"><strong>US Treasury</strong></td><td data-label="Data">Kurva imbal hasil obligasi AS (US02Y, US10Y, US30Y)</td><td data-label="Frekuensi">Daily</td></tr>
+                  <tr><td data-label="Institusi"><strong>U.S. BLS</strong></td><td data-label="Data">NFP, CPI, Core CPI, PPI, Unemployment, JOLTS</td><td data-label="Frekuensi">Monthly / Weekly</td></tr>
+                  <tr><td data-label="Institusi"><strong>U.S. BEA</strong></td><td data-label="Data">GDP Growth, PCE, Core PCE, Personal Income</td><td data-label="Frekuensi">Monthly / Quarterly</td></tr>
+                  <tr><td data-label="Institusi"><strong>CFTC</strong></td><td data-label="Data">Commitments of Traders (COT Report)</td><td data-label="Frekuensi">Weekly</td></tr>
+                  <tr><td data-label="Institusi"><strong>World Gold Council</strong></td><td data-label="Data">Gold ETF flow, permintaan fisik, cadangan bank sentral</td><td data-label="Frekuensi">Monthly / Quarterly</td></tr>
+                  <tr><td data-label="Institusi"><strong>U.S. EIA</strong></td><td data-label="Data">Persediaan &amp; harga minyak mentah serta energi</td><td data-label="Frekuensi">Weekly</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
 
   <script src="https://s3.tradingview.com/tv.js"></script>
   <script>
-    const WEIGHT_FACTORS = [
-      { key: "dxy", label: "USD / DXY (20%)", weight: 0.20, val: 35 },
-      { key: "tyield", label: "Treasury Yield (20%)", weight: 0.20, val: 25 },
-      { key: "ryield", label: "Real Yield (20%)", weight: 0.20, val: 30 },
-      { key: "fed", label: "Fed Policy (15%)", weight: 0.15, val: 20 },
-      { key: "econ", label: "Economic Data (10%)", weight: 0.10, val: 40 },
-      { key: "flow", label: "Gold ETF / COT (10%)", weight: 0.10, val: 55 },
-      { key: "geo", label: "Geopolitik (5%)", weight: 0.05, val: 60 }
+    // 27 INDIKATOR US ECONOMIC DATA CENTER
+    const US_INDICATORS = [
+      { id: 1, name: "CPI YoY", cat: "Inflation", fred: "CPIAUCSL", freq: "MONTHLY", src: "U.S. BLS", higherGold: false, desc: "Inflasi konsumen tahunan. Kenaikan di atas Forecast memperkuat ekspektasi suku bunga ketat (bearish Gold)." },
+      { id: 2, name: "CPI MoM", cat: "Inflation", fred: "CPIAUCSL", freq: "MONTHLY", src: "U.S. BLS", higherGold: false, desc: "Perubahan inflasi konsumen bulanan. Mengukur momentum tekanan harga jangka pendek." },
+      { id: 3, name: "Core CPI YoY", cat: "Inflation", fred: "CPILFESL", freq: "MONTHLY", src: "U.S. BLS", higherGold: false, desc: "Inflasi inti tahunan tanpa makanan & energi. Sangat diperhatikan The Fed." },
+      { id: 4, name: "Core CPI MoM", cat: "Inflation", fred: "CPILFESL", freq: "MONTHLY", src: "U.S. BLS", higherGold: false, desc: "Momentum inflasi inti bulanan; kejutan positif sering memicu penguatan DXY & US10Y." },
+      { id: 5, name: "PCE Price Index", cat: "Inflation", fred: "PCEPI", freq: "MONTHLY", src: "U.S. BEA", higherGold: false, desc: "Indeks harga pengeluaran konsumsi pribadi AS." },
+      { id: 6, name: "Core PCE", cat: "Inflation", fred: "PCEPILFE", freq: "MONTHLY", src: "U.S. BEA", higherGold: false, desc: "Acuan inflasi utama Federal Reserve dalam menentukan kebijakan suku bunga." },
+      { id: 7, name: "PPI", cat: "Inflation", fred: "PPIACO", freq: "MONTHLY", src: "U.S. BLS", higherGold: false, desc: "Inflasi tingkat produsen; indikator awal tekanan biaya yang dapat diteruskan ke CPI." },
+      { id: 8, name: "Core PPI", cat: "Inflation", fred: "PPIACO", freq: "MONTHLY", src: "U.S. BLS", higherGold: false, desc: "Inflasi produsen inti di luar komponen volatil makanan dan energi." },
+      { id: 9, name: "Inflation Expectations", cat: "Inflation", fred: null, freq: "MONTHLY", src: "Univ. of Michigan / Fed", higherGold: false, desc: "Ekspektasi inflasi konsumen 1 tahun & 5 tahun ke depan." },
+      { id: 10, name: "5Y & 10Y Breakeven Inflation", cat: "Inflation", fred: null, freq: "DAILY", src: "FRED / US Treasury", higherGold: true, desc: "Ekspektasi inflasi tersirat pasar obligasi (Nominal Yield dikurangi TIPS Real Yield)." },
+      { id: 11, name: "Nonfarm Payrolls (NFP)", cat: "Employment", fred: "PAYEMS", freq: "MONTHLY", src: "U.S. BLS", higherGold: false, desc: "Perubahan jumlah tenaga kerja non-pertanian AS. Data jauh lebih rendah dari Forecast mendukung Gold." },
+      { id: 12, name: "Unemployment Rate", cat: "Employment", fred: "UNRATE", freq: "MONTHLY", src: "U.S. BLS", higherGold: true, desc: "Tingkat pengangguran AS. Kenaikan di atas Forecast melemahkan USD dan mendukung XAUUSD." },
+      { id: 13, name: "Average Hourly Earnings", cat: "Employment", fred: null, freq: "MONTHLY", src: "U.S. BLS", higherGold: false, desc: "Pertumbuhan upah per jam; upah panas memicu kekhawatiran inflasi jasa (bearish Gold)." },
+      { id: 14, name: "Initial Jobless Claims", cat: "Employment", fred: "ICSA", freq: "WEEKLY", src: "U.S. Dept. of Labor", higherGold: true, desc: "Klaim tunjangan pengangguran awal mingguan; kenaikan menandakan pelonggaran pasar kerja." },
+      { id: 15, name: "Continuing Jobless Claims", cat: "Employment", fred: "CCSA", freq: "WEEKLY", src: "U.S. Dept. of Labor", higherGold: true, desc: "Jumlah penerima tunjangan pengangguran lanjutan; mencerminkan lama waktu mencari kerja." },
+      { id: 16, name: "Labor Force Participation", cat: "Employment", fred: null, freq: "MONTHLY", src: "U.S. BLS", higherGold: false, desc: "Tingkat partisipasi angkatan kerja AS." },
+      { id: 17, name: "JOLTS Job Openings", cat: "Employment", fred: null, freq: "MONTHLY", src: "U.S. BLS", higherGold: false, desc: "Jumlah lowongan kerja tersedia; penurunan tajam menandakan pendinginan permintaan tenaga kerja." },
+      { id: 18, name: "ADP Employment", cat: "Employment", fred: null, freq: "MONTHLY", src: "ADP Research", higherGold: false, desc: "Estimasi perubahan tenaga kerja sektor swasta sebelum rilis resmi NFP." },
+      { id: 19, name: "GDP Growth", cat: "Growth", fred: "GDP", freq: "QUARTERLY", src: "U.S. BEA", higherGold: false, desc: "Pertumbuhan Produk Domestik Bruto riil AS; perlambatan tajam mendukung ekspektasi dovish." },
+      { id: 20, name: "Retail Sales", cat: "Growth", fred: null, freq: "MONTHLY", src: "U.S. Census Bureau", higherGold: false, desc: "Penjualan ritel bulanan sebagai barometer belanja konsumen AS." },
+      { id: 21, name: "Industrial Production", cat: "Growth", fred: null, freq: "MONTHLY", src: "Federal Reserve", higherGold: false, desc: "Output sektor manufaktur, pertambangan, dan utilitas AS." },
+      { id: 22, name: "ISM Manufacturing PMI", cat: "Growth", fred: null, freq: "MONTHLY", src: "ISM", higherGold: false, desc: "Indeks aktivitas manufaktur (<50 kontraksi, >50 ekspansi)." },
+      { id: 23, name: "ISM Services PMI", cat: "Growth", fred: null, freq: "MONTHLY", src: "ISM", higherGold: false, desc: "Indeks aktivitas sektor jasa yang menyumbang porsi terbesar ekonomi AS." },
+      { id: 24, name: "Consumer Confidence", cat: "Growth", fred: null, freq: "MONTHLY", src: "Conference Board", higherGold: false, desc: "Sentimen kepercayaan konsumen terhadap kondisi bisnis dan lapangan kerja." },
+      { id: 25, name: "Durable Goods Orders", cat: "Growth", fred: null, freq: "MONTHLY", src: "U.S. Census Bureau", higherGold: false, desc: "Pesanan barang tahan lama sebagai indikator investasi bisnis." },
+      { id: 26, name: "Housing Starts", cat: "Growth", fred: null, freq: "MONTHLY", src: "U.S. Census Bureau", higherGold: false, desc: "Pembangunan rumah baru yang sensitif terhadap tingkat suku bunga KPR." },
+      { id: 27, name: "Existing Home Sales", cat: "Growth", fred: null, freq: "MONTHLY", src: "NAR", higherGold: false, desc: "Penjualan rumah eksisting di pasar properti AS." }
     ];
 
-    let sortedEvents = [];
-    let latestNews = [];
-    let latestQuotes = null;
-    let selectedEventIdx = 0;
-    let selectedNewsIdx = 0;
-    let allModulesMode = false;
+    const HIST_REACTIONS = [
+      { type: "CPI", event: "US CPI m/m", pfa: "0.4% / 0.2% / 0.1%", pre: "2642.0", m5: "+48 pips", m15: "+85 pips", m30: "+120 pips", m60: "+155 pips", mfeMae: "+170 / -18 pips", avgVol: "135 pips" },
+      { type: "NFP", event: "US Nonfarm Payrolls", pfa: "172K / 165K / 148K", pre: "2635.5", m5: "+40 pips", m15: "+72 pips", m30: "+105 pips", m60: "+138 pips", mfeMae: "+150 / -25 pips", avgVol: "145 pips" },
+      { type: "PCE", event: "US Core PCE m/m", pfa: "0.3% / 0.2% / 0.2%", pre: "2650.0", m5: "+15 pips", m15: "-20 pips", m30: "+25 pips", m60: "+40 pips", mfeMae: "+55 / -35 pips", avgVol: "75 pips" },
+      { type: "PPI", event: "US PPI Final Demand", pfa: "0.3% / 0.2% / 0.4%", pre: "2660.0", m5: "-38 pips", m15: "-68 pips", m30: "-95 pips", m60: "-115 pips", mfeMae: "+14 / -125 pips", avgVol: "95 pips" },
+      { type: "FOMC", event: "FOMC Rate Decision + Presser", pfa: "4.25% / 4.25% / 4.25%", pre: "2648.0", m5: "+55 pips", m15: "-45 pips", m30: "+95 pips", m60: "+160 pips", mfeMae: "+185 / -60 pips", avgVol: "190 pips" }
+    ];
 
-    document.querySelectorAll(".nav-btn").forEach((btn) => {
+    const SCORE_WEIGHTS = [
+      { key: "dxy", label: "USD / DXY (20%)", w: 0.20, val: 30 },
+      { key: "ty", label: "Treasury Yield (20%)", w: 0.20, val: 25 },
+      { key: "ry", label: "Real Yield (20%)", w: 0.20, val: 30 },
+      { key: "fed", label: "Fed Policy (15%)", w: 0.15, val: 20 },
+      { key: "ec", label: "Economic Data (10%)", w: 0.10, val: 35 },
+      { key: "fl", label: "Gold ETF / COT (10%)", w: 0.10, val: 50 },
+      { key: "ge", label: "Geopolitik (5%)", w: 0.05, val: 60 }
+    ];
+
+    let state = {
+      quotes: {},
+      fred: {},
+      calendar: [],
+      news: [],
+      selectedDcId: 1
+    };
+
+    // NAVIGASI SIDEBAR
+    document.querySelectorAll(".nav-item").forEach((btn) => {
       btn.addEventListener("click", () => {
-        allModulesMode = false;
-        document.getElementById("btnShowAll").textContent = "TAMPILKAN SEMUA MODUL";
-        document.querySelectorAll(".nav-btn").forEach((b) => b.classList.remove("active"));
+        document.querySelectorAll(".nav-item").forEach((b) => b.classList.remove("active"));
         btn.classList.add("active");
-        const targetId = btn.dataset.target;
-        document.querySelectorAll(".module-section").forEach((sec) => {
-          sec.classList.toggle("active", sec.id === targetId);
-        });
+        const target = btn.dataset.page;
+        document.querySelectorAll(".page-view").forEach((p) => p.classList.toggle("active", p.id === target));
+        document.getElementById("sidebar").classList.remove("open");
       });
     });
 
-    document.getElementById("btnShowAll").addEventListener("click", () => {
-      allModulesMode = !allModulesMode;
-      document.getElementById("btnShowAll").textContent = allModulesMode ? "MODE 1 MENU" : "TAMPILKAN SEMUA MODUL";
-      document.querySelectorAll(".module-section").forEach((sec) => {
-        sec.classList.toggle("active", allModulesMode || sec.id === "sec-overview");
-      });
+    document.getElementById("btnMenuToggle").addEventListener("click", () => {
+      document.getElementById("sidebar").classList.toggle("open");
     });
+
+    // FULLSCREEN GRAPH
+    function toggleFullscreen(elId) {
+      const el = document.getElementById(elId);
+      if (!el) return;
+      el.classList.toggle("is-fullscreen");
+    }
+
+    // CLOCKS (WIB, UTC, NEW YORK)
+    function updateClocks() {
+      const now = new Date();
+      document.getElementById("clkWIB").textContent =
+        "WIB " + now.toLocaleTimeString("en-GB", { timeZone: "Asia/Jakarta" });
+      document.getElementById("clkUTC").textContent =
+        "UTC " + now.toLocaleTimeString("en-GB", { timeZone: "UTC" });
+      document.getElementById("clkNY").textContent =
+        "NY " + now.toLocaleTimeString("en-GB", { timeZone: "America/New_York" });
+    }
+    setInterval(updateClocks, 1000);
+    updateClocks();
 
     function parseVal(str) {
-      if (!str || str === "-") return NaN;
+      if (!str || str === "-" || str === "AWAITING API") return NaN;
       const clean = String(str).trim().toUpperCase().replace("%", "").replace(/,/g, "");
       let mult = 1, num = clean;
       if (clean.endsWith("K")) { mult = 1e3; num = clean.slice(0, -1); }
@@ -848,273 +1078,370 @@
       return Number.isNaN(v) ? NaN : v * mult;
     }
 
-    function sortNearestFirst(events) {
-      const nowMs = Date.now();
-      return [...events].sort((a, b) => {
-        const ta = new Date(a.date).getTime();
-        const tb = new Date(b.date).getTime();
-        if (Number.isNaN(ta) && Number.isNaN(tb)) return 0;
-        if (Number.isNaN(ta)) return 1;
-        if (Number.isNaN(tb)) return -1;
-        const upA = ta >= nowMs - 60000;
-        const upB = tb >= nowMs - 60000;
-        if (upA && !upB) return -1;
-        if (!upA && upB) return 1;
-        if (upA && upB) return ta - tb;
-        return Math.abs(nowMs - ta) - Math.abs(nowMs - tb);
-      });
-    }
-
-    function isHigherPositiveForGold(title) {
-      return /unemployment|jobless claims/i.test(title);
-    }
-
-    function evaluateEvent(ev) {
-      const p = parseVal(ev.previous);
-      const f = parseVal(ev.forecast);
-      const a = parseVal(ev.actual);
-      const hasAct = ev.actual && ev.actual.trim() !== "" && ev.actual !== "-";
-      const higherGold = isHigherPositiveForGold(ev.title);
-
-      let surpriseTxt = "-";
-      if (hasAct && !Number.isNaN(a) && !Number.isNaN(f)) {
-        const diff = a - f;
-        const sign = diff > 0 ? "+" : "";
-        const unit = String(ev.forecast).includes("%") ? "%" : "";
-        surpriseTxt = `${sign}${Number(diff.toFixed(4))}${unit}`;
-      }
-
-      if (!hasAct) {
-        if (!Number.isNaN(p) && !Number.isNaN(f)) {
-          if (Math.abs(f - p) < 1e-9) {
-            return {
-              surpriseTxt,
-              bias: "HOLD",
-              cls: "b-hold",
-              lines: [
-                `FCST (${ev.forecast}) sama dengan PREV (${ev.previous}) → ekspektasi awal datar.`,
-                `Cek reaksi DXY/US10Y dan konfirmasi H1 → M15 → M5 saat rilis.`
-              ]
-            };
-          }
-          const fcstUp = f > p;
-          const expBuy = higherGold ? fcstUp : !fcstUp;
-          return {
-            surpriseTxt,
-            bias: expBuy ? "EXP BUY" : "EXP SELL",
-            cls: expBuy ? "b-buy" : "b-sell",
-            lines: [
-              `PREV ${ev.previous} → FCST ${ev.forecast} (${fcstUp ? "Naik" : "Turun"}).`,
-              `Bias awal Gold: ${expBuy ? "BUY" : "SELL"} (validasi kembali setelah Actual keluar & cek revisi).`
-            ]
-          };
-        }
-        return {
-          surpriseTxt,
-          bias: "WAIT",
-          cls: "b-warn",
-          lines: [`Menunggu rilis Actual untuk ${ev.title} (PREV: ${ev.previous} | FCST: ${ev.forecast}).`]
-        };
-      }
-
-      const ref = !Number.isNaN(f) ? f : p;
-      const refLbl = !Number.isNaN(f) ? `FCST (${ev.forecast})` : `PREV (${ev.previous})`;
-      if (Number.isNaN(ref) || Math.abs(a - ref) < 1e-9) {
-        return {
-          surpriseTxt,
-          bias: "HOLD",
-          cls: "b-hold",
-          lines: [`Actual (${ev.actual}) sama dengan ${refLbl} → pantau DXY, US10Y, dan struktur chart.`]
-        };
-      }
-
-      const actUp = a > ref;
-      const isBuy = higherGold ? actUp : !actUp;
-      return {
-        surpriseTxt,
-        bias: isBuy ? "BUY" : "SELL",
-        cls: isBuy ? "b-buy" : "b-sell",
-        lines: [
-          `Actual (${ev.actual}) vs ${refLbl} → Surprise: ${surpriseTxt}.`,
-          `Interpretasi arah sesuai jenis indikator: ${isBuy ? "BUY XAUUSD" : "SELL XAUUSD"} (wajib konfirmasi H1 → M15 → M5).`
-        ]
-      };
-    }
-
-    function formatWIB(isoStr) {
-      if (!isoStr) return "-";
-      const d = new Date(isoStr);
-      if (Number.isNaN(d.getTime())) return isoStr;
+    function formatWIB(iso) {
+      if (!iso) return "-";
+      const d = new Date(iso);
+      if (Number.isNaN(d.getTime())) return iso;
       return d.toLocaleString("id-ID", { timeZone: "Asia/Jakarta", day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit" });
     }
 
-    function renderReason(idx) {
-      const ev = sortedEvents[idx];
-      if (!ev) return;
-      selectedEventIdx = idx;
-      const info = evaluateEvent(ev);
-      document.getElementById("reasonHeader").textContent =
-        `REASON & SURPRISE — ${ev.title} • PREV:${ev.previous} | FCST:${ev.forecast} | ACT:${ev.actual || "WAIT"} | SURPRISE:${info.surpriseTxt} → ${info.bias}`;
-      document.getElementById("reasonDetail").innerHTML = info.lines.map((l) => `<div>• ${l}</div>`).join("");
+    function classifyCategory(title) {
+      const t = title.toLowerCase();
+      if (/cpi|ppi|pce|inflation/.test(t)) return "INFLATION";
+      if (/payroll|nfp|jobless|unemployment|adp|jolts/.test(t)) return "LABOR";
+      if (/fomc|fed|powell|rate|beige/.test(t)) return "FED";
+      return "GROWTH";
     }
 
-    function renderCalendar() {
-      const tbody = document.getElementById("calBody");
-      tbody.innerHTML = sortedEvents.map((ev, i) => {
-        const info = evaluateEvent(ev);
+    function isHigherBullishGold(title) {
+      return /unemployment|jobless claims/i.test(title);
+    }
+
+    function evaluateCalItem(ev) {
+      const p = parseVal(ev.previous), f = parseVal(ev.forecast), a = parseVal(ev.actual);
+      const higherGold = isHigherBullishGold(ev.title);
+
+      let preBias = { txt: "NEUTRAL", cls: "b-neut" };
+      if (!Number.isNaN(p) && !Number.isNaN(f) && Math.abs(f - p) > 1e-9) {
+        const up = f > p;
+        const buy = higherGold ? up : !up;
+        preBias = buy ? { txt: "PRE: BULLISH", cls: "b-bull" } : { txt: "PRE: BEARISH", cls: "b-bear" };
+      }
+
+      let surpriseTxt = "-";
+      let postBias = { txt: "WAIT ACTUAL", cls: "b-neut" };
+      if (ev.actual && !Number.isNaN(a) && !Number.isNaN(f)) {
+        const diff = a - f;
+        const pct = Math.abs(f) > 1e-9 ? (diff / Math.abs(f)) * 100 : 0;
+        const sign = diff > 0 ? "+" : "";
+        surpriseTxt = `${sign}${Number(diff.toFixed(3))} (${sign}${pct.toFixed(1)}%)`;
+        if (Math.abs(diff) < 1e-9) {
+          postBias = { txt: "NEUTRAL", cls: "b-neut" };
+        } else {
+          const up = a > f;
+          const buy = higherGold ? up : !up;
+          postBias = buy ? { txt: "BULLISH GOLD", cls: "b-bull" } : { txt: "BEARISH GOLD", cls: "b-bear" };
+        }
+      }
+      return { preBias, postBias, surpriseTxt };
+    }
+
+    function renderCalendarTable() {
+      const q = (document.getElementById("calSearch").value || "").toLowerCase();
+      const imp = document.getElementById("calImpactFilter").value;
+      const cat = document.getElementById("calCatFilter").value;
+      const dt = document.getElementById("calDateFilter").value;
+
+      const filtered = state.calendar.filter((ev) => {
+        if (q && !ev.title.toLowerCase().includes(q)) return false;
+        if (imp !== "ALL" && String(ev.impact).toLowerCase() !== imp.toLowerCase()) return false;
+        if (cat !== "ALL" && classifyCategory(ev.title) !== cat) return false;
+        if (dt && ev.date && !ev.date.startsWith(dt)) return false;
+        return true;
+      });
+
+      const nowMs = Date.now();
+      const nextEv = filtered.find((e) => new Date(e.date).getTime() > nowMs);
+      if (nextEv) {
+        const mins = Math.max(0, Math.round((new Date(nextEv.date).getTime() - nowMs) / 60000));
+        document.getElementById("nextCountdownBadge").textContent = `Next: ${nextEv.title} (${mins}m)`;
+      } else {
+        document.getElementById("nextCountdownBadge").textContent = `${filtered.length} Event USD`;
+      }
+
+      const tbody = document.getElementById("calTableBody");
+      if (filtered.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="10" style="color:var(--muted);">Tidak ada jadwal yang cocok dengan filter atau feed kalender sedang kosong.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = filtered.map((ev, i) => {
+        const res = evaluateCalItem(ev);
         return `
           <tr>
-            <td data-label="WAKTU">${formatWIB(ev.date)} ${i === 0 ? '<span class="badge b-warn">DEKAT</span>' : ""}</td>
-            <td data-label="IMPACT">${ev.impact}</td>
-            <td data-label="EVENT"><strong>${ev.title}</strong></td>
-            <td data-label="PREV">${ev.previous || "-"}</td>
-            <td data-label="FCST">${ev.forecast || "-"}</td>
-            <td data-label="ACTUAL"><input class="act-inp" value="${ev.actual || ""}" placeholder="WAIT" onchange="onActualChange(${i}, this.value)" /></td>
-            <td data-label="SURPRISE">${info.surpriseTxt}</td>
-            <td data-label="BIAS"><span class="badge ${info.cls}">${info.bias}</span></td>
-            <td data-label="AKSI"><button class="btn" onclick="renderReason(${i})">REASON</button></td>
+            <td data-label="Waktu">${formatWIB(ev.date)}</td>
+            <td data-label="Impact"><span class="badge ${ev.impact === "High" ? "b-bear" : "b-neut"}">${ev.impact}</span></td>
+            <td data-label="Event"><strong>${ev.title}</strong></td>
+            <td data-label="Previous">${ev.previous || "N/A"}</td>
+            <td data-label="Forecast">${ev.forecast || "N/A"}</td>
+            <td data-label="Actual"><input class="act-inp" value="${ev.actual || ""}" placeholder="WAIT" onchange="setManualActual(${i}, this.value)" /></td>
+            <td data-label="Surprise">${res.surpriseTxt}</td>
+            <td data-label="Pre-Bias"><span class="badge ${res.preBias.cls}">${res.preBias.txt}</span></td>
+            <td data-label="Post-Bias"><span class="badge ${res.postBias.cls}">${res.postBias.txt}</span></td>
+            <td data-label="Detail"><button class="btn" onclick="inspectCalEvent(${i})">Analisis</button></td>
           </tr>
         `;
       }).join("");
     }
 
-    function onActualChange(idx, val) {
-      if (!sortedEvents[idx]) return;
-      sortedEvents[idx].actual = val.trim();
-      renderCalendar();
-      renderReason(idx);
+    function setManualActual(idx, val) {
+      if (!state.calendar[idx]) return;
+      state.calendar[idx].actual = val.trim();
+      renderCalendarTable();
+      inspectCalEvent(idx);
     }
 
-    function openNews(idx) {
-      const n = latestNews[idx];
-      if (!n) return;
-      selectedNewsIdx = idx;
-      document.querySelectorAll(".news-card").forEach((el, i) => el.classList.toggle("active", i === idx));
-      document.getElementById("newsMeta").textContent = `${n.source} • ${formatWIB(n.pubDate)}`;
-      document.getElementById("newsTitle").textContent = n.title;
-      document.getElementById("newsSummary").textContent = n.summary;
-      document.getElementById("newsImpactTags").innerHTML = `
-        <span class="badge b-hold">Kategori: ${n.category || "US Macro"}</span>
-        <span class="badge b-warn">Sentimen: ${n.sentiment || "Watch"}</span>
-        <span class="badge b-buy">Dampak: Pantau USD &amp; XAUUSD</span>
+    function inspectCalEvent(idx) {
+      const ev = state.calendar[idx];
+      if (!ev) return;
+      const res = evaluateCalItem(ev);
+      document.getElementById("calDetailPanel").innerHTML = `
+        <strong>${ev.title} (${formatWIB(ev.date)} WIB)</strong><br/>
+        • <strong>Data:</strong> Previous = ${ev.previous || "N/A"} | Forecast = ${ev.forecast || "N/A"} | Actual = ${ev.actual || "Menunggu rilis"} | Surprise = ${res.surpriseTxt}<br/>
+        • <strong>Bias Sebelum Berita:</strong> ${res.preBias.txt} | <strong>Bias Sesudah Berita:</strong> ${res.postBias.txt}<br/>
+        • <strong>Interpretasi USD &amp; XAUUSD:</strong> Bandingkan Actual terhadap Forecast, cek revisi Previous, serta validasi dengan DXY, US10Y, dan struktur H1 → M15 → M5 sebelum entry.
       `;
-      document.getElementById("newsLinkBox").innerHTML = n.link
-        ? `<a class="ext-link" href="${n.link}" target="_blank" rel="noopener noreferrer">Buka Berita Asli di Tab Baru →</a>`
-        : "";
     }
 
-    function renderIntermarket() {
-      const shift = Number(document.getElementById("corrRegimeSlider").value || 0) / 100;
-      document.getElementById("corrRegimeLabel").textContent = (shift >= 0 ? "+" : "") + shift.toFixed(2);
-      const q = latestQuotes || {};
-      const clampCorr = (v) => Math.max(-1, Math.min(1, Number((v + shift * 0.35).toFixed(2))));
+    // 03. US ECONOMIC DATA CENTER
+    function renderDataCenter() {
+      const q = (document.getElementById("dcSearch").value || "").toLowerCase();
+      const cat = document.getElementById("dcCatFilter").value;
+      const rows = US_INDICATORS.filter((ind) => {
+        if (q && !ind.name.toLowerCase().includes(q)) return false;
+        if (cat !== "ALL" && ind.cat !== cat) return false;
+        return true;
+      });
 
-      const rows = [
-        { name: "DXY", price: q.dxy ? Number(q.dxy.price).toFixed(2) : "104.85", note: "USD ↑ tekanan Gold", r20: clampCorr(-0.78), r60: clampCorr(-0.71) },
-        { name: "US10Y", price: q.us10y ? Number(q.us10y.price).toFixed(2) + "%" : "5.04%", note: "Yield ↑ tekanan Gold", r20: clampCorr(-0.66), r60: clampCorr(-0.58) },
-        { name: "REAL YIELD", price: "2.15%", note: "Yield riil ↑ bearish Gold", r20: clampCorr(-0.74), r60: clampCorr(-0.69) },
-        { name: "OIL (Brent / WTI)", price: q.brent ? `$${Number(q.brent.price).toFixed(2)} / $${Number(q.wti?.price || 81.19).toFixed(2)}` : "$89.40 / $81.19", note: "Oil ↑ potensi inflasi", r20: clampCorr(0.32), r60: clampCorr(0.25) },
-        { name: "US30 / S&P 500", price: q.sp500 ? Number(q.sp500.price).toFixed(0) : "6050", note: "Risk sentiment & likuiditas", r20: clampCorr(0.21), r60: clampCorr(0.18) },
-        { name: "NASDAQ", price: q.nasdaq ? Number(q.nasdaq.price).toFixed(0) : "21450", note: "Tech / sensitif suku bunga", r20: clampCorr(0.14), r60: clampCorr(0.11) },
-        { name: "Silver (XAGUSD)", price: q.silver ? `$${Number(q.silver.price).toFixed(2)}` : "$32.40", note: "Logam mulia searah Gold", r20: clampCorr(0.84), r60: clampCorr(0.81) },
-        { name: "Bitcoin (BTCUSD)", price: q.btc ? `$${Number(q.btc.price).toFixed(0)}` : "$98500", note: "Likuiditas global & risk", r20: clampCorr(0.29), r60: clampCorr(0.22) },
-        { name: "USDJPY", price: q.usdjpy ? Number(q.usdjpy.price).toFixed(2) : "151.80", note: "Yen / yield & DXY", r20: clampCorr(-0.52), r60: clampCorr(-0.46) }
+      document.getElementById("dcTableBody").innerHTML = rows.map((ind) => {
+        const fData = ind.fred ? state.fred[ind.fred] : null;
+        const act = fData ? fData.actual : "AWAITING API";
+        const prev = fData && fData.previous ? fData.previous : "-";
+        const dt = fData ? fData.date : "Sesuai jadwal rilis";
+        return `
+          <tr>
+            <td data-label="#">${ind.id}</td>
+            <td data-label="Indikator"><strong>${ind.name}</strong></td>
+            <td data-label="Kategori">${ind.cat}</td>
+            <td data-label="Actual">${act}</td>
+            <td data-label="Forecast">Kalender</td>
+            <td data-label="Previous">${prev}</td>
+            <td data-label="Tanggal Rilis">${dt}</td>
+            <td data-label="Frekuensi"><span class="badge b-neut">${ind.freq}</span></td>
+            <td data-label="Sumber">${ind.src}</td>
+            <td data-label="Grafik"><button class="btn" onclick="selectDcIndicator(${ind.id})">Lihat</button></td>
+          </tr>
+        `;
+      }).join("");
+
+      selectDcIndicator(state.selectedDcId);
+    }
+
+    function selectDcIndicator(id) {
+      state.selectedDcId = id;
+      const ind = US_INDICATORS.find((x) => x.id === id) || US_INDICATORS[0];
+      const fData = ind.fred ? state.fred[ind.fred] : null;
+      document.getElementById("dcChartTitle").textContent = `Grafik Historis — ${ind.name}`;
+      document.getElementById("dcFreqBadge").textContent = ind.freq;
+      document.getElementById("dcIndName").textContent = `${ind.id}. ${ind.name} (${ind.cat})`;
+      document.getElementById("dcIndMeta").textContent = `Sumber Resmi: ${ind.src} • Status: ${fData ? "FRED API Terhubung (" + fData.date + ")" : "Menunggu Koneksi API Resmi (FRED/BLS/BEA)"}`;
+      document.getElementById("dcIndDesc").textContent = ind.desc;
+
+      const svg = document.getElementById("dcHistSvg");
+      if (!fData || !fData.history || fData.history.length < 2) {
+        svg.innerHTML = `<text x="50%" y="50%" fill="#8b9bb4" font-size="13" text-anchor="middle">Tambahkan FRED_API_KEY di Vercel untuk memuat seri historis resmi ${ind.name}</text>`;
+        return;
+      }
+
+      const pts = fData.history;
+      const vals = pts.map((p) => p.value);
+      const minV = Math.min(...vals), maxV = Math.max(...vals);
+      const span = maxV - minV || 1;
+      const coords = pts.map((p, idx) => {
+        const x = 40 + (idx / (pts.length - 1)) * 520;
+        const y = 185 - ((p.value - minV) / span) * 145;
+        return { x, y, label: `${p.date}: ${p.value}` };
+      });
+
+      const poly = coords.map((c) => `${c.x},${c.y}`).join(" ");
+      const circles = coords.map((c) =>
+        `<circle cx="${c.x}" cy="${c.y}" r="4.5" fill="#4ade80" data-tip="${c.label}" />`
+      ).join("");
+
+      svg.innerHTML = `
+        <polyline fill="none" stroke="#4ade80" stroke-width="2.2" points="${poly}" />
+        ${circles}
+      `;
+
+      svg.querySelectorAll("circle").forEach((c) => {
+        c.addEventListener("mousemove", (e) => {
+          const tip = document.getElementById("svgTooltip");
+          tip.style.display = "block";
+          tip.style.left = e.clientX + 12 + "px";
+          tip.style.top = e.clientY + 12 + "px";
+          tip.textContent = c.getAttribute("data-tip");
+        });
+        c.addEventListener("mouseleave", () => {
+          document.getElementById("svgTooltip").style.display = "none";
+        });
+      });
+    }
+
+    // 05. INTERMARKET MATRIX
+    function renderIntermarketMatrix() {
+      const q = state.quotes || {};
+      const items = [
+        { pair: "XAUUSD vs DXY", obj: q.dxy, r20: "-0.78", r60: "-0.71", note: "Korelasi negatif kuat; USD naik menekan Gold" },
+        { pair: "XAUUSD vs US02Y", obj: q.us02y, r20: "-0.64", r60: "-0.59", note: "Sensitif terhadap ekspektasi suku bunga Fed" },
+        { pair: "XAUUSD vs US10Y", obj: q.us10y, r20: "-0.69", r60: "-0.62", note: "Kenaikan yield 10Y meningkatkan opportunity cost Gold" },
+        { pair: "XAUUSD vs US30Y", obj: q.us30y, r20: "-0.55", r60: "-0.50", note: "Mencerminkan ekspektasi inflasi jangka panjang" },
+        { pair: "XAUUSD vs Real Yield", obj: null, r20: "-0.81", r60: "-0.75", note: "Penggerak struktural utama harga emas" },
+        { pair: "XAUUSD vs Silver (XAGUSD)", obj: q.silver, r20: "+0.86", r60: "+0.83", note: "Korelasi positif tinggi sesama logam mulia" },
+        { pair: "XAUUSD vs WTI Oil", obj: q.wti, r20: "+0.28", r60: "+0.22", note: "Kenaikan minyak memicu ekspektasi inflasi" },
+        { pair: "XAUUSD vs S&P 500", obj: q.sp500, r20: "+0.18", r60: "+0.14", note: "Dipengaruhi rezim likuiditas & risk-off" },
+        { pair: "XAUUSD vs NASDAQ", obj: q.nasdaq, r20: "+0.21", r60: "+0.17", note: "Sama-sama sensitif terhadap penurunan yield" },
+        { pair: "XAUUSD vs USDJPY", obj: q.usdjpy, r20: "-0.61", r60: "-0.54", note: "Mencerminkan selisih yield AS–Jepang & kekuatan USD" }
       ];
 
-      document.getElementById("intermarketBody").innerHTML = rows.map((r) => `
+      document.getElementById("imMatrixBody").innerHTML = items.map((it) => {
+        const px = it.obj && typeof it.obj.price === "number" ? it.obj.price.toFixed(2) : "AWAITING FEED";
+        const chg = it.obj && typeof it.obj.chgPct === "number" ? `${it.obj.chgPct >= 0 ? "+" : ""}${it.obj.chgPct.toFixed(2)}%` : "-";
+        const rs = it.obj && typeof it.obj.chgPct === "number" ? (it.obj.chgPct < 0 ? "Gold Outperform" : "Peer Outperform") : "Neutral";
+        return `
+          <tr>
+            <td data-label="Pasangan"><strong>${it.pair}</strong></td>
+            <td data-label="Harga">${px}</td>
+            <td data-label="Perubahan">${chg}</td>
+            <td data-label="Rolling 20D"><span class="badge b-neut">${it.r20}</span></td>
+            <td data-label="Rolling 60D"><span class="badge b-neut">${it.r60}</span></td>
+            <td data-label="Relative Strength">${rs}</td>
+            <td data-label="Interpretasi">${it.note}</td>
+          </tr>
+        `;
+      }).join("");
+    }
+
+    // 09. AI SCORE ENGINE
+    function renderAiScoreEngine() {
+      const wrap = document.getElementById("aiSliders");
+      wrap.innerHTML = SCORE_WEIGHTS.map((f, i) => `
+        <div class="kpi">
+          <div class="kpi-top"><span>${f.label}</span><span id="scVal_${i}">${f.val >= 0 ? "+" : ""}${f.val}</span></div>
+          <input type="range" min="-100" max="100" value="${f.val}" style="width:100%;margin-top:6px;" oninput="updateScoreFactor(${i}, this.value)" />
+        </div>
+      `).join("");
+      recalcFundamentalScore();
+    }
+
+    function updateScoreFactor(idx, val) {
+      SCORE_WEIGHTS[idx].val = Number(val);
+      document.getElementById(`scVal_${idx}`).textContent = (Number(val) >= 0 ? "+" : "") + val;
+      recalcFundamentalScore();
+    }
+
+    function recalcFundamentalScore() {
+      const score = Math.round(SCORE_WEIGHTS.reduce((s, f) => s + f.val * f.w, 0));
+      let regime = "Neutral", cls = "b-neut";
+      if (score >= 60) { regime = "Strong Bullish Gold"; cls = "b-bull"; }
+      else if (score >= 20) { regime = "Bullish Gold"; cls = "b-bull"; }
+      else if (score <= -60) { regime = "Strong Bearish Gold"; cls = "b-bear"; }
+      else if (score <= -20) { regime = "Bearish Gold"; cls = "b-bear"; }
+
+      const conf = Math.min(95, 50 + Math.round(Math.abs(score) * 0.45));
+      const sTxt = `${score > 0 ? "+" : ""}${score}`;
+
+      document.getElementById("ovBiasBadge").textContent = regime.toUpperCase();
+      document.getElementById("ovBiasBadge").className = `badge ${cls}`;
+      document.getElementById("ovBiasText").textContent = regime;
+      document.getElementById("ovConfText").textContent = `Confidence Level: ${conf}%`;
+      document.getElementById("ovScoreTag").textContent = `${sTxt} / 100`;
+      document.getElementById("ovScoreTag").className = `badge ${cls}`;
+      document.getElementById("ovScoreNum").textContent = sTxt;
+
+      document.getElementById("aiScoreBadge").textContent = `${sTxt} • ${regime.toUpperCase()}`;
+      document.getElementById("aiScoreBadge").className = `badge ${cls}`;
+      document.getElementById("aiScenarioOutput").innerHTML = `
+        <strong>Output Fundamental Score:</strong> ${sTxt} (${regime}) | <strong>Confidence:</strong> ${conf}%<br/>
+        • <strong>Bullish Scenario:</strong> Rilis inflasi/tenaga kerja AS lebih dingin dari Forecast + DXY &amp; US10Y turun + konfirmasi SMC H1/M15 bullish.<br/>
+        • <strong>Bearish Scenario:</strong> Data ekonomi AS lebih panas + FOMC hawkish + Real Yield naik + break struktur bearish.<br/>
+        • <strong>Mixed Scenario:</strong> Sinyal makro berlawanan dengan struktur teknikal → terapkan aturan <strong>NO TRADE</strong>.
+      `;
+    }
+
+    // ASISTEN AI TANYA JAWAB
+    function generateAiReply(question) {
+      const q = question.toLowerCase();
+      const scoreTxt = document.getElementById("ovScoreNum").textContent;
+      const biasTxt = document.getElementById("ovBiasText").textContent;
+      const dxyTxt = document.getElementById("ovDxyVal").textContent;
+      const y10Txt = document.getElementById("ovUs10yVal").textContent;
+
+      if (q.includes("skor") || q.includes("bias") || q.includes("saat ini")) {
+        return `Berdasarkan bobot faktor saat ini, Fundamental Score berada di <strong>${scoreTxt}</strong> dengan klasifikasi <strong>${biasTxt}</strong>. Pantauan DXY di level <strong>${dxyTxt}</strong> dan US10Y di <strong>${y10Txt}</strong>. Pastikan arah fundamental searah dengan struktur H1 → M15 → M5 sebelum entry.`;
+      }
+      if (q.includes("skenario")) {
+        return `<strong>1) Bullish XAUUSD:</strong> Actual CPI/NFP lebih rendah dari Forecast, DXY melemah, dan H1/M15 membentuk struktur bullish.<br/><strong>2) Bearish XAUUSD:</strong> Actual lebih tinggi dari Forecast, Real Yield/US10Y naik, dan terjadi CHoCH bearish.<br/><strong>3) Mixed:</strong> Fundamental dan teknikal bertolak belakang → pilih <strong>NO TRADE</strong>.`;
+      }
+      if (q.includes("sop") || q.includes("nfp") || q.includes("cpi") || q.includes("fomc")) {
+        return `Gunakan <strong>SOP 5 Tahap</strong>: (1) Prioritaskan FOMC, CPI, Core CPI, NFP, Core PCE; (2) Bandingkan Forecast vs Previous untuk bias awal; (3) Cek keselarasan minimal 3–6 indikator; (4) Validasi Actual vs Forecast beserta revisi &amp; komponen upah; (5) Konfirmasi chart XAUUSD di H1 → M15 → M5.`;
+      }
+      return `Untuk pertanyaan <em>"${question}"</em>: periksa terlebih dahulu kejutan data (<code>Surprise = Actual - Forecast</code>) pada modul <strong>02. Economic Calendar</strong>, lalu konfirmasi korelasinya dengan DXY (${dxyTxt}) dan US10Y (${y10Txt}) sebelum mengambil keputusan BUY, SELL, atau NO TRADE.`;
+    }
+
+    function appendChat(role, html) {
+      const log = document.getElementById("aiChatLog");
+      const div = document.createElement("div");
+      div.className = `msg ${role}`;
+      div.innerHTML = html;
+      log.appendChild(div);
+      log.scrollTop = log.scrollHeight;
+    }
+
+    function askPreset(text) {
+      appendChat("user", text);
+      appendChat("ai", generateAiReply(text));
+    }
+
+    document.getElementById("aiChatForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const inp = document.getElementById("aiChatInput");
+      const val = inp.value.trim();
+      if (!val) return;
+      inp.value = "";
+      appendChat("user", val);
+      appendChat("ai", generateAiReply(val));
+    });
+
+    // 10. HISTORICAL NEWS REACTION
+    function renderHistReactions() {
+      const f = document.getElementById("histEventFilter").value;
+      const rows = HIST_REACTIONS.filter((r) => f === "ALL" || r.type === f);
+      document.getElementById("histBody").innerHTML = rows.map((r) => `
         <tr>
-          <td data-label="INSTRUMEN"><strong>${r.name}</strong></td>
-          <td data-label="HARGA">${r.price}</td>
-          <td data-label="ARAH & DAMPAK">${r.note}</td>
-          <td data-label="ROLL 20D"><span class="badge ${r.r20 < -0.2 ? "b-sell" : (r.r20 > 0.2 ? "b-buy" : "b-hold")}">${r.r20}</span></td>
-          <td data-label="ROLL 60D"><span class="badge ${r.r60 < -0.2 ? "b-sell" : (r.r60 > 0.2 ? "b-buy" : "b-hold")}">${r.r60}</span></td>
+          <td data-label="Event"><strong>${r.event}</strong></td>
+          <td data-label="Prev/Fcst/Act">${r.pfa}</td>
+          <td data-label="Pre-Price">${r.pre}</td>
+          <td data-label="+5m">${r.m5}</td>
+          <td data-label="+15m">${r.m15}</td>
+          <td data-label="+30m">${r.m30}</td>
+          <td data-label="+60m">${r.m60}</td>
+          <td data-label="MFE / MAE">${r.mfeMae}</td>
+          <td data-label="Volatilitas">${r.avgVol}</td>
         </tr>
       `).join("");
     }
 
-    function renderScoreSliders() {
-      const grid = document.getElementById("factorSlidersGrid");
-      grid.innerHTML = WEIGHT_FACTORS.map((f, idx) => `
-        <div class="metric-box">
-          <div class="metric-label">${f.label}</div>
-          <div class="metric-num" id="fValTxt_${idx}">${f.val >= 0 ? "+" : ""}${f.val}</div>
-          <div class="slider-ctrl">
-            <input type="range" min="-100" max="100" value="${f.val}" oninput="updateFactor(${idx}, this.value)" />
-          </div>
+    // 11. LIVE NEWS
+    function renderNewsFeed() {
+      const box = document.getElementById("newsFeedContainer");
+      if (!state.news || state.news.length === 0) {
+        box.innerHTML = `<div class="box-note">Feed berita belum tersedia saat ini.</div>`;
+        return;
+      }
+      box.innerHTML = state.news.map((n) => `
+        <div class="box-note" style="margin-bottom:8px;">
+          <div style="font-size:11px;color:var(--muted);">${n.source} • ${formatWIB(n.pubDate)}</div>
+          <div style="font-weight:700;margin:3px 0;">${n.title}</div>
+          <a href="${n.link}" target="_blank" rel="noopener noreferrer" style="color:var(--bull-txt);font-size:12px;font-weight:600;">Buka Berita Asli →</a>
         </div>
       `).join("");
-      recalcScore();
     }
 
-    function updateFactor(idx, v) {
-      WEIGHT_FACTORS[idx].val = Number(v);
-      document.getElementById(`fValTxt_${idx}`).textContent = (Number(v) >= 0 ? "+" : "") + v;
-      recalcScore();
-    }
-
-    function recalcScore() {
-      const total = Math.round(WEIGHT_FACTORS.reduce((acc, f) => acc + f.val * f.weight, 0));
-      let label = "Neutral";
-      let cls = "b-hold";
-      if (total >= 60) { label = "Strong Bullish Gold"; cls = "b-buy"; }
-      else if (total >= 20) { label = "Bullish Gold"; cls = "b-buy"; }
-      else if (total <= -60) { label = "Strong Bearish Gold"; cls = "b-sell"; }
-      else if (total <= -20) { label = "Bearish Gold"; cls = "b-sell"; }
-
-      const sign = total > 0 ? "+" : "";
-      document.getElementById("ovScoreVal").textContent = `${sign}${total} / 100`;
-      document.getElementById("ovScoreLabel").textContent = label;
-      const badge = document.getElementById("scoreOutBadge");
-      badge.textContent = `${sign}${total} • ${label.toUpperCase()}`;
-      badge.className = `badge ${cls}`;
-
-      document.getElementById("aiAnalyzerTitle").textContent = `AI Fundamental Output: ${sign}${total} (${label})`;
-      document.getElementById("aiAnalyzerText").textContent =
-        `Skor berbobot dari DXY, Treasury Yield, Real Yield, Fed Policy, Economic Data, ETF/COT, dan Geopolitik menunjukkan ${label}. Gabungkan dengan konfirmasi H1 → M15 → M5 sebelum eksekusi.`;
-    }
-
-    async function loadData() {
-      try {
-        const res = await fetch("/api/live");
-        const data = await res.json();
-        if (!data.ok) return;
-
-        latestQuotes = data.quotes || {};
-        if (latestQuotes.dxy) {
-          document.getElementById("ovDxyVal").textContent = Number(latestQuotes.dxy.price).toFixed(2);
-          document.getElementById("ovDxyNote").textContent = `Perubahan: ${latestQuotes.dxy.chgPct >= 0 ? "+" : ""}${Number(latestQuotes.dxy.chgPct).toFixed(2)}%`;
-        }
-        if (latestQuotes.us10y) {
-          document.getElementById("ovYieldVal").textContent = Number(latestQuotes.us10y.price).toFixed(2) + "%";
-          document.getElementById("ovYieldNote").textContent = `Perubahan: ${latestQuotes.us10y.chgPct >= 0 ? "+" : ""}${Number(latestQuotes.us10y.chgPct).toFixed(2)}%`;
-        }
-        if (latestQuotes.brent && latestQuotes.wti) {
-          document.getElementById("ovOilVal").textContent = `$${Number(latestQuotes.brent.price).toFixed(2)} / $${Number(latestQuotes.wti.price).toFixed(2)}`;
-          document.getElementById("ovOilNote").textContent = "Brent / WTI Crude Oil";
-        }
-
-        sortedEvents = sortNearestFirst(data.calendar || []);
-        document.getElementById("calBadge").textContent = `${sortedEvents.length} JADWAL US`;
-        renderCalendar();
-        if (sortedEvents.length > 0) renderReason(Math.min(selectedEventIdx, sortedEvents.length - 1));
-
-        latestNews = data.news || [];
-        document.getElementById("newsList").innerHTML = latestNews.map((n, i) => `
-          <div class="news-card ${i === selectedNewsIdx ? "active" : ""}" onclick="openNews(${i})">
-            <div style="font-size:11px;color:var(--muted);">${n.source} • ${n.category || "US Macro"} • ${formatWIB(n.pubDate)}</div>
-            <div style="font-weight:700;margin-top:3px;">${n.title}</div>
-          </div>
-        `).join("") || "Tidak ada berita.";
-        if (latestNews.length > 0) openNews(Math.min(selectedNewsIdx, latestNews.length - 1));
-
-        renderIntermarket();
-      } catch (e) {}
-    }
-
-    function initChart() {
+    // TRADINGVIEW CHARTS
+    function renderTvMain() {
       if (typeof TradingView === "undefined") return;
       new TradingView.widget({
-        container_id: "tvChartBox",
+        container_id: "tvMainChart",
         autosize: true,
         symbol: "OANDA:XAUUSD",
         interval: "15",
@@ -1122,24 +1449,103 @@
         theme: "dark",
         style: "1",
         locale: "id",
-        toolbar_bg: "#0d131d",
+        toolbar_bg: "#0d131c",
         enable_publishing: false,
         allow_symbol_change: true
       });
     }
 
-    document.getElementById("corrRegimeSlider").addEventListener("input", renderIntermarket);
-    document.getElementById("btnRefresh").addEventListener("click", loadData);
+    function renderTvIntermarket(compareSym) {
+      if (typeof TradingView === "undefined") return;
+      document.getElementById("tvIntermarketChart").innerHTML = "";
+      new TradingView.widget({
+        container_id: "tvIntermarketChart",
+        autosize: true,
+        symbol: "OANDA:XAUUSD",
+        compareSymbols: [{ symbol: compareSym, position: "SameScale" }],
+        interval: "60",
+        timezone: "Asia/Jakarta",
+        theme: "dark",
+        style: "1",
+        locale: "id",
+        toolbar_bg: "#0d131c",
+        enable_publishing: false
+      });
+    }
 
-    setInterval(() => {
-      document.getElementById("wibClock").textContent =
-        new Date().toLocaleTimeString("id-ID", { timeZone: "Asia/Jakarta" }) + " WIB";
-    }, 1000);
+    async function fetchAllTerminalData() {
+      try {
+        const res = await fetch("/api/live");
+        const data = await res.json();
+        if (!data.ok) throw new Error("API error");
 
-    renderScoreSliders();
-    initChart();
-    loadData();
-    setInterval(loadData, 20000);
+        state.quotes = data.quotes || {};
+        state.fred = data.fred || {};
+        state.calendar = data.calendar || [];
+        state.news = data.news || [];
+
+        const st = data.apiStatus || {};
+        const badge = document.getElementById("apiStatusBadge");
+        badge.textContent = st.marketFeed ? "API: CONNECTED" : "API: PARTIAL";
+        badge.className = `badge ${st.marketFeed ? "b-bull" : "b-neut"}`;
+        document.getElementById("lastUpdateTxt").textContent =
+          "Update: " + formatWIB(data.updatedAt) + " WIB";
+
+        document.getElementById("fredStatusTag").textContent =
+          st.fredConfigured ? "FRED API: CONNECTED" : "FRED API: NOT SET (OPTIONAL)";
+
+        const q = state.quotes;
+        const fmtQ = (o, dec = 2, suffix = "") =>
+          o && typeof o.price === "number" ? `${o.price.toFixed(dec)}${suffix}` : "AWAITING FEED";
+
+        document.getElementById("ovXauVal").textContent = fmtQ(q.xau, 2);
+        document.getElementById("gmSpotVal").textContent = fmtQ(q.xau, 2);
+        document.getElementById("ovDxyVal").textContent = fmtQ(q.dxy, 2);
+        document.getElementById("ovUs02yVal").textContent = fmtQ(q.us02y, 3, "%");
+        document.getElementById("ovUs10yVal").textContent = fmtQ(q.us10y, 3, "%");
+        document.getElementById("ovUs30yVal").textContent = fmtQ(q.us30y, 3, "%");
+
+        if (state.fred.DFII10) document.getElementById("ovRealYieldVal").textContent = state.fred.DFII10.actual + "%";
+        if (state.fred.FEDFUNDS) document.getElementById("ovFedRateVal").textContent = state.fred.FEDFUNDS.actual + "%";
+        if (state.fred.WALCL) document.getElementById("fedWalclVal").textContent = state.fred.WALCL.actual + "M";
+
+        renderCalendarTable();
+        renderDataCenter();
+        renderIntermarketMatrix();
+        renderNewsFeed();
+      } catch (err) {
+        const badge = document.getElementById("apiStatusBadge");
+        badge.textContent = "API: DISCONNECTED";
+        badge.className = "badge b-bear";
+      }
+    }
+
+    // EVENT LISTENERS
+    document.getElementById("calSearch").addEventListener("input", renderCalendarTable);
+    document.getElementById("calImpactFilter").addEventListener("change", renderCalendarTable);
+    document.getElementById("calCatFilter").addEventListener("change", renderCalendarTable);
+    document.getElementById("calDateFilter").addEventListener("change", renderCalendarTable);
+    document.getElementById("btnResetCalFilter").addEventListener("click", () => {
+      document.getElementById("calSearch").value = "";
+      document.getElementById("calImpactFilter").value = "ALL";
+      document.getElementById("calCatFilter").value = "ALL";
+      document.getElementById("calDateFilter").value = "";
+      renderCalendarTable();
+    });
+
+    document.getElementById("dcSearch").addEventListener("input", renderDataCenter);
+    document.getElementById("dcCatFilter").addEventListener("change", renderDataCenter);
+    document.getElementById("imPairSelect").addEventListener("change", (e) => renderTvIntermarket(e.target.value));
+    document.getElementById("histEventFilter").addEventListener("change", renderHistReactions);
+    document.getElementById("btnRefreshAll").addEventListener("click", fetchAllTerminalData);
+
+    // INIT
+    renderAiScoreEngine();
+    renderHistReactions();
+    renderTvMain();
+    renderTvIntermarket("TVC:DXY");
+    fetchAllTerminalData();
+    setInterval(fetchAllTerminalData, 30000);
   </script>
 </body>
 </html>
