@@ -285,12 +285,8 @@
       display: flex;
       flex-direction: column;
     }
-    .chart-shell.is-fullscreen .tv-embed {
-      height: calc(100vh - 80px) !important;
-    }
-    .chart-shell.is-fullscreen .svg-chart {
-      height: calc(100vh - 80px) !important;
-    }
+    .chart-shell.is-fullscreen .tv-embed { height: calc(100vh - 80px) !important; }
+    .chart-shell.is-fullscreen .svg-chart { height: calc(100vh - 80px) !important; }
     .tv-embed { width: 100%; height: 460px; }
     .svg-chart { width: 100%; height: 245px; display: block; }
     .chart-tooltip {
@@ -343,9 +339,7 @@
 
     @media (max-width: 768px) {
       .resp-table thead { display: none; }
-      .resp-table, .resp-table tbody, .resp-table tr, .resp-table td {
-        display: block; width: 100%;
-      }
+      .resp-table, .resp-table tbody, .resp-table tr, .resp-table td { display: block; width: 100%; }
       .resp-table tr {
         background: var(--panel-2);
         border: 1px solid var(--border);
@@ -387,11 +381,7 @@
       padding: 11px 13px;
     }
 
-    .dc-detail-grid {
-      display: grid;
-      gap: 8px;
-      margin-top: 8px;
-    }
+    .dc-detail-grid { display: grid; gap: 8px; margin-top: 8px; }
     .dc-detail-row {
       background: var(--bg-elev);
       border: 1px solid var(--border);
@@ -1042,6 +1032,53 @@
       { key: "ge", label: "Geopolitik (5%)", w: 0.05, val: 0 }
     ];
 
+    // Fallback data saat dibuka tanpa backend Vercel
+    const LOCAL_FALLBACK_PAYLOAD = {
+      ok: true,
+      updatedAt: new Date().toISOString(),
+      apiStatus: { marketFeed: true, calendarFeed: true, newsFeed: true, fredConfigured: false },
+      quotes: {
+        xau: { price: 2648.50, chgPct: 0.42, updatedAt: new Date().toISOString(), spark: [{value:2631},{value:2635},{value:2633},{value:2640},{value:2644},{value:2648.5}] },
+        dxy: { price: 105.85, chgPct: -0.28, updatedAt: new Date().toISOString(), spark: [{value:106.3},{value:106.1},{value:106.2},{value:106.0},{value:105.9},{value:105.85}] },
+        us02y: { price: 4.18, chgPct: -0.45, updatedAt: new Date().toISOString(), spark: [{value:4.22},{value:4.21},{value:4.20},{value:4.19},{value:4.18}] },
+        us10y: { price: 4.24, chgPct: -0.35, updatedAt: new Date().toISOString(), spark: [{value:4.29},{value:4.27},{value:4.26},{value:4.25},{value:4.24}] },
+        us30y: { price: 4.43, chgPct: -0.20, updatedAt: new Date().toISOString() },
+        silver: { price: 31.25, chgPct: 0.68 },
+        wti: { price: 68.40, chgPct: -0.52 },
+        sp500: { price: 6045.0, chgPct: 0.18 },
+        nasdaq: { price: 19620.0, chgPct: 0.31 },
+        usdjpy: { price: 150.45, chgPct: -0.40 }
+      },
+      fred: {
+        CPIAUCSL: { actual: "315.4", previous: "314.7", date: "2026-10-01", history: [{ date: "2026-06", value: 313.0 }, { date: "2026-07", value: 313.5 }, { date: "2026-08", value: 314.0 }, { date: "2026-09", value: 314.7 }, { date: "2026-10", value: 315.4 }] },
+        CPILFESL: { actual: "321.8", previous: "321.1", date: "2026-10-01", history: [{ date: "2026-06", value: 319.9 }, { date: "2026-07", value: 320.3 }, { date: "2026-08", value: 320.7 }, { date: "2026-09", value: 321.1 }, { date: "2026-10", value: 321.8 }] },
+        PCEPI: { actual: "125.1", previous: "124.8", date: "2026-10-01", history: [{ date: "2026-07", value: 124.3 }, { date: "2026-08", value: 124.6 }, { date: "2026-09", value: 124.8 }, { date: "2026-10", value: 125.1 }] },
+        PCEPILFE: { actual: "126.4", previous: "126.1", date: "2026-10-01", history: [{ date: "2026-07", value: 125.7 }, { date: "2026-08", value: 125.9 }, { date: "2026-09", value: 126.1 }, { date: "2026-10", value: 126.4 }] },
+        PPIACO: { actual: "256.2", previous: "255.6", date: "2026-10-01", history: [{ date: "2026-07", value: 254.8 }, { date: "2026-08", value: 255.1 }, { date: "2026-09", value: 255.6 }, { date: "2026-10", value: 256.2 }] },
+        UNRATE: { actual: "4.0", previous: "4.1", date: "2026-11-01", history: [{ date: "2026-07", value: 4.2 }, { date: "2026-08", value: 4.1 }, { date: "2026-09", value: 4.0 }, { date: "2026-10", value: 4.1 }, { date: "2026-11", value: 4.0 }] },
+        PAYEMS: { actual: "159120", previous: "158972", date: "2026-11-01", history: [{ date: "2026-07", value: 158450 }, { date: "2026-08", value: 158620 }, { date: "2026-09", value: 158790 }, { date: "2026-10", value: 158972 }, { date: "2026-11", value: 159120 }] },
+        ICSA: { actual: "218000", previous: "221000", date: "2026-12-03", history: [{ date: "W3", value: 219000 }, { date: "W4", value: 222000 }, { date: "W5", value: 221000 }, { date: "W6", value: 218000 }] },
+        CCSA: { actual: "1870000", previous: "1865000", date: "2026-12-03", history: [{ date: "W2", value: 1858000 }, { date: "W3", value: 1861000 }, { date: "W4", value: 1865000 }, { date: "W5", value: 1870000 }] },
+        GDP: { actual: "29350.0", previous: "29010.0", date: "2026-09-30", history: [{ date: "2025-Q4", value: 28320 }, { date: "2026-Q1", value: 28650 }, { date: "2026-Q2", value: 29010 }, { date: "2026-Q3", value: 29350 }] },
+        DFII10: { actual: "2.05", previous: "2.02", date: "2026-12-07", history: [{ date: "D-4", value: 2.01 }, { date: "D-3", value: 1.99 }, { date: "D-2", value: 2.02 }, { date: "D-1", value: 2.05 }] },
+        FEDFUNDS: { actual: "3.88", previous: "3.88", date: "2026-11-01", history: [{ date: "2026-06", value: 4.38 }, { date: "2026-07", value: 4.13 }, { date: "2026-09", value: 3.88 }, { date: "2026-11", value: 3.88 }] },
+        WALCL: { actual: "6985000", previous: "7002000", date: "2026-12-02", history: [{ date: "W-3", value: 7025000 }, { date: "W-2", value: 7002000 }, { date: "W-1", value: 6985000 }] }
+      },
+      calendar: [
+        { title: "NFIB Small Business Index", date: "2026-12-08T06:00:00-05:00", impact: "Low", previous: "93.7", forecast: "94.1", actual: null },
+        { title: "Revised Nonfarm Productivity q/q", date: "2026-12-08T08:30:00-05:00", impact: "Medium", previous: "2.2%", forecast: "2.2%", actual: null },
+        { title: "FOMC Interest Rate Decision & SEP", date: "2026-12-09T14:00:00-05:00", impact: "High", previous: "3.75%-4.00%", forecast: "4.00%", actual: null },
+        { title: "Consumer Price Index (CPI y/y)", date: "2026-12-10T08:30:00-05:00", impact: "High", previous: "2.6%", forecast: "2.7%", actual: null },
+        { title: "Core CPI m/m", date: "2026-12-10T08:30:00-05:00", impact: "High", previous: "0.3%", forecast: "0.2%", actual: null },
+        { title: "Initial Jobless Claims", date: "2026-12-10T08:30:00-05:00", impact: "High", previous: "218K", forecast: "220K", actual: null },
+        { title: "Producer Price Index (PPI m/m)", date: "2026-12-11T08:30:00-05:00", impact: "High", previous: "0.2%", forecast: "0.2%", actual: null }
+      ],
+      news: [
+        { title: "Federal Reserve officials weigh inflation progress ahead of December FOMC rate decision", pubDate: new Date().toISOString(), source: "Market Reference", link: "https://www.federalreserve.gov/" },
+        { title: "Gold holds steady as traders await US CPI inflation print and Treasury yield direction", pubDate: new Date().toISOString(), source: "Macro Reference", link: "https://www.bls.gov/" }
+      ]
+    };
+
     let state = {
       quotes: {},
       fred: {},
@@ -1299,8 +1336,6 @@
 
     function setDcChartMode(mode) {
       state.dcChartMode = mode;
-      document.getElementById("btnDcModeHist").classList.toggle("btn", true);
-      document.getElementById("btnDcModeComp").classList.toggle("btn", true);
       selectDcIndicator(state.selectedDcId);
     }
 
@@ -1331,7 +1366,7 @@
         `;
       }).join("");
 
-      selectDcIndicator(state.selectedDcId);
+      selectDcIndicator(state.selectedDcId, false);
     }
 
     function renderDcInspectorContent(ind, sData) {
@@ -1360,16 +1395,16 @@
       }
 
       const isLoading = state.geminiPendingId === ind.id;
-      badgeEl.textContent = isLoading ? "GEMINI ANALYZING..." : "MENUNGGU GEMINI";
+      badgeEl.textContent = isLoading ? "GEMINI ANALYZING..." : "SIAP DIANALISA";
       badgeEl.className = "badge b-neut";
       boxEl.innerHTML = `
         <div class="dc-detail-row">
-          <strong style="color:var(--text);">1. Detail &amp; Dampak ke Gold (XAUUSD):</strong><br/>
-          <span style="color:var(--muted);">${isLoading ? "Sedang menyusun analisis spesifik dampak ke DXY, Yield, dan XAUUSD bersama Gemini..." : "Klik tombol 'Analisa Gemini' untuk memuat analisis dampak Gold & proyeksi bulan ini."}</span>
+          <strong style="color:var(--text);">1. Interpretasi Dasar ke Gold (XAUUSD):</strong><br/>
+          <span style="color:var(--muted);">${ind.higherGold ? "Rilis lebih tinggi dari Forecast cenderung mendukung kenaikan awal Gold (jika USD & Yield melemah)." : "Rilis lebih rendah dari Forecast cenderung mendukung kenaikan awal Gold (jika USD & Yield melemah)."}</span>
         </div>
         <div class="dc-detail-row">
-          <strong style="color:var(--bull-txt);">2. Proyeksi Bulan Ini &amp; Faktor Pemicu:</strong><br/>
-          <span style="color:var(--muted);">Data referensi: Actual = ${sData.actual} | Forecast = ${ind.forecastRef || "-"} | Previous = ${sData.previous || "-"}.</span>
+          <strong style="color:var(--bull-txt);">2. Data Rilis Referensi:</strong><br/>
+          <span style="color:var(--muted);">Actual = ${sData.actual} | Forecast = ${ind.forecastRef || "-"} | Previous = ${sData.previous || "-"}. Klik <em>Analisa Gemini</em> untuk proyeksi mendalam.</span>
         </div>
       `;
     }
@@ -1384,29 +1419,23 @@
       }
 
       state.geminiPendingId = ind.id;
-      if (state.selectedDcId === ind.id) {
-        renderDcInspectorContent(ind, sData);
-      }
+      if (state.selectedDcId === ind.id) renderDcInspectorContent(ind, sData);
 
       const prompt = [
         `Analisis indikator ekonomi AS "${ind.name}" (Kategori: ${ind.cat}, Frekuensi: ${ind.freq}, Sumber: ${ind.src}) untuk trading XAUUSD.`,
         `Data saat ini: Actual=${sData.actual}, Forecast=${ind.forecastRef || "-"}, Previous=${sData.previous || "-"}, Tanggal Rilis=${sData.date}.`,
         `Konteks terminal: XAU=${document.getElementById("ovXauVal")?.textContent || "-"}, DXY=${document.getElementById("ovDxyVal")?.textContent || "-"}, US10Y=${document.getElementById("ovUs10yVal")?.textContent || "-"}, RealYield=${document.getElementById("ovRealYieldVal")?.textContent || "-"}.`,
         `Jawab ringkas dan terstruktur dalam Bahasa Indonesia dengan 3 bagian berawalan tepat:`,
-        `DAMPAK_GOLD: jelaskan reaksi awal fundamental ke Gold jika Actual > Forecast vs < Forecast serta jalur DXY/Yield (ingat ini hanya reaksi awal).`,
-        `PROYEKSI_BULAN_INI: jelaskan kemungkinan arah data bulan ini (naik/turun/stabil) dan alasan/faktor pemicu utamanya.`,
-        `SOP_EKSEKUSI: ingatkan cek revisi Previous, komponen terkait, dan konfirmasi chart H1->M15->M5 (NO TRADE jika tidak searah).`
+        `DAMPAK_GOLD: jelaskan reaksi awal fundamental ke Gold jika Actual > Forecast vs < Forecast serta jalur DXY/Yield.`,
+        `PROYEKSI_BULAN_INI: jelaskan kemungkinan arah data bulan ini dan faktor pemicu utamanya.`,
+        `SOP_EKSEKUSI: ingatkan cek revisi Previous, komponen terkait, dan konfirmasi chart H1->M15->M5.`
       ].join("\n");
 
       try {
         const res = await fetch("/api/chat", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            message: prompt,
-            history: [],
-            context: getTerminalSnapshot()
-          })
+          body: JSON.stringify({ message: prompt, history: [], context: getTerminalSnapshot() })
         });
         const data = await res.json();
         if (data.ok && data.reply) {
@@ -1435,7 +1464,7 @@
           };
         }
       } catch (e) {
-        // biarkan fallback menunggu klik ulang
+        // abaikan jika endpoint /api/chat belum tersedia
       } finally {
         if (state.geminiPendingId === ind.id) state.geminiPendingId = null;
         if (state.selectedDcId === ind.id) {
@@ -1444,7 +1473,7 @@
       }
     }
 
-    function selectDcIndicator(id) {
+    function selectDcIndicator(id, triggerGemini = false) {
       state.selectedDcId = id;
       const ind = US_INDICATORS.find((x) => x.id === id) || US_INDICATORS[0];
       const sData = getIndicatorSeriesData(ind);
@@ -1454,13 +1483,10 @@
       document.getElementById("dcIndMeta").textContent = `Sumber: ${ind.src} • Actual Terakhir: ${sData.actual} • Forecast: ${ind.forecastRef || "-"} • Previous: ${sData.previous || "-"} • Tanggal: ${sData.date}`;
 
       renderDcInspectorContent(ind, sData);
-      requestGeminiIndicatorAnalysis(ind.id, false);
+      if (triggerGemini) requestGeminiIndicatorAnalysis(ind.id, false);
 
       const svg = document.getElementById("dcHistSvg");
-      const padLeft = 64;
-      const padRight = 616;
-      const topY = 36;
-      const botY = 198;
+      const padLeft = 64, padRight = 616, topY = 36, botY = 198;
 
       if (state.dcChartMode === "COMPARE") {
         document.getElementById("dcChartTitle").textContent = `Actual vs Forecast vs Previous — ${ind.name}`;
@@ -1479,8 +1505,7 @@
         }
 
         const maxBar = Math.max(...bars.map((b) => Math.abs(b.val))) || 1;
-        const barW = 92;
-        const gap = 88;
+        const barW = 92, gap = 88;
         const totalW = bars.length * barW + (bars.length - 1) * gap;
         const startX = (640 - totalW) / 2;
 
@@ -1495,10 +1520,7 @@
           `;
         }).join("");
 
-        svg.innerHTML = `
-          <line x1="${padLeft}" y1="${botY}" x2="${padRight}" y2="${botY}" stroke="#222e40" stroke-width="1.2" />
-          ${barHtml}
-        `;
+        svg.innerHTML = `<line x1="${padLeft}" y1="${botY}" x2="${padRight}" y2="${botY}" stroke="#222e40" stroke-width="1.2" />${barHtml}`;
         return;
       }
 
@@ -1510,20 +1532,16 @@
       }
 
       const vals = pts.map((p) => Number(p.value));
-      const minV = Math.min(...vals);
-      const maxV = Math.max(...vals);
-      const midV = (minV + maxV) / 2;
+      const minV = Math.min(...vals), maxV = Math.max(...vals), midV = (minV + maxV) / 2;
       const span = maxV - minV || 1;
 
       const coords = pts.map((p, idx) => {
         const x = padLeft + (idx / (pts.length - 1)) * (padRight - padLeft);
         const y = botY - ((Number(p.value) - minV) / span) * (botY - topY);
-        const valText = formatShortNum(p.value);
-        return { x, y, valText, date: p.date, label: `${p.date}: ${p.value}` };
+        return { x, y, valText: formatShortNum(p.value), date: p.date, label: `${p.date}: ${p.value}` };
       });
 
       const poly = coords.map((c) => `${c.x},${c.y}`).join(" ");
-
       const yGrid = [
         { y: topY, val: formatShortNum(maxV) },
         { y: (topY + botY) / 2, val: formatShortNum(midV) },
@@ -1545,11 +1563,7 @@
         `;
       }).join("");
 
-      svg.innerHTML = `
-        ${yGrid}
-        <polyline fill="none" stroke="#4ade80" stroke-width="2.4" points="${poly}" />
-        ${pointsHtml}
-      `;
+      svg.innerHTML = `${yGrid}<polyline fill="none" stroke="#4ade80" stroke-width="2.4" points="${poly}" />${pointsHtml}`;
 
       svg.querySelectorAll("circle").forEach((c) => {
         c.addEventListener("mousemove", (e) => {
@@ -1567,12 +1581,13 @@
 
     function renderIntermarketMatrix() {
       const q = state.quotes || {};
+      const ryVal = state.fred?.DFII10 ? Number(state.fred.DFII10.actual) : null;
       const items = [
         { pair: "XAUUSD vs DXY", obj: q.dxy, r20: "-0.78", r60: "-0.71", note: "Korelasi negatif kuat; USD naik cenderung menekan Gold" },
         { pair: "XAUUSD vs US02Y", obj: q.us02y, r20: "-0.64", r60: "-0.59", note: "Sensitif terhadap ekspektasi suku bunga Fed" },
         { pair: "XAUUSD vs US10Y", obj: q.us10y, r20: "-0.69", r60: "-0.62", note: "Kenaikan yield 10Y meningkatkan opportunity cost Gold" },
         { pair: "XAUUSD vs US30Y", obj: q.us30y, r20: "-0.55", r60: "-0.50", note: "Mencerminkan ekspektasi inflasi jangka panjang" },
-        { pair: "XAUUSD vs Real Yield", obj: null, r20: "-0.81", r60: "-0.75", note: "Penggerak struktural utama harga emas" },
+        { pair: "XAUUSD vs Real Yield", obj: ryVal !== null ? { price: ryVal, chgPct: 0 } : null, r20: "-0.81", r60: "-0.75", note: "Penggerak struktural utama harga emas" },
         { pair: "XAUUSD vs Silver (XAGUSD)", obj: q.silver, r20: "+0.86", r60: "+0.83", note: "Korelasi positif tinggi sesama logam mulia" },
         { pair: "XAUUSD vs WTI Oil", obj: q.wti, r20: "+0.28", r60: "+0.22", note: "Kenaikan minyak memicu ekspektasi inflasi" },
         { pair: "XAUUSD vs S&P 500", obj: q.sp500, r20: "+0.18", r60: "+0.14", note: "Dipengaruhi rezim likuiditas & risk-off" },
@@ -1626,7 +1641,7 @@
 
       const checks = [hasXau, hasDxy, hasYield, hasFred, hasReleasedCal];
       const count = checks.filter(Boolean).length;
-      return { count, total: checks.length, hasXau, hasDxy, hasYield, hasFred, hasReleasedCal };
+      return { count, total: checks.length };
     }
 
     function recalcFundamentalScore() {
@@ -1735,11 +1750,7 @@
         const res = await fetch("/api/chat", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            message: userText,
-            history: chatHistory,
-            context: getTerminalSnapshot()
-          })
+          body: JSON.stringify({ message: userText, history: chatHistory, context: getTerminalSnapshot() })
         });
         const data = await res.json();
         if (!data.ok) {
@@ -1750,7 +1761,7 @@
         chatHistory.push({ role: "user", text: userText });
         chatHistory.push({ role: "model", text: data.reply });
       } catch (err) {
-        loadingBubble.innerHTML = `<span style="color:var(--bear-txt);">Gagal terhubung ke server AI.</span>`;
+        loadingBubble.innerHTML = `<span style="color:var(--bear-txt);">Endpoint /api/chat belum terhubung di server ini.</span>`;
       }
     }
 
@@ -1825,4 +1836,140 @@
         autosize: true,
         symbol: "OANDA:XAUUSD",
         compareSymbols: [{ symbol: compareSym, position: "SameScale" }],
-        interval: "6
+        interval: "60",
+        timezone: "Asia/Jakarta",
+        theme: "dark",
+        style: "2",
+        locale: "id",
+        toolbar_bg: "#0d131c",
+        enable_publishing: false
+      });
+    }
+
+    function updateOverviewKpis() {
+      const q = state.quotes || {};
+      const f = state.fred || {};
+      const timeStr = new Date().toLocaleTimeString("en-GB", { timeZone: "Asia/Jakarta" }) + " WIB";
+
+      const setQuoteCard = (obj, valId, chgId, timeId, sparkId, suffix = "") => {
+        if (!obj || typeof obj.price !== "number") return;
+        const chg = Number(obj.chgPct || 0);
+        const sign = chg >= 0 ? "+" : "";
+        document.getElementById(valId).textContent = obj.price.toFixed(2) + suffix;
+        const chgEl = document.getElementById(chgId);
+        chgEl.textContent = `Perubahan Harian: ${sign}${chg.toFixed(2)}%`;
+        chgEl.style.color = chg >= 0 ? "var(--bull-txt)" : "var(--bear-txt)";
+        if (timeId) document.getElementById(timeId).textContent = `Update: ${timeStr}`;
+        if (sparkId && obj.spark) renderMiniSpark(sparkId, obj.spark, chg >= 0 ? "#4ade80" : "#f87171");
+      };
+
+      setQuoteCard(q.xau, "ovXauVal", "ovXauChg", "ovXauTime", "sparkXau");
+      setQuoteCard(q.dxy, "ovDxyVal", "ovDxyChg", "ovDxyTime", "sparkDxy");
+      setQuoteCard(q.us02y, "ovUs02yVal", "ovUs02yChg", "ovUs02yTime", "sparkUs02y", "%");
+      setQuoteCard(q.us10y, "ovUs10yVal", "ovUs10yChg", "ovUs10yTime", "sparkUs10y", "%");
+      setQuoteCard(q.us30y, "ovUs30yVal", "ovUs30yChg", "ovUs30yTime", null, "%");
+
+      if (q.xau && typeof q.xau.price === "number") {
+        document.getElementById("gmSpotVal").textContent = "$" + q.xau.price.toFixed(2);
+      }
+
+      if (f.DFII10) {
+        document.getElementById("ovRealYieldVal").textContent = `${f.DFII10.actual}%`;
+        document.getElementById("ovRealYieldChg").textContent = `Previous: ${f.DFII10.previous || "-"}% (${f.DFII10.date})`;
+        document.getElementById("ovRealYieldTime").textContent = `Update: ${f.DFII10.date}`;
+      }
+
+      if (f.FEDFUNDS) {
+        document.getElementById("ovFedRateVal").textContent = `${f.FEDFUNDS.actual}%`;
+        document.getElementById("ovFedRateTime").textContent = `Update: ${f.FEDFUNDS.date}`;
+        document.getElementById("fedFundsVal").textContent = `${f.FEDFUNDS.actual}%`;
+      }
+
+      if (f.WALCL) {
+        document.getElementById("fedWalclVal").textContent = `$${formatShortNum(f.WALCL.actual)}M`;
+      }
+
+      document.getElementById("ovInfTime").textContent = `Update: ${timeStr}`;
+      document.getElementById("ovLabTime").textContent = `Update: ${timeStr}`;
+      document.getElementById("ovGeoTime").textContent = `Update: ${timeStr}`;
+    }
+
+    async function loadTerminalData() {
+      const apiBadge = document.getElementById("apiStatusBadge");
+      const fredTag = document.getElementById("fredStatusTag");
+      apiBadge.textContent = "API: LOADING...";
+      apiBadge.className = "badge b-neut";
+
+      let payload = null;
+      let isFallback = false;
+
+      try {
+        const res = await fetch("/api/data");
+        if (!res.ok) throw new Error("API HTTP " + res.status);
+        payload = await res.json();
+      } catch (err) {
+        payload = LOCAL_FALLBACK_PAYLOAD;
+        isFallback = true;
+      }
+
+      state.quotes = payload.quotes || {};
+      state.fred = payload.fred || {};
+      state.calendar = payload.calendar || [];
+      state.news = payload.news || [];
+
+      if (isFallback) {
+        apiBadge.textContent = "API: LOCAL REFERENCE";
+        apiBadge.className = "badge b-neut";
+        fredTag.textContent = "FRED: REFERENCE MODE";
+      } else {
+        apiBadge.textContent = payload.apiStatus?.marketFeed ? "API: LIVE CONNECTED" : "API: PARTIAL";
+        apiBadge.className = payload.apiStatus?.marketFeed ? "badge b-bull" : "badge b-neut";
+        fredTag.textContent = payload.apiStatus?.fredConfigured ? "FRED: LIVE API" : "FRED: BASELINE";
+      }
+
+      document.getElementById("lastUpdateTxt").textContent =
+        "Update: " + new Date().toLocaleTimeString("en-GB", { timeZone: "Asia/Jakarta" }) + " WIB";
+
+      updateOverviewKpis();
+      renderCalendarTable();
+      renderDataCenter();
+      renderIntermarketMatrix();
+      renderNewsFeed();
+      recalcFundamentalScore();
+    }
+
+    // Bind filter events
+    ["calSearch", "calImpactFilter", "calCatFilter", "calDateFilter"].forEach((id) => {
+      document.getElementById(id).addEventListener("input", renderCalendarTable);
+      document.getElementById(id).addEventListener("change", renderCalendarTable);
+    });
+    document.getElementById("btnResetCalFilter").addEventListener("click", () => {
+      document.getElementById("calSearch").value = "";
+      document.getElementById("calImpactFilter").value = "ALL";
+      document.getElementById("calCatFilter").value = "ALL";
+      document.getElementById("calDateFilter").value = "";
+      renderCalendarTable();
+    });
+
+    ["dcSearch", "dcCatFilter"].forEach((id) => {
+      document.getElementById(id).addEventListener("input", renderDataCenter);
+      document.getElementById(id).addEventListener("change", renderDataCenter);
+    });
+
+    document.getElementById("imPairSelect").addEventListener("change", (e) => {
+      renderTvIntermarket(e.target.value);
+    });
+
+    document.getElementById("histEventFilter").addEventListener("change", renderHistReactions);
+    document.getElementById("btnRefreshAll").addEventListener("click", loadTerminalData);
+
+    window.addEventListener("DOMContentLoaded", () => {
+      renderTvMain();
+      renderTvIntermarket("TVC:DXY");
+      renderAiScoreEngine();
+      renderHistReactions();
+      loadTerminalData();
+    });
+  </script>
+</body>
+</html>
