@@ -94,7 +94,7 @@ const FALLBACK_FRED_SERIES = {
   PCEPI: { actual: "125.1", previous: "124.8", date: "2026-10-01", status: "REFERENCE_BASELINE", history: [{ date: "2026-04", value: 123.6 }, { date: "2026-05", value: 123.9 }, { date: "2026-06", value: 124.1 }, { date: "2026-07", value: 124.3 }, { date: "2026-08", value: 124.6 }, { date: "2026-09", value: 124.8 }, { date: "2026-10", value: 125.1 }] },
   PCEPILFE: { actual: "126.4", previous: "126.1", date: "2026-10-01", status: "REFERENCE_BASELINE", history: [{ date: "2026-04", value: 124.9 }, { date: "2026-05", value: 125.2 }, { date: "2026-06", value: 125.5 }, { date: "2026-07", value: 125.7 }, { date: "2026-08", value: 125.9 }, { date: "2026-09", value: 126.1 }, { date: "2026-10", value: 126.4 }] },
   PPIACO: { actual: "256.2", previous: "255.6", date: "2026-10-01", status: "REFERENCE_BASELINE", history: [{ date: "2026-04", value: 253.0 }, { date: "2026-05", value: 253.7 }, { date: "2026-06", value: 254.2 }, { date: "2026-07", value: 254.8 }, { date: "2026-08", value: 255.1 }, { date: "2026-09", value: 255.6 }, { date: "2026-10", value: 256.2 }] },
-  UNRATE: { actual: "4.0", previous: "4.0", date: "2026-11-01", status: "REFERENCE_BASELINE", history: [{ date: "2026-05", value: 4.0 }, { date: "2026-06", value: 4.1 }, { date: "2026-07", value: 4.2 }, { date: "2026-08", value: 4.1 }, { date: "2026-09", value: 4.0 }, { date: "2026-10", value: 4.0 }, { date: "2026-11", value: 4.0 }] },
+  UNRATE: { actual: "4.0", previous: "4.1", date: "2026-11-01", status: "REFERENCE_BASELINE", history: [{ date: "2026-05", value: 4.0 }, { date: "2026-06", value: 4.1 }, { date: "2026-07", value: 4.2 }, { date: "2026-08", value: 4.1 }, { date: "2026-09", value: 4.0 }, { date: "2026-10", value: 4.1 }, { date: "2026-11", value: 4.0 }] },
   PAYEMS: { actual: "159120", previous: "158972", date: "2026-11-01", status: "REFERENCE_BASELINE", history: [{ date: "2026-05", value: 158100 }, { date: "2026-06", value: 158280 }, { date: "2026-07", value: 158450 }, { date: "2026-08", value: 158620 }, { date: "2026-09", value: 158790 }, { date: "2026-10", value: 158972 }, { date: "2026-11", value: 159120 }] },
   ICSA: { actual: "218000", previous: "221000", date: "2026-12-03", status: "REFERENCE_BASELINE", history: [{ date: "W1", value: 226000 }, { date: "W2", value: 224000 }, { date: "W3", value: 219000 }, { date: "W4", value: 222000 }, { date: "W5", value: 221000 }, { date: "W6", value: 218000 }] },
   CCSA: { actual: "1870000", previous: "1865000", date: "2026-12-03", status: "REFERENCE_BASELINE", history: [{ date: "W1", value: 1852000 }, { date: "W2", value: 1858000 }, { date: "W3", value: 1861000 }, { date: "W4", value: 1865000 }, { date: "W5", value: 1870000 }] },
@@ -110,11 +110,14 @@ async function fetchYahooQuote(symbol) {
   const json = await res.json();
   const result = json?.chart?.result?.[0];
   const meta = result?.meta;
-  if (!meta) return null;
+  if (!meta || typeof meta.regularMarketPrice !== "number") return null;
   const price = meta.regularMarketPrice;
   const prevClose = meta.chartPreviousClose || meta.previousClose || price;
   const chgPct = prevClose ? ((price - prevClose) / prevClose) * 100 : 0;
-  return { price, chgPct, status: "DELAYED_FEED" };
+  const updatedAt = meta.regularMarketTime
+    ? new Date(meta.regularMarketTime * 1000).toISOString()
+    : new Date().toISOString();
+  return { price, prevClose, chgPct, updatedAt, status: "DELAYED_FEED" };
 }
 
 async function fetchFredSeries(seriesId, apiKey) {
