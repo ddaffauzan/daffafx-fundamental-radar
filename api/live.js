@@ -32,6 +32,14 @@ const FALLBACK_US_CALENDAR = [
     actual: ""
   },
   {
+    title: "Continuing Jobless Claims",
+    date: "2026-12-10T08:30:00-05:00",
+    impact: "Medium",
+    previous: "1870K",
+    forecast: "1865K",
+    actual: ""
+  },
+  {
     title: "Nonfarm Payrolls (NFP)",
     date: "2026-12-04T13:30:00-05:00",
     impact: "High",
@@ -83,36 +91,44 @@ const FALLBACK_US_CALENDAR = [
 
 const FALLBACK_US_NEWS = [
   {
-    title: "Federal Reserve Monetary Policy & FOMC Updates",
+    title: "Federal Reserve Monetary Policy & FOMC Statement",
     source: "Federal Reserve",
     pubDate: "2026-12-07T14:00:00Z",
     link: "https://www.federalreserve.gov/monetarypolicy.htm",
+    category: "Fed Policy",
+    sentiment: "Hawkish / Data-Dependent",
     summary:
-      "Halaman resmi kebijakan moneter Federal Reserve (FOMC), pernyataan suku bunga, proyeksi ekonomi, dan jadwal pertemuan komite."
+      "Kebijakan moneter Federal Reserve, keputusan suku bunga FOMC, proyeksi ekonomi, serta pidato pejabat Fed memengaruhi ekspektasi suku bunga riil dan arah DXY serta XAU/USD."
   },
   {
-    title: "Consumer Price Index (CPI) Latest Release — U.S. Bureau of Labor Statistics",
+    title: "Consumer Price Index (CPI) — U.S. Bureau of Labor Statistics",
     source: "U.S. BLS",
     pubDate: "2026-12-07T12:00:00Z",
     link: "https://www.bls.gov/cpi/",
+    category: "Inflation (CPI)",
+    sentiment: "Watch Surprise vs Forecast",
     summary:
-      "Rilis resmi data inflasi konsumen AS (CPI & Core CPI) dari Bureau of Labor Statistics untuk memantau tren harga barang dan jasa."
+      "Data inflasi konsumen resmi dari BLS. Selisih Actual terhadap Forecast dan Previous menentukan apakah tekanan harga mereda atau tetap tinggi."
   },
   {
-    title: "Producer Price Index (PPI) Latest Release — U.S. Bureau of Labor Statistics",
+    title: "Employment Situation (NFP & Unemployment) — U.S. BLS",
     source: "U.S. BLS",
-    pubDate: "2026-12-07T10:30:00Z",
-    link: "https://www.bls.gov/ppi/",
-    summary:
-      "Rilis resmi inflasi tingkat produsen (PPI) dari BLS yang mencerminkan perubahan harga jual di tingkat produsen sebelum diteruskan ke konsumen."
-  },
-  {
-    title: "Employment Situation (Nonfarm Payrolls & Unemployment) — U.S. BLS",
-    source: "U.S. BLS",
-    pubDate: "2026-12-07T09:00:00Z",
+    pubDate: "2026-12-07T10:00:00Z",
     link: "https://www.bls.gov/news.release/empsit.nr0.htm",
+    category: "Labor Market (NFP)",
+    sentiment: "Neutral / Mixed",
     summary:
-      "Laporan ketenagakerjaan resmi AS mencakup Nonfarm Payrolls (NFP), tingkat pengangguran, upah rata-rata per jam, serta revisi data bulan sebelumnya."
+      "Laporan tenaga kerja AS mencakup Nonfarm Payrolls, tingkat pengangguran, upah rata-rata per jam, serta revisi data bulan sebelumnya."
+  },
+  {
+    title: "Gross Domestic Product (GDP) & PCE — U.S. Bureau of Economic Analysis",
+    source: "U.S. BEA",
+    pubDate: "2026-12-07T08:30:00Z",
+    link: "https://www.bea.gov/data/gdp/gross-domestic-product",
+    category: "Growth & PCE",
+    sentiment: "Macro Growth Watch",
+    summary:
+      "Pertumbuhan ekonomi AS (GDP) dan inflasi pengeluaran konsumsi pribadi (PCE) dari BEA menjadi rujukan utama kondisi ekonomi AS dan kebijakan Fed."
   }
 ];
 
@@ -161,8 +177,17 @@ function cleanHtmlText(str) {
     .trim();
 }
 
+function classifyNews(title) {
+  const t = title.toLowerCase();
+  if (/fed|fomc|powell|rate|interest/.test(t)) return { category: "Fed Policy", sentiment: "Hawkish / Rate Watch" };
+  if (/cpi|ppi|pce|inflation|price/.test(t)) return { category: "Inflation", sentiment: "Inflation Pressure" };
+  if (/payroll|nfp|jobless|unemployment|jobs|labor/.test(t)) return { category: "Labor Market", sentiment: "Employment Watch" };
+  if (/war|tariff|sanction|geopolitic|conflict|oil|opec/.test(t)) return { category: "Geopolitics / Energy", sentiment: "Risk / Supply Watch" };
+  return { category: "US Macro", sentiment: "Market Intelligence" };
+}
+
 async function fetchUsNews() {
-  const q = encodeURIComponent("Federal Reserve FOMC CPI PPI Nonfarm Payrolls US economy");
+  const q = encodeURIComponent("Federal Reserve FOMC CPI PPI Nonfarm Payrolls tariffs US economy");
   const url = `https://news.google.com/rss/search?q=${q}&hl=en-US&gl=US&ceid=US:en`;
   const res = await fetch(url, { headers: { "User-Agent": "Mozilla/5.0" } });
   const xml = await res.text();
@@ -174,19 +199,22 @@ async function fetchUsNews() {
     const title = cleanHtmlText((block.match(/<title>([\s\S]*?)<\/title>/) || [])[1] || "");
     const pubDate = cleanHtmlText((block.match(/<pubDate>([\s\S]*?)<\/pubDate>/) || [])[1] || "");
     const source = cleanHtmlText((block.match(/<source[^>]*>([\s\S]*?)<\/source>/) || [])[1] || "Google News");
-    const linkMatch = (block.match(/<link>([\s\S]*?)<\/link>/) || block.match(/<link\s+href="([^"]+)"/i) || []);
+    const linkMatch = block.match(/<link>([\s\S]*?)<\/link>/) || block.match(/<link\s+href="([^"]+)"/i) || [];
     const link = cleanHtmlText(linkMatch[1] || "");
     const descRaw = cleanHtmlText((block.match(/<description>([\s\S]*?)<\/description>/) || [])[1] || "");
     if (title && /^https?:\/\//i.test(link)) {
+      const meta = classifyNews(title);
       items.push({
         title,
         pubDate,
         source,
         link,
+        category: meta.category,
+        sentiment: meta.sentiment,
         summary:
           descRaw && descRaw.toLowerCase() !== title.toLowerCase()
             ? descRaw
-            : `${title} — Sumber resmi/pemberitaan: ${source}. Klik tautan di bawah untuk membuka artikel aslinya.`
+            : `${title} — Sumber: ${source}. Klik tautan di bawah untuk membuka artikel aslinya.`
       });
     }
   }
@@ -194,11 +222,16 @@ async function fetchUsNews() {
 }
 
 module.exports = async (req, res) => {
-  const [dxy, us10y, brent, wti, calendar, news] = await Promise.all([
+  const [dxy, us10y, brent, wti, nasdaq, sp500, silver, btc, usdjpy, calendar, news] = await Promise.all([
     fetchYahooQuote("DX-Y.NYB").catch(() => null),
     fetchYahooQuote("^TNX").catch(() => null),
     fetchYahooQuote("BZ=F").catch(() => null),
     fetchYahooQuote("CL=F").catch(() => null),
+    fetchYahooQuote("^IXIC").catch(() => null),
+    fetchYahooQuote("^GSPC").catch(() => null),
+    fetchYahooQuote("SI=F").catch(() => null),
+    fetchYahooQuote("BTC-USD").catch(() => null),
+    fetchYahooQuote("USDJPY=X").catch(() => null),
     fetchUsCalendar().catch(() => FALLBACK_US_CALENDAR),
     fetchUsNews().catch(() => FALLBACK_US_NEWS)
   ]);
@@ -206,10 +239,17 @@ module.exports = async (req, res) => {
   res.status(200).json({
     ok: true,
     updatedAt: new Date().toISOString(),
-    dxy: dxy || { price: 104.85, chgPct: 0.12 },
-    us10y: us10y || { price: 5.035, chgPct: 0.45 },
-    brent: brent || { price: 93.05, chgPct: 1.15 },
-    wti: wti || { price: 84.35, chgPct: 0.85 },
+    quotes: {
+      dxy: dxy || { price: 104.85, chgPct: 0.12 },
+      us10y: us10y || { price: 5.035, chgPct: 0.45 },
+      brent: brent || { price: 89.4, chgPct: -0.55 },
+      wti: wti || { price: 81.19, chgPct: -0.49 },
+      nasdaq: nasdaq || { price: 21450.0, chgPct: 0.35 },
+      sp500: sp500 || { price: 6050.0, chgPct: 0.22 },
+      silver: silver || { price: 32.4, chgPct: 0.65 },
+      btc: btc || { price: 98500.0, chgPct: -0.4 },
+      usdjpy: usdjpy || { price: 151.8, chgPct: 0.18 }
+    },
     calendar: calendar && calendar.length > 0 ? calendar : FALLBACK_US_CALENDAR,
     news: news && news.length > 0 ? news : FALLBACK_US_NEWS
   });
