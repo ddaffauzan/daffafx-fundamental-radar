@@ -830,19 +830,19 @@
 
             <div class="card">
               <div class="card-head">
-                <span class="card-title">Asisten AI Fundamental XAUUSD (Tanya Jawab)</span>
-                <span class="badge b-neut">TERMINAL AI</span>
+                <span class="card-title">Asisten AI Gemini (Tanya Jawab Apa Saja)</span>
+                <span class="badge b-bull">GEMINI 2.5 FLASH</span>
               </div>
               <div class="chat-log" id="aiChatLog">
-                <div class="msg ai">Halo Wak! Tanyakan apa saja tentang kondisi fundamental XAUUSD saat ini, cara baca CPI/NFP/PCE/FOMC, skor fundamental, intermarket (DXY/Yield/Oil), atau skenario entry berdasarkan data di terminal ini.</div>
+                <div class="msg ai">Halo Wak! Asisten AI Gemini sudah terhubung dengan konteks terminal DAFFAFX XAUUSD. Kamu bisa tanya apa saja—mulai dari bias XAUUSD, rilis data AS, skenario entry, hingga pertanyaan umum lainnya.</div>
               </div>
               <div class="toolbar-row" style="margin-bottom:8px;">
-                <button class="btn" onclick="askPreset('Bagaimana bias fundamental XAUUSD saat ini dan berapa skornya?')">Bias &amp; Skor Saat Ini</button>
-                <button class="btn" onclick="askPreset('Jelaskan skenario Bullish, Bearish, dan Mixed XAUUSD')">Skenario XAUUSD</button>
-                <button class="btn" onclick="askPreset('Bagaimana cara membaca NFP, CPI, dan FOMC sesuai SOP?')">SOP News US</button>
+                <button class="btn" onclick="askPreset('Analisa bias fundamental XAUUSD saat ini berdasarkan data live di terminal')">Bias &amp; Skor Saat Ini</button>
+                <button class="btn" onclick="askPreset('Buatkan skenario Bullish, Bearish, dan Mixed XAUUSD lengkap dengan konfirmasi chart')">Skenario XAUUSD</button>
+                <button class="btn" onclick="askPreset('Jelaskan cara membaca NFP, CPI, dan FOMC sesuai SOP trading XAUUSD')">SOP News US</button>
               </div>
               <form class="chat-form" id="aiChatForm">
-                <input class="inp" id="aiChatInput" placeholder="Ketik pertanyaan seputar fundamental XAUUSD..." required />
+                <input class="inp" id="aiChatInput" placeholder="Ketik pertanyaan apa saja ke Gemini..." required />
                 <button class="btn" type="submit">KIRIM</button>
               </form>
             </div>
@@ -975,6 +975,7 @@
     ];
 
     let state = { quotes: {}, fred: {}, calendar: [], news: [], selectedDcId: 1 };
+    let chatHistory = [];
 
     document.querySelectorAll(".nav-item").forEach((btn) => {
       btn.addEventListener("click", () => {
@@ -1328,23 +1329,28 @@
       `;
     }
 
-    function generateAiReply(question) {
-      const q = question.toLowerCase();
-      const scoreTxt = document.getElementById("ovScoreNum").textContent;
-      const biasTxt = document.getElementById("ovBiasText").textContent;
-      const dxyTxt = document.getElementById("ovDxyVal").textContent;
-      const y10Txt = document.getElementById("ovUs10yVal").textContent;
+    function formatAiText(text) {
+      return String(text || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/\*\*(.*?)\*\*/g, "<strong>$1</strong>")
+        .replace(/\n/g, "<br/>");
+    }
 
-      if (q.includes("skor") || q.includes("bias") || q.includes("saat ini")) {
-        return `Berdasarkan bobot faktor saat ini, Fundamental Score berada di <strong>${scoreTxt}</strong> dengan klasifikasi <strong>${biasTxt}</strong>. Pantauan DXY di level <strong>${dxyTxt}</strong> dan US10Y di <strong>${y10Txt}</strong>. Pastikan arah fundamental searah dengan struktur H1 → M15 → M5 sebelum entry.`;
-      }
-      if (q.includes("skenario")) {
-        return `<strong>1) Bullish XAUUSD:</strong> Actual CPI/NFP lebih rendah dari Forecast, DXY melemah, dan H1/M15 membentuk struktur bullish.<br/><strong>2) Bearish XAUUSD:</strong> Actual lebih tinggi dari Forecast, Real Yield/US10Y naik, dan terjadi CHoCH bearish.<br/><strong>3) Mixed:</strong> Fundamental dan teknikal bertolak belakang → pilih <strong>NO TRADE</strong>.`;
-      }
-      if (q.includes("sop") || q.includes("nfp") || q.includes("cpi") || q.includes("fomc")) {
-        return `Gunakan <strong>SOP 5 Tahap</strong>: (1) Prioritaskan FOMC, CPI, Core CPI, NFP, Core PCE; (2) Bandingkan Forecast vs Previous untuk bias awal; (3) Cek keselarasan minimal 3–6 indikator; (4) Validasi Actual vs Forecast beserta revisi &amp; komponen upah; (5) Konfirmasi chart XAUUSD di H1 → M15 → M5.`;
-      }
-      return `Untuk pertanyaan <em>"${question}"</em>: periksa terlebih dahulu kejutan data (<code>Surprise = Actual - Forecast</code>) pada modul <strong>02. Economic Calendar</strong>, lalu konfirmasi korelasinya dengan DXY (${dxyTxt}) dan US10Y (${y10Txt}) sebelum mengambil keputusan BUY, SELL, atau NO TRADE.`;
+    function getTerminalSnapshot() {
+      return {
+        score: document.getElementById("ovScoreNum")?.textContent || "-",
+        bias: document.getElementById("ovBiasText")?.textContent || "-",
+        xau: document.getElementById("ovXauVal")?.textContent || "-",
+        dxy: document.getElementById("ovDxyVal")?.textContent || "-",
+        us02y: document.getElementById("ovUs02yVal")?.textContent || "-",
+        us10y: document.getElementById("ovUs10yVal")?.textContent || "-",
+        us30y: document.getElementById("ovUs30yVal")?.textContent || "-",
+        realYield: document.getElementById("ovRealYieldVal")?.textContent || "-",
+        fedRate: document.getElementById("ovFedRateVal")?.textContent || "-",
+        nextEvent: document.getElementById("nextCountdownBadge")?.textContent || "-"
+      };
     }
 
     function appendChat(role, html) {
@@ -1354,11 +1360,38 @@
       div.innerHTML = html;
       log.appendChild(div);
       log.scrollTop = log.scrollHeight;
+      return div;
+    }
+
+    async function sendToGeminiChat(userText) {
+      appendChat("user", formatAiText(userText));
+      const loadingBubble = appendChat("ai", "<em>Gemini sedang menganalisis...</em>");
+
+      try {
+        const res = await fetch("/api/chat", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            message: userText,
+            history: chatHistory,
+            context: getTerminalSnapshot()
+          })
+        });
+        const data = await res.json();
+        if (!data.ok) {
+          loadingBubble.innerHTML = `<span style="color:var(--bear-txt);">Error: ${formatAiText(data.error)}</span>`;
+          return;
+        }
+        loadingBubble.innerHTML = formatAiText(data.reply);
+        chatHistory.push({ role: "user", text: userText });
+        chatHistory.push({ role: "model", text: data.reply });
+      } catch (err) {
+        loadingBubble.innerHTML = `<span style="color:var(--bear-txt);">Gagal terhubung ke server AI.</span>`;
+      }
     }
 
     function askPreset(text) {
-      appendChat("user", text);
-      appendChat("ai", generateAiReply(text));
+      sendToGeminiChat(text);
     }
 
     document.getElementById("aiChatForm").addEventListener("submit", (e) => {
@@ -1367,8 +1400,7 @@
       const val = inp.value.trim();
       if (!val) return;
       inp.value = "";
-      appendChat("user", val);
-      appendChat("ai", generateAiReply(val));
+      sendToGeminiChat(val);
     });
 
     function renderHistReactions() {
