@@ -39,33 +39,40 @@ Konteks Terminal Live Saat Ini:
       }
     ];
 
-    const response = await fetch(
-      `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`,
-      {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          systemInstruction: { parts: [{ text: systemInstruction }] },
-          contents,
-          generationConfig: {
-            temperature: 0.6,
-            maxOutputTokens: 1024
-          }
-        })
-      }
-    );
+    const modelsToTry = ["gemini-3.5-flash-lite", "gemini-3-flash-preview"];
+    let lastError = "Gagal menghubungi Gemini API.";
+    let lastStatus = 500;
 
-    const data = await response.json();
-    if (!response.ok) {
-      const errMsg = data?.error?.message || "Gagal menghubungi Gemini API.";
-      return res.status(response.status).json({ ok: false, error: errMsg });
+    for (const modelName of modelsToTry) {
+      const response = await fetch(
+        `https://generativelanguage.googleapis.com/v1beta/models/${modelName}:generateContent?key=${encodeURIComponent(apiKey)}`,
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            systemInstruction: { parts: [{ text: systemInstruction }] },
+            contents,
+            generationConfig: {
+              temperature: 0.6,
+              maxOutputTokens: 1024
+            }
+          })
+        }
+      );
+
+      const data = await response.json();
+      if (response.ok) {
+        const reply =
+          data?.candidates?.[0]?.content?.parts?.map((p) => p.text).join("") ||
+          "Maaf, tidak ada respons dari Gemini.";
+        return res.status(200).json({ ok: true, reply, model: modelName });
+      }
+
+      lastStatus = response.status;
+      lastError = data?.error?.message || lastError;
     }
 
-    const reply =
-      data?.candidates?.[0]?.content?.parts?.map((p) => p.text).join("") ||
-      "Maaf, tidak ada respons dari Gemini.";
-
-    return res.status(200).json({ ok: true, reply });
+    return res.status(lastStatus).json({ ok: false, error: lastError });
   } catch (err) {
     return res.status(500).json({ ok: false, error: err.message || "Server error" });
   }
