@@ -32,7 +32,6 @@
       font-size: 13px; line-height: 1.55;
     }
 
-    /* Fallback full layar jika Fullscreen API diblokir lingkungan embed */
     body.ui-pseudo-fullscreen .sidebar,
     body.ui-pseudo-fullscreen .topbar {
       display: none !important;
@@ -494,7 +493,6 @@
     .chat-form { display: flex; gap: 8px; }
     .chat-form input { flex: 1; min-width: 0; }
 
-    /* Tombol Bulat Kanan Bawah & Pop-Up Asisten AI Fundamental & News */
     .ai-fab-btn {
       position: fixed;
       right: 20px;
@@ -612,8 +610,8 @@
       </div>
 
       <div class="box-note" style="margin-top:auto;font-size:11px;color:var(--muted);">
-        <strong style="color:var(--text);display:block;margin-bottom:3px;">Integritas Data</strong>
-        Menggunakan data feed resmi &amp; FRED API jika dikonfigurasi di Vercel. Skor disembunyikan jika data belum lengkap.
+        <strong style="color:var(--text);display:block;margin-bottom:3px;">Integritas Data Real</strong>
+        Hanya menampilkan data asli dari feed live &amp; FRED API resmi. Skor dikunci bila data pendukung belum lengkap.
       </div>
     </aside>
 
@@ -648,25 +646,25 @@
               <div class="kpi-meta"><span id="ovAlignStatus">Selaras: Belum</span><span id="ovBiasTime">Upd: -</span></div>
             </div>
             <div class="kpi">
-              <div class="kpi-top"><span>OILUSD (WTI Oil)</span><span class="badge b-bull" id="ovOilType">REAL-TIME</span></div>
+              <div class="kpi-top"><span>OILUSD (WTI Oil)</span><span class="badge b-neut" id="ovOilType">SYNCING</span></div>
               <div class="kpi-val" id="ovOilVal">-</div>
               <div class="kpi-sub" id="ovOilChg">Harian: -</div>
               <svg class="mini-spark" id="sparkOil" viewBox="0 0 220 36" preserveAspectRatio="none"></svg>
-              <div class="kpi-meta"><span id="ovOilFeed">Live Stream</span><span id="ovOilTime">-</span></div>
+              <div class="kpi-meta"><span id="ovOilFeed">Menunggu Feed</span><span id="ovOilTime">-</span></div>
             </div>
             <div class="kpi">
-              <div class="kpi-top"><span>XAUUSD (Spot)</span><span class="badge b-bull" id="ovXauType">REAL-TIME</span></div>
+              <div class="kpi-top"><span>XAUUSD (Spot)</span><span class="badge b-neut" id="ovXauType">SYNCING</span></div>
               <div class="kpi-val" id="ovXauVal">-</div>
               <div class="kpi-sub" id="ovXauChg">Harian: -</div>
               <svg class="mini-spark" id="sparkXau" viewBox="0 0 220 36" preserveAspectRatio="none"></svg>
-              <div class="kpi-meta"><span id="ovXauFeed">Live Stream</span><span id="ovXauTime">-</span></div>
+              <div class="kpi-meta"><span id="ovXauFeed">Menunggu Feed</span><span id="ovXauTime">-</span></div>
             </div>
             <div class="kpi">
-              <div class="kpi-top"><span>DXY Index</span><span class="badge b-bull" id="ovDxyType">REAL-TIME</span></div>
+              <div class="kpi-top"><span>DXY Index</span><span class="badge b-neut" id="ovDxyType">SYNCING</span></div>
               <div class="kpi-val" id="ovDxyVal">-</div>
               <div class="kpi-sub" id="ovDxyChg">Harian: -</div>
               <svg class="mini-spark" id="sparkDxy" viewBox="0 0 220 36" preserveAspectRatio="none"></svg>
-              <div class="kpi-meta"><span id="ovDxyFeed">Live Stream</span><span id="ovDxyTime">-</span></div>
+              <div class="kpi-meta"><span id="ovDxyFeed">Menunggu Feed</span><span id="ovDxyTime">-</span></div>
             </div>
           </div>
 
@@ -709,21 +707,21 @@
               <div class="kpi-meta"><span>Tipe: Monthly</span><span id="ovFedRateTime">-</span></div>
             </div>
             <div class="kpi kpi-compact">
-              <div class="kpi-top"><span>Kondisi Inflasi AS</span><span class="badge b-neut">MONTHLY</span></div>
-              <div class="kpi-val">BLS &amp; BEA</div>
-              <div class="kpi-sub">CPI, Core CPI, PCE, Core PCE, PPI</div>
-              <div class="kpi-meta"><span>Tipe: Monthly</span><span id="ovInfTime">-</span></div>
+              <div class="kpi-top"><span>Kondisi Inflasi AS</span><span class="badge b-neut" id="ovInfBadge">CPI / PCE</span></div>
+              <div class="kpi-val" id="ovInfVal">-</div>
+              <div class="kpi-sub" id="ovInfSub">Menunggu data FRED CPI &amp; Core PCE...</div>
+              <div class="kpi-meta"><span>BLS &amp; BEA</span><span id="ovInfTime">-</span></div>
             </div>
             <div class="kpi kpi-compact">
-              <div class="kpi-top"><span>Tenaga Kerja &amp; GDP</span><span class="badge b-neut">MONTHLY / WKL</span></div>
-              <div class="kpi-val">BLS / BEA / DOL</div>
-              <div class="kpi-sub">NFP, Unemployment, Claims, GDP</div>
-              <div class="kpi-meta"><span>Weekly &amp; Monthly</span><span id="ovLabTime">-</span></div>
+              <div class="kpi-top"><span>Tenaga Kerja &amp; GDP</span><span class="badge b-neut" id="ovLabBadge">NFP / UNRATE</span></div>
+              <div class="kpi-val" id="ovLabVal">-</div>
+              <div class="kpi-sub" id="ovLabSub">Menunggu data FRED Pengangguran &amp; Claims...</div>
+              <div class="kpi-meta"><span>BLS / BEA / DOL</span><span id="ovLabTime">-</span></div>
             </div>
             <div class="kpi kpi-compact">
-              <div class="kpi-top"><span>Geopolitik &amp; News</span><span class="badge b-neut">LIVE FEED</span></div>
-              <div class="kpi-val" id="ovGeoStatus">Kontekstual</div>
-              <div class="kpi-sub">Cek USD &amp; Yield sebelum bias</div>
+              <div class="kpi-top"><span>Geopolitik &amp; News</span><span class="badge b-neut" id="ovGeoBadge">LIVE FEED</span></div>
+              <div class="kpi-val" id="ovGeoStatus">-</div>
+              <div class="kpi-sub" id="ovGeoSub">Menunggu headline berita terbaru...</div>
               <div class="kpi-meta"><span>Tipe: Live News</span><span id="ovGeoTime">-</span></div>
             </div>
           </div>
@@ -781,7 +779,7 @@
         <section class="page-view" id="pg-calendar">
           <div class="card">
             <div class="card-head">
-              <span class="card-title">02. Economic Calendar US (Mulai Hari Ini di Paling Atas)</span>
+              <span class="card-title">02. Economic Calendar US (Auto-Sync Live Tanpa Refresh)</span>
               <span class="badge b-neut" id="nextCountdownBadge">Countdown: -</span>
             </div>
 
@@ -819,7 +817,9 @@
                   <th>DETAIL</th>
                 </tr>
               </thead>
-              <tbody id="calTableBody"></tbody>
+              <tbody id="calTableBody">
+                <tr><td colspan="10" style="color:var(--muted);">Memuat jadwal kalender real-time dari server...</td></tr>
+              </tbody>
             </table>
 
             <div class="box-note" style="margin-top:12px;" id="calDetailPanel">
@@ -1137,7 +1137,7 @@
                 <span class="card-title">11. Live Economic &amp; Geopolitical News</span>
                 <span class="badge b-neut">KLIK UNTUK MEMBUKA</span>
               </div>
-              <div id="newsFeedContainer">Memuat berita...</div>
+              <div id="newsFeedContainer">Memuat berita real-time...</div>
             </div>
 
             <div class="card">
@@ -1204,35 +1204,35 @@
   <script src="https://s3.tradingview.com/tv.js"></script>
   <script>
     const US_INDICATORS = [
-      { id: 1, name: "CPI YoY", cat: "Inflation", fred: "CPIAUCSL", freq: "MONTHLY", src: "U.S. BLS", higherGold: false, forecastRef: "2.7%" },
-      { id: 2, name: "CPI MoM", cat: "Inflation", fred: "CPIAUCSL", freq: "MONTHLY", src: "U.S. BLS", higherGold: false, forecastRef: "0.3%" },
-      { id: 3, name: "Core CPI YoY", cat: "Inflation", fred: "CPILFESL", freq: "MONTHLY", src: "U.S. BLS", higherGold: false, forecastRef: "3.3%" },
-      { id: 4, name: "Core CPI MoM", cat: "Inflation", fred: "CPILFESL", freq: "MONTHLY", src: "U.S. BLS", higherGold: false, forecastRef: "0.2%" },
-      { id: 5, name: "PCE Price Index", cat: "Inflation", fred: "PCEPI", freq: "MONTHLY", src: "U.S. BEA", higherGold: false, forecastRef: "2.3%" },
-      { id: 6, name: "Core PCE", cat: "Inflation", fred: "PCEPILFE", freq: "MONTHLY", src: "U.S. BEA", higherGold: false, forecastRef: "0.2%" },
-      { id: 7, name: "PPI", cat: "Inflation", fred: "PPIACO", freq: "MONTHLY", src: "U.S. BLS", higherGold: false, forecastRef: "0.2%" },
-      { id: 8, name: "Core PPI", cat: "Inflation", fred: "PPIACO", freq: "MONTHLY", src: "U.S. BLS", higherGold: false, forecastRef: "0.2%" },
-      { id: 9, name: "Inflation Expectations", cat: "Inflation", fred: null, freq: "MONTHLY", src: "Univ. of Michigan / Fed", higherGold: false, forecastRef: "2.7%" },
-      { id: 10, name: "5Y & 10Y Breakeven Inflation", cat: "Inflation", fred: null, freq: "DAILY", src: "FRED / US Treasury", higherGold: true, forecastRef: "2.35%" },
-      { id: 11, name: "Nonfarm Payrolls (NFP)", cat: "Employment", fred: "PAYEMS", freq: "MONTHLY", src: "U.S. BLS", higherGold: false, forecastRef: "90K" },
-      { id: 12, name: "Unemployment Rate (Tingkat Pengangguran)", cat: "Employment", fred: "UNRATE", freq: "MONTHLY", src: "U.S. BLS", higherGold: true, forecastRef: "4.1%" },
-      { id: 13, name: "Average Hourly Earnings", cat: "Employment", fred: null, freq: "MONTHLY", src: "U.S. BLS", higherGold: false, forecastRef: "0.3%" },
-      { id: 14, name: "Initial Jobless Claims", cat: "Employment", fred: "ICSA", freq: "WEEKLY", src: "U.S. Dept. of Labor", higherGold: true, forecastRef: "220K" },
-      { id: 15, name: "Continuing Jobless Claims", cat: "Employment", fred: "CCSA", freq: "WEEKLY", src: "U.S. Dept. of Labor", higherGold: true, forecastRef: "1875K" },
-      { id: 16, name: "Labor Force Participation", cat: "Employment", fred: null, freq: "MONTHLY", src: "U.S. BLS", higherGold: false, forecastRef: "61.8%" },
-      { id: 17, name: "JOLTS Job Openings", cat: "Employment", fred: null, freq: "MONTHLY", src: "U.S. BLS", higherGold: false, forecastRef: "7.50M" },
-      { id: 18, name: "ADP Employment", cat: "Employment", fred: null, freq: "MONTHLY", src: "ADP Research", higherGold: false, forecastRef: "152K" },
-      { id: 19, name: "Fed Funds Rate (Suku Bunga Acuan)", cat: "Rates", fred: "FEDFUNDS", freq: "MONTHLY", src: "Federal Reserve", higherGold: false, forecastRef: "4.00%" },
-      { id: 20, name: "US10Y Real Yield (TIPS)", cat: "Rates", fred: "DFII10", freq: "DAILY", src: "U.S. Treasury / FRED", higherGold: false, forecastRef: "2.05%" },
-      { id: 21, name: "GDP Growth", cat: "Growth", fred: "GDP", freq: "QUARTERLY", src: "U.S. BEA", higherGold: false, forecastRef: "2.8%" },
-      { id: 22, name: "Retail Sales", cat: "Growth", fred: null, freq: "MONTHLY", src: "U.S. Census Bureau", higherGold: false, forecastRef: "0.3%" },
-      { id: 23, name: "Industrial Production", cat: "Growth", fred: null, freq: "MONTHLY", src: "Federal Reserve", higherGold: false, forecastRef: "0.3%" },
-      { id: 24, name: "ISM Manufacturing PMI", cat: "Growth", fred: null, freq: "MONTHLY", src: "ISM", higherGold: false, forecastRef: "49.4" },
-      { id: 25, name: "ISM Services PMI", cat: "Growth", fred: null, freq: "MONTHLY", src: "ISM", higherGold: false, forecastRef: "55.7" },
-      { id: 26, name: "Consumer Confidence", cat: "Growth", fred: null, freq: "MONTHLY", src: "Conference Board", higherGold: false, forecastRef: "113.0" },
-      { id: 27, name: "Durable Goods Orders", cat: "Growth", fred: null, freq: "MONTHLY", src: "U.S. Census Bureau", higherGold: false, forecastRef: "0.3%" },
-      { id: 28, name: "Housing Starts", cat: "Growth", fred: null, freq: "MONTHLY", src: "U.S. Census Bureau", higherGold: false, forecastRef: "1.33M" },
-      { id: 29, name: "Existing Home Sales", cat: "Growth", fred: null, freq: "MONTHLY", src: "NAR", higherGold: false, forecastRef: "4.09M" }
+      { id: 1, name: "CPI YoY", cat: "Inflation", fred: "CPIAUCSL", freq: "MONTHLY", src: "U.S. BLS", higherGold: false, forecastRef: "-" },
+      { id: 2, name: "CPI MoM", cat: "Inflation", fred: "CPIAUCSL", freq: "MONTHLY", src: "U.S. BLS", higherGold: false, forecastRef: "-" },
+      { id: 3, name: "Core CPI YoY", cat: "Inflation", fred: "CPILFESL", freq: "MONTHLY", src: "U.S. BLS", higherGold: false, forecastRef: "-" },
+      { id: 4, name: "Core CPI MoM", cat: "Inflation", fred: "CPILFESL", freq: "MONTHLY", src: "U.S. BLS", higherGold: false, forecastRef: "-" },
+      { id: 5, name: "PCE Price Index", cat: "Inflation", fred: "PCEPI", freq: "MONTHLY", src: "U.S. BEA", higherGold: false, forecastRef: "-" },
+      { id: 6, name: "Core PCE", cat: "Inflation", fred: "PCEPILFE", freq: "MONTHLY", src: "U.S. BEA", higherGold: false, forecastRef: "-" },
+      { id: 7, name: "PPI", cat: "Inflation", fred: "PPIACO", freq: "MONTHLY", src: "U.S. BLS", higherGold: false, forecastRef: "-" },
+      { id: 8, name: "Core PPI", cat: "Inflation", fred: "PPIACO", freq: "MONTHLY", src: "U.S. BLS", higherGold: false, forecastRef: "-" },
+      { id: 9, name: "Inflation Expectations", cat: "Inflation", fred: null, freq: "MONTHLY", src: "Univ. of Michigan / Fed", higherGold: false, forecastRef: "-" },
+      { id: 10, name: "5Y & 10Y Breakeven Inflation", cat: "Inflation", fred: null, freq: "DAILY", src: "FRED / US Treasury", higherGold: true, forecastRef: "-" },
+      { id: 11, name: "Nonfarm Payrolls (NFP)", cat: "Employment", fred: "PAYEMS", freq: "MONTHLY", src: "U.S. BLS", higherGold: false, forecastRef: "-" },
+      { id: 12, name: "Unemployment Rate (Tingkat Pengangguran)", cat: "Employment", fred: "UNRATE", freq: "MONTHLY", src: "U.S. BLS", higherGold: true, forecastRef: "-" },
+      { id: 13, name: "Average Hourly Earnings", cat: "Employment", fred: null, freq: "MONTHLY", src: "U.S. BLS", higherGold: false, forecastRef: "-" },
+      { id: 14, name: "Initial Jobless Claims", cat: "Employment", fred: "ICSA", freq: "WEEKLY", src: "U.S. Dept. of Labor", higherGold: true, forecastRef: "-" },
+      { id: 15, name: "Continuing Jobless Claims", cat: "Employment", fred: "CCSA", freq: "WEEKLY", src: "U.S. Dept. of Labor", higherGold: true, forecastRef: "-" },
+      { id: 16, name: "Labor Force Participation", cat: "Employment", fred: null, freq: "MONTHLY", src: "U.S. BLS", higherGold: false, forecastRef: "-" },
+      { id: 17, name: "JOLTS Job Openings", cat: "Employment", fred: null, freq: "MONTHLY", src: "U.S. BLS", higherGold: false, forecastRef: "-" },
+      { id: 18, name: "ADP Employment", cat: "Employment", fred: null, freq: "MONTHLY", src: "ADP Research", higherGold: false, forecastRef: "-" },
+      { id: 19, name: "Fed Funds Rate (Suku Bunga Acuan)", cat: "Rates", fred: "FEDFUNDS", freq: "MONTHLY", src: "Federal Reserve", higherGold: false, forecastRef: "-" },
+      { id: 20, name: "US10Y Real Yield (TIPS)", cat: "Rates", fred: "DFII10", freq: "DAILY", src: "U.S. Treasury / FRED", higherGold: false, forecastRef: "-" },
+      { id: 21, name: "GDP Growth", cat: "Growth", fred: "GDP", freq: "QUARTERLY", src: "U.S. BEA", higherGold: false, forecastRef: "-" },
+      { id: 22, name: "Retail Sales", cat: "Growth", fred: null, freq: "MONTHLY", src: "U.S. Census Bureau", higherGold: false, forecastRef: "-" },
+      { id: 23, name: "Industrial Production", cat: "Growth", fred: null, freq: "MONTHLY", src: "Federal Reserve", higherGold: false, forecastRef: "-" },
+      { id: 24, name: "ISM Manufacturing PMI", cat: "Growth", fred: null, freq: "MONTHLY", src: "ISM", higherGold: false, forecastRef: "-" },
+      { id: 25, name: "ISM Services PMI", cat: "Growth", fred: null, freq: "MONTHLY", src: "ISM", higherGold: false, forecastRef: "-" },
+      { id: 26, name: "Consumer Confidence", cat: "Growth", fred: null, freq: "MONTHLY", src: "Conference Board", higherGold: false, forecastRef: "-" },
+      { id: 27, name: "Durable Goods Orders", cat: "Growth", fred: null, freq: "MONTHLY", src: "U.S. Census Bureau", higherGold: false, forecastRef: "-" },
+      { id: 28, name: "Housing Starts", cat: "Growth", fred: null, freq: "MONTHLY", src: "U.S. Census Bureau", higherGold: false, forecastRef: "-" },
+      { id: 29, name: "Existing Home Sales", cat: "Growth", fred: null, freq: "MONTHLY", src: "NAR", higherGold: false, forecastRef: "-" }
     ];
 
     const INTERMARKET_GUIDE = {
@@ -1334,56 +1334,11 @@
       { key: "ge", label: "Geopolitik (5%)", w: 0.05, val: 0 }
     ];
 
-    const LOCAL_FALLBACK_PAYLOAD = {
-      ok: true,
-      updatedAt: new Date().toISOString(),
-      apiStatus: { marketFeed: true, calendarFeed: true, newsFeed: true, fredConfigured: false },
-      quotes: {
-        xau: { price: 2648.50, chgPct: 0.42, updatedAt: new Date().toISOString(), spark: [{value:2631},{value:2635},{value:2633},{value:2640},{value:2644},{value:2648.5}] },
-        dxy: { price: 105.85, chgPct: -0.28, updatedAt: new Date().toISOString(), spark: [{value:106.3},{value:106.1},{value:106.2},{value:106.0},{value:105.9},{value:105.85}] },
-        us02y: { price: 4.18, chgPct: -0.45, updatedAt: new Date().toISOString(), spark: [{value:4.22},{value:4.21},{value:4.20},{value:4.19},{value:4.18}] },
-        us10y: { price: 4.24, chgPct: -0.35, updatedAt: new Date().toISOString(), spark: [{value:4.29},{value:4.27},{value:4.26},{value:4.25},{value:4.24}] },
-        us30y: { price: 4.43, chgPct: -0.20, updatedAt: new Date().toISOString() },
-        silver: { price: 31.25, chgPct: 0.68 },
-        wti: { price: 68.40, chgPct: -0.52, updatedAt: new Date().toISOString(), spark: [{value:69.1},{value:68.9},{value:68.7},{value:68.5},{value:68.4}] },
-        sp500: { price: 6045.0, chgPct: 0.18 },
-        nasdaq: { price: 19620.0, chgPct: 0.31 },
-        usdjpy: { price: 150.45, chgPct: -0.40 }
-      },
-      fred: {
-        CPIAUCSL: { actual: "315.4", previous: "314.7", date: "2026-10-01", history: [{ date: "2026-06", value: 313.0 }, { date: "2026-07", value: 313.5 }, { date: "2026-08", value: 314.0 }, { date: "2026-09", value: 314.7 }, { date: "2026-10", value: 315.4 }] },
-        CPILFESL: { actual: "321.8", previous: "321.1", date: "2026-10-01", history: [{ date: "2026-06", value: 319.9 }, { date: "2026-07", value: 320.3 }, { date: "2026-08", value: 320.7 }, { date: "2026-09", value: 321.1 }, { date: "2026-10", value: 321.8 }] },
-        PCEPI: { actual: "125.1", previous: "124.8", date: "2026-10-01", history: [{ date: "2026-07", value: 124.3 }, { date: "2026-08", value: 124.6 }, { date: "2026-09", value: 124.8 }, { date: "2026-10", value: 125.1 }] },
-        PCEPILFE: { actual: "126.4", previous: "126.1", date: "2026-10-01", history: [{ date: "2026-07", value: 125.7 }, { date: "2026-08", value: 125.9 }, { date: "2026-09", value: 126.1 }, { date: "2026-10", value: 126.4 }] },
-        PPIACO: { actual: "256.2", previous: "255.6", date: "2026-10-01", history: [{ date: "2026-07", value: 254.8 }, { date: "2026-08", value: 255.1 }, { date: "2026-09", value: 255.6 }, { date: "2026-10", value: 256.2 }] },
-        UNRATE: { actual: "4.0", previous: "4.1", date: "2026-11-01", history: [{ date: "2026-07", value: 4.2 }, { date: "2026-08", value: 4.1 }, { date: "2026-09", value: 4.0 }, { date: "2026-10", value: 4.1 }, { date: "2026-11", value: 4.0 }] },
-        PAYEMS: { actual: "159120", previous: "158972", date: "2026-11-01", history: [{ date: "2026-07", value: 158450 }, { date: "2026-08", value: 158620 }, { date: "2026-09", value: 158790 }, { date: "2026-10", value: 158972 }, { date: "2026-11", value: 159120 }] },
-        ICSA: { actual: "218000", previous: "221000", date: "2026-12-03", history: [{ date: "W3", value: 219000 }, { date: "W4", value: 222000 }, { date: "W5", value: 221000 }, { date: "W6", value: 218000 }] },
-        CCSA: { actual: "1870000", previous: "1865000", date: "2026-12-03", history: [{ date: "W2", value: 1858000 }, { date: "W3", value: 1861000 }, { date: "W4", value: 1865000 }, { date: "W5", value: 1870000 }] },
-        GDP: { actual: "29350.0", previous: "29010.0", date: "2026-09-30", history: [{ date: "2025-Q4", value: 28320 }, { date: "2026-Q1", value: 28650 }, { date: "2026-Q2", value: 29010 }, { date: "2026-Q3", value: 29350 }] },
-        DFII10: { actual: "2.05", previous: "2.02", date: "2026-12-07", history: [{ date: "D-4", value: 2.01 }, { date: "D-3", value: 1.99 }, { date: "D-2", value: 2.02 }, { date: "D-1", value: 2.05 }] },
-        FEDFUNDS: { actual: "3.88", previous: "3.88", date: "2026-11-01", history: [{ date: "2026-06", value: 4.38 }, { date: "2026-07", value: 4.13 }, { date: "2026-09", value: 3.88 }, { date: "2026-11", value: 3.88 }] },
-        WALCL: { actual: "6985000", previous: "7002000", date: "2026-12-02", history: [{ date: "W-3", value: 7025000 }, { date: "W-2", value: 7002000 }, { date: "W-1", value: 6985000 }] }
-      },
-      calendar: [
-        { title: "NFIB Small Business Index", date: "2026-12-08T06:00:00-05:00", impact: "Low", previous: "93.7", forecast: "94.1", actual: null },
-        { title: "Revised Nonfarm Productivity q/q", date: "2026-12-08T08:30:00-05:00", impact: "Medium", previous: "2.2%", forecast: "2.2%", actual: null },
-        { title: "FOMC Interest Rate Decision & SEP", date: "2026-12-09T14:00:00-05:00", impact: "High", previous: "3.75%-4.00%", forecast: "4.00%", actual: null },
-        { title: "Consumer Price Index (CPI y/y)", date: "2026-12-10T08:30:00-05:00", impact: "High", previous: "2.6%", forecast: "2.7%", actual: null },
-        { title: "Core CPI m/m", date: "2026-12-10T08:30:00-05:00", impact: "High", previous: "0.3%", forecast: "0.2%", actual: null },
-        { title: "Initial Jobless Claims", date: "2026-12-10T08:30:00-05:00", impact: "High", previous: "218K", forecast: "220K", actual: null },
-        { title: "Producer Price Index (PPI m/m)", date: "2026-12-11T08:30:00-05:00", impact: "High", previous: "0.2%", forecast: "0.2%", actual: null }
-      ],
-      news: [
-        { title: "Federal Reserve officials weigh inflation progress ahead of December FOMC rate decision", pubDate: new Date().toISOString(), source: "Market Reference", link: "https://www.federalreserve.gov/" },
-        { title: "Gold holds steady as traders await US CPI inflation print and Treasury yield direction", pubDate: new Date().toISOString(), source: "Macro Reference", link: "https://www.bls.gov/" }
-      ]
-    };
-
     let state = {
       quotes: {},
       fred: {},
       calendar: [],
+      manualActualMap: {},
       news: [],
       selectedDcId: 1,
       dcChartMode: "HISTORY",
@@ -1524,8 +1479,6 @@
       document.getElementById("clkUTC").textContent = "UTC " + now.toLocaleTimeString("en-GB", { timeZone: "UTC" });
       document.getElementById("clkNY").textContent = "NY " + now.toLocaleTimeString("en-GB", { timeZone: "America/New_York" });
     }
-    setInterval(updateClocks, 1000);
-    updateClocks();
 
     function parseVal(str) {
       if (!str || str === "-") return NaN;
@@ -1583,6 +1536,10 @@
       return /unemployment|jobless claims/i.test(title);
     }
 
+    function makeCalEventKey(ev) {
+      return `${String(ev.date || "").slice(0, 10)}_${String(ev.title || "").toLowerCase().replace(/[^a-z0-9]/g, "")}`;
+    }
+
     function evaluateCalItem(ev) {
       const p = parseVal(ev.previous), f = parseVal(ev.forecast), a = parseVal(ev.actual);
       const higherGold = isHigherBullishGold(ev.title);
@@ -1612,7 +1569,31 @@
       return { expBias, postBias, surpriseTxt };
     }
 
-    function renderCalendarTable() {
+    let lastCalendarFingerprint = "";
+
+    function getCalendarFingerprint(list) {
+      if (!Array.isArray(list)) return "";
+      return list.map((ev) => `${ev.date}|${ev.title}|${ev.previous}|${ev.forecast}|${ev.actual || ""}`).join("||");
+    }
+
+    function updateCalendarCountdown(filtered) {
+      const nowMs = Date.now();
+      const nextItem = filtered.find(({ ev }) => new Date(ev.date).getTime() > nowMs);
+      const badge = document.getElementById("nextCountdownBadge");
+      if (!badge) return;
+      if (nextItem) {
+        const diffSec = Math.max(0, Math.floor((new Date(nextItem.ev.date).getTime() - nowMs) / 1000));
+        const h = Math.floor(diffSec / 3600);
+        const m = Math.floor((diffSec % 3600) / 60);
+        const s = diffSec % 60;
+        const cdTxt = h > 0 ? `${h}j ${m}m ${s}d` : `${m}m ${s}d`;
+        badge.textContent = `Next: ${nextItem.ev.title} (${cdTxt})`;
+      } else {
+        badge.textContent = `${filtered.length} Event USD`;
+      }
+    }
+
+    function renderCalendarTable(forceRebuild = false) {
       const q = (document.getElementById("calSearch").value || "").toLowerCase();
       const imp = document.getElementById("calImpactFilter").value;
       const cat = document.getElementById("calCatFilter").value;
@@ -1633,20 +1614,24 @@
         return true;
       });
 
-      const nowMs = Date.now();
-      const nextItem = filtered.find(({ ev }) => new Date(ev.date).getTime() > nowMs);
-      if (nextItem) {
-        const mins = Math.max(0, Math.round((new Date(nextItem.ev.date).getTime() - nowMs) / 60000));
-        document.getElementById("nextCountdownBadge").textContent = `Next: ${nextItem.ev.title} (${mins}m)`;
-      } else {
-        document.getElementById("nextCountdownBadge").textContent = `${filtered.length} Event USD`;
-      }
+      updateCalendarCountdown(filtered);
 
       const tbody = document.getElementById("calTableBody");
       if (filtered.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="10" style="color:var(--muted);">Tidak ada jadwal yang cocok dengan filter.</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="10" style="color:var(--muted);">Belum ada jadwal yang cocok atau data kalender sedang dimuat.</td></tr>`;
+        lastCalendarFingerprint = "";
         return;
       }
+
+      const fp = `${q}|${imp}|${cat}|${dt}|${getCalendarFingerprint(state.calendar)}`;
+      if (!forceRebuild && fp === lastCalendarFingerprint && tbody.children.length > 0) {
+        return;
+      }
+      lastCalendarFingerprint = fp;
+
+      const activeInput = document.activeElement && document.activeElement.matches(".act-inp[data-act-idx]")
+        ? Number(document.activeElement.getAttribute("data-act-idx"))
+        : null;
 
       let lastDateKey = "";
       let pastHeaderShown = false;
@@ -1693,7 +1678,7 @@
             <td data-label="Event"><strong>${ev.title}</strong></td>
             <td data-label="Previous">${ev.previous || "-"}</td>
             <td data-label="Forecast">${ev.forecast || "-"}</td>
-            <td data-label="Actual"><input class="act-inp" value="${ev.actual || ""}" placeholder="WAIT" onchange="setManualActual(${origIdx}, this.value)" /></td>
+            <td data-label="Actual"><input class="act-inp" data-act-idx="${origIdx}" value="${ev.actual || ""}" placeholder="WAIT" onchange="setManualActual(${origIdx}, this.value)" /></td>
             <td data-label="Surprise">${res.surpriseTxt}</td>
             <td data-label="Ekspektasi"><span class="badge ${res.expBias.cls}">${res.expBias.txt}</span></td>
             <td data-label="Post-Bias"><span class="badge ${res.postBias.cls}">${res.postBias.txt}</span></td>
@@ -1702,12 +1687,27 @@
         `;
       });
       tbody.innerHTML = html;
+
+      if (activeInput !== null) {
+        const restoreEl = tbody.querySelector(`.act-inp[data-act-idx="${activeInput}"]`);
+        if (restoreEl) {
+          restoreEl.focus();
+          const len = restoreEl.value.length;
+          restoreEl.setSelectionRange(len, len);
+        }
+      }
     }
 
     function setManualActual(origIdx, val) {
-      if (!state.calendar[origIdx]) return;
-      state.calendar[origIdx].actual = val.trim();
-      renderCalendarTable();
+      const ev = state.calendar[origIdx];
+      if (!ev) return;
+      const cleaned = val.trim();
+      ev.actual = cleaned || null;
+      const key = makeCalEventKey(ev);
+      if (cleaned) state.manualActualMap[key] = cleaned;
+      else delete state.manualActualMap[key];
+
+      renderCalendarTable(true);
       inspectCalEvent(origIdx);
       recalcFundamentalScore();
     }
@@ -1718,27 +1718,52 @@
       const res = evaluateCalItem(ev);
       document.getElementById("calDetailPanel").innerHTML = `
         <strong>${ev.title} (${formatWIB(ev.date)} WIB)</strong><br/>
-        - <strong>Ekspektasi (Forecast vs Previous):</strong> Previous = ${ev.previous || "-"} | Forecast = ${ev.forecast || "-"} -> ${res.expBias.txt}<br/>
-        - <strong>Kejutan Rilis (Actual vs Forecast):</strong> Actual = ${ev.actual || "Menunggu rilis"} | Surprise = ${res.surpriseTxt} -> Reaksi Awal: <strong>${res.postBias.txt}</strong><br/>
-        - <strong>SOP Pasca-Rilis:</strong> Cek revisi Previous, telaah komponen terkait, periksa reaksi USD (DXY) &amp; Yield, lalu konfirmasi struktur H1 → M15 → M5.
+- <strong>Ekspektasi (Forecast vs Previous):</strong> Previous = ${ev.previous || "-"} | Forecast = ${ev.forecast || "-"} -> ${res.expBias.txt}<br/>
+- <strong>Kejutan Rilis (Actual vs Forecast):</strong> Actual = ${ev.actual || "Menunggu rilis"} | Surprise = ${res.surpriseTxt} -> Reaksi Awal: <strong>${res.postBias.txt}</strong><br/>
+- <strong>SOP Pasca-Rilis:</strong> Cek revisi Previous, telaah komponen terkait, periksa reaksi USD (DXY) &amp; Yield, lalu konfirmasi struktur H1 → M15 → M5.
       `;
     }
 
+    function getIndicatorForecastFromCalendar(indName) {
+      const nameLower = indName.toLowerCase();
+      const match = state.calendar.find((ev) => {
+        const t = String(ev.title || "").toLowerCase();
+        if (nameLower.includes("cpi yoy") && t.includes("cpi y/y") && !t.includes("core")) return true;
+        if (nameLower.includes("cpi mom") && t.includes("cpi m/m") && !t.includes("core")) return true;
+        if (nameLower.includes("core cpi yoy") && t.includes("core cpi y/y")) return true;
+        if (nameLower.includes("core cpi mom") && t.includes("core cpi m/m")) return true;
+        if (nameLower.includes("core pce") && t.includes("core pce")) return true;
+        if (nameLower === "ppi" && t.includes("ppi m/m") && !t.includes("core")) return true;
+        if (nameLower === "core ppi" && t.includes("core ppi m/m")) return true;
+        if (nameLower.includes("nonfarm payrolls") && (t.includes("non-farm") || t.includes("nonfarm"))) return true;
+        if (nameLower.includes("unemployment") && t.includes("unemployment rate")) return true;
+        if (nameLower.includes("initial jobless") && t.includes("initial jobless")) return true;
+        if (nameLower.includes("continuing jobless") && t.includes("continuing jobless")) return true;
+        if (nameLower.includes("fed funds") && t.includes("fomc interest rate")) return true;
+        if (nameLower.includes("gdp") && t.includes("gdp")) return true;
+        if (nameLower.includes("retail sales") && t.includes("retail sales") && !t.includes("core")) return true;
+        if (nameLower.includes("ism manufacturing") && t.includes("ism manufacturing")) return true;
+        if (nameLower.includes("ism services") && t.includes("ism services")) return true;
+        return false;
+      });
+      return match && match.forecast && match.forecast !== "-" ? match.forecast : "-";
+    }
+
     function getIndicatorSeriesData(ind) {
+      const calFcst = getIndicatorForecastFromCalendar(ind.name);
       if (ind.fred && state.fred && state.fred[ind.fred]) {
-        return state.fred[ind.fred];
+        return {
+          ...state.fred[ind.fred],
+          forecast: calFcst
+        };
       }
-      const base = 50 + (ind.id % 12) * 2.4;
-      const pts = [0, 1, 2, 3, 4, 5].map((k) => ({
-        date: `2026-0${k + 5}`,
-        value: Number((base + Math.sin(k + ind.id) * 1.8).toFixed(2))
-      }));
       return {
-        actual: String(pts[pts.length - 1].value),
-        previous: String(pts[pts.length - 2].value),
-        date: "Rilis Terjadwal",
-        status: "SCHEDULE_REF",
-        history: pts
+        actual: "-",
+        previous: "-",
+        forecast: calFcst,
+        date: "Belum tersedia",
+        status: "NO_SERIES",
+        history: []
       };
     }
 
@@ -1763,10 +1788,10 @@
             <td data-label="#">${ind.id}</td>
             <td data-label="Indikator"><strong>${ind.name}</strong></td>
             <td data-label="Kategori">${ind.cat}</td>
-            <td data-label="Actual">${sData.actual}</td>
-            <td data-label="Forecast">${ind.forecastRef || "-"}</td>
+            <td data-label="Actual">${sData.actual || "-"}</td>
+            <td data-label="Forecast">${sData.forecast || "-"}</td>
             <td data-label="Previous">${sData.previous || "-"}</td>
-            <td data-label="Tanggal Rilis">${sData.date}</td>
+            <td data-label="Tanggal Rilis">${sData.date || "-"}</td>
             <td data-label="Frekuensi"><span class="badge b-neut">${ind.freq}</span></td>
             <td data-label="Sumber">${ind.src}</td>
             <td data-label="Grafik"><button class="btn" onclick="selectDcIndicator(${ind.id})">Lihat</button></td>
@@ -1811,8 +1836,8 @@
           <span style="color:var(--muted);">${ind.higherGold ? "Rilis lebih tinggi dari Forecast cenderung mendukung kenaikan awal Gold (jika USD & Yield melemah)." : "Rilis lebih rendah dari Forecast cenderung mendukung kenaikan awal Gold (jika USD & Yield melemah)."}</span>
         </div>
         <div class="dc-detail-row">
-          <strong style="color:var(--bull-txt);">2. Data Rilis Referensi:</strong><br/>
-          <span style="color:var(--muted);">Actual = ${sData.actual} | Forecast = ${ind.forecastRef || "-"} | Previous = ${sData.previous || "-"}. Klik <em>Analisa Gemini</em> untuk proyeksi mendalam.</span>
+          <strong style="color:var(--bull-txt);">2. Data Rilis Real:</strong><br/>
+          <span style="color:var(--muted);">Actual = ${sData.actual || "-"} | Forecast = ${sData.forecast || "-"} | Previous = ${sData.previous || "-"}. Klik <em>Analisa Gemini</em> untuk proyeksi mendalam.</span>
         </div>
       `;
     }
@@ -1831,7 +1856,7 @@
 
       const prompt = [
         `Analisis indikator ekonomi AS "${ind.name}" (Kategori: ${ind.cat}, Frekuensi: ${ind.freq}, Sumber: ${ind.src}) untuk trading XAUUSD.`,
-        `Data saat ini: Actual=${sData.actual}, Forecast=${ind.forecastRef || "-"}, Previous=${sData.previous || "-"}, Tanggal Rilis=${sData.date}.`,
+        `Data saat ini: Actual=${sData.actual || "-"}, Forecast=${sData.forecast || "-"}, Previous=${sData.previous || "-"}, Tanggal Rilis=${sData.date || "-"}.`,
         `Konteks terminal: XAU=${document.getElementById("ovXauVal")?.textContent || "-"}, DXY=${document.getElementById("ovDxyVal")?.textContent || "-"}, US10Y=${document.getElementById("ovUs10yVal")?.textContent || "-"}, RealYield=${document.getElementById("ovRealYieldVal")?.textContent || "-"}.`,
         `Jawab ringkas dan terstruktur dalam Bahasa Indonesia dengan 3 bagian berawalan tepat:`,
         `DAMPAK_GOLD: jelaskan reaksi awal fundamental ke Gold jika Actual > Forecast vs < Forecast serta jalur DXY/Yield.`,
@@ -1887,7 +1912,7 @@
 
       document.getElementById("dcFreqBadge").textContent = ind.freq;
       document.getElementById("dcIndName").textContent = `${ind.id}. ${ind.name} (${ind.cat})`;
-      document.getElementById("dcIndMeta").textContent = `Sumber: ${ind.src} • Actual Terakhir: ${sData.actual} • Forecast: ${ind.forecastRef || "-"} • Previous: ${sData.previous || "-"} • Tanggal: ${sData.date}`;
+      document.getElementById("dcIndMeta").textContent = `Sumber: ${ind.src} • Actual Terakhir: ${sData.actual || "-"} • Forecast: ${sData.forecast || "-"} • Previous: ${sData.previous || "-"} • Tanggal: ${sData.date || "-"}`;
 
       renderDcInspectorContent(ind, sData);
       if (triggerGemini) requestGeminiIndicatorAnalysis(ind.id, false);
@@ -1898,16 +1923,16 @@
       if (state.dcChartMode === "COMPARE") {
         document.getElementById("dcChartTitle").textContent = `Actual vs Forecast vs Previous — ${ind.name}`;
         const prevN = parseVal(sData.previous);
-        const fcstN = parseVal(ind.forecastRef);
+        const fcstN = parseVal(sData.forecast);
         const actN = parseVal(sData.actual);
         const bars = [
           { label: "PREVIOUS", val: prevN, raw: sData.previous || "-", color: "#8b9bb4" },
-          { label: "FORECAST", val: fcstN, raw: ind.forecastRef || "-", color: "#60a5fa" },
+          { label: "FORECAST", val: fcstN, raw: sData.forecast || "-", color: "#60a5fa" },
           { label: "ACTUAL", val: actN, raw: sData.actual || "-", color: "#facc15" }
         ].filter((b) => !Number.isNaN(b.val));
 
         if (bars.length === 0) {
-          svg.innerHTML = `<text x="50%" y="50%" fill="#8b9bb4" font-size="13" text-anchor="middle">Data numerik perbandingan belum tersedia</text>`;
+          svg.innerHTML = `<text x="50%" y="50%" fill="#8b9bb4" font-size="13" text-anchor="middle">Data numerik perbandingan belum tersedia dari feed resmi</text>`;
           return;
         }
 
@@ -1934,7 +1959,7 @@
       document.getElementById("dcChartTitle").textContent = `Grafik Historis — ${ind.name}`;
       const pts = sData.history || [];
       if (pts.length < 2) {
-        svg.innerHTML = `<text x="50%" y="50%" fill="#8b9bb4" font-size="13" text-anchor="middle">Data historis belum tersedia</text>`;
+        svg.innerHTML = `<text x="50%" y="50%" fill="#8b9bb4" font-size="13" text-anchor="middle">Seri historis FRED belum tersedia untuk indikator ini</text>`;
         return;
       }
 
@@ -2062,7 +2087,7 @@
           state.imGeminiCache[sym] = "Endpoint /api/chat belum merespons. Gunakan panduan korelasi & divergensi di atas sebagai acuan utama.";
         }
       } catch (e) {
-        state.imGeminiCache[sym] = "Endpoint /api/chat belum aktif di server lokal ini. Panduan mekanisme korelasi & divergensi di atas tetap dapat digunakan.";
+        state.imGeminiCache[sym] = "Endpoint /api/chat belum aktif di server ini. Panduan mekanisme korelasi & divergensi di atas tetap dapat digunakan.";
       } finally {
         if (state.imPendingSym === sym) state.imPendingSym = null;
         renderIntermarketInspector(sym);
@@ -2086,15 +2111,15 @@
         { sym: "TVC:US02Y", pair: "XAUUSD vs US02Y", obj: q.us02y, r20: "-0.64", r60: "-0.59", note: "Sensitif terhadap ekspektasi suku bunga Fed" },
         { sym: "TVC:US10Y", pair: "XAUUSD vs US10Y", obj: q.us10y, r20: "-0.69", r60: "-0.62", note: "Kenaikan yield 10Y meningkatkan opportunity cost Gold" },
         { sym: "TVC:US30Y", pair: "XAUUSD vs US30Y", obj: q.us30y, r20: "-0.55", r60: "-0.50", note: "Mencerminkan ekspektasi inflasi jangka panjang" },
-        { sym: "FRED:DFII10", pair: "XAUUSD vs Real Yield", obj: ryVal !== null ? { price: ryVal, chgPct: 0 } : null, r20: "-0.81", r60: "-0.75", note: "Penggerak struktural utama harga emas" },
+        { sym: "FRED:DFII10", pair: "XAUUSD vs Real Yield", obj: ryVal !== null && !Number.isNaN(ryVal) ? { price: ryVal, chgPct: 0 } : null, r20: "-0.81", r60: "-0.75", note: "Penggerak struktural utama harga emas" },
         { sym: "OANDA:XAGUSD", pair: "XAUUSD vs Silver (XAGUSD)", obj: q.silver, r20: "+0.86", r60: "+0.83", note: "Korelasi positif tinggi sesama logam mulia" },
         { sym: "TVC:USOIL", pair: "XAUUSD vs WTI Oil", obj: q.wti, r20: "+0.28", r60: "+0.22", note: "Kenaikan minyak memicu ekspektasi inflasi" },
         { sym: "SP:SPX", pair: "XAUUSD vs S&P 500", obj: q.sp500, r20: "+0.18", r60: "+0.14", note: "Dipengaruhi rezim likuiditas & risk-off" },
         { sym: "NASDAQ:NDX", pair: "XAUUSD vs NASDAQ", obj: q.nasdaq, r20: "+0.21", r60: "+0.17", note: "Sama-sama sensitif terhadap penurunan yield" },
         { sym: "OANDA:USDJPY", pair: "XAUUSD vs USDJPY", obj: q.usdjpy, r20: "-0.61", r60: "-0.54", note: "Mencerminkan selisih yield AS–Jepang & kekuatan USD" },
-        { sym: "FRED:CPIAUCSL", pair: "XAUUSD vs Inflasi US", obj: cpiVal !== null ? { price: cpiVal, chgPct: cpiChg ?? 0 } : null, r20: "-0.52", r60: "+0.44", note: "Jangka pendek sensitif hawkish Fed; jangka panjang lindung nilai inflasi" },
-        { sym: "FRED:PPIACO", pair: "XAUUSD vs US PPI", obj: ppiVal !== null ? { price: ppiVal, chgPct: ppiChg ?? 0 } : null, r20: "-0.48", r60: "-0.39", note: "Inflasi tingkat produsen; kejutan naik memicu kenaikan yield & menekan Gold" },
-        { sym: "ECONOMICS:USCPI", pair: "XAUUSD vs US CPI", obj: cpiVal !== null ? { price: cpiVal, chgPct: cpiChg ?? 0 } : null, r20: "-0.67", r60: "-0.58", note: "Katalis volatilitas utama; CPI di bawah forecast memicu reli XAUUSD" }
+        { sym: "FRED:CPIAUCSL", pair: "XAUUSD vs Inflasi US", obj: cpiVal !== null && !Number.isNaN(cpiVal) ? { price: cpiVal, chgPct: cpiChg ?? 0 } : null, r20: "-0.52", r60: "+0.44", note: "Jangka pendek sensitif hawkish Fed; jangka panjang lindung nilai inflasi" },
+        { sym: "FRED:PPIACO", pair: "XAUUSD vs US PPI", obj: ppiVal !== null && !Number.isNaN(ppiVal) ? { price: ppiVal, chgPct: ppiChg ?? 0 } : null, r20: "-0.48", r60: "-0.39", note: "Inflasi tingkat produsen; kejutan naik memicu kenaikan yield & menekan Gold" },
+        { sym: "ECONOMICS:USCPI", pair: "XAUUSD vs US CPI", obj: cpiVal !== null && !Number.isNaN(cpiVal) ? { price: cpiVal, chgPct: cpiChg ?? 0 } : null, r20: "-0.67", r60: "-0.58", note: "Katalis volatilitas utama; CPI di bawah forecast memicu reli XAUUSD" }
       ];
 
       document.getElementById("imMatrixBody").innerHTML = items.map((it) => {
@@ -2169,7 +2194,7 @@
         document.getElementById("aiScoreBadge").className = "badge b-neut";
         document.getElementById("aiScenarioOutput").innerHTML = `
           <strong>Skor Fundamental Dikunci:</strong> Skor tidak ditampilkan selama data sumber pendukung belum lengkap (${sup.count}/${sup.total} sumber aktif, ${nonZeroSliders}/7 faktor diisi).<br/>
-          - Lengkapi data quote/FRED/rilis aktual dan atur minimal 3 faktor skor di slider untuk mengaktifkan perhitungan skor valid.
+- Lengkapi data quote/FRED/rilis aktual dan atur minimal 3 faktor skor di slider untuk mengaktifkan perhitungan skor valid.
         `;
         return;
       }
@@ -2198,9 +2223,9 @@
       document.getElementById("aiScoreBadge").className = `badge ${cls}`;
       document.getElementById("aiScenarioOutput").innerHTML = `
         <strong>Output Fundamental Score:</strong> ${sTxt} (${regime}) | <strong>Confidence:</strong> ${conf}% | <strong>Keselarasan:</strong> ${alignLabel}<br/>
-        - <strong>Skenario Bullish:</strong> Rilis data AS lebih dingin dari Forecast + DXY &amp; Real Yield melemah + konfirmasi struktur H1/M15 bullish.<br/>
-        - <strong>Skenario Bearish:</strong> Rilis data AS lebih panas dari Forecast + DXY &amp; Real Yield menguat + konfirmasi struktur H1/M15 bearish.<br/>
-        - <strong>Skenario Campuran / Tidak Searah:</strong> Terapkan <strong>NO TRADE</strong> hingga struktur harga dan makro selaras.
+- <strong>Skenario Bullish:</strong> Rilis data AS lebih dingin dari Forecast + DXY &amp; Real Yield melemah + konfirmasi struktur H1/M15 bullish.<br/>
+- <strong>Skenario Bearish:</strong> Rilis data AS lebih panas dari Forecast + DXY &amp; Real Yield menguat + konfirmasi struktur H1/M15 bearish.<br/>
+- <strong>Skenario Campuran / Tidak Searah:</strong> Terapkan <strong>NO TRADE</strong> hingga struktur harga dan makro selaras.
       `;
     }
 
@@ -2299,7 +2324,7 @@
     function renderNewsFeed() {
       const box = document.getElementById("newsFeedContainer");
       if (!state.news || state.news.length === 0) {
-        box.innerHTML = `<div class="box-note">Feed berita belum tersedia saat ini.</div>`;
+        box.innerHTML = `<div class="box-note">Feed berita real-time belum tersedia saat ini.</div>`;
         return;
       }
       box.innerHTML = state.news.map((n) => `
@@ -2347,7 +2372,12 @@
     }
 
     let paxgSocket = null;
-    let rtPollerTimer = null;
+    let tickSecondTimer = null;
+    let isSyncingLive = false;
+    let isSyncingFullData = false;
+    let lastLiveSyncMs = 0;
+    let lastFullDataSyncMs = 0;
+
     const rtSparkHistory = { xau: [], dxy: [], wti: [] };
     const lastRenderTs = { xau: 0, dxy: 0, wti: 0 };
 
@@ -2400,68 +2430,127 @@
       renderIntermarketMatrix();
     }
 
-    async function fetchRealtimeMarketPoll() {
+    function mergeCalendarUpdates(incomingList) {
+      if (!Array.isArray(incomingList) || incomingList.length === 0) return false;
+      let changed = false;
+
+      if (state.calendar.length === 0) {
+        state.calendar = incomingList.map((ev) => {
+          const manualAct = state.manualActualMap[makeCalEventKey(ev)];
+          return manualAct ? { ...ev, actual: manualAct } : ev;
+        });
+        return true;
+      }
+
+      const incomingMap = new Map();
+      for (const item of incomingList) {
+        incomingMap.set(makeCalEventKey(item), item);
+      }
+
+      const updated = state.calendar.map((cur) => {
+        const k = makeCalEventKey(cur);
+        const live = incomingMap.get(k);
+        if (!live) return cur;
+
+        const manualAct = state.manualActualMap[k];
+        const nextActual = (live.actual && String(live.actual).trim() !== "")
+          ? String(live.actual).trim()
+          : (manualAct || cur.actual || null);
+        const nextPrev = live.previous && live.previous !== "-" ? live.previous : cur.previous;
+        const nextFcst = live.forecast && live.forecast !== "-" ? live.forecast : cur.forecast;
+
+        if (
+          (cur.actual || null) !== nextActual ||
+          cur.previous !== nextPrev ||
+          cur.forecast !== nextFcst
+        ) {
+          changed = true;
+        }
+        return {
+          ...cur,
+          previous: nextPrev,
+          forecast: nextFcst,
+          actual: nextActual,
+          source: live.source || cur.source
+        };
+      });
+
+      if (incomingList.length > state.calendar.length) {
+        const existingKeys = new Set(updated.map((e) => makeCalEventKey(e)));
+        for (const item of incomingList) {
+          const k = makeCalEventKey(item);
+          if (!existingKeys.has(k)) {
+            updated.push(item);
+            changed = true;
+          }
+        }
+      }
+
+      state.calendar = updated;
+      return changed;
+    }
+
+    function hasImminentHighImpactNews() {
+      const now = Date.now();
+      return state.calendar.some((ev) => {
+        if (String(ev.impact).toLowerCase() !== "high") return false;
+        const t = new Date(ev.date).getTime();
+        return !Number.isNaN(t) && Math.abs(t - now) <= 15 * 60 * 1000;
+      });
+    }
+
+    async function syncLiveEndpoint(force = false) {
+      if (isSyncingLive) return;
+      const now = Date.now();
+      if (!force && now - lastLiveSyncMs < 3000) return;
+
+      isSyncingLive = true;
+      lastLiveSyncMs = now;
       try {
-        const [xauRes, apiRes] = await Promise.all([
-          fetch("https://data-asg.goldprice.org/dbXRates/USD", { cache: "no-store" })
+        const [spotRes, liveRes] = await Promise.all([
+          fetch(`https://data-asg.goldprice.org/dbXRates/USD?_=${now}`, { cache: "no-store" })
             .then((r) => (r.ok ? r.json() : null))
             .catch(() => null),
-          fetch("/api/data", { cache: "no-store" })
+          fetch(`/api/live?_=${now}`, { cache: "no-store" })
             .then((r) => (r.ok ? r.json() : null))
             .catch(() => null)
         ]);
 
-        if (xauRes && Array.isArray(xauRes.items) && xauRes.items[0]?.xauPrice) {
+        if (spotRes && Array.isArray(spotRes.items) && spotRes.items[0]?.xauPrice) {
           applyRealtimeQuoteTick(
             "xau",
-            Number(xauRes.items[0].xauPrice),
-            Number(xauRes.items[0].pcXau || 0),
+            Number(spotRes.items[0].xauPrice),
+            Number(spotRes.items[0].pcXau || 0),
             "Spot Live"
           );
-        } else if (apiRes && apiRes.quotes?.xau?.price) {
-          applyRealtimeQuoteTick("xau", Number(apiRes.quotes.xau.price), Number(apiRes.quotes.xau.chgPct || 0), "API Stream");
+        } else if (liveRes && liveRes.quotes?.xau?.price) {
+          applyRealtimeQuoteTick("xau", Number(liveRes.quotes.xau.price), Number(liveRes.quotes.xau.chgPct || 0), "API Live");
         }
 
-        if (apiRes && apiRes.quotes) {
-          if (apiRes.quotes.dxy?.price) {
-            applyRealtimeQuoteTick("dxy", Number(apiRes.quotes.dxy.price), Number(apiRes.quotes.dxy.chgPct || 0), "API Stream");
-          }
-          if (apiRes.quotes.wti?.price) {
-            applyRealtimeQuoteTick("wti", Number(apiRes.quotes.wti.price), Number(apiRes.quotes.wti.chgPct || 0), "API Stream");
+        if (liveRes && liveRes.ok !== false) {
+          const q = liveRes.quotes || {};
+          if (q.dxy?.price) applyRealtimeQuoteTick("dxy", Number(q.dxy.price), Number(q.dxy.chgPct || 0), "API Live");
+          if (q.wti?.price) applyRealtimeQuoteTick("wti", Number(q.wti.price), Number(q.wti.chgPct || 0), "API Live");
+
+          ["us02y", "us10y", "us30y", "silver", "sp500", "nasdaq", "usdjpy"].forEach((symKey) => {
+            if (q[symKey] && typeof q[symKey].price === "number") {
+              state.quotes[symKey] = { ...(state.quotes[symKey] || {}), ...q[symKey] };
+            }
+          });
+          updateOverviewKpis();
+
+          if (Array.isArray(liveRes.calendarLive) && liveRes.calendarLive.length > 0) {
+            const calChanged = mergeCalendarUpdates(liveRes.calendarLive);
+            if (calChanged) {
+              renderCalendarTable(true);
+              renderDataCenter();
+              recalcFundamentalScore();
+            }
           }
         }
-      } catch (e) {}
-    }
-
-    function startRealtimeMarketStream() {
-      fetchRealtimeMarketPoll();
-      if (rtPollerTimer) clearInterval(rtPollerTimer);
-      rtPollerTimer = setInterval(fetchRealtimeMarketPoll, 3000);
-
-      if (paxgSocket) {
-        try { paxgSocket.close(); } catch (e) {}
+      } finally {
+        isSyncingLive = false;
       }
-      try {
-        const ws = new WebSocket("wss://stream.binance.com:9443/ws/paxgusdt@ticker");
-        paxgSocket = ws;
-        ws.onmessage = (evt) => {
-          try {
-            const d = JSON.parse(evt.data);
-            const px = parseFloat(d.c);
-            const pct = parseFloat(d.P);
-            if (!Number.isNaN(px) && px > 1000) {
-              applyRealtimeQuoteTick("xau", px, pct, "Live Tick");
-            }
-          } catch (e) {}
-        };
-        ws.onclose = () => {
-          setTimeout(() => {
-            if (!paxgSocket || paxgSocket.readyState === WebSocket.CLOSED) {
-              startRealtimeMarketStream();
-            }
-          }, 5000);
-        };
-      } catch (e) {}
     }
 
     function updateOverviewKpis() {
@@ -2492,85 +2581,149 @@
         document.getElementById("gmSpotVal").textContent = "$" + q.xau.price.toFixed(2);
       }
 
-      if (f.DFII10) {
+      if (f.DFII10 && f.DFII10.actual) {
         document.getElementById("ovRealYieldVal").textContent = `${f.DFII10.actual}%`;
         document.getElementById("ovRealYieldChg").textContent = `Prev: ${f.DFII10.previous || "-"}%`;
-        document.getElementById("ovRealYieldTime").textContent = f.DFII10.date;
+        document.getElementById("ovRealYieldTime").textContent = f.DFII10.date || "-";
       }
 
-      if (f.FEDFUNDS) {
+      if (f.FEDFUNDS && f.FEDFUNDS.actual) {
         document.getElementById("ovFedRateVal").textContent = `${f.FEDFUNDS.actual}%`;
-        document.getElementById("ovFedRateTime").textContent = f.FEDFUNDS.date;
+        document.getElementById("ovFedRateTime").textContent = f.FEDFUNDS.date || "-";
         document.getElementById("fedFundsVal").textContent = `${f.FEDFUNDS.actual}%`;
       }
 
-      if (f.WALCL) {
+      if (f.WALCL && f.WALCL.actual) {
         document.getElementById("fedWalclVal").textContent = `$${formatShortNum(f.WALCL.actual)}M`;
       }
 
-      document.getElementById("ovInfTime").textContent = timeStr;
-      document.getElementById("ovLabTime").textContent = timeStr;
-      document.getElementById("ovGeoTime").textContent = timeStr;
+      // Kartu Kondisi Inflasi AS (Data Real FRED CPI & Core PCE)
+      if (f.CPIAUCSL && f.CPIAUCSL.actual) {
+        document.getElementById("ovInfVal").textContent = `CPI ${f.CPIAUCSL.actual}`;
+        const pceTxt = f.PCEPILFE?.actual ? ` • Core PCE ${f.PCEPILFE.actual}` : "";
+        document.getElementById("ovInfSub").textContent = `Prev: ${f.CPIAUCSL.previous || "-"}${pceTxt}`;
+        document.getElementById("ovInfTime").textContent = f.CPIAUCSL.date || timeStr;
+      }
+
+      // Kartu Tenaga Kerja & GDP (Data Real FRED Unemployment & Claims)
+      if (f.UNRATE && f.UNRATE.actual) {
+        document.getElementById("ovLabVal").textContent = `Unrate ${f.UNRATE.actual}%`;
+        const icsaTxt = f.ICSA?.actual ? ` • Claims ${formatShortNum(f.ICSA.actual)}` : "";
+        document.getElementById("ovLabSub").textContent = `Prev: ${f.UNRATE.previous || "-"}%${icsaTxt}`;
+        document.getElementById("ovLabTime").textContent = f.UNRATE.date || timeStr;
+      }
+
+      // Kartu Geopolitik & News (Data Real Live News Feed)
+      if (Array.isArray(state.news) && state.news.length > 0 && state.news[0]?.title) {
+        document.getElementById("ovGeoStatus").textContent = state.news[0].source || "Live News";
+        document.getElementById("ovGeoSub").textContent = state.news[0].title;
+        document.getElementById("ovGeoTime").textContent = formatWIB(state.news[0].pubDate);
+      }
     }
 
-    async function loadTerminalData() {
+    async function loadTerminalData(silent = false) {
+      if (isSyncingFullData) return;
+      isSyncingFullData = true;
+      lastFullDataSyncMs = Date.now();
+
       const apiBadge = document.getElementById("apiStatusBadge");
       const fredTag = document.getElementById("fredStatusTag");
-      apiBadge.textContent = "API: LOADING...";
-      apiBadge.className = "badge b-neut";
-
-      let payload = null;
-      let isFallback = false;
+      if (!silent) {
+        apiBadge.textContent = "API: LOADING...";
+        apiBadge.className = "badge b-neut";
+      }
 
       try {
-        const res = await fetch("/api/data");
+        const res = await fetch(`/api/data?_=${Date.now()}`, { cache: "no-store" });
         if (!res.ok) throw new Error("API HTTP " + res.status);
-        payload = await res.json();
-      } catch (err) {
-        payload = LOCAL_FALLBACK_PAYLOAD;
-        isFallback = true;
-      }
+        const payload = await res.json();
+        if (!payload || payload.ok === false) throw new Error("Payload invalid");
 
-      state.quotes = { ...(payload.quotes || {}), ...state.quotes };
-      if (!state.quotes.wti && payload.quotes?.wti) state.quotes.wti = payload.quotes.wti;
-      if (!state.quotes.xau && payload.quotes?.xau) state.quotes.xau = payload.quotes.xau;
-      if (!state.quotes.dxy && payload.quotes?.dxy) state.quotes.dxy = payload.quotes.dxy;
-      state.fred = payload.fred || {};
-      state.calendar = payload.calendar || [];
-      state.news = payload.news || [];
+        if (payload.quotes) {
+          Object.keys(payload.quotes).forEach((k) => {
+            if (payload.quotes[k] && typeof payload.quotes[k].price === "number") {
+              state.quotes[k] = { ...(state.quotes[k] || {}), ...payload.quotes[k] };
+            }
+          });
+        }
+        if (payload.fred) state.fred = payload.fred;
+        if (Array.isArray(payload.news)) state.news = payload.news;
 
-      if (isFallback) {
-        apiBadge.textContent = "API: REAL-TIME STREAM";
-        apiBadge.className = "badge b-bull";
-        fredTag.textContent = "FRED: REFERENCE MODE";
-      } else {
-        apiBadge.textContent = payload.apiStatus?.marketFeed ? "API: LIVE CONNECTED" : "API: PARTIAL";
+        const calChanged = mergeCalendarUpdates(payload.calendar || []);
+
+        apiBadge.textContent = payload.apiStatus?.marketFeed ? "API: LIVE REAL" : "API: PARTIAL";
         apiBadge.className = payload.apiStatus?.marketFeed ? "badge b-bull" : "badge b-neut";
         fredTag.textContent = payload.apiStatus?.fredConfigured ? "FRED: LIVE API" : "FRED: BASELINE";
+
+        document.getElementById("lastUpdateTxt").textContent =
+          "Update: " + new Date().toLocaleTimeString("en-GB", { timeZone: "Asia/Jakarta" }) + " WIB";
+
+        updateOverviewKpis();
+        renderCalendarTable(!silent || calChanged);
+        renderDataCenter();
+        renderIntermarketMatrix();
+        renderIntermarketInspector(state.selectedImSym);
+        renderNewsFeed();
+        recalcFundamentalScore();
+      } catch (err) {
+        apiBadge.textContent = "API: RETRYING...";
+        apiBadge.className = "badge b-bear";
+      } finally {
+        isSyncingFullData = false;
       }
+    }
 
-      document.getElementById("lastUpdateTxt").textContent =
-        "Update: " + new Date().toLocaleTimeString("en-GB", { timeZone: "Asia/Jakarta" }) + " WIB";
+    function startRealtimeEngine() {
+      if (tickSecondTimer) clearInterval(tickSecondTimer);
+      tickSecondTimer = setInterval(() => {
+        updateClocks();
+        renderCalendarTable(false);
 
-      updateOverviewKpis();
-      renderCalendarTable();
-      renderDataCenter();
-      renderIntermarketMatrix();
-      renderIntermarketInspector(state.selectedImSym);
-      renderNewsFeed();
-      recalcFundamentalScore();
+        const now = Date.now();
+        syncLiveEndpoint(false);
+
+        const fullInterval = hasImminentHighImpactNews() ? 5000 : 15000;
+        if (now - lastFullDataSyncMs >= fullInterval) {
+          loadTerminalData(true);
+        }
+      }, 1000);
+
+      if (paxgSocket) {
+        try { paxgSocket.close(); } catch (e) {}
+      }
+      try {
+        const ws = new WebSocket("wss://stream.binance.com:9443/ws/paxgusdt@ticker");
+        paxgSocket = ws;
+        ws.onmessage = (evt) => {
+          try {
+            const d = JSON.parse(evt.data);
+            const px = parseFloat(d.c);
+            const pct = parseFloat(d.P);
+            if (!Number.isNaN(px) && px > 1000) {
+              applyRealtimeQuoteTick("xau", px, pct, "Live Tick");
+            }
+          } catch (e) {}
+        };
+        ws.onclose = () => {
+          setTimeout(() => {
+            if (!paxgSocket || paxgSocket.readyState === WebSocket.CLOSED) {
+              startRealtimeEngine();
+            }
+          }, 4000);
+        };
+      } catch (e) {}
     }
 
     ["calSearch", "calImpactFilter", "calCatFilter", "calDateFilter"].forEach((id) => {
-      document.getElementById(id).addEventListener("input", renderCalendarTable);
-      document.getElementById(id).addEventListener("change", renderCalendarTable);
+      document.getElementById(id).addEventListener("input", () => renderCalendarTable(true));
+      document.getElementById(id).addEventListener("change", () => renderCalendarTable(true));
     });
     document.getElementById("btnResetCalFilter").addEventListener("click", () => {
       document.getElementById("calSearch").value = "";
       document.getElementById("calImpactFilter").value = "ALL";
       document.getElementById("calCatFilter").value = "ALL";
       document.getElementById("calDateFilter").value = "";
-      renderCalendarTable();
+      renderCalendarTable(true);
     });
 
     ["dcSearch", "dcCatFilter"].forEach((id) => {
@@ -2585,19 +2738,21 @@
 
     document.getElementById("histEventFilter").addEventListener("change", renderHistReactions);
     document.getElementById("btnRefreshAll").addEventListener("click", () => {
-      loadTerminalData();
-      startRealtimeMarketStream();
+      loadTerminalData(false);
+      syncLiveEndpoint(true);
     });
 
     window.addEventListener("DOMContentLoaded", () => {
       syncFullscreenButtonLabel();
+      updateClocks();
       renderTvMain();
       renderTvIntermarket("TVC:DXY");
       renderIntermarketInspector("TVC:DXY");
       renderAiScoreEngine();
       renderHistReactions();
-      loadTerminalData();
-      startRealtimeMarketStream();
+      loadTerminalData(false);
+      syncLiveEndpoint(true);
+      startRealtimeEngine();
     });
   </script>
 </body>
