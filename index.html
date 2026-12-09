@@ -1749,7 +1749,7 @@
       const secBadge = document.getElementById("calFeedProviderBadge");
       if (!Array.isArray(state.calendar) || state.calendar.length === 0) {
         if (topBadge) { topBadge.textContent = "CAL: EMPTY"; topBadge.className = "badge b-bear"; }
-        if (secBadge) { secBadge.textContent = "SOURCE: WAITING"; secBadge.className = "badge b-neut"; }
+        if (secBadge) { secBadge.textContent = "SOURCE: WAITING / NO DATA"; secBadge.className = "badge b-neut"; }
         return;
       }
       const firstSrc = state.calendar[0]?.source || "LIVE FEED";
@@ -1808,7 +1808,7 @@
 
       const tbody = document.getElementById("calTableBody");
       if (filtered.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="10" style="color:var(--muted);">Belum ada jadwal yang cocok atau data kalender sedang dimuat.</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="10" style="color:var(--muted);">Belum ada jadwal kalender dari feed FMP untuk rentang ini atau filter terlalu ketat. Klik REFRESH atau cek limit/endpoint FMP_API_KEY.</td></tr>`;
         lastCalendarFingerprint = "";
         return;
       }
@@ -2831,7 +2831,7 @@
       const timeStr = new Date().toLocaleTimeString("en-GB", { timeZone: "Asia/Jakarta" });
 
       const setQuoteCard = (obj, valId, chgId, timeId, sparkId, suffix = "") => {
-        if (!obj || typeof obj.price !== "number") return;
+        if (!obj || typeof obj.price !== "number" || Number.isNaN(obj.price)) return;
         const chg = Number(obj.chgPct || 0);
         const sign = chg >= 0 ? "+" : "";
         document.getElementById(valId).textContent = obj.price.toFixed(2) + suffix;
@@ -2849,37 +2849,37 @@
       setQuoteCard(q.us10y, "ovUs10yVal", "ovUs10yChg", "ovUs10yTime", "sparkUs10y", "%");
       setQuoteCard(q.us30y, "ovUs30yVal", "ovUs30yChg", "ovUs30yTime", null, "%");
 
-      if (q.xau && typeof q.xau.price === "number") {
+      if (q.xau && typeof q.xau.price === "number" && !Number.isNaN(q.xau.price)) {
         document.getElementById("gmSpotVal").textContent = "$" + q.xau.price.toFixed(2);
       }
 
-      if (f.DFII10 && f.DFII10.actual) {
+      if (f.DFII10 && f.DFII10.actual && f.DFII10.actual !== "-") {
         document.getElementById("ovRealYieldVal").textContent = `${f.DFII10.actual}%`;
         document.getElementById("ovRealYieldChg").textContent = `Prev: ${f.DFII10.previous || "-"}%`;
         document.getElementById("ovRealYieldTime").textContent = f.DFII10.date || "-";
       }
 
-      if (f.FEDFUNDS && f.FEDFUNDS.actual) {
+      if (f.FEDFUNDS && f.FEDFUNDS.actual && f.FEDFUNDS.actual !== "-") {
         document.getElementById("ovFedRateVal").textContent = `${f.FEDFUNDS.actual}%`;
         document.getElementById("ovFedRateTime").textContent = f.FEDFUNDS.date || "-";
         document.getElementById("fedFundsVal").textContent = `${f.FEDFUNDS.actual}%`;
       }
 
-      if (f.WALCL && f.WALCL.actual) {
+      if (f.WALCL && f.WALCL.actual && f.WALCL.actual !== "-") {
         document.getElementById("fedWalclVal").textContent = `$${formatShortNum(f.WALCL.actual)}M`;
       }
 
-      if (f.CPIAUCSL && f.CPIAUCSL.actual) {
-        document.getElementById("ovInfVal").textContent = `CPI ${f.CPIAUCSL.actual}`;
-        const pceTxt = f.PCEPILFE?.actual ? ` • Core PCE ${f.PCEPILFE.actual}` : "";
+      if (f.CPIAUCSL && f.CPIAUCSL.actual && f.CPIAUCSL.actual !== "-") {
+        document.getElementById("ovInfVal").textContent = `CPI ${formatShortNum(f.CPIAUCSL.actual)}`;
+        const pceTxt = f.PCEPILFE?.actual && f.PCEPILFE.actual !== "-" ? ` • Core PCE ${formatShortNum(f.PCEPILFE.actual)}` : "";
         document.getElementById("ovInfSub").textContent = `Prev: ${f.CPIAUCSL.previous || "-"}${pceTxt}`;
         document.getElementById("ovInfTime").textContent = f.CPIAUCSL.date || timeStr;
       }
 
-      if (f.UNRATE && f.UNRATE.actual) {
+      if (f.UNRATE && f.UNRATE.actual && f.UNRATE.actual !== "-") {
         document.getElementById("ovLabVal").textContent = `Unrate ${f.UNRATE.actual}%`;
-        const icsaTxt = f.ICSA?.actual ? ` • Claims ${formatShortNum(f.ICSA.actual)}` : "";
-        document.getElementById("ovLabSub").textContent = `Prev: ${f.UNRATE.previous || "-"}%${icsaTxt}`;
+        const icsaTxt = f.ICSA?.actual && f.ICSA.actual !== "-" ? ` • Claims ${formatShortNum(f.ICSA.actual)}` : "";
+        document.getElementById("ovLabSub").textContent = `Prev: ${f.UNRATE.previous || "-"}${icsaTxt}`;
         document.getElementById("ovLabTime").textContent = f.UNRATE.date || timeStr;
       }
 
@@ -2910,15 +2910,21 @@
 
         if (payload.quotes) {
           Object.keys(payload.quotes).forEach((k) => {
-            if (payload.quotes[k] && typeof payload.quotes[k].price === "number") {
+            if (payload.quotes[k] && typeof payload.quotes[k].price === "number" && !Number.isNaN(payload.quotes[k].price)) {
               state.quotes[k] = { ...(state.quotes[k] || {}), ...payload.quotes[k] };
             }
           });
         }
-        if (payload.fred) state.fred = payload.fred;
-        if (Array.isArray(payload.news)) state.news = payload.news;
+        if (payload.fred && Object.keys(payload.fred).length > 0) {
+          state.fred = { ...state.fred, ...payload.fred };
+        }
+        if (Array.isArray(payload.news) && payload.news.length > 0) {
+          state.news = payload.news;
+        }
 
-        const calChanged = mergeCalendarUpdates(payload.calendar || []);
+        const calChanged = Array.isArray(payload.calendar) && payload.calendar.length > 0
+          ? mergeCalendarUpdates(payload.calendar)
+          : false;
 
         const hasFmp = Boolean(payload.apiStatus?.fmpConfigured || payload.apiStatus?.marketFeed);
         const hasFred = Boolean(payload.apiStatus?.fredConfigured);
