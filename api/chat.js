@@ -1,4 +1,5 @@
-async function fetchTimeout(url, ms = 6000, init = {}) {
+// api/chat.js
+async function fetchTimeout(url, ms = 12000, init = {}) {
   const ac = new AbortController();
   const t = setTimeout(() => ac.abort(), ms);
   try {
@@ -9,7 +10,7 @@ async function fetchTimeout(url, ms = 6000, init = {}) {
     });
     if (!r.ok) {
       const errText = await r.text().catch(() => "");
-      throw new Error(`HTTP ${r.status}${errText ? `: ${errText.slice(0, 140)}` : ""}`);
+      throw new Error(`HTTP ${r.status}${errText ? `: ${errText.slice(0, 160)}` : ""}`);
     }
     return await r.json();
   } finally {
@@ -42,7 +43,7 @@ function normalizeContents(message, history = [], context = null) {
   const contents = [];
 
   if (Array.isArray(history)) {
-    for (const h of history.slice(-10)) {
+    for (const h of history.slice(-8)) {
       const role = h?.role === "model" || h?.role === "assistant" ? "model" : "user";
       const txt = String(h?.text || h?.content || "").trim();
       if (txt) {
@@ -56,7 +57,7 @@ function normalizeContents(message, history = [], context = null) {
 
   const contextBlock =
     context && typeof context === "object"
-      ? `\n\n[DATA KONTEKS TERMINAL REAL-TIME]\n${JSON.stringify(context, null, 2).slice(0, 6500)}`
+      ? `\n\n[DATA KONTEKS TERMINAL REAL-TIME]\n${JSON.stringify(context, null, 2).slice(0, 7500)}`
       : "";
 
   contents.push({
@@ -65,6 +66,30 @@ function normalizeContents(message, history = [], context = null) {
   });
 
   return contents;
+}
+
+async function callGeminiModel(modelName, apiKey, systemInstruction, contents) {
+  const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(
+    modelName
+  )}:generateContent?key=${encodeURIComponent(apiKey)}`;
+
+  const data = await fetchTimeout(endpoint, 11000, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      systemInstruction: {
+        parts: [{ text: systemInstruction }]
+      },
+      contents,
+      generationConfig: {
+        temperature: 0.3,
+        maxOutputTokens: 850
+      }
+    })
+  });
+
+  const parts = data?.candidates?.[0]?.content?.parts || [];
+  return parts.map((p) => p?.text || "").join("").trim();
 }
 
 export default async function handler(req, res) {
@@ -90,45 +115,34 @@ export default async function handler(req, res) {
   }
 
   const fallbackReply = buildFallbackAnalysis(message, context);
-  const apiKey = process.env.GEMINI_API_KEY || process.env.GOOGLE_API_KEY || "";
+  const apiKey = (process.env.GEMINI_API_KEY || process.env.GOOGLE_API_KEY || "").trim();
 
   if (!apiKey) {
     return res.status(200).json({
       ok: true,
       engine: "rule-fallback-no-key",
-      reply: `${fallbackReply}\n\n*(Catatan: GEMINI_API_KEY belum terpasang di Environment Variables server)*`
+      reply: `${fallbackReply}\n\n*(Catatan: GEMINI_API_KEY belum terpasang di Environment Variables Vercel)*`
     });
   }
 
-  const modelName = process.env.GEMINI_MODEL || "gemini-2.5-flash";
-  const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(
-    modelName
-  )}:generateContent?key=${encodeURIComponent(apiKey)}`;
-
   const systemInstruction = [
-    "Kamu adalah asisten riset fundamental makro AS & arah XAUUSD pada terminal DAFFAFX.",
-    "Jawab selalu dalam Bahasa Indonesia yang jelas, tajam, terstruktur, dan praktis untuk trader.",
+    "Kamu adalah analis riset fundamental makro AS, geopolitik, dan arah XAUUSD pada terminal institusional DAFFAFX.",
+    "Jawab selalu dalam Bahasa Indonesia yang tajam, ringkas, terstruktur, dan langsung ke poin eksekusi trader.",
+    "Gunakan data aktual, forecast, previous, berita live FMP, dan radar geopolitik AskNews yang tersedia di [DATA KONTEKS TERMINAL REAL-TIME].",
     "Utamakan perbandingan Actual vs Forecast sebagai kejutan rilis, Forecast vs Previous sebagai ekspektasi awal, revisi Previous, reaksi DXY/US10Y/Real Yield, dan SOP konfirmasi chart H1 -> M15 -> M5 (atau NO TRADE jika tidak searah)."
   ].join(" ");
 
-  try {
-    const data = await fetchTimeout(endpoint, 7000, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        systemInstruction: {
-          parts: [{ text: systemInstruction }]
-        },
-        contents: normalizeContents(message, history, context),
-        generationConfig: {
-          temperature: 0.35,
-          maxOutputTokens: 700
-        }
-      })
-    });
+  const contents = normalizeContents(message, history, context);
+  const primaryModel = process.env.GEMINI_MODEL || "gemini-2.5-flash";
 
-    const parts = data?.candidates?.[0]?.content?.parts || [];
-    const reply = parts.map((p) => p?.text || "").join("").trim();
+  try {
+    let reply = await callGeminiModel(primaryModel, apiKey, systemInstruction, contents);
+    let usedModel = primaryModel;
+
+    if (!reply && primaryModel !== "gemini-2.0-flash") {
+      reply = await callGeminiModel("gemini-2.0-flash", apiKey, systemInstruction, contents);
+      usedModel = "gemini-2.0-flash";
+    }
 
     if (!reply) {
       return res.status(200).json({
@@ -141,10 +155,22 @@ export default async function handler(req, res) {
     return res.status(200).json({
       ok: true,
       engine: "gemini",
-      model: modelName,
+      model: usedModel,
       reply
     });
   } catch (err) {
+    try {
+      const backupReply = await callGeminiModel("gemini-2.0-flash", apiKey, systemInstruction, contents);
+      if (backupReply) {
+        return res.status(200).json({
+          ok: true,
+          engine: "gemini-backup",
+          model: "gemini-2.0-flash",
+          reply: backupReply
+        });
+      }
+    } catch {}
+
     return res.status(200).json({
       ok: true,
       engine: "rule-fallback-error",
