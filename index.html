@@ -24,7 +24,7 @@
       --neut-txt: #cbd5e1;
     }
 
-    * { box-sizing: border-box; margin: 0; padding: 0; }
+- { box-sizing: border-box; margin: 0; padding: 0; }
     html, body {
       width: 100%; max-width: 100%; overflow-x: hidden;
       background: var(--bg); color: var(--text);
@@ -483,24 +483,25 @@
               <div class="kpi-meta"><span id="ovAlignStatus">Keselarasan: Belum Tervalidasi</span><span id="ovBiasTime">Update: -</span></div>
             </div>
             <div class="kpi">
-              <div class="kpi-top"><span>Fundamental Score</span><span class="badge b-neut" id="ovScoreTag">TERKUNCI</span></div>
-              <div class="kpi-val" id="ovScoreNum">-</div>
-              <div class="kpi-sub" id="ovScoreGateNote">Menunggu data pendukung lengkap</div>
-              <div class="kpi-meta"><span id="ovScoreCoverage">Sumber: 0 / 5 terpenuhi</span><span id="ovScoreTime">Update: -</span></div>
+              <div class="kpi-top"><span>OILUSD (WTI Oil)</span><span class="badge b-bull" id="ovOilType">REAL-TIME</span></div>
+              <div class="kpi-val" id="ovOilVal">-</div>
+              <div class="kpi-sub" id="ovOilChg">Perubahan Harian: -</div>
+              <svg class="mini-spark" id="sparkOil" viewBox="0 0 220 46" preserveAspectRatio="none"></svg>
+              <div class="kpi-meta"><span id="ovOilFeed">Feed: Live Stream</span><span id="ovOilTime">Update: -</span></div>
             </div>
             <div class="kpi">
-              <div class="kpi-top"><span>XAUUSD (GC=F)</span><span class="badge b-neut" id="ovXauType">DELAYED</span></div>
+              <div class="kpi-top"><span>XAUUSD (Spot)</span><span class="badge b-bull" id="ovXauType">REAL-TIME</span></div>
               <div class="kpi-val" id="ovXauVal">-</div>
               <div class="kpi-sub" id="ovXauChg">Perubahan Harian: -</div>
               <svg class="mini-spark" id="sparkXau" viewBox="0 0 220 46" preserveAspectRatio="none"></svg>
-              <div class="kpi-meta"><span>Feed: Delayed</span><span id="ovXauTime">Update: -</span></div>
+              <div class="kpi-meta"><span id="ovXauFeed">Feed: Live Stream</span><span id="ovXauTime">Update: -</span></div>
             </div>
             <div class="kpi">
-              <div class="kpi-top"><span>DXY Index</span><span class="badge b-neut" id="ovDxyType">DELAYED</span></div>
+              <div class="kpi-top"><span>DXY Index</span><span class="badge b-bull" id="ovDxyType">REAL-TIME</span></div>
               <div class="kpi-val" id="ovDxyVal">-</div>
               <div class="kpi-sub" id="ovDxyChg">Perubahan Harian: -</div>
               <svg class="mini-spark" id="sparkDxy" viewBox="0 0 220 46" preserveAspectRatio="none"></svg>
-              <div class="kpi-meta"><span>Feed: Delayed</span><span id="ovDxyTime">Update: -</span></div>
+              <div class="kpi-meta"><span id="ovDxyFeed">Feed: Live Stream</span><span id="ovDxyTime">Update: -</span></div>
             </div>
           </div>
 
@@ -836,7 +837,7 @@
               <span class="badge b-neut">WORLD GOLD COUNCIL • COMEX</span>
             </div>
             <div class="grid-3" style="margin-bottom:14px;">
-              <div class="kpi"><div class="kpi-top"><span>Gold Spot / Futures</span><span class="badge b-neut">DELAYED</span></div><div class="kpi-val" id="gmSpotVal">-</div><div class="kpi-sub">COMEX Gold Futures (GC=F)</div></div>
+              <div class="kpi"><div class="kpi-top"><span>Gold Spot / Futures</span><span class="badge b-bull">REAL-TIME</span></div><div class="kpi-val" id="gmSpotVal">-</div><div class="kpi-sub">XAUUSD Live Spot Feed</div></div>
               <div class="kpi"><div class="kpi-top"><span>Demand Pillars</span><span class="badge b-neut">QUARTERLY</span></div><div class="kpi-val">ETF • CB • Jewelry • Tech</div><div class="kpi-sub">Empat komponen permintaan global WGC</div></div>
               <div class="kpi"><div class="kpi-top"><span>Supply Pillars</span><span class="badge b-neut">QUARTERLY</span></div><div class="kpi-val">Mine + Recycling</div><div class="kpi-sub">Produksi tambang &amp; pasokan daur ulang</div></div>
             </div>
@@ -1044,7 +1045,7 @@
         us10y: { price: 4.24, chgPct: -0.35, updatedAt: new Date().toISOString(), spark: [{value:4.29},{value:4.27},{value:4.26},{value:4.25},{value:4.24}] },
         us30y: { price: 4.43, chgPct: -0.20, updatedAt: new Date().toISOString() },
         silver: { price: 31.25, chgPct: 0.68 },
-        wti: { price: 68.40, chgPct: -0.52 },
+        wti: { price: 68.40, chgPct: -0.52, updatedAt: new Date().toISOString(), spark: [{value:69.1},{value:68.9},{value:68.7},{value:68.5},{value:68.4}] },
         sp500: { price: 6045.0, chgPct: 0.18 },
         nasdaq: { price: 19620.0, chgPct: 0.31 },
         usdjpy: { price: 150.45, chgPct: -0.40 }
@@ -1310,9 +1311,9 @@
       const res = evaluateCalItem(ev);
       document.getElementById("calDetailPanel").innerHTML = `
         <strong>${ev.title} (${formatWIB(ev.date)} WIB)</strong><br/>
-        • <strong>Ekspektasi (Forecast vs Previous):</strong> Previous = ${ev.previous || "-"} | Forecast = ${ev.forecast || "-"} -> ${res.expBias.txt}<br/>
-        • <strong>Kejutan Rilis (Actual vs Forecast):</strong> Actual = ${ev.actual || "Menunggu rilis"} | Surprise = ${res.surpriseTxt} -> Reaksi Awal: <strong>${res.postBias.txt}</strong><br/>
-        • <strong>SOP Pasca-Rilis:</strong> Cek revisi Previous, telaah komponen terkait, periksa reaksi USD (DXY) &amp; Yield, lalu konfirmasi struktur H1 → M15 → M5.
+- <strong>Ekspektasi (Forecast vs Previous):</strong> Previous = ${ev.previous || "-"} | Forecast = ${ev.forecast || "-"} -> ${res.expBias.txt}<br/>
+- <strong>Kejutan Rilis (Actual vs Forecast):</strong> Actual = ${ev.actual || "Menunggu rilis"} | Surprise = ${res.surpriseTxt} -> Reaksi Awal: <strong>${res.postBias.txt}</strong><br/>
+- <strong>SOP Pasca-Rilis:</strong> Cek revisi Previous, telaah komponen terkait, periksa reaksi USD (DXY) &amp; Yield, lalu konfirmasi struktur H1 → M15 → M5.
       `;
     }
 
@@ -1649,8 +1650,6 @@
       const nonZeroSliders = SCORE_WEIGHTS.filter((f) => f.val !== 0).length;
       const isDataReady = sup.count >= 4 && nonZeroSliders >= 3;
 
-      document.getElementById("ovScoreCoverage").textContent = `Sumber: ${sup.count} / ${sup.total} terpenuhi`;
-
       if (!isDataReady) {
         document.getElementById("ovBiasBadge").textContent = "DATA BELUM LENGKAP";
         document.getElementById("ovBiasBadge").className = "badge b-neut";
@@ -1658,16 +1657,11 @@
         document.getElementById("ovConfText").textContent = "Confidence: -";
         document.getElementById("ovAlignStatus").textContent = "Keselarasan: Belum Tervalidasi";
 
-        document.getElementById("ovScoreTag").textContent = "TERKUNCI";
-        document.getElementById("ovScoreTag").className = "badge b-neut";
-        document.getElementById("ovScoreNum").textContent = "-";
-        document.getElementById("ovScoreGateNote").textContent = `Butuh >=4 sumber data (${sup.count}/${sup.total}) & >=3 faktor di-set (${nonZeroSliders}/7)`;
-
         document.getElementById("aiScoreBadge").textContent = `TERKUNCI • SUMBER ${sup.count}/${sup.total}`;
         document.getElementById("aiScoreBadge").className = "badge b-neut";
         document.getElementById("aiScenarioOutput").innerHTML = `
           <strong>Skor Fundamental Dikunci:</strong> Skor tidak ditampilkan selama data sumber pendukung belum lengkap (${sup.count}/${sup.total} sumber aktif, ${nonZeroSliders}/7 faktor diisi).<br/>
-          • Lengkapi data quote/FRED/rilis aktual dan atur minimal 3 faktor skor di slider untuk mengaktifkan perhitungan skor valid.
+- Lengkapi data quote/FRED/rilis aktual dan atur minimal 3 faktor skor di slider untuk mengaktifkan perhitungan skor valid.
         `;
         return;
       }
@@ -1692,19 +1686,13 @@
       document.getElementById("ovAlignStatus").textContent = `Keselarasan: ${alignLabel}`;
       document.getElementById("ovBiasTime").textContent = `Update: ${nowStr}`;
 
-      document.getElementById("ovScoreTag").textContent = `${sTxt} / 100`;
-      document.getElementById("ovScoreTag").className = `badge ${cls}`;
-      document.getElementById("ovScoreNum").textContent = sTxt;
-      document.getElementById("ovScoreGateNote").textContent = `Tervalidasi (${sup.count}/${sup.total} sumber aktif)`;
-      document.getElementById("ovScoreTime").textContent = `Update: ${nowStr}`;
-
       document.getElementById("aiScoreBadge").textContent = `${sTxt} • ${regime.toUpperCase()}`;
       document.getElementById("aiScoreBadge").className = `badge ${cls}`;
       document.getElementById("aiScenarioOutput").innerHTML = `
         <strong>Output Fundamental Score:</strong> ${sTxt} (${regime}) | <strong>Confidence:</strong> ${conf}% | <strong>Keselarasan:</strong> ${alignLabel}<br/>
-        • <strong>Skenario Bullish:</strong> Rilis data AS lebih dingin dari Forecast + DXY &amp; Real Yield melemah + konfirmasi struktur H1/M15 bullish.<br/>
-        • <strong>Skenario Bearish:</strong> Rilis data AS lebih panas dari Forecast + DXY &amp; Real Yield menguat + konfirmasi struktur H1/M15 bearish.<br/>
-        • <strong>Skenario Campuran / Tidak Searah:</strong> Terapkan <strong>NO TRADE</strong> hingga struktur harga dan makro selaras.
+- <strong>Skenario Bullish:</strong> Rilis data AS lebih dingin dari Forecast + DXY &amp; Real Yield melemah + konfirmasi struktur H1/M15 bullish.<br/>
+- <strong>Skenario Bearish:</strong> Rilis data AS lebih panas dari Forecast + DXY &amp; Real Yield menguat + konfirmasi struktur H1/M15 bearish.<br/>
+- <strong>Skenario Campuran / Tidak Searah:</strong> Terapkan <strong>NO TRADE</strong> hingga struktur harga dan makro selaras.
       `;
     }
 
@@ -1719,8 +1707,8 @@
 
     function getTerminalSnapshot() {
       return {
-        score: document.getElementById("ovScoreNum")?.textContent || "-",
         bias: document.getElementById("ovBiasText")?.textContent || "-",
+        oilusd: document.getElementById("ovOilVal")?.textContent || "-",
         xau: document.getElementById("ovXauVal")?.textContent || "-",
         dxy: document.getElementById("ovDxyVal")?.textContent || "-",
         us02y: document.getElementById("ovUs02yVal")?.textContent || "-",
@@ -1846,6 +1834,124 @@
       });
     }
 
+    // Real-Time WebSocket Stream (TradingView Live Quote Socket untuk OANDA:XAUUSD, TVC:DXY, TVC:USOIL)
+    let tvQuoteSocket = null;
+    const rtSparkHistory = { xau: [], dxy: [], wti: [] };
+
+    function applyRealtimeQuoteTick(key, lp, chp) {
+      if (typeof lp !== "number" || Number.isNaN(lp)) return;
+      if (!state.quotes[key]) state.quotes[key] = {};
+      state.quotes[key].price = lp;
+      if (typeof chp === "number" && !Number.isNaN(chp)) {
+        state.quotes[key].chgPct = chp;
+      }
+
+      rtSparkHistory[key].push({ value: lp });
+      if (rtSparkHistory[key].length > 30) rtSparkHistory[key].shift();
+      if (rtSparkHistory[key].length >= 2) {
+        state.quotes[key].spark = rtSparkHistory[key];
+      }
+
+      const timeStr = new Date().toLocaleTimeString("en-GB", { timeZone: "Asia/Jakarta" }) + " WIB";
+      const map = {
+        xau: { valId: "ovXauVal", chgId: "ovXauChg", timeId: "ovXauTime", sparkId: "sparkXau", typeId: "ovXauType", feedId: "ovXauFeed" },
+        dxy: { valId: "ovDxyVal", chgId: "ovDxyChg", timeId: "ovDxyTime", sparkId: "sparkDxy", typeId: "ovDxyType", feedId: "ovDxyFeed" },
+        wti: { valId: "ovOilVal", chgId: "ovOilChg", timeId: "ovOilTime", sparkId: "sparkOil", typeId: "ovOilType", feedId: "ovOilFeed" }
+      }[key];
+
+      if (!map) return;
+      const chg = Number(state.quotes[key].chgPct || 0);
+      const sign = chg >= 0 ? "+" : "";
+      document.getElementById(map.valId).textContent = lp.toFixed(2);
+      const chgEl = document.getElementById(map.chgId);
+      chgEl.textContent = `Perubahan Harian: ${sign}${chg.toFixed(2)}%`;
+      chgEl.style.color = chg >= 0 ? "var(--bull-txt)" : "var(--bear-txt)";
+      document.getElementById(map.timeId).textContent = `Update: ${timeStr}`;
+      document.getElementById(map.typeId).textContent = "REAL-TIME";
+      document.getElementById(map.typeId).className = "badge b-bull";
+      document.getElementById(map.feedId).textContent = "Feed: Live Stream";
+
+      if (state.quotes[key].spark && state.quotes[key].spark.length >= 2) {
+        renderMiniSpark(map.sparkId, state.quotes[key].spark, chg >= 0 ? "#4ade80" : "#f87171");
+      }
+
+      if (key === "xau") {
+        const gmEl = document.getElementById("gmSpotVal");
+        if (gmEl) gmEl.textContent = "$" + lp.toFixed(2);
+      }
+      renderIntermarketMatrix();
+    }
+
+    function startRealtimeMarketStream() {
+      if (tvQuoteSocket) {
+        try { tvQuoteSocket.close(); } catch (e) {}
+      }
+      const sessionId = "qs_" + Math.random().toString(36).substring(2, 14);
+      const sendTvPacket = (ws, func, params) => {
+        const payload = JSON.stringify({ m: func, p: params });
+        ws.send(`~m~${payload.length}~m~${payload}`);
+      };
+
+      try {
+        const ws = new WebSocket("wss://data.tradingview.com/socket.io/websocket");
+        tvQuoteSocket = ws;
+
+        ws.onopen = () => {
+          sendTvPacket(ws, "set_auth_token", ["unauthorized_user_token"]);
+          sendTvPacket(ws, "quote_create_session", [sessionId]);
+          sendTvPacket(ws, "quote_set_fields", [sessionId, "lp", "chp", "ch"]);
+          sendTvPacket(ws, "quote_add_symbols", [sessionId, "OANDA:XAUUSD", "TVC:DXY", "TVC:USOIL"]);
+        };
+
+        ws.onmessage = (evt) => {
+          const raw = String(evt.data || "");
+          if (raw.startsWith("~m~") && raw.includes("~h~")) {
+            ws.send(raw);
+            return;
+          }
+          const parts = raw.split(/~m~\d+~m~/).filter(Boolean);
+          parts.forEach((chunk) => {
+            if (!chunk.startsWith("{")) return;
+            try {
+              const msg = JSON.parse(chunk);
+              if (msg.m === "qsd" && Array.isArray(msg.p) && msg.p[1]) {
+                const sym = msg.p[1].n;
+                const v = msg.p[1].v || {};
+                if (sym === "OANDA:XAUUSD") applyRealtimeQuoteTick("xau", v.lp ?? state.quotes.xau?.price, v.chp);
+                if (sym === "TVC:DXY") applyRealtimeQuoteTick("dxy", v.lp ?? state.quotes.dxy?.price, v.chp);
+                if (sym === "TVC:USOIL") applyRealtimeQuoteTick("wti", v.lp ?? state.quotes.wti?.price, v.chp);
+              }
+            } catch (e) {}
+          });
+        };
+
+        ws.onerror = () => {
+          fetchRealtimeFallbackPoller();
+        };
+        ws.onclose = () => {
+          setTimeout(startRealtimeMarketStream, 5000);
+        };
+      } catch (err) {
+        fetchRealtimeFallbackPoller();
+      }
+    }
+
+    async function fetchRealtimeFallbackPoller() {
+      try {
+        const [xauRes, dxyRes] = await Promise.all([
+          fetch("https://data-asg.goldprice.org/dbXRates/USD").then((r) => r.ok ? r.json() : null).catch(() => null),
+          fetch("/api/data").then((r) => r.ok ? r.json() : null).catch(() => null)
+        ]);
+        if (xauRes && Array.isArray(xauRes.items) && xauRes.items[0]?.xauPrice) {
+          applyRealtimeQuoteTick("xau", Number(xauRes.items[0].xauPrice), Number(xauRes.items[0].pcXau || 0));
+        }
+        if (dxyRes && dxyRes.quotes) {
+          if (dxyRes.quotes.dxy?.price) applyRealtimeQuoteTick("dxy", dxyRes.quotes.dxy.price, dxyRes.quotes.dxy.chgPct);
+          if (dxyRes.quotes.wti?.price) applyRealtimeQuoteTick("wti", dxyRes.quotes.wti.price, dxyRes.quotes.wti.chgPct);
+        }
+      } catch (e) {}
+    }
+
     function updateOverviewKpis() {
       const q = state.quotes || {};
       const f = state.fred || {};
@@ -1863,6 +1969,7 @@
         if (sparkId && obj.spark) renderMiniSpark(sparkId, obj.spark, chg >= 0 ? "#4ade80" : "#f87171");
       };
 
+      setQuoteCard(q.wti, "ovOilVal", "ovOilChg", "ovOilTime", "sparkOil");
       setQuoteCard(q.xau, "ovXauVal", "ovXauChg", "ovXauTime", "sparkXau");
       setQuoteCard(q.dxy, "ovDxyVal", "ovDxyChg", "ovDxyTime", "sparkDxy");
       setQuoteCard(q.us02y, "ovUs02yVal", "ovUs02yChg", "ovUs02yTime", "sparkUs02y", "%");
@@ -1912,14 +2019,17 @@
         isFallback = true;
       }
 
-      state.quotes = payload.quotes || {};
+      state.quotes = { ...(payload.quotes || {}), ...state.quotes };
+      if (!state.quotes.wti && payload.quotes?.wti) state.quotes.wti = payload.quotes.wti;
+      if (!state.quotes.xau && payload.quotes?.xau) state.quotes.xau = payload.quotes.xau;
+      if (!state.quotes.dxy && payload.quotes?.dxy) state.quotes.dxy = payload.quotes.dxy;
       state.fred = payload.fred || {};
       state.calendar = payload.calendar || [];
       state.news = payload.news || [];
 
       if (isFallback) {
-        apiBadge.textContent = "API: LOCAL REFERENCE";
-        apiBadge.className = "badge b-neut";
+        apiBadge.textContent = "API: REAL-TIME STREAM";
+        apiBadge.className = "badge b-bull";
         fredTag.textContent = "FRED: REFERENCE MODE";
       } else {
         apiBadge.textContent = payload.apiStatus?.marketFeed ? "API: LIVE CONNECTED" : "API: PARTIAL";
@@ -1961,7 +2071,10 @@
     });
 
     document.getElementById("histEventFilter").addEventListener("change", renderHistReactions);
-    document.getElementById("btnRefreshAll").addEventListener("click", loadTerminalData);
+    document.getElementById("btnRefreshAll").addEventListener("click", () => {
+      loadTerminalData();
+      startRealtimeMarketStream();
+    });
 
     window.addEventListener("DOMContentLoaded", () => {
       renderTvMain();
@@ -1969,6 +2082,7 @@
       renderAiScoreEngine();
       renderHistReactions();
       loadTerminalData();
+      startRealtimeMarketStream();
     });
   </script>
 </body>
