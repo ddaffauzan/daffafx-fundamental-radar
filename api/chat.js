@@ -1,4 +1,24 @@
+function sanitizeHistory(history) {
+  if (!Array.isArray(history)) return [];
+  return history
+    .slice(-8)
+    .filter((m) => m && typeof m.text === "string" && m.text.trim() !== "")
+    .map((m) => ({
+      role: m.role === "user" ? "user" : "model",
+      parts: [{ text: String(m.text).trim() }]
+    }));
+}
+
 module.exports = async (req, res) => {
+  res.setHeader("Access-Control-Allow-Origin", "*");
+  res.setHeader("Access-Control-Allow-Methods", "POST, OPTIONS");
+  res.setHeader("Access-Control-Allow-Headers", "Content-Type");
+  res.setHeader("Cache-Control", "no-store, no-cache, must-revalidate, max-age=0");
+
+  if (req.method === "OPTIONS") {
+    return res.status(200).end();
+  }
+
   if (req.method !== "POST") {
     return res.status(405).json({ ok: false, error: "Method not allowed" });
   }
@@ -13,29 +33,35 @@ module.exports = async (req, res) => {
 
   try {
     const { message, history = [], context = {} } = req.body || {};
-    if (!message || !String(message).trim()) {
+    const cleanMessage = String(message || "").trim();
+    if (!cleanMessage) {
       return res.status(400).json({ ok: false, error: "Pesan kosong." });
     }
 
+    const now = new Date();
+    const wibTime = now.toLocaleString("id-ID", { timeZone: "Asia/Jakarta" });
+
     const systemInstruction = `Kamu adalah Asisten AI Institutional Trading & Fundamental Analyst di terminal DAFFAFX XAUUSD.
 Jawablah dalam bahasa Indonesia yang ringkas, tajam, terstruktur, dan langsung ke inti permasalahan.
-Kamu dapat menjawab pertanyaan apa saja (analisis fundamental XAUUSD, makroekonomi AS, DXY, US10Y, Real Yield, FOMC, CPI, NFP, manajemen risiko, SMC/price action, hingga pertanyaan umum).
+Fokus utama kamu adalah membantu analisis fundamental AS (CPI, Core CPI, PCE, Core PCE, PPI, NFP, Unemployment Rate, Jobless Claims, GDP, FOMC/Fed) dan arah market XAUUSD saat rilis news, namun tetap dapat menjawab pertanyaan umum lainnya.
 
-Konteks Terminal Live Saat Ini:
-- Fundamental Score: ${context.score ?? "N/A"} (${context.bias ?? "N/A"})
-- XAUUSD: ${context.xau ?? "-"} | DXY: ${context.dxy ?? "-"}
+Aturan Analisis Fundamental & News XAUUSD:
+- Forecast vs Previous = ekspektasi awal sebelum rilis (bukan kepastian hasil).
+- Actual vs Forecast = kejutan utama saat data rilis.
+- Selalu ingatkan cek revisi Previous, reaksi DXY, US10Y, dan US10Y Real Yield (DFII10), serta konfirmasi struktur harga H1 -> M15 -> M5 (terapkan NO TRADE jika fundamental dan teknikal tidak searah).
+
+Snapshot Terminal Live (${wibTime} WIB):
+- Fundamental Bias: ${context.bias ?? "Data Belum Lengkap"} (Score: ${context.score ?? "N/A"})
+- XAUUSD: ${context.xau ?? "-"} | DXY: ${context.dxy ?? "-"} | OILUSD (WTI): ${context.oilusd ?? "-"}
 - US02Y: ${context.us02y ?? "-"} | US10Y: ${context.us10y ?? "-"} | US30Y: ${context.us30y ?? "-"}
 - US10Y Real Yield (DFII10): ${context.realYield ?? "-"} | Fed Funds Rate: ${context.fedRate ?? "-"}
-- Event Kalender Terdekat: ${context.nextEvent ?? "-"}`;
+- Event Kalender Terdekat / Terbaru: ${context.nextEvent ?? "-"}`;
 
     const contents = [
-      ...history.slice(-8).map((m) => ({
-        role: m.role === "user" ? "user" : "model",
-        parts: [{ text: String(m.text || "") }]
-      })),
+      ...sanitizeHistory(history),
       {
         role: "user",
-        parts: [{ text: String(message) }]
+        parts: [{ text: cleanMessage }]
       }
     ];
 
@@ -44,32 +70,47 @@ Konteks Terminal Live Saat Ini:
     let lastStatus = 500;
 
     for (const modelName of modelsToTry) {
-      const response = await fetch(
-        `https://generativelanguage.googleapis.com/v1beta/models/${modelName}:generateContent?key=${encodeURIComponent(apiKey)}`,
-        {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            systemInstruction: { parts: [{ text: systemInstruction }] },
-            contents,
-            generationConfig: {
-              temperature: 0.6,
-              maxOutputTokens: 1024
-            }
-          })
+      try {
+        const response = await fetch(
+          `https://generativelanguage.googleapis.com/v1beta/models/${modelName}:generateContent?key=${encodeURIComponent(apiKey)}`,
+          {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            signal: AbortSignal.timeout(12000),
+            body: JSON.stringify({
+              systemInstruction: { parts: [{ text: systemInstruction }] },
+              contents,
+              generationConfig: {
+                temperature: 0.55,
+                maxOutputTokens: 1024
+              }
+            })
+          }
+        );
+
+        const data = await response.json().catch(() => ({}));
+        if (response.ok) {
+          const reply =
+            data?.candidates?.[0]?.content?.parts
+              ?.map((p) => p.text || "")
+              .join("")
+              .trim() || "Maaf, tidak ada respons dari Gemini.";
+
+          return res.status(200).json({
+            ok: true,
+            reply,
+            model: modelName,
+            timestamp: now.toISOString()
+          });
         }
-      );
 
-      const data = await response.json();
-      if (response.ok) {
-        const reply =
-          data?.candidates?.[0]?.content?.parts?.map((p) => p.text).join("") ||
-          "Maaf, tidak ada respons dari Gemini.";
-        return res.status(200).json({ ok: true, reply, model: modelName });
+        lastStatus = response.status;
+        lastError = data?.error?.message || lastError;
+      } catch (fetchErr) {
+        lastError = fetchErr?.name === "TimeoutError"
+          ? "Permintaan ke Gemini API timeout."
+          : (fetchErr?.message || lastError);
       }
-
-      lastStatus = response.status;
-      lastError = data?.error?.message || lastError;
     }
 
     return res.status(lastStatus).json({ ok: false, error: lastError });
