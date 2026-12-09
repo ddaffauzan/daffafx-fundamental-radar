@@ -507,7 +507,6 @@
       overflow-wrap: anywhere;
     }
 
-    /* Floating Modal Mengambang di Depan Kalender */
     .cal-float-backdrop {
       position: fixed;
       inset: 0;
@@ -708,7 +707,6 @@
 <body>
   <div class="chart-tooltip" id="svgTooltip"></div>
 
-  <!-- Modal Mengambang Analisa AI Kalender (Dengan Tombol Silang ✕) -->
   <div class="cal-float-backdrop" id="calFloatBackdrop" onclick="handleBackdropClick(event)">
     <div class="cal-float-modal" role="dialog" aria-modal="true" aria-labelledby="calFloatTitle">
       <div class="cal-float-head">
@@ -775,7 +773,6 @@
       </header>
 
       <main class="content">
-        <!-- 01. OVERVIEW -->
         <section class="page-view active" id="pg-overview">
           <div class="grid-4">
             <div class="kpi">
@@ -915,7 +912,6 @@
           </div>
         </section>
 
-        <!-- 02. ECONOMIC CALENDAR -->
         <section class="page-view" id="pg-calendar">
           <div class="card">
             <div class="card-head">
@@ -967,7 +963,6 @@
           </div>
         </section>
 
-        <!-- 03. US ECONOMIC DATA CENTER -->
         <section class="page-view" id="pg-datacenter">
           <div class="card">
             <div class="card-head">
@@ -1033,7 +1028,6 @@
           </div>
         </section>
 
-        <!-- 04. FED POLICY TRACKER -->
         <section class="page-view" id="pg-fed">
           <div class="card">
             <div class="card-head">
@@ -1062,7 +1056,6 @@
           </div>
         </section>
 
-        <!-- 05. INTERMARKET ANALYSIS -->
         <section class="page-view" id="pg-intermarket">
           <div class="card">
             <div class="card-head">
@@ -1127,7 +1120,6 @@
           </div>
         </section>
 
-        <!-- 06. INSTITUTIONAL FLOW -->
         <section class="page-view" id="pg-flow">
           <div class="card">
             <div class="card-head">
@@ -1155,7 +1147,6 @@
           </div>
         </section>
 
-        <!-- 07. GOLD MARKET ANALYSIS -->
         <section class="page-view" id="pg-gold">
           <div class="card">
             <div class="card-head">
@@ -1183,7 +1174,6 @@
           </div>
         </section>
 
-        <!-- 08. GEOPOLITICAL MONITOR -->
         <section class="page-view" id="pg-geo">
           <div class="card">
             <div class="card-head">
@@ -1199,7 +1189,6 @@
           </div>
         </section>
 
-        <!-- 09. AI FUNDAMENTAL ANALYZER & ASISTEN AI CHAT -->
         <section class="page-view" id="pg-ai">
           <div class="grid-2">
             <div class="card">
@@ -1232,7 +1221,6 @@
           </div>
         </section>
 
-        <!-- 10. HISTORICAL NEWS REACTION -->
         <section class="page-view" id="pg-history">
           <div class="card">
             <div class="card-head">
@@ -1268,7 +1256,6 @@
           </div>
         </section>
 
-        <!-- 11. LIVE NEWS & OFFICIAL DATA SOURCES -->
         <section class="page-view" id="pg-news">
           <div class="grid-2">
             <div class="card">
@@ -1307,7 +1294,6 @@
     </div>
   </div>
 
-  <!-- Tombol Bulat Kanan Bawah & Pop-Up Asisten AI -->
   <button class="ai-fab-btn" id="aiFabBtn" onclick="toggleAiPopup()" title="Asisten AI Fundamental US &amp; Arah News">AI</button>
 
   <div class="ai-popup-panel" id="aiPopupPanel" role="dialog" aria-label="Asisten AI Fundamental US &amp; Arah Market">
@@ -1340,8 +1326,18 @@
     </div>
   </div>
 
-  <script src="https://s3.tradingview.com/tv.js"></script>
+  <script src="https://s3.tradingview.com/tv.js" async onload="initTradingViewWidgets()"></script>
   <script>
+    const CAL_CACHE_KEY = "daffafx_cal_cache_v1";
+
+    const earlyLiveFetch = fetch(`/api/live?_=${Date.now()}`, { cache: "no-store" })
+      .then((r) => (r.ok ? r.json() : null))
+      .catch(() => null);
+
+    const earlyDataFetch = fetch(`/api/data?_=${Date.now()}`, { cache: "no-store" })
+      .then((r) => (r.ok ? r.json() : null))
+      .catch(() => null);
+
     const US_INDICATORS = [
       { id: 1, name: "CPI YoY", cat: "Inflation", fred: "CPIAUCSL", freq: "MONTHLY", src: "U.S. BLS / FMP", higherGold: false, forecastRef: "-" },
       { id: 2, name: "CPI MoM", cat: "Inflation", fred: "CPIAUCSL", freq: "MONTHLY", src: "U.S. BLS / FMP", higherGold: false, forecastRef: "-" },
@@ -1473,10 +1469,31 @@
       { key: "ge", label: "Geopolitik (5%)", w: 0.05, val: 0 }
     ];
 
+    function loadCachedCalendar() {
+      try {
+        const raw = localStorage.getItem(CAL_CACHE_KEY);
+        if (!raw) return [];
+        const parsed = JSON.parse(raw);
+        if (Array.isArray(parsed.data) && parsed.data.length > 0) {
+          return parsed.data;
+        }
+      } catch (e) {}
+      return [];
+    }
+
+    function saveCachedCalendar(list) {
+      try {
+        if (Array.isArray(list) && list.length > 0) {
+          localStorage.setItem(CAL_CACHE_KEY, JSON.stringify({ ts: Date.now(), data: list }));
+        }
+      } catch (e) {}
+    }
+
     let state = {
       quotes: {},
       fred: {},
-      calendar: [],
+      calendar: loadCachedCalendar(),
+      calFromCacheOnly: loadCachedCalendar().length > 0,
       justReleasedKeys: new Set(),
       news: [],
       selectedDcId: 1,
@@ -1748,19 +1765,20 @@
       const topBadge = document.getElementById("calSourceBadge");
       const secBadge = document.getElementById("calFeedProviderBadge");
       if (!Array.isArray(state.calendar) || state.calendar.length === 0) {
-        if (topBadge) { topBadge.textContent = "CAL: EMPTY"; topBadge.className = "badge b-bear"; }
-        if (secBadge) { secBadge.textContent = "SOURCE: WAITING / NO DATA"; secBadge.className = "badge b-neut"; }
+        if (topBadge) { topBadge.textContent = "CAL: SYNCING"; topBadge.className = "badge b-neut"; }
+        if (secBadge) { secBadge.textContent = "SOURCE: SYNCING..."; secBadge.className = "badge b-neut"; }
         return;
       }
       const firstSrc = state.calendar[0]?.source || "LIVE FEED";
       const isFmp = /fmp/i.test(firstSrc);
+      const cacheTag = state.calFromCacheOnly ? " (CACHED)" : "";
       if (topBadge) {
-        topBadge.textContent = isFmp ? `CAL: FMP (${state.calendar.length})` : `CAL: LIVE (${state.calendar.length})`;
-        topBadge.className = "badge b-bull";
+        topBadge.textContent = isFmp ? `CAL: FMP (${state.calendar.length})${cacheTag}` : `CAL: LIVE (${state.calendar.length})${cacheTag}`;
+        topBadge.className = state.calFromCacheOnly ? "badge b-neut" : "badge b-bull";
       }
       if (secBadge) {
-        secBadge.textContent = `SOURCE: ${firstSrc}`;
-        secBadge.className = isFmp ? "badge b-bull" : "badge b-neut";
+        secBadge.textContent = `SOURCE: ${firstSrc}${cacheTag}`;
+        secBadge.className = state.calFromCacheOnly ? "badge b-neut" : "badge b-bull";
       }
     }
 
@@ -2607,6 +2625,15 @@
       `).join("");
     }
 
+    let tvWidgetsInitialized = false;
+    function initTradingViewWidgets() {
+      if (typeof TradingView === "undefined" || tvWidgetsInitialized) return;
+      if (!document.getElementById("tvMainChart")) return;
+      tvWidgetsInitialized = true;
+      renderTvMain();
+      renderTvIntermarket(state.selectedImSym || "TVC:DXY");
+    }
+
     function renderTvMain() {
       if (typeof TradingView === "undefined") return;
       new TradingView.widget({
@@ -2626,7 +2653,9 @@
 
     function renderTvIntermarket(compareSym) {
       if (typeof TradingView === "undefined") return;
-      document.getElementById("tvIntermarketChart").innerHTML = "";
+      const el = document.getElementById("tvIntermarketChart");
+      if (!el) return;
+      el.innerHTML = "";
       new TradingView.widget({
         container_id: "tvIntermarketChart",
         autosize: true,
@@ -2708,7 +2737,7 @@
 
     function mergeCalendarUpdates(incomingList) {
       if (!Array.isArray(incomingList) || incomingList.length === 0) return false;
-      let changed = false;
+      let changed = state.calFromCacheOnly;
       let newlyReleasedIdx = -1;
 
       const prevMap = new Map(state.calendar.map((e) => [makeCalEventKey(e), e]));
@@ -2722,7 +2751,7 @@
         let nextActual = null;
         if (hasLiveAct) {
           nextActual = rawLiveAct;
-          if (cur && !cur.actual) {
+          if (cur && !cur.actual && !state.calFromCacheOnly) {
             state.justReleasedKeys.add(k);
             newlyReleasedIdx = idx;
           }
@@ -2752,6 +2781,8 @@
 
       if (updated.length !== state.calendar.length) changed = true;
       state.calendar = updated;
+      state.calFromCacheOnly = false;
+      saveCachedCalendar(updated);
 
       if (newlyReleasedIdx !== -1) {
         inspectCalEventWithAI(newlyReleasedIdx, true);
@@ -2768,58 +2799,63 @@
       });
     }
 
-    async function syncLiveEndpoint(force = false) {
-      if (isSyncingLive) return;
+    function applyLiveApiResponse(liveRes) {
+      if (!liveRes || liveRes.ok === false) return;
+      const q = liveRes.quotes || {};
+      if (q.xau?.price) applyRealtimeQuoteTick("xau", Number(q.xau.price), Number(q.xau.chgPct || 0), "API Live");
+      if (q.dxy?.price) applyRealtimeQuoteTick("dxy", Number(q.dxy.price), Number(q.dxy.chgPct || 0), "API Live");
+      if (q.wti?.price) applyRealtimeQuoteTick("wti", Number(q.wti.price), Number(q.wti.chgPct || 0), "API Live");
+
+      ["us02y", "us10y", "us30y", "silver", "sp500", "nasdaq", "usdjpy"].forEach((symKey) => {
+        if (q[symKey] && typeof q[symKey].price === "number") {
+          state.quotes[symKey] = { ...(state.quotes[symKey] || {}), ...q[symKey] };
+        }
+      });
+      updateOverviewKpis();
+
+      if (Array.isArray(liveRes.calendarLive) && liveRes.calendarLive.length > 0) {
+        const calChanged = mergeCalendarUpdates(liveRes.calendarLive);
+        if (calChanged) {
+          renderCalendarTable(true);
+          renderDataCenter();
+          recalcFundamentalScore();
+        } else {
+          updateCalendarSourceBadges();
+        }
+      }
+    }
+
+    async function syncLiveEndpoint(force = false, prefetchedLive = null) {
+      if (isSyncingLive && !prefetchedLive) return;
       const now = Date.now();
       const minGap = document.hidden ? 15000 : (hasImminentHighImpactNews() ? 2500 : 4500);
-      if (!force && now - lastLiveSyncMs < minGap) return;
+      if (!force && !prefetchedLive && now - lastLiveSyncMs < minGap) return;
 
       isSyncingLive = true;
       lastLiveSyncMs = now;
       try {
-        const [spotRes, liveRes] = await Promise.all([
-          fetch(`https://data-asg.goldprice.org/dbXRates/USD?_=${now}`, { cache: "no-store" })
-            .then((r) => (r.ok ? r.json() : null))
-            .catch(() => null),
-          fetch(`/api/live?_=${now}`, { cache: "no-store" })
-            .then((r) => (r.ok ? r.json() : null))
-            .catch(() => null)
-        ]);
+        const livePromise = prefetchedLive
+          ? Promise.resolve(prefetchedLive)
+          : fetch(`/api/live?_=${now}`, { cache: "no-store" })
+              .then((r) => (r.ok ? r.json() : null))
+              .catch(() => null);
 
-        if (spotRes && Array.isArray(spotRes.items) && spotRes.items[0]?.xauPrice) {
-          applyRealtimeQuoteTick(
-            "xau",
-            Number(spotRes.items[0].xauPrice),
-            Number(spotRes.items[0].pcXau || 0),
-            "Spot Live"
-          );
-        } else if (liveRes && liveRes.quotes?.xau?.price) {
-          applyRealtimeQuoteTick("xau", Number(liveRes.quotes.xau.price), Number(liveRes.quotes.xau.chgPct || 0), "API Live");
-        }
-
-        if (liveRes && liveRes.ok !== false) {
-          const q = liveRes.quotes || {};
-          if (q.dxy?.price) applyRealtimeQuoteTick("dxy", Number(q.dxy.price), Number(q.dxy.chgPct || 0), "API Live");
-          if (q.wti?.price) applyRealtimeQuoteTick("wti", Number(q.wti.price), Number(q.wti.chgPct || 0), "API Live");
-
-          ["us02y", "us10y", "us30y", "silver", "sp500", "nasdaq", "usdjpy"].forEach((symKey) => {
-            if (q[symKey] && typeof q[symKey].price === "number") {
-              state.quotes[symKey] = { ...(state.quotes[symKey] || {}), ...q[symKey] };
+        fetch(`https://data-asg.goldprice.org/dbXRates/USD?_=${now}`, { cache: "no-store" })
+          .then((r) => (r.ok ? r.json() : null))
+          .then((spotRes) => {
+            if (spotRes && Array.isArray(spotRes.items) && spotRes.items[0]?.xauPrice) {
+              applyRealtimeQuoteTick(
+                "xau",
+                Number(spotRes.items[0].xauPrice),
+                Number(spotRes.items[0].pcXau || 0),
+                "Spot Live"
+              );
             }
-          });
-          updateOverviewKpis();
+          })
+          .catch(() => {});
 
-          if (Array.isArray(liveRes.calendarLive) && liveRes.calendarLive.length > 0) {
-            const calChanged = mergeCalendarUpdates(liveRes.calendarLive);
-            if (calChanged) {
-              renderCalendarTable(true);
-              renderDataCenter();
-              recalcFundamentalScore();
-            } else {
-              updateCalendarSourceBadges();
-            }
-          }
-        }
+        const liveRes = await livePromise;
+        applyLiveApiResponse(liveRes);
       } finally {
         isSyncingLive = false;
       }
@@ -2890,8 +2926,8 @@
       }
     }
 
-    async function loadTerminalData(silent = false) {
-      if (isSyncingFullData) return;
+    async function loadTerminalData(silent = false, prefetchedPayload = null) {
+      if (isSyncingFullData && !prefetchedPayload) return;
       isSyncingFullData = true;
       lastFullDataSyncMs = Date.now();
 
@@ -2903,9 +2939,12 @@
       }
 
       try {
-        const res = await fetch(`/api/data?_=${Date.now()}`, { cache: "no-store" });
-        if (!res.ok) throw new Error("API HTTP " + res.status);
-        const payload = await res.json();
+        const payload = prefetchedPayload || await (async () => {
+          const res = await fetch(`/api/data?_=${Date.now()}`, { cache: "no-store" });
+          if (!res.ok) throw new Error("API HTTP " + res.status);
+          return res.json();
+        })();
+
         if (!payload || payload.ok === false) throw new Error("Payload invalid");
 
         if (payload.quotes) {
@@ -3031,18 +3070,29 @@
       syncLiveEndpoint(true);
     });
 
-    window.addEventListener("DOMContentLoaded", () => {
+    function bootstrapApp() {
       syncFullscreenButtonLabel();
       updateClocks();
-      renderTvMain();
-      renderTvIntermarket("TVC:DXY");
+      initTradingViewWidgets();
       renderIntermarketInspector("TVC:DXY");
       renderAiScoreEngine();
       renderHistReactions();
-      loadTerminalData(false);
-      syncLiveEndpoint(true);
+
+      if (state.calendar.length > 0) {
+        renderCalendarTable(true);
+      }
+
+      earlyLiveFetch.then((liveRes) => syncLiveEndpoint(true, liveRes));
+      earlyDataFetch.then((dataRes) => loadTerminalData(false, dataRes));
+
       startRealtimeEngine();
-    });
+    }
+
+    if (document.readyState === "loading") {
+      document.addEventListener("DOMContentLoaded", bootstrapApp);
+    } else {
+      bootstrapApp();
+    }
   </script>
 </body>
 </html>
