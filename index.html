@@ -1350,7 +1350,6 @@
     };
     let chatHistory = [];
 
-    // Tombol Full Layar Halaman Terminal
     function syncFullscreenButtonLabel() {
       const btn = document.getElementById("btnScreenFull");
       if (!btn) return;
@@ -1383,7 +1382,6 @@
       syncFullscreenButtonLabel();
     });
 
-    // Tombol Bulat Kanan Bawah & Pop-Up Asisten AI
     function toggleAiPopup(forceState) {
       const panel = document.getElementById("aiPopupPanel");
       if (!panel) return;
@@ -1537,7 +1535,7 @@
     }
 
     function makeCalEventKey(ev) {
-      return `${String(ev.date || "").slice(0, 10)}_${String(ev.title || "").toLowerCase().replace(/[^a-z0-9]/g, "")}`;
+      return `${String(ev.date || "").trim()}_${String(ev.title || "").toLowerCase().replace(/[^a-z0-9]/g, "")}`;
     }
 
     function evaluateCalItem(ev) {
@@ -2372,6 +2370,7 @@
     }
 
     let paxgSocket = null;
+    let paxgReconnectTimer = null;
     let tickSecondTimer = null;
     let isSyncingLive = false;
     let isSyncingFullData = false;
@@ -2434,58 +2433,43 @@
       if (!Array.isArray(incomingList) || incomingList.length === 0) return false;
       let changed = false;
 
-      if (state.calendar.length === 0) {
-        state.calendar = incomingList.map((ev) => {
-          const manualAct = state.manualActualMap[makeCalEventKey(ev)];
-          return manualAct ? { ...ev, actual: manualAct } : ev;
-        });
-        return true;
-      }
+      const prevMap = new Map(state.calendar.map((e) => [makeCalEventKey(e), e]));
 
-      const incomingMap = new Map();
-      for (const item of incomingList) {
-        incomingMap.set(makeCalEventKey(item), item);
-      }
+      const updated = incomingList.map((live) => {
+        const k = makeCalEventKey(live);
+        const cur = prevMap.get(k);
+        const rawLiveAct = live.actual !== null && live.actual !== undefined ? String(live.actual).trim() : "";
+        const hasLiveAct = rawLiveAct !== "" && rawLiveAct !== "-" && rawLiveAct.toUpperCase() !== "WAIT";
 
-      const updated = state.calendar.map((cur) => {
-        const k = makeCalEventKey(cur);
-        const live = incomingMap.get(k);
-        if (!live) return cur;
+        let nextActual = null;
+        if (hasLiveAct) {
+          nextActual = rawLiveAct;
+          delete state.manualActualMap[k];
+        } else if (state.manualActualMap[k]) {
+          nextActual = state.manualActualMap[k];
+        }
 
-        const manualAct = state.manualActualMap[k];
-        const nextActual = (live.actual && String(live.actual).trim() !== "")
-          ? String(live.actual).trim()
-          : (manualAct || cur.actual || null);
-        const nextPrev = live.previous && live.previous !== "-" ? live.previous : cur.previous;
-        const nextFcst = live.forecast && live.forecast !== "-" ? live.forecast : cur.forecast;
+        const nextPrev = live.previous && live.previous !== "-" ? live.previous : (cur?.previous || "-");
+        const nextFcst = live.forecast && live.forecast !== "-" ? live.forecast : (cur?.forecast || "-");
 
         if (
+          !cur ||
           (cur.actual || null) !== nextActual ||
           cur.previous !== nextPrev ||
           cur.forecast !== nextFcst
         ) {
           changed = true;
         }
+
         return {
-          ...cur,
+          ...live,
           previous: nextPrev,
           forecast: nextFcst,
-          actual: nextActual,
-          source: live.source || cur.source
+          actual: nextActual
         };
       });
 
-      if (incomingList.length > state.calendar.length) {
-        const existingKeys = new Set(updated.map((e) => makeCalEventKey(e)));
-        for (const item of incomingList) {
-          const k = makeCalEventKey(item);
-          if (!existingKeys.has(k)) {
-            updated.push(item);
-            changed = true;
-          }
-        }
-      }
-
+      if (updated.length !== state.calendar.length) changed = true;
       state.calendar = updated;
       return changed;
     }
@@ -2597,7 +2581,6 @@
         document.getElementById("fedWalclVal").textContent = `$${formatShortNum(f.WALCL.actual)}M`;
       }
 
-      // Kartu Kondisi Inflasi AS (Data Real FRED CPI & Core PCE)
       if (f.CPIAUCSL && f.CPIAUCSL.actual) {
         document.getElementById("ovInfVal").textContent = `CPI ${f.CPIAUCSL.actual}`;
         const pceTxt = f.PCEPILFE?.actual ? ` • Core PCE ${f.PCEPILFE.actual}` : "";
@@ -2605,7 +2588,6 @@
         document.getElementById("ovInfTime").textContent = f.CPIAUCSL.date || timeStr;
       }
 
-      // Kartu Tenaga Kerja & GDP (Data Real FRED Unemployment & Claims)
       if (f.UNRATE && f.UNRATE.actual) {
         document.getElementById("ovLabVal").textContent = `Unrate ${f.UNRATE.actual}%`;
         const icsaTxt = f.ICSA?.actual ? ` • Claims ${formatShortNum(f.ICSA.actual)}` : "";
@@ -2613,7 +2595,6 @@
         document.getElementById("ovLabTime").textContent = f.UNRATE.date || timeStr;
       }
 
-      // Kartu Geopolitik & News (Data Real Live News Feed)
       if (Array.isArray(state.news) && state.news.length > 0 && state.news[0]?.title) {
         document.getElementById("ovGeoStatus").textContent = state.news[0].source || "Live News";
         document.getElementById("ovGeoSub").textContent = state.news[0].title;
@@ -2673,23 +2654,13 @@
       }
     }
 
-    function startRealtimeEngine() {
-      if (tickSecondTimer) clearInterval(tickSecondTimer);
-      tickSecondTimer = setInterval(() => {
-        updateClocks();
-        renderCalendarTable(false);
-
-        const now = Date.now();
-        syncLiveEndpoint(false);
-
-        const fullInterval = hasImminentHighImpactNews() ? 5000 : 15000;
-        if (now - lastFullDataSyncMs >= fullInterval) {
-          loadTerminalData(true);
-        }
-      }, 1000);
-
+    function connectPaxgWebSocket() {
       if (paxgSocket) {
         try { paxgSocket.close(); } catch (e) {}
+      }
+      if (paxgReconnectTimer) {
+        clearTimeout(paxgReconnectTimer);
+        paxgReconnectTimer = null;
       }
       try {
         const ws = new WebSocket("wss://stream.binance.com:9443/ws/paxgusdt@ticker");
@@ -2705,13 +2676,27 @@
           } catch (e) {}
         };
         ws.onclose = () => {
-          setTimeout(() => {
-            if (!paxgSocket || paxgSocket.readyState === WebSocket.CLOSED) {
-              startRealtimeEngine();
-            }
-          }, 4000);
+          paxgReconnectTimer = setTimeout(connectPaxgWebSocket, 4000);
         };
       } catch (e) {}
+    }
+
+    function startRealtimeEngine() {
+      if (tickSecondTimer) clearInterval(tickSecondTimer);
+      tickSecondTimer = setInterval(() => {
+        updateClocks();
+        renderCalendarTable(false);
+
+        const now = Date.now();
+        syncLiveEndpoint(false);
+
+        const fullInterval = hasImminentHighImpactNews() ? 5000 : 15000;
+        if (now - lastFullDataSyncMs >= fullInterval) {
+          loadTerminalData(true);
+        }
+      }, 1000);
+
+      connectPaxgWebSocket();
     }
 
     ["calSearch", "calImpactFilter", "calCatFilter", "calDateFilter"].forEach((id) => {
