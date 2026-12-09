@@ -2,34 +2,70 @@ export default async function handler(req, res) {
   res.setHeader("Access-Control-Allow-Origin", "*");
   res.setHeader("Cache-Control", "no-store, max-age=0");
 
-  const fmpKey = process.env.FMP_API_KEY || "";
-  const fredKey = process.env.FRED_API_KEY || "";
+  const fmpKey = (process.env.FMP_API_KEY || "").trim();
+  const fredKey = (process.env.FRED_API_KEY || "").trim();
 
   const now = new Date();
-  const fromDate = new Date(now.getTime() - 21 * 86400000).toISOString().slice(0, 10);
+  const fromDate = new Date(now.getTime() - 30 * 86400000).toISOString().slice(0, 10);
   const toDate = new Date(now.getTime() + 14 * 86400000).toISOString().slice(0, 10);
+
+  const debugInfo = {
+    hasFmpKey: Boolean(fmpKey),
+    hasFredKey: Boolean(fredKey),
+    endpoints: {}
+  };
+
+  async function fetchFmp(label, url) {
+    try {
+      const r = await fetch(url, { headers: { "User-Agent": "DAFFAFX-Terminal/1.0" } });
+      const text = await r.text();
+      let parsed = null;
+      try {
+        parsed = JSON.parse(text);
+      } catch {
+        parsed = null;
+      }
+
+      const isErrObj =
+        parsed &&
+        typeof parsed === "object" &&
+        !Array.isArray(parsed) &&
+        (parsed["Error Message"] || parsed.error || parsed.message);
+
+      const count = Array.isArray(parsed)
+        ? parsed.length
+        : Array.isArray(parsed?.data)
+        ? parsed.data.length
+        : Array.isArray(parsed?.results)
+        ? parsed.results.length
+        : 0;
+
+      debugInfo.endpoints[label] = {
+        status: r.status,
+        ok: r.ok && !isErrObj,
+        count,
+        err: isErrObj ? String(parsed["Error Message"] || parsed.error || parsed.message).slice(0, 140) : null
+      };
+
+      if (!r.ok || isErrObj) return [];
+      if (Array.isArray(parsed)) return parsed;
+      if (Array.isArray(parsed?.data)) return parsed.data;
+      if (Array.isArray(parsed?.results)) return parsed.results;
+      return [];
+    } catch (e) {
+      debugInfo.endpoints[label] = { status: 0, ok: false, count: 0, err: e.message };
+      return [];
+    }
+  }
 
   async function fetchJson(url) {
     try {
       const r = await fetch(url, { headers: { "User-Agent": "DAFFAFX-Terminal/1.0" } });
       if (!r.ok) return null;
-      const json = await r.json();
-      if (json && typeof json === "object" && !Array.isArray(json) && (json["Error Message"] || json.error)) {
-        return null;
-      }
-      return json;
+      return await r.json();
     } catch {
       return null;
     }
-  }
-
-  function extractArray(raw) {
-    if (Array.isArray(raw)) return raw;
-    if (raw && typeof raw === "object") {
-      if (Array.isArray(raw.data)) return raw.data;
-      if (Array.isArray(raw.results)) return raw.results;
-    }
-    return [];
   }
 
   let fmpCalendar = [];
@@ -37,43 +73,54 @@ export default async function handler(req, res) {
   let fmpNews = [];
   let fmpIndicators = {};
   let fmpQuotesExtra = {};
-  let debugNotes = [];
 
   if (fmpKey) {
-    const indNames = [
-      { key: "GDP", fmp: "GDP" },
-      { key: "CPIAUCSL", fmp: "CPI" },
-      { key: "UNRATE", fmp: "unemploymentRate" },
-      { key: "PAYEMS", fmp: "nonfarmPayroll" },
-      { key: "FEDFUNDS", fmp: "federalFunds" },
-      { key: "ICSA", fmp: "initialClaims" },
-      { key: "RETAIL", fmp: "retailSales" },
-      { key: "INDPRO", fmp: "industrialProduction" },
-      { key: "DURABLE", fmp: "durableGoods" },
-      { key: "HOUSING", fmp: "housingStarts" },
-      { key: "SENTIMENT", fmp: "consumerSentiment" }
-    ];
-
-    const [calStable, calV3, treasStable, fxNewsStable, genNewsStable, qFx, qCom, ...indResults] = await Promise.all([
-      fetchJson(`https://financialmodelingprep.com/stable/economic-calendar?from=${fromDate}&to=${toDate}&apikey=${fmpKey}`),
-      fetchJson(`https://financialmodelingprep.com/api/v3/economic_calendar?from=${fromDate}&to=${toDate}&apikey=${fmpKey}`),
-      fetchJson(`https://financialmodelingprep.com/stable/treasury-rates?from=${fromDate}&to=${toDate}&apikey=${fmpKey}`),
-      fetchJson(`https://financialmodelingprep.com/stable/news/forex-latest?page=0&limit=15&apikey=${fmpKey}`),
-      fetchJson(`https://financialmodelingprep.com/stable/news/general-latest?page=0&limit=10&apikey=${fmpKey}`),
-      fetchJson(`https://financialmodelingprep.com/stable/quote?symbol=USDJPY,DX-Y.NYB&apikey=${fmpKey}`),
-      fetchJson(`https://financialmodelingprep.com/stable/quote?symbol=GCUSD,SIUSD,CLUSD&apikey=${fmpKey}`),
-      ...indNames.map((item) =>
-        fetchJson(`https://financialmodelingprep.com/stable/economic-indicators?name=${item.fmp}&apikey=${fmpKey}`)
-      )
+    const [
+      calStable,
+      calV3,
+      treasStable,
+      treasV3,
+      fxNewsStable,
+      genNewsStable,
+      newsV3,
+      qStable,
+      qV3,
+      indCpi,
+      indUnrate,
+      indNfp,
+      indFed,
+      indGdp
+    ] = await Promise.all([
+      fetchFmp("cal_stable", `https://financialmodelingprep.com/stable/economic-calendar?from=${fromDate}&to=${toDate}&apikey=${fmpKey}`),
+      fetchFmp("cal_v3", `https://financialmodelingprep.com/api/v3/economic_calendar?from=${fromDate}&to=${toDate}&apikey=${fmpKey}`),
+      fetchFmp("treas_stable", `https://financialmodelingprep.com/stable/treasury-rates?from=${fromDate}&to=${toDate}&apikey=${fmpKey}`),
+      fetchFmp("treas_v3", `https://financialmodelingprep.com/api/v4/treasury?from=${fromDate}&to=${toDate}&apikey=${fmpKey}`),
+      fetchFmp("news_fx_stable", `https://financialmodelingprep.com/stable/news/forex-latest?page=0&limit=15&apikey=${fmpKey}`),
+      fetchFmp("news_gen_stable", `https://financialmodelingprep.com/stable/news/general-latest?page=0&limit=10&apikey=${fmpKey}`),
+      fetchFmp("news_v3", `https://financialmodelingprep.com/api/v3/fmp/articles?page=0&size=15&apikey=${fmpKey}`),
+      fetchFmp("quote_stable", `https://financialmodelingprep.com/stable/quote?symbol=GCUSD,SIUSD,CLUSD,USDJPY,DX-Y.NYB&apikey=${fmpKey}`),
+      fetchFmp("quote_v3", `https://financialmodelingprep.com/api/v3/quote/GCUSD,SIUSD,CLUSD,USDJPY,DX-Y.NYB?apikey=${fmpKey}`),
+      fetchFmp("ind_cpi", `https://financialmodelingprep.com/stable/economic-indicators?name=CPI&apikey=${fmpKey}`),
+      fetchFmp("ind_unrate", `https://financialmodelingprep.com/stable/economic-indicators?name=unemploymentRate&apikey=${fmpKey}`),
+      fetchFmp("ind_nfp", `https://financialmodelingprep.com/stable/economic-indicators?name=nonfarmPayroll&apikey=${fmpKey}`),
+      fetchFmp("ind_fed", `https://financialmodelingprep.com/stable/economic-indicators?name=federalFunds&apikey=${fmpKey}`),
+      fetchFmp("ind_gdp", `https://financialmodelingprep.com/stable/economic-indicators?name=GDP&apikey=${fmpKey}`)
     ]);
 
-    indNames.forEach((item, idx) => {
-      const arr = extractArray(indResults[idx]);
+    const indMap = [
+      { key: "CPIAUCSL", arr: indCpi },
+      { key: "UNRATE", arr: indUnrate },
+      { key: "PAYEMS", arr: indNfp },
+      { key: "FEDFUNDS", arr: indFed },
+      { key: "GDP", arr: indGdp }
+    ];
+
+    indMap.forEach(({ key, arr }) => {
       if (arr.length > 0) {
         const sorted = [...arr].sort((a, b) => new Date(b.date) - new Date(a.date));
         const latest = sorted[0];
         const prev = sorted[1];
-        fmpIndicators[item.key] = {
+        fmpIndicators[key] = {
           actual: latest?.value !== undefined && latest?.value !== null ? String(latest.value) : "-",
           previous: prev?.value !== undefined && prev?.value !== null ? String(prev.value) : "-",
           date: latest?.date || "-",
@@ -83,37 +130,32 @@ export default async function handler(req, res) {
       }
     });
 
-    const calArr = extractArray(calStable).length > 0 ? extractArray(calStable) : extractArray(calV3);
-    if (calArr.length > 0) {
-      const usOnly = calArr.filter((e) => {
+    const calRaw = calStable.length > 0 ? calStable : calV3;
+    if (calRaw.length > 0) {
+      const usOnly = calRaw.filter((e) => {
         const c = String(e.country || "").toUpperCase();
         const cur = String(e.currency || "").toUpperCase();
         return c === "US" || c === "USA" || c === "UNITED STATES" || cur === "USD";
       });
-      const sourceList = usOnly.length > 0 ? usOnly : calArr;
+      const list = usOnly.length > 0 ? usOnly : calRaw;
 
-      fmpCalendar = sourceList
+      fmpCalendar = list
         .map((e) => {
           const title = e.event || e.title || e.name || "Economic Event";
           const rawDate = e.date || e.datetime || new Date().toISOString();
           const evTime = new Date(rawDate).getTime();
           const isPast = !Number.isNaN(evTime) && evTime <= now.getTime();
-          let actualVal = e.actual !== null && e.actual !== undefined && String(e.actual).trim() !== ""
-            ? String(e.actual).trim()
-            : null;
+          let actualVal =
+            e.actual !== null && e.actual !== undefined && String(e.actual).trim() !== ""
+              ? String(e.actual).trim()
+              : null;
 
           if (!actualVal && isPast) {
             const t = title.toLowerCase();
             if (/non-farm|nonfarm|payroll/.test(t) && fmpIndicators.PAYEMS?.actual) actualVal = fmpIndicators.PAYEMS.actual;
             else if (/unemployment rate/.test(t) && fmpIndicators.UNRATE?.actual) actualVal = fmpIndicators.UNRATE.actual + "%";
-            else if (/initial jobless/.test(t) && fmpIndicators.ICSA?.actual) actualVal = fmpIndicators.ICSA.actual;
             else if (/\bcpi\b/.test(t) && fmpIndicators.CPIAUCSL?.actual) actualVal = fmpIndicators.CPIAUCSL.actual;
             else if (/gdp/.test(t) && fmpIndicators.GDP?.actual) actualVal = fmpIndicators.GDP.actual;
-            else if (/retail sales/.test(t) && fmpIndicators.RETAIL?.actual) actualVal = fmpIndicators.RETAIL.actual;
-            else if (/industrial production/.test(t) && fmpIndicators.INDPRO?.actual) actualVal = fmpIndicators.INDPRO.actual;
-            else if (/durable goods/.test(t) && fmpIndicators.DURABLE?.actual) actualVal = fmpIndicators.DURABLE.actual;
-            else if (/housing starts/.test(t) && fmpIndicators.HOUSING?.actual) actualVal = fmpIndicators.HOUSING.actual;
-            else if (/sentiment|confidence/.test(t) && fmpIndicators.SENTIMENT?.actual) actualVal = fmpIndicators.SENTIMENT.actual;
             else if (/fed.*rate|fomc.*rate/.test(t) && fmpIndicators.FEDFUNDS?.actual) actualVal = fmpIndicators.FEDFUNDS.actual + "%";
             else if (e.previous !== null && e.previous !== undefined && String(e.previous).trim() !== "" && (e.estimate === null || e.estimate === undefined)) {
               actualVal = "RELEASED";
@@ -127,44 +169,49 @@ export default async function handler(req, res) {
             previous: e.previous !== null && e.previous !== undefined && String(e.previous).trim() !== "" ? String(e.previous) : "-",
             forecast: e.estimate !== null && e.estimate !== undefined && String(e.estimate).trim() !== "" ? String(e.estimate) : "-",
             actual: actualVal,
-            source: "FMP Economic Calendar"
+            source: calStable.length > 0 ? "FMP Stable Calendar" : "FMP v3 Calendar"
           };
         })
         .sort((a, b) => new Date(b.date) - new Date(a.date));
-    } else {
-      debugNotes.push("Calendar FMP kosong/terbatas pada plan saat ini");
     }
 
-    fmpTreasury = extractArray(treasStable).slice(0, 10);
+    fmpTreasury = (treasStable.length > 0 ? treasStable : treasV3).slice(0, 10);
 
-    const combinedNews = [
-      ...extractArray(fxNewsStable),
-      ...extractArray(genNewsStable)
-    ];
-    fmpNews = combinedNews
-      .filter((n) => n && n.title)
-      .slice(0, 20)
-      .map((n) => ({
-        title: n.title,
-        source: n.publisher || n.site || "FMP Market News",
-        pubDate: n.publishedDate || n.date || new Date().toISOString(),
-        link: n.url || "#"
-      }));
+    const rawNews = [...fxNewsStable, ...genNewsStable];
+    if (rawNews.length > 0) {
+      fmpNews = rawNews
+        .filter((n) => n && n.title)
+        .slice(0, 20)
+        .map((n) => ({
+          title: n.title,
+          source: n.publisher || n.site || "FMP Market News",
+          pubDate: n.publishedDate || n.date || new Date().toISOString(),
+          link: n.url || "#"
+        }));
+    } else if (newsV3.length > 0) {
+      fmpNews = newsV3
+        .filter((n) => n && n.title)
+        .slice(0, 20)
+        .map((n) => ({
+          title: n.title,
+          source: n.site || "FMP Articles",
+          pubDate: n.date || new Date().toISOString(),
+          link: n.url || "#"
+        }));
+    }
 
-    const allQ = [...extractArray(qFx), ...extractArray(qCom)];
-    allQ.forEach((item) => {
+    const qList = qStable.length > 0 ? qStable : qV3;
+    qList.forEach((item) => {
       if (!item || !item.symbol) return;
       const sym = String(item.symbol).toUpperCase();
-      const mapped = {
-        price: Number(item.price),
-        chgPct: Number(item.changesPercentage || item.changePercentage || 0)
-      };
-      if (!Number.isNaN(mapped.price)) {
-        if (sym === "GCUSD") fmpQuotesExtra.xau = mapped;
-        if (sym === "SIUSD") fmpQuotesExtra.silver = mapped;
-        if (sym === "CLUSD") fmpQuotesExtra.wti = mapped;
-        if (sym === "DX-Y.NYB") fmpQuotesExtra.dxy = mapped;
-        if (sym === "USDJPY") fmpQuotesExtra.usdjpy = mapped;
+      const px = Number(item.price);
+      const chg = Number(item.changesPercentage ?? item.changePercentage ?? 0);
+      if (!Number.isNaN(px)) {
+        if (sym === "GCUSD") fmpQuotesExtra.xau = { price: px, chgPct: chg };
+        if (sym === "SIUSD") fmpQuotesExtra.silver = { price: px, chgPct: chg };
+        if (sym === "CLUSD") fmpQuotesExtra.wti = { price: px, chgPct: chg };
+        if (sym === "DX-Y.NYB") fmpQuotesExtra.dxy = { price: px, chgPct: chg };
+        if (sym === "USDJPY") fmpQuotesExtra.usdjpy = { price: px, chgPct: chg };
       }
     });
   }
@@ -208,9 +255,9 @@ export default async function handler(req, res) {
     apiStatus: {
       marketFeed: Boolean(fmpKey),
       fmpConfigured: Boolean(fmpKey),
-      fredConfigured: Boolean(fredKey),
-      notes: debugNotes
+      fredConfigured: Boolean(fredKey)
     },
+    debug: debugInfo,
     quotes,
     treasuryCurve: latestTreas,
     fred: fredData,
