@@ -1,318 +1,155 @@
-const FALLBACK_FRED_SERIES = {
-  CPIAUCSL: { actual: "-", previous: "-", date: "-", status: "WAIT_API", history: [] },
-  CPILFESL: { actual: "-", previous: "-", date: "-", status: "WAIT_API", history: [] },
-  PCEPI: { actual: "-", previous: "-", date: "-", status: "WAIT_API", history: [] },
-  PCEPILFE: { actual: "-", previous: "-", date: "-", status: "WAIT_API", history: [] },
-  PPIACO: { actual: "-", previous: "-", date: "-", status: "WAIT_API", history: [] },
-  UNRATE: { actual: "-", previous: "-", date: "-", status: "WAIT_API", history: [] },
-  PAYEMS: { actual: "-", previous: "-", date: "-", status: "WAIT_API", history: [] },
-  ICSA: { actual: "-", previous: "-", date: "-", status: "WAIT_API", history: [] },
-  CCSA: { actual: "-", previous: "-", date: "-", status: "WAIT_API", history: [] },
-  GDP: { actual: "-", previous: "-", date: "-", status: "WAIT_API", history: [] },
-  DFII10: { actual: "-", previous: "-", date: "-", status: "WAIT_API", history: [] },
-  FEDFUNDS: { actual: "-", previous: "-", date: "-", status: "WAIT_API", history: [] },
-  WALCL: { actual: "-", previous: "-", date: "-", status: "WAIT_API", history: [] }
-};
-
-let fmpCache = { data: [], fetchedAt: 0 };
-
-async function fetchJsonWithTimeout(url, headers = {}, timeoutMs = 5500) {
-  const res = await fetch(url, {
-    cache: "no-store",
-    signal: AbortSignal.timeout(timeoutMs),
-    headers
-  });
-  if (!res.ok) throw new Error(`HTTP ${res.status}`);
-  return res.json();
-}
-
-async function fetchYahooQuote(symbol) {
-  const url = `https://query1.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(symbol)}?interval=15m&range=5d&_=${Date.now()}`;
-  const json = await fetchJsonWithTimeout(url, { "User-Agent": "Mozilla/5.0" }, 4500);
-  const result = json?.chart?.result?.[0];
-  const meta = result?.meta;
-  if (!meta || typeof meta.regularMarketPrice !== "number") return null;
-
-  const closes = result?.indicators?.quote?.[0]?.close || [];
-  const timestamps = result?.timestamp || [];
-  const spark = [];
-  for (let i = Math.max(0, closes.length - 16); i < closes.length; i++) {
-    if (typeof closes[i] === "number") {
-      spark.push({ date: timestamps[i] || i, value: closes[i] });
-    }
-  }
-
-  const price = meta.regularMarketPrice;
-  const prevClose = meta.chartPreviousClose || meta.previousClose || price;
-  const chgPct = prevClose ? ((price - prevClose) / prevClose) * 100 : 0;
-  const updatedAt = meta.regularMarketTime
-    ? new Date(meta.regularMarketTime * 1000).toISOString()
-    : new Date().toISOString();
-
-  return { price, prevClose, chgPct, updatedAt, spark, status: "LIVE_FEED" };
-}
-
-async function fetchFredSeries(seriesId, apiKey) {
-  const fallback = FALLBACK_FRED_SERIES[seriesId] || null;
-  if (!apiKey) return fallback;
-  try {
-    const url = `https://api.stlouisfed.org/fred/series/observations?series_id=${encodeURIComponent(seriesId)}&api_key=${encodeURIComponent(apiKey)}&file_type=json&sort_order=desc&limit=12&_=${Date.now()}`;
-    const json = await fetchJsonWithTimeout(url, {}, 5000);
-    const obs = (json?.observations || []).filter((o) => o.value && o.value !== ".");
-    if (obs.length === 0) return fallback;
-    return {
-      actual: obs[0].value,
-      previous: obs[1] ? obs[1].value : "-",
-      date: obs[0].date,
-      history: obs.slice(0, 8).reverse().map((o) => ({ date: o.date, value: Number(o.value) })),
-      status: "FRED_LIVE_API"
-    };
-  } catch (e) {
-    return fallback;
-  }
-}
-
-function getWibStartOfTodayMs() {
-  const now = new Date();
-  const wibDateStr = now.toLocaleDateString("en-CA", { timeZone: "Asia/Jakarta" });
-  return new Date(`${wibDateStr}T00:00:00+07:00`).getTime();
-}
-
-function formatFmpValue(val, unit) {
-  if (val === null || val === undefined || val === "") return "-";
-  const numStr = String(val).trim();
-  if (!numStr || numStr === "null") return "-";
-  if (unit && !numStr.endsWith(unit) && unit === "%") return `${numStr}%`;
-  return numStr;
-}
-
-async function fetchFmpCalendar(fmpKey) {
-  if (!fmpKey) return [];
-  const nowMs = Date.now();
-  // Cache 3 menit (180.000 ms) agar hemat kuota 250/hari FMP
-  if (fmpCache.data.length > 0 && nowMs - fmpCache.fetchedAt < 180000) {
-    return fmpCache.data;
-  }
-
-  try {
-    const fromDate = new Date(nowMs - 3 * 86400000).toISOString().slice(0, 10);
-    const toDate = new Date(nowMs + 10 * 86400000).toISOString().slice(0, 10);
-    const url = `https://financialmodelingprep.com/stable/economic-calendar?from=${fromDate}&to=${toDate}&apikey=${encodeURIComponent(fmpKey)}`;
-    const raw = await fetchJsonWithTimeout(url, { "User-Agent": "Mozilla/5.0" }, 6000);
-
-    if (!Array.isArray(raw)) return fmpCache.data;
-
-    const mapped = raw
-      .filter((item) => String(item?.country || "").toUpperCase() === "US")
-      .map((item) => {
-        const rawDate = String(item.date || "").trim();
-        const isoDate = rawDate.includes("T")
-          ? rawDate
-          : new Date(rawDate.replace(" ", "T") + "Z").toISOString();
-
-        const unit = item.unit || "";
-        const actRaw = item.actual !== null && item.actual !== undefined ? String(item.actual).trim() : "";
-        const actualFormatted = actRaw && actRaw !== "null" ? formatFmpValue(actRaw, unit) : null;
-
-        return {
-          title: String(item.event || "-").trim(),
-          date: isoDate,
-          impact: String(item.impact || "Medium").trim(),
-          previous: formatFmpValue(item.previous, unit),
-          forecast: formatFmpValue(item.estimate, unit),
-          actual: actualFormatted,
-          source: "FMP Official"
-        };
-      })
-      .filter((ev) => ev.date && ev.title !== "-");
-
-    if (mapped.length > 0) {
-      fmpCache = { data: mapped, fetchedAt: nowMs };
-    }
-    return mapped;
-  } catch (e) {
-    return fmpCache.data;
-  }
-}
-
-async function fetchFallbackCalFeed(url, label) {
-  try {
-    const bustUrl = `${url}${url.includes("?") ? "&" : "?"}_=${Date.now()}`;
-    const data = await fetchJsonWithTimeout(
-      bustUrl,
-      { "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36" },
-      4500
-    );
-    if (!Array.isArray(data)) return [];
-    return data
-      .filter((item) => String(item.country || "").toUpperCase() === "USD")
-      .map((item) => {
-        const rawActual = item.actual !== undefined && item.actual !== null ? String(item.actual).trim() : "";
-        return {
-          title: String(item.title || "-").trim(),
-          date: String(item.date || "").trim(),
-          impact: String(item.impact || "Low").trim(),
-          previous: item.previous && String(item.previous).trim() !== "" ? String(item.previous).trim() : "-",
-          forecast: item.forecast && String(item.forecast).trim() !== "" ? String(item.forecast).trim() : "-",
-          actual: rawActual !== "" && rawActual !== "-" ? rawActual : null,
-          source: label
-        };
-      });
-  } catch (e) {
-    return [];
-  }
-}
-
-async function fetchUsCalendar(fmpKey) {
-  let rawEvents = await fetchFmpCalendar(fmpKey);
-
-  // Jika FMP kosong/limit, otomatis fallback ke ForexFactory
-  if (!rawEvents || rawEvents.length === 0) {
-    const [thisWeek, nextWeek] = await Promise.all([
-      fetchFallbackCalFeed("https://nfs.faireconomy.media/ff_calendar_thisweek.json", "ForexFactory Live"),
-      fetchFallbackCalFeed("https://nfs.faireconomy.media/ff_calendar_nextweek.json", "ForexFactory Next")
-    ]);
-    rawEvents = [...thisWeek, ...nextWeek];
-  }
-
-  const map = new Map();
-  for (const item of rawEvents) {
-    const key = `${item.date}_${item.title.toLowerCase().replace(/[^a-z0-9]/g, "")}`;
-    const existing = map.get(key);
-    if (existing) {
-      map.set(key, {
-        ...existing,
-        previous: item.previous !== "-" ? item.previous : existing.previous,
-        forecast: item.forecast !== "-" ? item.forecast : existing.forecast,
-        actual: item.actual !== null ? item.actual : existing.actual
-      });
-    } else {
-      map.set(key, item);
-    }
-  }
-
-  const merged = Array.from(map.values());
-  const startOfTodayWibMs = getWibStartOfTodayMs();
-
-  const todayAndUpcoming = merged
-    .filter((ev) => new Date(ev.date).getTime() >= startOfTodayWibMs)
-    .sort((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime());
-
-  const pastEvents = merged
-    .filter((ev) => new Date(ev.date).getTime() < startOfTodayWibMs)
-    .sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
-
-  return [...todayAndUpcoming, ...pastEvents];
-}
-
-function cleanHtml(str) {
-  return String(str || "")
-    .replace(/<!\[CDATA\[|\]\]>/g, "")
-    .replace(/<[^>]+>/g, " ")
-    .replace(/&amp;/g, "&")
-    .replace(/&lt;/g, "<")
-    .replace(/&gt;/g, ">")
-    .replace(/&quot;/g, '"')
-    .replace(/&#39;/g, "'")
-    .replace(/\s+/g, " ")
-    .trim();
-}
-
-async function fetchUsNews() {
-  const q = encodeURIComponent("Federal Reserve FOMC CPI PPI Nonfarm Payrolls US economy gold");
-  const url = `https://news.google.com/rss/search?q=${q}&hl=en-US&gl=US&ceid=US:en&_=${Date.now()}`;
-  const res = await fetch(url, {
-    cache: "no-store",
-    signal: AbortSignal.timeout(4500),
-    headers: { "User-Agent": "Mozilla/5.0" }
-  });
-  const xml = await res.text();
-  const items = [];
-  const regex = /<item>([\s\S]*?)<\/item>/g;
-  let match;
-  while ((match = regex.exec(xml)) !== null && items.length < 12) {
-    const block = match[1];
-    const title = cleanHtml((block.match(/<title>([\s\S]*?)<\/title>/) || [])[1] || "");
-    const pubDate = cleanHtml((block.match(/<pubDate>([\s\S]*?)<\/pubDate>/) || [])[1] || "");
-    const source = cleanHtml((block.match(/<source[^>]*>([\s\S]*?)<\/source>/) || [])[1] || "News Feed");
-    const linkMatch = block.match(/<link>([\s\S]*?)<\/link>/) || block.match(/<link\s+href="([^"]+)"/i) || [];
-    const link = cleanHtml(linkMatch[1] || "");
-    if (title && /^https?:\/\//i.test(link)) {
-      items.push({ title, pubDate, source, link });
-    }
-  }
-  return items;
-}
-
-module.exports = async (req, res) => {
+export default async function handler(req, res) {
   res.setHeader("Access-Control-Allow-Origin", "*");
-  res.setHeader("Cache-Control", "no-store, no-cache, must-revalidate, max-age=0");
-  res.setHeader("Pragma", "no-cache");
+  res.setHeader("Cache-Control", "no-store, max-age=0");
 
-  const fredKey = process.env.FRED_API_KEY || "";
   const fmpKey = process.env.FMP_API_KEY || "";
+  const fredKey = process.env.FRED_API_KEY || "";
 
-  const [
-    xau, dxy, us02y, us10y, us30y, silver, wti, sp500, nasdaq, usdjpy,
-    news, calendar,
-    fredCpi, fredCoreCpi, fredPce, fredCorePce, fredPpi, fredUnrate, fredNfp, fredIcsa, fredCcsa, fredGdp, fredReal10y, fredFunds, fredWalcl
-  ] = await Promise.all([
-    fetchYahooQuote("GC=F").catch(() => null),
-    fetchYahooQuote("DX-Y.NYB").catch(() => null),
-    fetchYahooQuote("^IRX").catch(() => null),
-    fetchYahooQuote("^TNX").catch(() => null),
-    fetchYahooQuote("^TYX").catch(() => null),
-    fetchYahooQuote("SI=F").catch(() => null),
-    fetchYahooQuote("CL=F").catch(() => null),
-    fetchYahooQuote("^GSPC").catch(() => null),
-    fetchYahooQuote("^IXIC").catch(() => null),
-    fetchYahooQuote("USDJPY=X").catch(() => null),
-    fetchUsNews().catch(() => []),
-    fetchUsCalendar(fmpKey).catch(() => []),
-    fetchFredSeries("CPIAUCSL", fredKey),
-    fetchFredSeries("CPILFESL", fredKey),
-    fetchFredSeries("PCEPI", fredKey),
-    fetchFredSeries("PCEPILFE", fredKey),
-    fetchFredSeries("PPIACO", fredKey),
-    fetchFredSeries("UNRATE", fredKey),
-    fetchFredSeries("PAYEMS", fredKey),
-    fetchFredSeries("ICSA", fredKey),
-    fetchFredSeries("CCSA", fredKey),
-    fetchFredSeries("GDP", fredKey),
-    fetchFredSeries("DFII10", fredKey),
-    fetchFredSeries("FEDFUNDS", fredKey),
-    fetchFredSeries("WALCL", fredKey)
-  ]);
+  const now = new Date();
+  const fromDate = new Date(now.getTime() - 7 * 86400000).toISOString().slice(0, 10);
+  const toDate = new Date(now.getTime() + 14 * 86400000).toISOString().slice(0, 10);
 
-  const fredMap = {
-    CPIAUCSL: fredCpi,
-    CPILFESL: fredCoreCpi,
-    PCEPI: fredPce,
-    PCEPILFE: fredCorePce,
-    PPIACO: fredPpi,
-    UNRATE: fredUnrate,
-    PAYEMS: fredNfp,
-    ICSA: fredIcsa,
-    CCSA: fredCcsa,
-    GDP: fredGdp,
-    DFII10: fredReal10y,
-    FEDFUNDS: fredFunds,
-    WALCL: fredWalcl
+  async function fetchJson(url) {
+    try {
+      const r = await fetch(url, { headers: { "User-Agent": "DAFFAFX-Terminal/1.0" } });
+      if (!r.ok) return null;
+      return await r.json();
+    } catch {
+      return null;
+    }
+  }
+
+  // 1. Ambil semua data dari FMP secara paralel
+  let fmpCalendar = [];
+  let fmpTreasury = [];
+  let fmpNews = [];
+  let fmpIndicators = {};
+
+  if (fmpKey) {
+    const indNames = [
+      { key: "GDP", fmp: "GDP" },
+      { key: "CPIAUCSL", fmp: "CPI" },
+      { key: "UNRATE", fmp: "unemploymentRate" },
+      { key: "PAYEMS", fmp: "nonfarmPayroll" },
+      { key: "FEDFUNDS", fmp: "federalFunds" },
+      { key: "ICSA", fmp: "initialClaims" },
+      { key: "RETAIL", fmp: "retailSales" },
+      { key: "INDPRO", fmp: "industrialProduction" },
+      { key: "DURABLE", fmp: "durableGoods" },
+      { key: "HOUSING", fmp: "housingStarts" },
+      { key: "SENTIMENT", fmp: "consumerSentiment" }
+    ];
+
+    const [calRaw, treasRaw, fxNewsRaw, genNewsRaw, ...indResults] = await Promise.all([
+      fetchJson(`https://financialmodelingprep.com/stable/economic-calendar?from=${fromDate}&to=${toDate}&apikey=${fmpKey}`),
+      fetchJson(`https://financialmodelingprep.com/stable/treasury-rates?from=${fromDate}&to=${toDate}&apikey=${fmpKey}`),
+      fetchJson(`https://financialmodelingprep.com/stable/news/forex-latest?page=0&limit=15&apikey=${fmpKey}`),
+      fetchJson(`https://financialmodelingprep.com/stable/news/general-latest?page=0&limit=10&apikey=${fmpKey}`),
+      ...indNames.map((item) =>
+        fetchJson(`https://financialmodelingprep.com/stable/economic-indicators?name=${item.fmp}&apikey=${fmpKey}`)
+      )
+    ]);
+
+    // Filter kalender khusus US
+    if (Array.isArray(calRaw)) {
+      fmpCalendar = calRaw
+        .filter((e) => String(e.country || e.currency || "").toUpperCase() === "US" || String(e.currency || "").toUpperCase() === "USD")
+        .map((e) => ({
+          date: e.date,
+          title: e.event || e.title || "US Event",
+          impact: e.impact || "Medium",
+          previous: e.previous !== null && e.previous !== undefined ? String(e.previous) : "-",
+          forecast: e.estimate !== null && e.estimate !== undefined ? String(e.estimate) : "-",
+          actual: e.actual !== null && e.actual !== undefined ? String(e.actual) : null,
+          source: "FMP Economic Calendar"
+        }))
+        .sort((a, b) => new Date(b.date) - new Date(a.date));
+    }
+
+    // Treasury Rates Kurva Lengkap
+    if (Array.isArray(treasRaw)) {
+      fmpTreasury = treasRaw.slice(0, 10);
+    }
+
+    // Gabungkan Forex News & General Macro News dari FMP
+    const combinedNews = [
+      ...(Array.isArray(fxNewsRaw) ? fxNewsRaw : []),
+      ...(Array.isArray(genNewsRaw) ? genNewsRaw : [])
+    ];
+    fmpNews = combinedNews
+      .filter((n) => n && n.title)
+      .slice(0, 20)
+      .map((n) => ({
+        title: n.title,
+        source: n.publisher || n.site || "FMP Market News",
+        pubDate: n.publishedDate || new Date().toISOString(),
+        link: n.url || "#"
+      }));
+
+    // Simpan indikator ekonomi dari FMP
+    indNames.forEach((item, idx) => {
+      const arr = indResults[idx];
+      if (Array.isArray(arr) && arr.length > 0) {
+        const sorted = [...arr].sort((a, b) => new Date(b.date) - new Date(a.date));
+        const latest = sorted[0];
+        const prev = sorted[1];
+        fmpIndicators[item.key] = {
+          actual: latest?.value !== undefined ? String(latest.value) : "-",
+          previous: prev?.value !== undefined ? String(prev.value) : "-",
+          date: latest?.date || "-",
+          status: "FMP_LIVE",
+          history: sorted.slice(0, 12).reverse().map((x) => ({ date: x.date, value: Number(x.value) }))
+        };
+      }
+    });
+  }
+
+  // 2. Fallback / Pelengkap dari FRED API jika tersedia
+  const fredSeriesIds = ["CPIAUCSL", "CPILFESL", "PCEPI", "PCEPILFE", "PPIACO", "PAYEMS", "UNRATE", "ICSA", "CCSA", "FEDFUNDS", "DFII10", "GDP", "WALCL"];
+  const fredData = { ...fmpIndicators };
+
+  if (fredKey) {
+    const fredResults = await Promise.all(
+      fredSeriesIds.map((id) =>
+        fetchJson(`https://api.stlouisfed.org/fred/series/observations?series_id=${id}&api_key=${fredKey}&file_type=json&sort_order=desc&limit=12`)
+      )
+    );
+    fredSeriesIds.forEach((id, i) => {
+      const obs = fredResults[i]?.observations?.filter((o) => o.value !== ".");
+      if (obs && obs.length > 0) {
+        fredData[id] = {
+          actual: obs[0].value,
+          previous: obs[1]?.value || "-",
+          date: obs[0].date,
+          status: "FRED_LIVE",
+          history: [...obs].reverse().map((o) => ({ date: o.date, value: Number(o.value) }))
+        };
+      }
+    });
+  }
+
+  // 3. Quote Live XAU, DXY, WTI, & Treasury Yield dari FMP Treasury
+  const latestTreas = fmpTreasury[0] || {};
+  const prevTreas = fmpTreasury[1] || latestTreas;
+  const calcChg = (cur, prv) => (cur && prv ? ((Number(cur) - Number(prv)) / Number(prv)) * 100 : 0);
+
+  const quotes = {
+    us02y: latestTreas.year2 ? { price: Number(latestTreas.year2), chgPct: calcChg(latestTreas.year2, prevTreas.year2), spark: [...fmpTreasury].reverse().map((t) => ({ value: Number(t.year2) })) } : null,
+    us10y: latestTreas.year10 ? { price: Number(latestTreas.year10), chgPct: calcChg(latestTreas.year10, prevTreas.year10), spark: [...fmpTreasury].reverse().map((t) => ({ value: Number(t.year10) })) } : null,
+    us30y: latestTreas.year30 ? { price: Number(latestTreas.year30), chgPct: calcChg(latestTreas.year30, prevTreas.year30) } : null
   };
 
-  res.status(200).json({
+  return res.status(200).json({
     ok: true,
-    updatedAt: new Date().toISOString(),
     apiStatus: {
-      marketFeed: Boolean(dxy || xau || us10y),
-      calendarFeed: calendar.length > 0,
-      newsFeed: news.length > 0,
-      fredConfigured: Boolean(fredKey),
-      fmpConfigured: Boolean(fmpKey)
+      marketFeed: Boolean(fmpKey),
+      fmpConfigured: Boolean(fmpKey),
+      fredConfigured: Boolean(fredKey)
     },
-    quotes: { xau, dxy, us02y, us10y, us30y, silver, wti, sp500, nasdaq, usdjpy },
-    fred: fredMap,
-    calendar,
-    news
+    quotes,
+    treasuryCurve: latestTreas,
+    fred: fredData,
+    calendar: fmpCalendar,
+    news: fmpNews
   });
-};
+}
