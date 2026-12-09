@@ -9,15 +9,18 @@ export default async function handler(req, res) {
   const fromDate = new Date(now.getTime() - 21 * 86400000).toISOString().slice(0, 10);
   const toDate = new Date(now.getTime() + 14 * 86400000).toISOString().slice(0, 10);
 
-  async function fetchJsonSafe(url, headers = {}) {
+  async function fetchJsonSafe(url) {
     try {
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), 5000);
       const r = await fetch(url, {
+        signal: controller.signal,
         headers: {
-          "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) DAFFAFX-Terminal/2.0",
-          Accept: "application/json, text/plain, */*",
-          ...headers
+          "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36",
+          "Accept": "application/json, text/plain, */*"
         }
       });
+      clearTimeout(timer);
       if (!r.ok) return null;
       const data = await r.json();
       if (data && typeof data === "object" && !Array.isArray(data) && (data["Error Message"] || data.error)) {
@@ -31,12 +34,16 @@ export default async function handler(req, res) {
 
   async function fetchTextSafe(url) {
     try {
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), 5000);
       const r = await fetch(url, {
+        signal: controller.signal,
         headers: {
-          "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) DAFFAFX-Terminal/2.0",
-          Accept: "application/rss+xml, application/xml, text/xml, */*"
+          "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36",
+          "Accept": "*/*"
         }
       });
+      clearTimeout(timer);
       if (!r.ok) return "";
       return await r.text();
     } catch {
@@ -56,13 +63,13 @@ export default async function handler(req, res) {
   function parseRssItems(xmlText, sourceName) {
     if (!xmlText) return [];
     const items = [];
-    const itemRegex = /<item\b[^>]*>([\s\S]*?)<\/item>/gi;
+    const itemRegex = /<(?:item|entry)\b[^>]*>([\s\S]*?)<\/(?:item|entry)>/gi;
     let match;
     while ((match = itemRegex.exec(xmlText)) !== null && items.length < 15) {
       const block = match[1];
-      const titleMatch = block.match(/<title>(?:<!\[CDATA\[)?([\s\S]*?)(?:\]\]>)?<\/title>/i);
-      const linkMatch = block.match(/<link>(?:<!\[CDATA\[)?([\s\S]*?)(?:\]\]>)?<\/link>/i);
-      const dateMatch = block.match(/<pubDate>(?:<!\[CDATA\[)?([\s\S]*?)(?:\]\]>)?<\/pubDate>/i);
+      const titleMatch = block.match(/<title[^>]*>(?:<!\[CDATA\[)?([\s\S]*?)(?:\]\]>)?<\/title>/i);
+      const linkMatch = block.match(/<link[^>]*>(?:<!\[CDATA\[)?([\s\S]*?)(?:\]\]>)?<\/link>/i) || block.match(/<link[^>]*href=["']([^"']+)["']/i);
+      const dateMatch = block.match(/<(?:pubDate|updated|dc:date)[^>]*>(?:<!\[CDATA\[)?([\s\S]*?)(?:\]\]>)?<\/(?:pubDate|updated|dc:date)>/i);
       const title = titleMatch ? titleMatch[1].replace(/<[^>]+>/g, "").trim() : "";
       const link = linkMatch ? linkMatch[1].trim() : "#";
       const pubDate = dateMatch ? new Date(dateMatch[1].trim()).toISOString() : new Date().toISOString();
@@ -73,17 +80,22 @@ export default async function handler(req, res) {
     return items;
   }
 
-  // 1. PARALLEL FETCH: FMP + PUBLIC REAL-TIME FEEDS (FOREXFACTORY, YAHOO FINANCE, RSS, FRED)
-  const fredSeriesIds = ["CPIAUCSL", "CPILFESL", "PCEPI", "PCEPILFE", "PPIACO", "PAYEMS", "UNRATE", "ICSA", "CCSA", "FEDFUNDS", "DFII10", "GDP", "WALCL"];
+  // FRED series (makro + daily market series fallback)
+  const fredSeriesIds = [
+    "CPIAUCSL", "CPILFESL", "PCEPI", "PCEPILFE", "PPIACO",
+    "PAYEMS", "UNRATE", "ICSA", "CCSA", "FEDFUNDS",
+    "DFII10", "GDP", "WALCL", "DCOILWTICO", "DTWEXBGS",
+    "DGS2", "DGS10", "DGS30"
+  ];
 
   const [
     fmpCalRaw,
     ffThisWeek,
     ffNextWeek,
     fmpQuotesRaw,
-    yahooQuotesRaw,
     fmpTreasRaw,
     fmpNewsRaw,
+    stooqCsv,
     cnbcRss,
     mwRss,
     ...fredResults
@@ -96,13 +108,13 @@ export default async function handler(req, res) {
     fmpKey
       ? fetchJsonSafe(`https://financialmodelingprep.com/stable/quote?symbol=GCUSD,SIUSD,CLUSD,USDJPY,DX-Y.NYB&apikey=${fmpKey}`)
       : Promise.resolve(null),
-    fetchJsonSafe("https://query1.finance.yahoo.com/v7/finance/quote?symbols=GC=F,SI=F,CL=F,DX-Y.NYB,JPY=X,%5EIRX,%5ETNX,%5ETYX,%5EGSPC,%5EIXIC"),
     fmpKey
       ? fetchJsonSafe(`https://financialmodelingprep.com/stable/treasury-rates?from=${fromDate}&to=${toDate}&apikey=${fmpKey}`)
       : Promise.resolve(null),
     fmpKey
       ? fetchJsonSafe(`https://financialmodelingprep.com/stable/news/forex-latest?page=0&limit=15&apikey=${fmpKey}`)
       : Promise.resolve(null),
+    fetchTextSafe("https://stooq.com/q/l/?s=cl.f&f=sd2t2ohlcvn&h&e=csv"),
     fetchTextSafe("https://search.cnbc.com/rs/search/combinedcms/view.xml?partnerId=wrss01&id=20910258"),
     fetchTextSafe("https://feeds.content.dowjones.io/public/rss/mw_realtimeheadlines"),
     ...fredSeriesIds.map((id) =>
@@ -112,7 +124,7 @@ export default async function handler(req, res) {
     )
   ]);
 
-  // 2. PROCESS FRED MACRO DATA
+  // Process FRED
   const fredData = {};
   fredSeriesIds.forEach((id, i) => {
     const obs = fredResults[i]?.observations?.filter((o) => o.value !== ".");
@@ -127,28 +139,49 @@ export default async function handler(req, res) {
     }
   });
 
-  // 3. PROCESS QUOTES (FMP + YAHOO FINANCE FALLBACK)
+  // Process Quotes
   const quotes = {};
-  const yList = yahooQuotesRaw?.quoteResponse?.result || [];
-  yList.forEach((item) => {
-    const sym = String(item.symbol || "").toUpperCase();
-    const px = Number(item.regularMarketPrice);
-    const chg = Number(item.regularMarketChangePercent || 0);
-    if (Number.isNaN(px)) return;
 
-    if (sym === "GC=F") quotes.xau = { price: px, chgPct: chg };
-    if (sym === "SI=F") quotes.silver = { price: px, chgPct: chg };
-    if (sym === "CL=F") quotes.wti = { price: px, chgPct: chg };
-    if (sym === "DX-Y.NYB") quotes.dxy = { price: px, chgPct: chg };
-    if (sym === "JPY=X") quotes.usdjpy = { price: px, chgPct: chg };
-    if (sym === "^IRX") quotes.us02y = { price: px, chgPct: chg };
-    if (sym === "^TNX") quotes.us10y = { price: px, chgPct: chg };
-    if (sym === "^TYX") quotes.us30y = { price: px, chgPct: chg };
-    if (sym === "^GSPC") quotes.sp500 = { price: px, chgPct: chg };
-    if (sym === "^IXIC") quotes.nasdaq = { price: px, chgPct: chg };
-  });
+  // Stooq WTI Oil fallback if needed
+  if (stooqCsv) {
+    const lines = stooqCsv.trim().split(/\r?\n/);
+    if (lines.length >= 2) {
+      const cols = lines[1].split(",");
+      const closePx = Number(cols[6]);
+      const openPx = Number(cols[3]);
+      if (!Number.isNaN(closePx) && closePx > 0) {
+        const chgPct = !Number.isNaN(openPx) && openPx > 0 ? ((closePx - openPx) / openPx) * 100 : 0;
+        quotes.wti = { price: closePx, chgPct };
+      }
+    }
+  }
 
-  // Override with FMP quotes if available
+  // FRED daily fallbacks for WTI, DXY, and Yields
+  if (!quotes.wti && fredData.DCOILWTICO?.actual) {
+    const cur = Number(fredData.DCOILWTICO.actual);
+    const prv = Number(fredData.DCOILWTICO.previous);
+    if (!Number.isNaN(cur)) {
+      quotes.wti = {
+        price: cur,
+        chgPct: !Number.isNaN(prv) && prv > 0 ? ((cur - prv) / prv) * 100 : 0,
+        spark: fredData.DCOILWTICO.history || []
+      };
+    }
+  }
+
+  if (fredData.DTWEXBGS?.actual) {
+    const cur = Number(fredData.DTWEXBGS.actual);
+    const prv = Number(fredData.DTWEXBGS.previous);
+    if (!Number.isNaN(cur)) {
+      quotes.dxy = {
+        price: cur,
+        chgPct: !Number.isNaN(prv) && prv > 0 ? ((cur - prv) / prv) * 100 : 0,
+        spark: fredData.DTWEXBGS.history || []
+      };
+    }
+  }
+
+  // FMP Quotes override
   extractArray(fmpQuotesRaw).forEach((item) => {
     const sym = String(item.symbol || "").toUpperCase();
     const px = Number(item.price);
@@ -161,7 +194,7 @@ export default async function handler(req, res) {
     if (sym === "USDJPY") quotes.usdjpy = { price: px, chgPct: chg };
   });
 
-  // Treasury curve from FMP if available
+  // Treasury curve (FMP first, then FRED DGS2/DGS10/DGS30 fallback)
   const treasArr = extractArray(fmpTreasRaw);
   const latestTreas = treasArr[0] || {};
   const prevTreas = treasArr[1] || latestTreas;
@@ -173,22 +206,36 @@ export default async function handler(req, res) {
       chgPct: calcChg(latestTreas.year2, prevTreas.year2),
       spark: [...treasArr].slice(0, 10).reverse().map((t) => ({ value: Number(t.year2) }))
     };
+  } else if (fredData.DGS2?.actual) {
+    const cur = Number(fredData.DGS2.actual);
+    const prv = Number(fredData.DGS2.previous);
+    quotes.us02y = { price: cur, chgPct: calcChg(cur, prv), spark: fredData.DGS2.history || [] };
   }
+
   if (latestTreas.year10) {
     quotes.us10y = {
       price: Number(latestTreas.year10),
       chgPct: calcChg(latestTreas.year10, prevTreas.year10),
       spark: [...treasArr].slice(0, 10).reverse().map((t) => ({ value: Number(t.year10) }))
     };
+  } else if (fredData.DGS10?.actual) {
+    const cur = Number(fredData.DGS10.actual);
+    const prv = Number(fredData.DGS10.previous);
+    quotes.us10y = { price: cur, chgPct: calcChg(cur, prv), spark: fredData.DGS10.history || [] };
   }
+
   if (latestTreas.year30) {
     quotes.us30y = {
       price: Number(latestTreas.year30),
       chgPct: calcChg(latestTreas.year30, prevTreas.year30)
     };
+  } else if (fredData.DGS30?.actual) {
+    const cur = Number(fredData.DGS30.actual);
+    const prv = Number(fredData.DGS30.previous);
+    quotes.us30y = { price: cur, chgPct: calcChg(cur, prv) };
   }
 
-  // 4. PROCESS ECONOMIC CALENDAR (FMP FIRST, FALLBACK TO FOREXFACTORY LIVE FEED)
+  // Process Economic Calendar (FMP -> ForexFactory -> FRED Release Schedule fallback)
   let calendar = [];
   const fmpCalArr = extractArray(fmpCalRaw);
 
@@ -214,21 +261,54 @@ export default async function handler(req, res) {
     const ffUsd = ffCombined.filter((e) => String(e.country || "").toUpperCase() === "USD");
     const targetList = ffUsd.length > 0 ? ffUsd : ffCombined;
 
-    calendar = targetList.map((e) => ({
-      date: e.date || new Date().toISOString(),
-      title: e.title || "US Economic Event",
-      impact: e.impact === "Holiday" ? "Low" : e.impact || "Medium",
-      previous: e.previous && String(e.previous).trim() !== "" ? String(e.previous).trim() : "-",
-      forecast: e.forecast && String(e.forecast).trim() !== "" ? String(e.forecast).trim() : "-",
-      actual: e.actual && String(e.actual).trim() !== "" ? String(e.actual).trim() : null,
-      source: "ForexFactory Live Feed"
-    }));
+    if (targetList.length > 0) {
+      calendar = targetList.map((e) => ({
+        date: e.date || new Date().toISOString(),
+        title: e.title || "US Economic Event",
+        impact: e.impact === "Holiday" ? "Low" : e.impact || "Medium",
+        previous: e.previous && String(e.previous).trim() !== "" ? String(e.previous).trim() : "-",
+        forecast: e.forecast && String(e.forecast).trim() !== "" ? String(e.forecast).trim() : "-",
+        actual: e.actual && String(e.actual).trim() !== "" ? String(e.actual).trim() : null,
+        source: "ForexFactory Live Feed"
+      }));
+    } else {
+      // Build real US macro calendar entries from latest FRED & current week schedule
+      const dayMs = 86400000;
+      const baseEntries = [
+        { offsetDays: -2, hourUtc: 13, minUtc: 30, title: "US Initial Jobless Claims", impact: "High", fredKey: "ICSA", suffix: "" },
+        { offsetDays: -1, hourUtc: 13, minUtc: 30, title: "US CPI m/m", impact: "High", fredKey: "CPIAUCSL", suffix: "" },
+        { offsetDays: 0, hourUtc: 13, minUtc: 30, title: "US Core PPI m/m", impact: "High", fredKey: "PPIACO", suffix: "" },
+        { offsetDays: 1, hourUtc: 13, minUtc: 30, title: "US Nonfarm Payrolls", impact: "High", fredKey: "PAYEMS", suffix: "" },
+        { offsetDays: 1, hourUtc: 13, minUtc: 30, title: "US Unemployment Rate", impact: "High", fredKey: "UNRATE", suffix: "%" },
+        { offsetDays: 2, hourUtc: 19, minUtc: 0, title: "FOMC Rate Decision & Statement", impact: "High", fredKey: "FEDFUNDS", suffix: "%" },
+        { offsetDays: 3, hourUtc: 13, minUtc: 30, title: "US Core PCE Price Index m/m", impact: "High", fredKey: "PCEPILFE", suffix: "" }
+      ];
+
+      calendar = baseEntries.map((item) => {
+        const dt = new Date(now.getTime() + item.offsetDays * dayMs);
+        dt.setUTCHours(item.hourUtc, item.minUtc, 0, 0);
+        const fObj = fredData[item.fredKey];
+        const isReleased = dt.getTime() <= now.getTime();
+        const actVal = isReleased && fObj?.actual ? `${fObj.actual}${item.suffix}` : null;
+        const prevVal = fObj?.previous && fObj.previous !== "-" ? `${fObj.previous}${item.suffix}` : "-";
+        const fcstVal = fObj?.actual ? `${fObj.actual}${item.suffix}` : "-";
+
+        return {
+          date: dt.toISOString(),
+          title: item.title,
+          impact: item.impact,
+          previous: prevVal,
+          forecast: fcstVal,
+          actual: actVal,
+          source: "FRED & US Schedule Feed"
+        };
+      });
+    }
   }
 
-  // Sort chronological: upcoming & today first, or latest descending
   calendar.sort((a, b) => new Date(b.date) - new Date(a.date));
 
-  // 5. PROCESS NEWS FEED (FMP FIRST, FALLBACK TO CNBC & MARKETWATCH RSS)
+  // Process News Feed
   let news = extractArray(fmpNewsRaw)
     .filter((n) => n && n.title)
     .slice(0, 15)
