@@ -32,6 +32,15 @@
       font-size: 13px; line-height: 1.55;
     }
 
+    /* Fallback full layar jika Fullscreen API diblokir lingkungan embed */
+    body.ui-pseudo-fullscreen .sidebar,
+    body.ui-pseudo-fullscreen .topbar {
+      display: none !important;
+    }
+    body.ui-pseudo-fullscreen .app-shell {
+      grid-template-columns: minmax(0, 1fr) !important;
+    }
+
     .app-shell {
       display: grid;
       grid-template-columns: 248px minmax(0, 1fr);
@@ -125,6 +134,7 @@
       align-items: center;
       gap: 8px;
       font-family: Consolas, monospace;
+      font-variant-numeric: tabular-nums;
       font-size: 11.5px;
     }
     .clock-pill {
@@ -141,6 +151,7 @@
       align-items: center;
       gap: 8px;
       font-size: 11.5px;
+      font-variant-numeric: tabular-nums;
     }
 
     .btn {
@@ -173,7 +184,7 @@
     }
 
     .content {
-      padding: 16px 18px 36px;
+      padding: 16px 18px 84px;
       display: grid;
       gap: 16px;
       max-width: 100%;
@@ -205,16 +216,16 @@
     }
     .card-title { font-size: 13px; font-weight: 700; letter-spacing: 0.2px; }
 
-    .grid-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; min-width: 0; }
-    .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; min-width: 0; }
-    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; min-width: 0; }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; min-width: 0; align-items: stretch; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; min-width: 0; align-items: stretch; }
+    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; min-width: 0; align-items: stretch; }
 
     @media (max-width: 1120px) {
       .grid-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
       .grid-3 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     }
     @media (max-width: 720px) {
-      .content { padding: 12px 12px 28px; }
+      .content { padding: 12px 12px 84px; }
       .grid-4, .grid-3, .grid-2 { grid-template-columns: minmax(0, 1fr); }
     }
 
@@ -228,7 +239,11 @@
       justify-content: space-between;
       gap: 4px;
       min-width: 0;
+      height: 152px;
       overflow: hidden;
+    }
+    .kpi.kpi-compact {
+      height: 116px;
     }
     .kpi-top {
       display: flex;
@@ -239,49 +254,79 @@
       color: var(--muted);
       font-weight: 700;
       text-transform: uppercase;
-      flex-wrap: wrap;
       min-width: 0;
+      height: 20px;
+      flex-shrink: 0;
+    }
+    .kpi-top > span:first-child {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
     .kpi-val {
       font-family: Consolas, monospace;
+      font-variant-numeric: tabular-nums;
       font-size: 17px;
       font-weight: 700;
-      margin: 2px 0;
-      overflow-wrap: anywhere;
+      line-height: 1.25;
+      height: 22px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      flex-shrink: 0;
     }
-    .kpi-sub { font-size: 11px; color: var(--muted); overflow-wrap: anywhere; }
+    .kpi-sub {
+      font-size: 11px;
+      color: var(--muted);
+      font-variant-numeric: tabular-nums;
+      line-height: 1.3;
+      height: 16px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      flex-shrink: 0;
+    }
     .kpi-meta {
       font-family: Consolas, monospace;
+      font-variant-numeric: tabular-nums;
       font-size: 10.5px;
       color: var(--muted);
       border-top: 1px dashed rgba(139, 155, 180, 0.22);
       padding-top: 4px;
-      margin-top: 2px;
+      margin-top: auto;
       display: flex;
       justify-content: space-between;
       align-items: center;
       gap: 6px;
-      flex-wrap: wrap;
       min-width: 0;
-      overflow-wrap: anywhere;
+      height: 20px;
+      flex-shrink: 0;
+    }
+    .kpi-meta span {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
     .mini-spark {
       width: 100%;
       max-width: 100%;
-      height: 46px;
+      height: 36px;
+      min-height: 36px;
+      max-height: 36px;
       display: block;
-      margin-top: 2px;
+      flex-shrink: 0;
     }
 
     .badge {
       padding: 2px 7px;
       border-radius: 4px;
-      font-size: 10.5px;
+      font-size: 10px;
       font-weight: 700;
       font-family: Consolas, monospace;
       display: inline-block;
       max-width: 100%;
       white-space: nowrap;
+      flex-shrink: 0;
     }
     .b-bull { background: var(--bull-bg); color: var(--bull-txt); border: 1px solid rgba(22, 163, 74, 0.35); }
     .b-bear { background: var(--bear-bg); color: var(--bear-txt); border: 1px solid rgba(220, 38, 38, 0.35); }
@@ -448,6 +493,98 @@
     }
     .chat-form { display: flex; gap: 8px; }
     .chat-form input { flex: 1; min-width: 0; }
+
+    /* Tombol Bulat Kanan Bawah & Pop-Up Asisten AI Fundamental & News */
+    .ai-fab-btn {
+      position: fixed;
+      right: 20px;
+      bottom: 20px;
+      z-index: 80;
+      width: 54px;
+      height: 54px;
+      border-radius: 999px;
+      background: var(--panel-2);
+      color: var(--bull-txt);
+      border: 1px solid rgba(74, 222, 128, 0.55);
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.55);
+      font-family: Consolas, monospace;
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 0.4px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.14s ease, border-color 0.14s ease, background 0.14s ease;
+    }
+    .ai-fab-btn:hover {
+      transform: translateY(-2px);
+      background: #1a2538;
+      border-color: var(--bull-txt);
+    }
+
+    .ai-popup-panel {
+      position: fixed;
+      right: 20px;
+      bottom: 84px;
+      z-index: 85;
+      width: min(410px, calc(100vw - 28px));
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      box-shadow: 0 16px 38px rgba(0, 0, 0, 0.65);
+      display: none;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    .ai-popup-panel.open {
+      display: flex;
+    }
+    .ai-popup-head {
+      background: var(--bg-elev);
+      border-bottom: 1px solid var(--border);
+      padding: 10px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .ai-popup-body {
+      padding: 10px 12px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .ai-popup-log {
+      height: 265px;
+      overflow-y: auto;
+      background: var(--bg-elev);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .ai-quick-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .ai-quick-btn {
+      background: var(--bg-elev);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 5px;
+      padding: 4px 8px;
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .ai-quick-btn:hover {
+      border-color: var(--bull-txt);
+      color: var(--bull-txt);
+    }
   </style>
 </head>
 <body>
@@ -495,6 +632,7 @@
           <span class="badge b-neut" id="apiStatusBadge">API: CHECKING</span>
           <span style="color:var(--muted);font-family:Consolas,monospace;" id="lastUpdateTxt">Update: -</span>
           <button class="btn" id="btnRefreshAll">REFRESH</button>
+          <button class="btn" id="btnScreenFull" onclick="togglePageFullscreen()">FULL LAYAR</button>
         </div>
       </header>
 
@@ -503,31 +641,32 @@
         <section class="page-view active" id="pg-overview">
           <div class="grid-4">
             <div class="kpi">
-              <div class="kpi-top"><span>Fundamental Bias</span><span class="badge b-neut" id="ovBiasBadge">MENUNGGU DATA</span></div>
+              <div class="kpi-top"><span>Fundamental Bias</span><span class="badge b-neut" id="ovBiasBadge">BELUM LENGKAP</span></div>
               <div class="kpi-val" id="ovBiasText">Data Belum Lengkap</div>
               <div class="kpi-sub" id="ovConfText">Confidence: -</div>
-              <div class="kpi-meta"><span id="ovAlignStatus">Keselarasan: Belum Tervalidasi</span><span id="ovBiasTime">Update: -</span></div>
+              <div class="mini-spark"></div>
+              <div class="kpi-meta"><span id="ovAlignStatus">Selaras: Belum</span><span id="ovBiasTime">Upd: -</span></div>
             </div>
             <div class="kpi">
               <div class="kpi-top"><span>OILUSD (WTI Oil)</span><span class="badge b-bull" id="ovOilType">REAL-TIME</span></div>
               <div class="kpi-val" id="ovOilVal">-</div>
-              <div class="kpi-sub" id="ovOilChg">Perubahan Harian: -</div>
-              <svg class="mini-spark" id="sparkOil" viewBox="0 0 220 46" preserveAspectRatio="none"></svg>
-              <div class="kpi-meta"><span id="ovOilFeed">Feed: Live Stream</span><span id="ovOilTime">Update: -</span></div>
+              <div class="kpi-sub" id="ovOilChg">Harian: -</div>
+              <svg class="mini-spark" id="sparkOil" viewBox="0 0 220 36" preserveAspectRatio="none"></svg>
+              <div class="kpi-meta"><span id="ovOilFeed">Live Stream</span><span id="ovOilTime">-</span></div>
             </div>
             <div class="kpi">
               <div class="kpi-top"><span>XAUUSD (Spot)</span><span class="badge b-bull" id="ovXauType">REAL-TIME</span></div>
               <div class="kpi-val" id="ovXauVal">-</div>
-              <div class="kpi-sub" id="ovXauChg">Perubahan Harian: -</div>
-              <svg class="mini-spark" id="sparkXau" viewBox="0 0 220 46" preserveAspectRatio="none"></svg>
-              <div class="kpi-meta"><span id="ovXauFeed">Feed: Live Stream</span><span id="ovXauTime">Update: -</span></div>
+              <div class="kpi-sub" id="ovXauChg">Harian: -</div>
+              <svg class="mini-spark" id="sparkXau" viewBox="0 0 220 36" preserveAspectRatio="none"></svg>
+              <div class="kpi-meta"><span id="ovXauFeed">Live Stream</span><span id="ovXauTime">-</span></div>
             </div>
             <div class="kpi">
               <div class="kpi-top"><span>DXY Index</span><span class="badge b-bull" id="ovDxyType">REAL-TIME</span></div>
               <div class="kpi-val" id="ovDxyVal">-</div>
-              <div class="kpi-sub" id="ovDxyChg">Perubahan Harian: -</div>
-              <svg class="mini-spark" id="sparkDxy" viewBox="0 0 220 46" preserveAspectRatio="none"></svg>
-              <div class="kpi-meta"><span id="ovDxyFeed">Feed: Live Stream</span><span id="ovDxyTime">Update: -</span></div>
+              <div class="kpi-sub" id="ovDxyChg">Harian: -</div>
+              <svg class="mini-spark" id="sparkDxy" viewBox="0 0 220 36" preserveAspectRatio="none"></svg>
+              <div class="kpi-meta"><span id="ovDxyFeed">Live Stream</span><span id="ovDxyTime">-</span></div>
             </div>
           </div>
 
@@ -535,55 +674,57 @@
             <div class="kpi">
               <div class="kpi-top"><span>US02Y Yield</span><span class="badge b-neut">DAILY</span></div>
               <div class="kpi-val" id="ovUs02yVal">-</div>
-              <div class="kpi-sub" id="ovUs02yChg">Perubahan Harian: -</div>
-              <svg class="mini-spark" id="sparkUs02y" viewBox="0 0 220 46" preserveAspectRatio="none"></svg>
-              <div class="kpi-meta"><span>Tipe: Daily</span><span id="ovUs02yTime">Update: -</span></div>
+              <div class="kpi-sub" id="ovUs02yChg">Harian: -</div>
+              <svg class="mini-spark" id="sparkUs02y" viewBox="0 0 220 36" preserveAspectRatio="none"></svg>
+              <div class="kpi-meta"><span>Tipe: Daily</span><span id="ovUs02yTime">-</span></div>
             </div>
             <div class="kpi">
               <div class="kpi-top"><span>US10Y Yield</span><span class="badge b-neut">DAILY</span></div>
               <div class="kpi-val" id="ovUs10yVal">-</div>
-              <div class="kpi-sub" id="ovUs10yChg">Perubahan Harian: -</div>
-              <svg class="mini-spark" id="sparkUs10y" viewBox="0 0 220 46" preserveAspectRatio="none"></svg>
-              <div class="kpi-meta"><span>Tipe: Daily</span><span id="ovUs10yTime">Update: -</span></div>
+              <div class="kpi-sub" id="ovUs10yChg">Harian: -</div>
+              <svg class="mini-spark" id="sparkUs10y" viewBox="0 0 220 36" preserveAspectRatio="none"></svg>
+              <div class="kpi-meta"><span>Tipe: Daily</span><span id="ovUs10yTime">-</span></div>
             </div>
             <div class="kpi">
               <div class="kpi-top"><span>US30Y Yield</span><span class="badge b-neut">DAILY</span></div>
               <div class="kpi-val" id="ovUs30yVal">-</div>
-              <div class="kpi-sub" id="ovUs30yChg">Perubahan Harian: -</div>
-              <div class="kpi-meta"><span>Tipe: Daily</span><span id="ovUs30yTime">Update: -</span></div>
+              <div class="kpi-sub" id="ovUs30yChg">Harian: -</div>
+              <div class="mini-spark"></div>
+              <div class="kpi-meta"><span>Tipe: Daily</span><span id="ovUs30yTime">-</span></div>
             </div>
             <div class="kpi">
               <div class="kpi-top"><span>US10Y Real Yield</span><span class="badge b-neut">DAILY (DFII10)</span></div>
               <div class="kpi-val" id="ovRealYieldVal">-</div>
-              <div class="kpi-sub" id="ovRealYieldChg">Perubahan: -</div>
-              <div class="kpi-meta"><span>Tipe: Daily (FRED)</span><span id="ovRealYieldTime">Update: -</span></div>
+              <div class="kpi-sub" id="ovRealYieldChg">Previous: -</div>
+              <div class="mini-spark"></div>
+              <div class="kpi-meta"><span>Tipe: Daily (FRED)</span><span id="ovRealYieldTime">-</span></div>
             </div>
           </div>
 
           <div class="grid-4">
-            <div class="kpi">
+            <div class="kpi kpi-compact">
               <div class="kpi-top"><span>Fed Funds Rate</span><span class="badge b-neut">MONTHLY</span></div>
               <div class="kpi-val" id="ovFedRateVal">-</div>
-              <div class="kpi-sub">Pantau ekspektasi FOMC &amp; suku bunga</div>
-              <div class="kpi-meta"><span>Tipe: Monthly</span><span id="ovFedRateTime">Update: -</span></div>
+              <div class="kpi-sub">Ekspektasi FOMC &amp; suku bunga</div>
+              <div class="kpi-meta"><span>Tipe: Monthly</span><span id="ovFedRateTime">-</span></div>
             </div>
-            <div class="kpi">
+            <div class="kpi kpi-compact">
               <div class="kpi-top"><span>Kondisi Inflasi AS</span><span class="badge b-neut">MONTHLY</span></div>
               <div class="kpi-val">BLS &amp; BEA</div>
               <div class="kpi-sub">CPI, Core CPI, PCE, Core PCE, PPI</div>
-              <div class="kpi-meta"><span>Tipe: Monthly</span><span id="ovInfTime">Update: -</span></div>
+              <div class="kpi-meta"><span>Tipe: Monthly</span><span id="ovInfTime">-</span></div>
             </div>
-            <div class="kpi">
+            <div class="kpi kpi-compact">
               <div class="kpi-top"><span>Tenaga Kerja &amp; GDP</span><span class="badge b-neut">MONTHLY / WKL</span></div>
               <div class="kpi-val">BLS / BEA / DOL</div>
               <div class="kpi-sub">NFP, Unemployment, Claims, GDP</div>
-              <div class="kpi-meta"><span>Weekly &amp; Monthly</span><span id="ovLabTime">Update: -</span></div>
+              <div class="kpi-meta"><span>Weekly &amp; Monthly</span><span id="ovLabTime">-</span></div>
             </div>
-            <div class="kpi">
+            <div class="kpi kpi-compact">
               <div class="kpi-top"><span>Geopolitik &amp; News</span><span class="badge b-neut">LIVE FEED</span></div>
               <div class="kpi-val" id="ovGeoStatus">Kontekstual</div>
-              <div class="kpi-sub">Tidak otomatis bullish Gold tanpa cek USD &amp; Yield</div>
-              <div class="kpi-meta"><span>Tipe: Live News</span><span id="ovGeoTime">Update: -</span></div>
+              <div class="kpi-sub">Cek USD &amp; Yield sebelum bias</div>
+              <div class="kpi-meta"><span>Tipe: Live News</span><span id="ovGeoTime">-</span></div>
             </div>
           </div>
 
@@ -761,9 +902,9 @@
               <span class="badge b-neut">FEDERAL RESERVE • CME FEDWATCH</span>
             </div>
             <div class="grid-3" style="margin-bottom:14px;">
-              <div class="kpi"><div class="kpi-top"><span>Federal Funds Rate</span><span class="badge b-neut">MONTHLY</span></div><div class="kpi-val" id="fedFundsVal">-</div><div class="kpi-sub">Suku bunga acuan efektif The Fed</div></div>
-              <div class="kpi"><div class="kpi-top"><span>CME FedWatch (Cut / Hike)</span><span class="badge b-neut">PROBABILITAS</span></div><div class="kpi-val">CME FedWatch</div><div class="kpi-sub">Pantau perubahan probabilitas rate cut vs rate hike</div></div>
-              <div class="kpi"><div class="kpi-top"><span>Fed Balance Sheet</span><span class="badge b-neut">WEEKLY</span></div><div class="kpi-val" id="fedWalclVal">-</div><div class="kpi-sub">Total aset neraca Federal Reserve (Mingguan)</div></div>
+              <div class="kpi kpi-compact"><div class="kpi-top"><span>Federal Funds Rate</span><span class="badge b-neut">MONTHLY</span></div><div class="kpi-val" id="fedFundsVal">-</div><div class="kpi-sub">Suku bunga acuan efektif The Fed</div></div>
+              <div class="kpi kpi-compact"><div class="kpi-top"><span>CME FedWatch (Cut / Hike)</span><span class="badge b-neut">PROBABILITAS</span></div><div class="kpi-val">CME FedWatch</div><div class="kpi-sub">Pantau perubahan probabilitas rate cut vs rate hike</div></div>
+              <div class="kpi kpi-compact"><div class="kpi-top"><span>Fed Balance Sheet</span><span class="badge b-neut">WEEKLY</span></div><div class="kpi-val" id="fedWalclVal">-</div><div class="kpi-sub">Total aset neraca Federal Reserve (Mingguan)</div></div>
             </div>
             <table class="resp-table">
               <thead>
@@ -855,9 +996,9 @@
               <span class="badge b-neut">WEEKLY / MONTHLY / QUARTERLY</span>
             </div>
             <div class="grid-3" style="margin-bottom:14px;">
-              <div class="kpi"><div class="kpi-top"><span>COT Report (CFTC)</span><span class="badge b-neut">WEEKLY</span></div><div class="kpi-val">CFTC Disaggregated</div><div class="kpi-sub">Managed Money Long/Short, Commercial Long/Short, Net Speculative &amp; Open Interest</div></div>
-              <div class="kpi"><div class="kpi-top"><span>Gold ETF Flow &amp; Holdings</span><span class="badge b-neut">DAILY / WEEKLY</span></div><div class="kpi-val">World Gold Council</div><div class="kpi-sub">Gold ETF Inflow, Outflow &amp; Total Holdings (tonnes)</div></div>
-              <div class="kpi"><div class="kpi-top"><span>Central Bank Gold Reserves</span><span class="badge b-neut">MONTHLY / QTR</span></div><div class="kpi-val">WGC / IMF IFS</div><div class="kpi-sub">Central Bank Gold Purchases &amp; Total Reserves</div></div>
+              <div class="kpi kpi-compact"><div class="kpi-top"><span>COT Report (CFTC)</span><span class="badge b-neut">WEEKLY</span></div><div class="kpi-val">CFTC Disaggregated</div><div class="kpi-sub">Managed Money, Commercial &amp; Open Interest</div></div>
+              <div class="kpi kpi-compact"><div class="kpi-top"><span>Gold ETF Flow &amp; Holdings</span><span class="badge b-neut">DAILY / WEEKLY</span></div><div class="kpi-val">World Gold Council</div><div class="kpi-sub">Gold ETF Inflow, Outflow &amp; Holdings (tonnes)</div></div>
+              <div class="kpi kpi-compact"><div class="kpi-top"><span>Central Bank Gold Reserves</span><span class="badge b-neut">MONTHLY / QTR</span></div><div class="kpi-val">WGC / IMF IFS</div><div class="kpi-sub">Central Bank Gold Purchases &amp; Reserves</div></div>
             </div>
             <table class="resp-table">
               <thead>
@@ -883,9 +1024,9 @@
               <span class="badge b-neut">WORLD GOLD COUNCIL • COMEX</span>
             </div>
             <div class="grid-3" style="margin-bottom:14px;">
-              <div class="kpi"><div class="kpi-top"><span>Gold Spot / Futures</span><span class="badge b-bull">REAL-TIME</span></div><div class="kpi-val" id="gmSpotVal">-</div><div class="kpi-sub">XAUUSD Live Spot Feed</div></div>
-              <div class="kpi"><div class="kpi-top"><span>Demand Pillars</span><span class="badge b-neut">QUARTERLY</span></div><div class="kpi-val">ETF • CB • Jewelry • Tech</div><div class="kpi-sub">Empat komponen permintaan global WGC</div></div>
-              <div class="kpi"><div class="kpi-top"><span>Supply Pillars</span><span class="badge b-neut">QUARTERLY</span></div><div class="kpi-val">Mine + Recycling</div><div class="kpi-sub">Produksi tambang &amp; pasokan daur ulang</div></div>
+              <div class="kpi kpi-compact"><div class="kpi-top"><span>Gold Spot / Futures</span><span class="badge b-bull">REAL-TIME</span></div><div class="kpi-val" id="gmSpotVal">-</div><div class="kpi-sub">XAUUSD Live Spot Feed</div></div>
+              <div class="kpi kpi-compact"><div class="kpi-top"><span>Demand Pillars</span><span class="badge b-neut">QUARTERLY</span></div><div class="kpi-val">ETF • CB • Jewelry • Tech</div><div class="kpi-sub">Empat komponen permintaan global WGC</div></div>
+              <div class="kpi kpi-compact"><div class="kpi-top"><span>Supply Pillars</span><span class="badge b-neut">QUARTERLY</span></div><div class="kpi-val">Mine + Recycling</div><div class="kpi-sub">Produksi tambang &amp; pasokan daur ulang</div></div>
             </div>
             <table class="resp-table">
               <thead>
@@ -933,19 +1074,19 @@
 
             <div class="card">
               <div class="card-head">
-                <span class="card-title">Asisten AI Gemini (Tanya Jawab Apa Saja)</span>
+                <span class="card-title">Asisten AI Gemini (Fundamental US &amp; Arah Market News)</span>
                 <span class="badge b-bull">GEMINI AI</span>
               </div>
               <div class="chat-log" id="aiChatLog">
-                <div class="msg ai">Halo Wak! Asisten AI Gemini sudah terhubung dengan konteks terminal DAFFAFX XAUUSD. Kamu bisa tanya apa saja—mulai dari bias XAUUSD, rilis data AS, skenario entry, hingga pertanyaan umum lainnya.</div>
+                <div class="msg ai">Halo Wak! Asisten AI Gemini siap membantu menjawab pertanyaan seputar <strong>fundamental AS</strong> (CPI, Core CPI, PCE, NFP, Unemployment, Jobless Claims, GDP, FOMC) dan <strong>arah market XAUUSD saat rilis news</strong> maupun pertanyaan lainnya.</div>
               </div>
               <div class="toolbar-row" style="margin-bottom:8px;">
-                <button class="btn" onclick="askPreset('Analisa bias fundamental XAUUSD saat ini berdasarkan data live di terminal')">Bias &amp; Skor Saat Ini</button>
-                <button class="btn" onclick="askPreset('Buatkan skenario Bullish, Bearish, dan Mixed XAUUSD lengkap dengan konfirmasi chart')">Skenario XAUUSD</button>
-                <button class="btn" onclick="askPreset('Jelaskan cara membaca NFP, CPI, dan FOMC sesuai SOP trading XAUUSD')">SOP News US</button>
+                <button class="btn" onclick="askPreset('Analisa fundamental US dan potensi arah market XAUUSD saat news berdasarkan data live di terminal')">Fundamental &amp; Arah News</button>
+                <button class="btn" onclick="askPreset('Bagaimana arah market XAUUSD jika CPI atau NFP rilis lebih tinggi vs lebih rendah dari Forecast, dan bagaimana cek DXY serta Real Yield?')">Panduan CPI &amp; NFP</button>
+                <button class="btn" onclick="askPreset('Buatkan skenario Bullish, Bearish, dan NO TRADE XAUUSD saat rilis news sesuai SOP H1 -> M15 -> M5')">Skenario News XAUUSD</button>
               </div>
               <form class="chat-form" id="aiChatForm">
-                <input class="inp" id="aiChatInput" placeholder="Ketik pertanyaan apa saja ke Gemini..." required />
+                <input class="inp" id="aiChatInput" placeholder="Tanya fundamental US, arah news, atau apa saja..." required />
                 <button class="btn" type="submit">KIRIM</button>
               </form>
             </div>
@@ -1024,6 +1165,39 @@
           </div>
         </section>
       </main>
+    </div>
+  </div>
+
+  <!-- Tombol Bulat Kanan Bawah & Pop-Up Asisten AI -->
+  <button class="ai-fab-btn" id="aiFabBtn" onclick="toggleAiPopup()" title="Asisten AI Fundamental US &amp; Arah News">AI</button>
+
+  <div class="ai-popup-panel" id="aiPopupPanel" role="dialog" aria-label="Asisten AI Fundamental US &amp; Arah Market">
+    <div class="ai-popup-head">
+      <div>
+        <div style="font-size:12.5px;font-weight:700;">Asisten AI Fundamental US &amp; News</div>
+        <div style="font-size:10.5px;color:var(--muted);">XAUUSD • DXY • Yield • Rilis Data AS</div>
+      </div>
+      <div style="display:flex;gap:6px;align-items:center;">
+        <span class="badge b-bull">LIVE AI</span>
+        <button class="btn" onclick="toggleAiPopup(false)" style="padding:3px 8px;">✕</button>
+      </div>
+    </div>
+
+    <div class="ai-popup-body">
+      <div class="ai-quick-row">
+        <button class="ai-quick-btn" onclick="askPopupPreset('Analisa fundamental US terkini dan arah market XAUUSD saat news berdasarkan data terminal')">Arah News Saat Ini</button>
+        <button class="ai-quick-btn" onclick="askPopupPreset('Bagaimana membaca Actual vs Forecast vs Previous pada CPI & NFP untuk arah XAUUSD?')">Baca Actual vs Fcst</button>
+        <button class="ai-quick-btn" onclick="askPopupPreset('Cek reaksi DXY, US10Y, dan Real Yield saat rilis news sebelum entry XAUUSD')">Cek DXY &amp; Yield</button>
+      </div>
+
+      <div class="ai-popup-log" id="aiPopupLog">
+        <div class="msg ai">Siap bantu Wak! Tanyakan apa saja tentang <strong>fundamental AS</strong>, <strong>dampak rilis news</strong>, atau <strong>arah market XAUUSD</strong> saat event berlangsung.</div>
+      </div>
+
+      <form class="chat-form" id="aiPopupForm">
+        <input class="inp" id="aiPopupInput" placeholder="Tanya fundamental US / arah news..." required />
+        <button class="btn" type="submit">KIRIM</button>
+      </form>
     </div>
   </div>
 
@@ -1221,6 +1395,110 @@
     };
     let chatHistory = [];
 
+    // Tombol Full Layar Halaman Terminal
+    function syncFullscreenButtonLabel() {
+      const btn = document.getElementById("btnScreenFull");
+      if (!btn) return;
+      const isFs = Boolean(document.fullscreenElement) || document.body.classList.contains("ui-pseudo-fullscreen");
+      btn.textContent = isFs ? "KELUAR FULL LAYAR" : "FULL LAYAR";
+    }
+
+    async function togglePageFullscreen() {
+      const isPseudo = document.body.classList.contains("ui-pseudo-fullscreen");
+      if (document.fullscreenElement) {
+        try { await document.exitFullscreen(); } catch (e) {}
+        document.body.classList.remove("ui-pseudo-fullscreen");
+        syncFullscreenButtonLabel();
+        return;
+      }
+      if (isPseudo) {
+        document.body.classList.remove("ui-pseudo-fullscreen");
+        syncFullscreenButtonLabel();
+        return;
+      }
+      try {
+        await document.documentElement.requestFullscreen();
+      } catch (e) {
+        document.body.classList.add("ui-pseudo-fullscreen");
+      }
+      syncFullscreenButtonLabel();
+    }
+    document.addEventListener("fullscreenchange", () => {
+      if (!document.fullscreenElement) document.body.classList.remove("ui-pseudo-fullscreen");
+      syncFullscreenButtonLabel();
+    });
+
+    // Tombol Bulat Kanan Bawah & Pop-Up Asisten AI
+    function toggleAiPopup(forceState) {
+      const panel = document.getElementById("aiPopupPanel");
+      if (!panel) return;
+      const nextOpen = typeof forceState === "boolean" ? forceState : !panel.classList.contains("open");
+      panel.classList.toggle("open", nextOpen);
+      if (nextOpen) {
+        setTimeout(() => document.getElementById("aiPopupInput")?.focus(), 40);
+      }
+    }
+
+    function appendPopupChat(role, html) {
+      const log = document.getElementById("aiPopupLog");
+      if (!log) return null;
+      const div = document.createElement("div");
+      div.className = `msg ${role}`;
+      div.innerHTML = html;
+      log.appendChild(div);
+      log.scrollTop = log.scrollHeight;
+      return div;
+    }
+
+    function buildFundamentalNewsPrompt(userText) {
+      return [
+        "Kamu adalah asisten riset fundamental AS & arah market XAUUSD pada terminal DAFFAFX.",
+        "Fokus menjawab pertanyaan fundamental AS (CPI, Core CPI, PCE, NFP, Unemployment, Jobless Claims, GDP, FOMC/Fed) dan arah market XAUUSD saat rilis news (jelaskan Actual vs Forecast sebagai kejutan utama, Forecast vs Previous sebagai ekspektasi awal, revisi Previous, reaksi DXY/US10Y/Real Yield, serta konfirmasi H1 -> M15 -> M5 / NO TRADE jika tidak searah).",
+        "Pertanyaan user: " + userText
+      ].join("\n");
+    }
+
+    async function sendToPopupGemini(userText) {
+      toggleAiPopup(true);
+      appendPopupChat("user", formatAiText(userText));
+      const loadingBubble = appendPopupChat("ai", "<em>Gemini sedang menganalisis fundamental AS &amp; arah news...</em>");
+
+      try {
+        const res = await fetch("/api/chat", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            message: buildFundamentalNewsPrompt(userText),
+            history: chatHistory,
+            context: getTerminalSnapshot()
+          })
+        });
+        const data = await res.json();
+        if (!data.ok) {
+          loadingBubble.innerHTML = `<span style="color:var(--bear-txt);">Error: ${formatAiText(data.error)}</span>`;
+          return;
+        }
+        loadingBubble.innerHTML = formatAiText(data.reply);
+        chatHistory.push({ role: "user", text: userText });
+        chatHistory.push({ role: "model", text: data.reply });
+      } catch (err) {
+        loadingBubble.innerHTML = `<span style="color:var(--bear-txt);">Endpoint /api/chat belum terhubung di server ini.</span>`;
+      }
+    }
+
+    function askPopupPreset(text) {
+      sendToPopupGemini(text);
+    }
+
+    document.getElementById("aiPopupForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const inp = document.getElementById("aiPopupInput");
+      const val = inp.value.trim();
+      if (!val) return;
+      inp.value = "";
+      sendToPopupGemini(val);
+    });
+
     document.querySelectorAll(".nav-item").forEach((btn) => {
       btn.addEventListener("click", () => {
         document.querySelectorAll(".nav-item").forEach((b) => b.classList.remove("active"));
@@ -1286,8 +1564,8 @@
       const minV = Math.min(...vals), maxV = Math.max(...vals);
       const span = maxV - minV || 1;
       const pts = vals.map((v, i) => {
-        const x = 6 + (i / (vals.length - 1)) * 208;
-        const y = 38 - ((v - minV) / span) * 28;
+        const x = 4 + (i / (vals.length - 1)) * 212;
+        const y = 30 - ((v - minV) / span) * 24;
         return `${x.toFixed(1)},${y.toFixed(1)}`;
       }).join(" ");
       svg.innerHTML = `<polyline fill="none" stroke="${strokeColor}" stroke-width="1.8" points="${pts}" />`;
@@ -1847,7 +2125,7 @@
     function renderAiScoreEngine() {
       const wrap = document.getElementById("aiSliders");
       wrap.innerHTML = SCORE_WEIGHTS.map((f, i) => `
-        <div class="kpi">
+        <div class="kpi kpi-compact">
           <div class="kpi-top"><span>${f.label}</span><span id="scVal_${i}">${f.val >= 0 ? "+" : ""}${f.val}</span></div>
           <input type="range" min="-100" max="100" value="${f.val}" style="width:100%;margin-top:6px;" oninput="updateScoreFactor(${i}, this.value)" />
         </div>
@@ -1881,11 +2159,11 @@
       const isDataReady = sup.count >= 4 && nonZeroSliders >= 3;
 
       if (!isDataReady) {
-        document.getElementById("ovBiasBadge").textContent = "DATA BELUM LENGKAP";
+        document.getElementById("ovBiasBadge").textContent = "BELUM LENGKAP";
         document.getElementById("ovBiasBadge").className = "badge b-neut";
-        document.getElementById("ovBiasText").textContent = "Menunggu Validasi";
+        document.getElementById("ovBiasText").textContent = "Data Belum Lengkap";
         document.getElementById("ovConfText").textContent = "Confidence: -";
-        document.getElementById("ovAlignStatus").textContent = "Keselarasan: Belum Tervalidasi";
+        document.getElementById("ovAlignStatus").textContent = "Selaras: Belum";
 
         document.getElementById("aiScoreBadge").textContent = `TERKUNCI • SUMBER ${sup.count}/${sup.total}`;
         document.getElementById("aiScoreBadge").className = "badge b-neut";
@@ -1904,17 +2182,17 @@
       else if (score <= -20) { regime = "Bearish Gold"; cls = "b-bear"; }
 
       const alignedCount = SCORE_WEIGHTS.filter((f) => (score >= 0 ? f.val > 0 : f.val < 0)).length;
-      const alignLabel = alignedCount >= 5 ? "Kuat (5+ Searah)" : alignedCount >= 3 ? "Sedang (3-4 Searah)" : "Campuran / Lemah";
+      const alignLabel = alignedCount >= 5 ? "Kuat (5+ Searah)" : alignedCount >= 3 ? "Sedang (3-4 Searah)" : "Campuran";
       const conf = Math.min(95, 50 + Math.round(Math.abs(score) * 0.45));
       const sTxt = `${score > 0 ? "+" : ""}${score}`;
-      const nowStr = new Date().toLocaleTimeString("en-GB", { timeZone: "Asia/Jakarta" }) + " WIB";
+      const nowStr = new Date().toLocaleTimeString("en-GB", { timeZone: "Asia/Jakarta" });
 
       document.getElementById("ovBiasBadge").textContent = regime.toUpperCase();
       document.getElementById("ovBiasBadge").className = `badge ${cls}`;
       document.getElementById("ovBiasText").textContent = regime;
-      document.getElementById("ovConfText").textContent = `Confidence Level: ${conf}%`;
-      document.getElementById("ovAlignStatus").textContent = `Keselarasan: ${alignLabel}`;
-      document.getElementById("ovBiasTime").textContent = `Update: ${nowStr}`;
+      document.getElementById("ovConfText").textContent = `Confidence: ${conf}%`;
+      document.getElementById("ovAlignStatus").textContent = `Selaras: ${alignLabel}`;
+      document.getElementById("ovBiasTime").textContent = nowStr;
 
       document.getElementById("aiScoreBadge").textContent = `${sTxt} • ${regime.toUpperCase()}`;
       document.getElementById("aiScoreBadge").className = `badge ${cls}`;
@@ -1968,7 +2246,11 @@
         const res = await fetch("/api/chat", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ message: userText, history: chatHistory, context: getTerminalSnapshot() })
+          body: JSON.stringify({
+            message: buildFundamentalNewsPrompt(userText),
+            history: chatHistory,
+            context: getTerminalSnapshot()
+          })
         });
         const data = await res.json();
         if (!data.ok) {
@@ -2064,10 +2346,10 @@
       });
     }
 
-    // Real-Time Multi-Feed Streamer untuk XAUUSD, DXY & WTI Oil
     let paxgSocket = null;
     let rtPollerTimer = null;
     const rtSparkHistory = { xau: [], dxy: [], wti: [] };
+    const lastRenderTs = { xau: 0, dxy: 0, wti: 0 };
 
     function applyRealtimeQuoteTick(key, lp, chp, feedName = "Live Stream") {
       if (typeof lp !== "number" || Number.isNaN(lp)) return;
@@ -2077,13 +2359,17 @@
         state.quotes[key].chgPct = chp;
       }
 
+      const nowMs = Date.now();
+      if (nowMs - lastRenderTs[key] < 500) return;
+      lastRenderTs[key] = nowMs;
+
       rtSparkHistory[key].push({ value: lp });
       if (rtSparkHistory[key].length > 30) rtSparkHistory[key].shift();
       if (rtSparkHistory[key].length >= 2) {
         state.quotes[key].spark = rtSparkHistory[key];
       }
 
-      const timeStr = new Date().toLocaleTimeString("en-GB", { timeZone: "Asia/Jakarta" }) + " WIB";
+      const timeStr = new Date().toLocaleTimeString("en-GB", { timeZone: "Asia/Jakarta" });
       const map = {
         xau: { valId: "ovXauVal", chgId: "ovXauChg", timeId: "ovXauTime", sparkId: "sparkXau", typeId: "ovXauType", feedId: "ovXauFeed" },
         dxy: { valId: "ovDxyVal", chgId: "ovDxyChg", timeId: "ovDxyTime", sparkId: "sparkDxy", typeId: "ovDxyType", feedId: "ovDxyFeed" },
@@ -2095,13 +2381,13 @@
       const sign = chg >= 0 ? "+" : "";
       document.getElementById(map.valId).textContent = lp.toFixed(2);
       const chgEl = document.getElementById(map.chgId);
-      chgEl.textContent = `Perubahan Harian: ${sign}${chg.toFixed(2)}%`;
+      chgEl.textContent = `Harian: ${sign}${chg.toFixed(2)}%`;
       chgEl.style.color = chg >= 0 ? "var(--bull-txt)" : "var(--bear-txt)";
-      document.getElementById(map.timeId).textContent = `Update: ${timeStr}`;
+      document.getElementById(map.timeId).textContent = timeStr;
       document.getElementById(map.typeId).textContent = "REAL-TIME";
       document.getElementById(map.typeId).className = "badge b-bull";
-      document.getElementById(map.feedId).textContent = `Feed: ${feedName}`;
-      document.getElementById("lastUpdateTxt").textContent = `Update: ${timeStr}`;
+      document.getElementById(map.feedId).textContent = feedName;
+      document.getElementById("lastUpdateTxt").textContent = `Update: ${timeStr} WIB`;
 
       if (state.quotes[key].spark && state.quotes[key].spark.length >= 2) {
         renderMiniSpark(map.sparkId, state.quotes[key].spark, chg >= 0 ? "#4ade80" : "#f87171");
@@ -2130,7 +2416,7 @@
             "xau",
             Number(xauRes.items[0].xauPrice),
             Number(xauRes.items[0].pcXau || 0),
-            "Spot Live Feed"
+            "Spot Live"
           );
         } else if (apiRes && apiRes.quotes?.xau?.price) {
           applyRealtimeQuoteTick("xau", Number(apiRes.quotes.xau.price), Number(apiRes.quotes.xau.chgPct || 0), "API Stream");
@@ -2148,12 +2434,10 @@
     }
 
     function startRealtimeMarketStream() {
-      // 1. Polling cepat setiap 3 detik untuk Spot XAUUSD & /api/data
       fetchRealtimeMarketPoll();
       if (rtPollerTimer) clearInterval(rtPollerTimer);
       rtPollerTimer = setInterval(fetchRealtimeMarketPoll, 3000);
 
-      // 2. WebSocket tick-by-tick PAXG/USDT (1 troy oz physical gold) untuk detak detik demi detik
       if (paxgSocket) {
         try { paxgSocket.close(); } catch (e) {}
       }
@@ -2166,7 +2450,7 @@
             const px = parseFloat(d.c);
             const pct = parseFloat(d.P);
             if (!Number.isNaN(px) && px > 1000) {
-              applyRealtimeQuoteTick("xau", px, pct, "Live Tick Stream");
+              applyRealtimeQuoteTick("xau", px, pct, "Live Tick");
             }
           } catch (e) {}
         };
@@ -2183,7 +2467,7 @@
     function updateOverviewKpis() {
       const q = state.quotes || {};
       const f = state.fred || {};
-      const timeStr = new Date().toLocaleTimeString("en-GB", { timeZone: "Asia/Jakarta" }) + " WIB";
+      const timeStr = new Date().toLocaleTimeString("en-GB", { timeZone: "Asia/Jakarta" });
 
       const setQuoteCard = (obj, valId, chgId, timeId, sparkId, suffix = "") => {
         if (!obj || typeof obj.price !== "number") return;
@@ -2191,9 +2475,9 @@
         const sign = chg >= 0 ? "+" : "";
         document.getElementById(valId).textContent = obj.price.toFixed(2) + suffix;
         const chgEl = document.getElementById(chgId);
-        chgEl.textContent = `Perubahan Harian: ${sign}${chg.toFixed(2)}%`;
+        chgEl.textContent = `Harian: ${sign}${chg.toFixed(2)}%`;
         chgEl.style.color = chg >= 0 ? "var(--bull-txt)" : "var(--bear-txt)";
-        if (timeId) document.getElementById(timeId).textContent = `Update: ${timeStr}`;
+        if (timeId) document.getElementById(timeId).textContent = timeStr;
         if (sparkId && obj.spark) renderMiniSpark(sparkId, obj.spark, chg >= 0 ? "#4ade80" : "#f87171");
       };
 
@@ -2210,13 +2494,13 @@
 
       if (f.DFII10) {
         document.getElementById("ovRealYieldVal").textContent = `${f.DFII10.actual}%`;
-        document.getElementById("ovRealYieldChg").textContent = `Previous: ${f.DFII10.previous || "-"}% (${f.DFII10.date})`;
-        document.getElementById("ovRealYieldTime").textContent = `Update: ${f.DFII10.date}`;
+        document.getElementById("ovRealYieldChg").textContent = `Prev: ${f.DFII10.previous || "-"}%`;
+        document.getElementById("ovRealYieldTime").textContent = f.DFII10.date;
       }
 
       if (f.FEDFUNDS) {
         document.getElementById("ovFedRateVal").textContent = `${f.FEDFUNDS.actual}%`;
-        document.getElementById("ovFedRateTime").textContent = `Update: ${f.FEDFUNDS.date}`;
+        document.getElementById("ovFedRateTime").textContent = f.FEDFUNDS.date;
         document.getElementById("fedFundsVal").textContent = `${f.FEDFUNDS.actual}%`;
       }
 
@@ -2224,9 +2508,9 @@
         document.getElementById("fedWalclVal").textContent = `$${formatShortNum(f.WALCL.actual)}M`;
       }
 
-      document.getElementById("ovInfTime").textContent = `Update: ${timeStr}`;
-      document.getElementById("ovLabTime").textContent = `Update: ${timeStr}`;
-      document.getElementById("ovGeoTime").textContent = `Update: ${timeStr}`;
+      document.getElementById("ovInfTime").textContent = timeStr;
+      document.getElementById("ovLabTime").textContent = timeStr;
+      document.getElementById("ovGeoTime").textContent = timeStr;
     }
 
     async function loadTerminalData() {
@@ -2277,7 +2561,6 @@
       recalcFundamentalScore();
     }
 
-    // Bind filter events
     ["calSearch", "calImpactFilter", "calCatFilter", "calDateFilter"].forEach((id) => {
       document.getElementById(id).addEventListener("input", renderCalendarTable);
       document.getElementById(id).addEventListener("change", renderCalendarTable);
@@ -2307,6 +2590,7 @@
     });
 
     window.addEventListener("DOMContentLoaded", () => {
+      syncFullscreenButtonLabel();
       renderTvMain();
       renderTvIntermarket("TVC:DXY");
       renderIntermarketInspector("TVC:DXY");
