@@ -3,19 +3,24 @@ const DEFAULT_HEADERS = {
   "Accept": "application/json, text/plain, */*"
 };
 
-function normalizeActual(val) {
+let liveFmpCache = { data: [], fetchedAt: 0 };
+
+function normalizeActual(val, unit = "") {
   if (val === undefined || val === null) return null;
   const str = String(val).trim();
   if (!str || str === "-" || str.toUpperCase() === "NULL" || str.toUpperCase() === "WAIT") {
     return null;
   }
+  if (unit === "%" && !str.endsWith("%")) return `${str}%`;
   return str;
 }
 
-function normalizeField(val, fallback = "-") {
+function normalizeField(val, fallback = "-", unit = "") {
   if (val === undefined || val === null) return fallback;
   const str = String(val).trim();
-  return str ? str : fallback;
+  if (!str || str.toUpperCase() === "NULL") return fallback;
+  if (unit === "%" && !str.endsWith("%")) return `${str}%`;
+  return str;
 }
 
 async function fetchJsonFast(url, headers = {}, timeoutMs = 6000) {
@@ -84,15 +89,70 @@ async function fetchYahooLiveQuote(symbol) {
   }
 }
 
-async function parseCalendarFeed(url, sourceTag) {
-  try {
-    const data = await fetchJsonFast(
-      `${url}${url.includes("?") ? "&" : "?"}_=${Date.now()}`,
-      {},
-      6500
-    );
-    if (!Array.isArray(data)) return [];
+function getWibStartOfTodayMs() {
+  const now = new Date();
+  const wibDateStr = now.toLocaleDateString("en-CA", { timeZone: "Asia/Jakarta" });
+  return new Date(`${wibDateStr}T00:00:00+07:00`).getTime();
+}
 
+async function fetchFmpLiveCalendar(fmpKey) {
+  if (!fmpKey) return [];
+  const nowMs = Date.now();
+
+  // Cek apakah ada rilis penting dalam 15 menit terakhir/mendatang
+  const hasNearRelease = liveFmpCache.data.some((ev) => {
+    const t = new Date(ev.date).getTime();
+    return !Number.isNaN(t) && Math.abs(t - nowMs) <= 15 * 60 * 1000 && ev.actual === null;
+  });
+
+  // Saat jam rilis & actual belum keluar -> cache 45 detik. Saat normal -> cache 4 menit (hemat kuota 250/hari)
+  const cacheTtl = hasNearRelease ? 45000 : 240000;
+  if (liveFmpCache.data.length > 0 && nowMs - liveFmpCache.fetchedAt < cacheTtl) {
+    return liveFmpCache.data;
+  }
+
+  try {
+    const fromDate = new Date(nowMs - 3 * 86400000).toISOString().slice(0, 10);
+    const toDate = new Date(nowMs + 10 * 86400000).toISOString().slice(0, 10);
+    const url = `https://financialmodelingprep.com/stable/economic-calendar?from=${fromDate}&to=${toDate}&apikey=${encodeURIComponent(fmpKey)}`;
+    const raw = await fetchJsonFast(url, {}, 6000);
+
+    if (!Array.isArray(raw)) return liveFmpCache.data;
+
+    const mapped = raw
+      .filter((item) => String(item?.country || "").trim().toUpperCase() === "US")
+      .map((item) => {
+        const rawDate = String(item.date || "").trim();
+        const isoDate = rawDate.includes("T")
+          ? rawDate
+          : new Date(rawDate.replace(" ", "T") + "Z").toISOString();
+        const unit = item.unit || "";
+
+        return {
+          title: normalizeField(item.event, "-"),
+          date: isoDate,
+          impact: normalizeField(item.impact, "Medium"),
+          previous: normalizeField(item.previous, "-", unit),
+          forecast: normalizeField(item.estimate, "-", unit),
+          actual: normalizeActual(item.actual, unit),
+          source: "FMP_LIVE"
+        };
+      })
+      .filter((ev) => ev.date !== "" && ev.title !== "-");
+
+    if (mapped.length > 0) {
+      liveFmpCache = { data: mapped, fetchedAt: nowMs };
+    }
+    return mapped;
+  } catch (e) {
+    return liveFmpCache.data;
+  }
+}
+
+async function parseFallbackFeed(url, sourceTag) {
+  try {
+    const data = await fetchJsonFast(`${url}${url.includes("?") ? "&" : "?"}_=${Date.now()}`, {}, 4500);
+    if (!Array.isArray(data)) return [];
     return data
       .filter((item) => String(item?.country || "").trim().toUpperCase() === "USD")
       .map((item) => ({
@@ -110,14 +170,19 @@ async function parseCalendarFeed(url, sourceTag) {
   }
 }
 
-async function fetchLiveUsdCalendarBrief() {
-  const [thisWeek, nextWeek] = await Promise.all([
-    parseCalendarFeed("https://nfs.faireconomy.media/ff_calendar_thisweek.json", "FF_LIVE_THIS_WEEK"),
-    parseCalendarFeed("https://nfs.faireconomy.media/ff_calendar_nextweek.json", "FF_LIVE_NEXT_WEEK")
-  ]);
+async function fetchLiveUsdCalendarBrief(fmpKey) {
+  let rawEvents = await fetchFmpLiveCalendar(fmpKey);
+
+  if (!rawEvents || rawEvents.length === 0) {
+    const [thisWeek, nextWeek] = await Promise.all([
+      parseFallbackFeed("https://nfs.faireconomy.media/ff_calendar_thisweek.json", "FF_LIVE_THIS_WEEK"),
+      parseFallbackFeed("https://nfs.faireconomy.media/ff_calendar_nextweek.json", "FF_LIVE_NEXT_WEEK")
+    ]);
+    rawEvents = [...thisWeek, ...nextWeek];
+  }
 
   const dedup = new Map();
-  for (const ev of [...thisWeek, ...nextWeek]) {
+  for (const ev of rawEvents) {
     const key = `${ev.date}_${ev.title.toLowerCase().replace(/[^a-z0-9]/g, "")}`;
     const prev = dedup.get(key);
     if (!prev) {
@@ -134,9 +199,18 @@ async function fetchLiveUsdCalendarBrief() {
     }
   }
 
-  return Array.from(dedup.values()).sort(
-    (a, b) => new Date(a.date).getTime() - new Date(b.date).getTime()
-  );
+  const merged = Array.from(dedup.values());
+  const startOfTodayWibMs = getWibStartOfTodayMs();
+
+  const todayAndUpcoming = merged
+    .filter((ev) => new Date(ev.date).getTime() >= startOfTodayWibMs)
+    .sort((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime());
+
+  const pastEvents = merged
+    .filter((ev) => new Date(ev.date).getTime() < startOfTodayWibMs)
+    .sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
+
+  return [...todayAndUpcoming, ...pastEvents];
 }
 
 module.exports = async (req, res) => {
@@ -148,6 +222,8 @@ module.exports = async (req, res) => {
   if (req.method === "OPTIONS") {
     return res.status(200).end();
   }
+
+  const fmpKey = process.env.FMP_API_KEY || "";
 
   const [
     spotGold,
@@ -172,7 +248,7 @@ module.exports = async (req, res) => {
     fetchYahooLiveQuote("USDJPY=X"),
     fetchYahooLiveQuote("^GSPC"),
     fetchYahooLiveQuote("^IXIC"),
-    fetchLiveUsdCalendarBrief()
+    fetchLiveUsdCalendarBrief(fmpKey)
   ]);
 
   const xau = spotGold || xauFut || null;
