@@ -1,35 +1,91 @@
-export default async function handler(req, res) {
-  if (req.method !== "POST") {
-    return res.status(405).json({ ok: false, error: "Method not allowed" });
+let memCache = { payload: null, ts: 0 };
+
+async function fetchTimeout(url, ms = 4000) {
+  const ac = new AbortController();
+  const t = setTimeout(() => ac.abort(), ms);
+  try {
+    const r = await fetch(url, { signal: ac.signal, cache: "no-store" });
+    if (!r.ok) throw new Error(`HTTP ${r.status}`);
+    return await r.json();
+  } finally {
+    clearTimeout(t);
+  }
+}
+
+function normalizeCalendar(rawList) {
+  if (!Array.isArray(rawList)) return [];
+  return rawList
+    .filter((item) => !item.country || item.country === "US" || item.country === "USD")
+    .map((item) => {
+      const act = item.actual;
+      const hasAct =
+        act !== null &&
+        act !== undefined &&
+        String(act).trim() !== "" &&
+        String(act).trim() !== "-" &&
+        String(act).trim().toUpperCase() !== "WAIT";
+
+      return {
+        date: item.date || item.datetime || "",
+        title: item.event || item.title || "US Event",
+        impact: item.impact || "Medium",
+        previous: item.previous ?? "-",
+        forecast: item.estimate ?? item.forecast ?? "-",
+        actual: hasAct ? String(act) : null,
+        source: "FMP Economic Calendar"
+      };
+    });
+}
+
+async function fetchFreshLive() {
+  const FMP_KEY = process.env.FMP_API_KEY || "";
+  const now = new Date();
+  const from = new Date(now.getTime() - 2 * 86400000).toISOString().slice(0, 10);
+  const to = new Date(now.getTime() + 7 * 86400000).toISOString().slice(0, 10);
+
+  const [goldRes, calRes] = await Promise.allSettled([
+    fetchTimeout("https://data-asg.goldprice.org/dbXRates/USD", 3500),
+    FMP_KEY
+      ? fetchTimeout(
+          `https://financialmodelingprep.com/api/v3/economic_calendar?from=${from}&to=${to}&apikey=${FMP_KEY}`,
+          4500
+        )
+      : Promise.resolve([])
+  ]);
+
+  const quotes = {};
+  if (goldRes.status === "fulfilled" && goldRes.value?.items?.[0]?.xauPrice) {
+    quotes.xau = {
+      price: Number(goldRes.value.items[0].xauPrice),
+      chgPct: Number(goldRes.value.items[0].pcXau || 0)
+    };
   }
 
-  const GEMINI_KEY = process.env.GEMINI_API_KEY || "";
-  if (!GEMINI_KEY) {
-    return res.status(400).json({ ok: false, error: "GEMINI_API_KEY belum diisi di Vercel Environment Variables." });
+  const calendarLive =
+    calRes.status === "fulfilled" ? normalizeCalendar(calRes.value) : [];
+
+  return {
+    ok: true,
+    timestamp: Date.now(),
+    quotes,
+    calendarLive
+  };
+}
+
+export default async function handler(req, res) {
+  res.setHeader("Cache-Control", "no-store");
+  const now = Date.now();
+
+  if (memCache.payload && now - memCache.ts < 3000) {
+    return res.status(200).json(memCache.payload);
   }
 
   try {
-    const { message, context } = req.body || {};
-    const prompt = `${message || ""}\n\nKonteks Terminal:\n${JSON.stringify(context || {})}`;
-
-    const r = await fetch(
-      `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${GEMINI_KEY}`,
-      {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          contents: [{ role: "user", parts: [{ text: prompt }] }]
-        })
-      }
-    );
-
-    const data = await r.json();
-    const reply =
-      data?.candidates?.[0]?.content?.parts?.[0]?.text ||
-      "Tidak ada respons dari Gemini.";
-
-    return res.status(200).json({ ok: true, reply });
+    const fresh = await fetchFreshLive();
+    memCache = { payload: fresh, ts: Date.now() };
+    return res.status(200).json(fresh);
   } catch (err) {
-    return res.status(500).json({ ok: false, error: err.message });
+    if (memCache.payload) return res.status(200).json(memCache.payload);
+    return res.status(200).json({ ok: false, error: err.message, quotes: {}, calendarLive: [] });
   }
 }
