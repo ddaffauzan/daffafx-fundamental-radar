@@ -1,6 +1,7 @@
+// api/data.js
 let dataCache = { payload: null, ts: 0 };
 
-async function fetchTimeout(url, ms = 3000, init = {}) {
+async function fetchTimeout(url, ms = 3500, init = {}) {
   const ac = new AbortController();
   const t = setTimeout(() => ac.abort(), ms);
   try {
@@ -9,7 +10,7 @@ async function fetchTimeout(url, ms = 3000, init = {}) {
       signal: ac.signal,
       cache: "no-store",
       headers: {
-        "User-Agent": "Mozilla/5.0 DAFFAFX-Terminal/1.0",
+        "User-Agent": "Mozilla/5.0 DAFFAFX-Terminal/2.0",
         Accept: "application/json, text/plain, application/xml, text/xml, */*",
         ...(init.headers || {})
       }
@@ -30,13 +31,15 @@ async function fetchTimeout(url, ms = 3000, init = {}) {
   }
 }
 
-function getTradingEconomicsKey() {
+function getAskNewsKey() {
   return (
-    process.env.TRADING_ECONOMICS_KEY ||
-    process.env.TE_API_KEY ||
-    process.env.TRADINGECONOMICS_API_KEY ||
-    ""
+    process.env.ASKNEWS_API_KEY ||
+    "ank_rsEDKmm3XgnEYEWc3hTmycfwKKQ3enskJyoZ3sRsdn"
   ).trim();
+}
+
+function getFmpKey() {
+  return (process.env.FMP_API_KEY || "").trim();
 }
 
 function normalizeDateIso(raw) {
@@ -50,22 +53,10 @@ function normalizeDateIso(raw) {
 }
 
 function extractActualValue(item) {
-  if (!item) return null;
+  if (item === null || item === undefined) return null;
   const candidates =
     typeof item === "object"
-      ? [
-          item.actual,
-          item.Actual,
-          item.actualValue,
-          item.actual_value,
-          item.actual_text,
-          item.LatestValue,
-          item.latestValue,
-          item.outcome,
-          item.result,
-          item.value,
-          item.Value
-        ]
+      ? [item.actual, item.Actual, item.actualValue, item.LatestValue, item.value, item.Value]
       : [item];
 
   for (const val of candidates) {
@@ -76,8 +67,7 @@ function extractActualValue(item) {
       str !== "-" &&
       str.toUpperCase() !== "WAIT" &&
       str.toUpperCase() !== "NULL" &&
-      str.toUpperCase() !== "N/A" &&
-      str.toUpperCase() !== "PENDING"
+      str.toUpperCase() !== "N/A"
     ) {
       return str;
     }
@@ -85,97 +75,12 @@ function extractActualValue(item) {
   return null;
 }
 
-function mapTeImportance(rawImp) {
-  if (rawImp === 3 || rawImp === "3") return "High";
-  if (rawImp === 2 || rawImp === "2") return "Medium";
-  if (rawImp === 1 || rawImp === "1") return "Low";
-  const s = String(rawImp || "").toLowerCase();
-  if (s.includes("high")) return "High";
-  if (s.includes("med")) return "Medium";
-  if (s.includes("low")) return "Low";
-  return "Medium";
-}
-
-function normalizeICalendarList(rawList, sourceLabel = "TE iCalendar") {
-  const arr = Array.isArray(rawList)
-    ? rawList
-    : Array.isArray(rawList?.data)
-    ? rawList.data
-    : [];
-
+function normalizeCalendar(rawList, fallbackSource = "Economic Calendar") {
+  const arr = Array.isArray(rawList) ? rawList : [];
   return arr
     .filter((item) => {
-      const c = String(item?.Country || item?.country || "").trim().toLowerCase();
-      return !c || c === "united states" || c === "us" || c === "usa";
-    })
-    .map((item) => {
-      const cleanAct = extractActualValue(item);
-      const rawDate =
-        item.Date ||
-        item.date ||
-        item.UTCDate ||
-        item.StartDate ||
-        item.LastUpdate ||
-        "";
-      return {
-        date: normalizeDateIso(rawDate),
-        title:
-          item.Event ||
-          item.event ||
-          item.Category ||
-          item.Indicator ||
-          item.Ticker ||
-          item.ticker ||
-          "US Economic Indicator",
-        ticker: String(item.Ticker || item.ticker || "").toUpperCase(),
-        impact: mapTeImportance(item.Importance ?? item.importance),
-        previous: item.Previous ?? item.previous ?? "-",
-        forecast: item.Forecast ?? item.forecast ?? item.TEForecast ?? item.Consensus ?? "-",
-        actual: cleanAct,
-        source: sourceLabel
-      };
-    });
-}
-
-async function fetchTeICalendarByCountryIndicators(
-  countries = "united states",
-  indicators = "consumer price index cpi,core consumer prices,pce price index mom,core pce price index mom,producer prices,non farm payrolls,unemployment rate,initial jobless claims,gdp growth rate,interest rate",
-  spanMonths = 3
-) {
-  const apiKey = getTradingEconomicsKey();
-  if (!apiKey) return [];
-
-  const url = `https://api.tradingeconomics.com/icalendar/country/${encodeURIComponent(
-    countries
-  )}/indicator/${encodeURIComponent(indicators)}?c=${encodeURIComponent(
-    apiKey
-  )}&span=${encodeURIComponent(spanMonths)}M`;
-
-  const data = await fetchTimeout(url, 3200);
-  return normalizeICalendarList(data, "TE iCalendar Indicator");
-}
-
-async function fetchTeICalendarByTickers(
-  tickers = "CPIUS,CPICOREYOYUS,PCEUS,COREPCEMUS,PPIUS,NFPUS,USURTOT,INJCJC,GDPUS,FDTR",
-  spanMonths = 3
-) {
-  const apiKey = getTradingEconomicsKey();
-  if (!apiKey) return [];
-
-  const url = `https://api.tradingeconomics.com/icalendar/ticker/${encodeURIComponent(
-    tickers
-  )}?c=${encodeURIComponent(apiKey)}&span=${encodeURIComponent(spanMonths)}M`;
-
-  const data = await fetchTimeout(url, 3200);
-  return normalizeICalendarList(data, "TE iCalendar Ticker");
-}
-
-function normalizeCalendar(rawList, fallbackSource = "Economic Calendar") {
-  if (!Array.isArray(rawList)) return [];
-  return rawList
-    .filter((item) => {
-      const c = String(item?.country || "").toUpperCase();
-      return !c || c === "US" || c === "USD";
+      const c = String(item?.country || item?.Country || item?.currency || "").toUpperCase();
+      return !c || c === "US" || c === "USD" || c === "UNITED STATES";
     })
     .map((item) => ({
       date: normalizeDateIso(item.date || item.datetime || ""),
@@ -235,53 +140,13 @@ function mergeCalendars(...lists) {
   );
 }
 
-function enrichFredWithICalendar(fredObj, iCalItems) {
-  if (!Array.isArray(iCalItems) || iCalItems.length === 0) return fredObj;
-  const out = { ...fredObj };
-
-  const matchRules = [
-    { series: "CPIAUCSL", keys: ["CPIUS"], match: (t) => t.includes("consumer price index") && !t.includes("core") },
-    { series: "CPILFESL", keys: ["CPICOREYOYUS", "CPICOREMUS"], match: (t) => t.includes("core consumer price") || t.includes("core cpi") },
-    { series: "PCEPILFE", keys: ["COREPCEMUS", "COREPCEUS"], match: (t) => t.includes("core pce") },
-    { series: "PPIACO", keys: ["PPIUS"], match: (t) => t.includes("producer price") || t.includes("ppi") },
-    { series: "UNRATE", keys: ["USURTOT"], match: (t) => t.includes("unemployment") },
-    { series: "ICSA", keys: ["INJCJC"], match: (t) => t.includes("initial jobless") || t.includes("jobless claims") },
-    { series: "GDP", keys: ["GDPUS"], match: (t) => t.includes("gdp") },
-    { series: "FEDFUNDS", keys: ["FDTR"], match: (t) => t.includes("interest rate") || t.includes("fed funds") }
-  ];
-
-  for (const rule of matchRules) {
-    const found = iCalItems.find((ev) => {
-      const act = extractActualValue(ev.actual);
-      if (!act) return false;
-      if (ev.ticker && rule.keys.includes(ev.ticker)) return true;
-      return rule.match(String(ev.title || "").toLowerCase());
-    });
-
-    if (found) {
-      const actStr = extractActualValue(found.actual);
-      const prevStr = found.previous && found.previous !== "-" ? String(found.previous) : (out[rule.series]?.previous || "-");
-      const dateStr = found.date ? found.date.slice(0, 10) : (out[rule.series]?.date || "-");
-      out[rule.series] = {
-        ...(out[rule.series] || { history: [] }),
-        actual: actStr,
-        previous: prevStr,
-        date: dateStr,
-        status: out[rule.series]?.status || "TE_ICALENDAR"
-      };
-    }
-  }
-
-  return out;
-}
-
 async function fetchFredSeries(seriesId, apiKey) {
   if (!apiKey) return null;
   const url = `https://api.stlouisfed.org/fred/series/observations?series_id=${encodeURIComponent(
     seriesId
-  )}&api_key=${encodeURIComponent(apiKey)}&file_type=json&sort_order=desc&limit=12`;
+  )}&api_key=${encodeURIComponent(apiKey)}&file_type=json&sort_order=desc&limit=10`;
 
-  const data = await fetchTimeout(url, 3000);
+  const data = await fetchTimeout(url, 3200);
   const obs = (data?.observations || [])
     .filter((o) => o.value && o.value !== ".")
     .map((o) => ({ date: o.date, value: Number(o.value) }))
@@ -299,6 +164,104 @@ async function fetchFredSeries(seriesId, apiKey) {
     status: "LIVE_FRED",
     history: chrono.slice(-8)
   };
+}
+
+async function fetchFmpLiveNews(fmpKey) {
+  if (!fmpKey) return [];
+  const items = [];
+
+  try {
+    const fxNews = await fetchTimeout(
+      `https://financialmodelingprep.com/stable/news/forex-latest?page=0&limit=12&apikey=${encodeURIComponent(fmpKey)}`,
+      3000
+    );
+    if (Array.isArray(fxNews)) {
+      for (const n of fxNews) {
+        if (n?.title) {
+          items.push({
+            title: n.title,
+            summary: n.text ? String(n.text).slice(0, 180) + "..." : "",
+            link: n.url || "#",
+            pubDate: normalizeDateIso(n.publishedDate || new Date().toISOString()),
+            source: `FMP • ${n.publisher || n.site || "Forex News"}`
+          });
+        }
+      }
+    }
+  } catch {}
+
+  if (items.length < 5) {
+    try {
+      const stkNews = await fetchTimeout(
+        `https://financialmodelingprep.com/stable/news/stock-latest?page=0&limit=10&apikey=${encodeURIComponent(fmpKey)}`,
+        3000
+      );
+      if (Array.isArray(stkNews)) {
+        for (const n of stkNews) {
+          if (n?.title) {
+            items.push({
+              title: n.title,
+              summary: n.text ? String(n.text).slice(0, 180) + "..." : "",
+              link: n.url || "#",
+              pubDate: normalizeDateIso(n.publishedDate || new Date().toISOString()),
+              source: `FMP • ${n.publisher || n.site || "Market News"}`
+            });
+          }
+        }
+      }
+    } catch {}
+  }
+
+  return items.slice(0, 15);
+}
+
+async function fetchAskNewsGeopolitical() {
+  const askKey = getAskNewsKey();
+  if (!askKey) return [];
+
+  const query = encodeURIComponent(
+    "geopolitical conflict OR Middle East war OR US China tariffs OR oil supply crisis OR sanctions OR central bank gold reserves"
+  );
+  const url = `https://api.asknews.app/v1/news/search?query=${query}&n_articles=10&return_type=dicts&method=nl&categories=Politics,World,Finance&sort_by=published_date`;
+
+  try {
+    const data = await fetchTimeout(url, 3800, {
+      headers: {
+        Authorization: `Bearer ${askKey}`,
+        "X-API-Key": askKey
+      }
+    });
+    const articles = Array.isArray(data?.as_dicts)
+      ? data.as_dicts
+      : Array.isArray(data?.articles)
+      ? data.articles
+      : Array.isArray(data)
+      ? data
+      : [];
+
+    return articles.map((a, idx) => {
+      const title = a.title || `Geopolitical Update #${idx + 1}`;
+      const summary = a.summary || "";
+      const textLower = `${title} ${summary}`.toLowerCase();
+      let riskLevel = "MODERATE";
+      if (/war|missile|strike|sanction|crisis|escalat|blockade|embargo|attack/.test(textLower)) {
+        riskLevel = "HIGH RISK";
+      } else if (/talks|ceasefire|deal|agreement|ease/.test(textLower)) {
+        riskLevel = "DE-ESCALATION";
+      }
+
+      return {
+        title,
+        summary,
+        riskLevel,
+        source: a.source_id || "AskNews Intelligence",
+        pubDate: normalizeDateIso(a.pub_date || a.published_date || new Date().toISOString()),
+        link: a.article_url || a.url || "#"
+      };
+    });
+  } catch {
+    return [];
+  }
 }
 
 function parseRssItems(xmlText, defaultSource) {
@@ -319,6 +282,7 @@ function parseRssItems(xmlText, defaultSource) {
     if (titleRaw) {
       items.push({
         title: titleRaw.replace(/&amp;/g, "&").replace(/&quot;/g, '"'),
+        summary: "",
         link: linkRaw,
         pubDate: normalizeDateIso(pubDateRaw) || new Date().toISOString(),
         source: sourceRaw
@@ -328,17 +292,25 @@ function parseRssItems(xmlText, defaultSource) {
   return items;
 }
 
-async function fetchFreshData() {
-  const FMP_KEY = process.env.FMP_API_KEY || "";
-  const FRED_KEY = process.env.FRED_API_KEY || "";
-  const TE_KEY = getTradingEconomicsKey();
-  const now = new Date();
-  const from = new Date(now.getTime() - 7 * 86400000).toISOString().slice(0, 10);
-  const to = new Date(now.getTime() + 7 * 86400000).toISOString().slice(0, 10);
+async function fetchFmpQuotes(fmpKey) {
+  if (!fmpKey) return [];
+  const symbols = "DX-Y.NYB,CLUSD,^TNX,^TYX,XAGUSD,^GSPC,^NDX,USDJPY";
+  try {
+    const v3 = await fetchTimeout(
+      `https://financialmodelingprep.com/api/v3/quote/${encodeURIComponent(symbols)}?apikey=${encodeURIComponent(fmpKey)}`,
+      3000
+    );
+    if (Array.isArray(v3) && v3.length > 0) return v3;
+  } catch {}
+  return [];
+}
 
-  const customIndicators = process.env.TE_ICAL_INDICATORS || undefined;
-  const customTickers = process.env.TE_ICAL_TICKERS || undefined;
-  const spanMonths = Number(process.env.TE_ICAL_SPAN_MONTHS || 3) || 3;
+async function fetchFreshData() {
+  const FMP_KEY = getFmpKey();
+  const FRED_KEY = (process.env.FRED_API_KEY || "").trim();
+  const now = new Date();
+  const from = new Date(now.getTime() - 5 * 86400000).toISOString().slice(0, 10);
+  const to = new Date(now.getTime() + 7 * 86400000).toISOString().slice(0, 10);
 
   const fredSeriesIds = [
     "DFII10",
@@ -346,8 +318,10 @@ async function fetchFreshData() {
     "WALCL",
     "CPIAUCSL",
     "CPILFESL",
+    "PCEPI",
     "PCEPILFE",
     "PPIACO",
+    "PAYEMS",
     "UNRATE",
     "ICSA",
     "CCSA",
@@ -355,31 +329,27 @@ async function fetchFreshData() {
     "INDPRO"
   ];
 
-  const [goldRes, teIndRes, teTickRes, fmpCalRes, ffCalRes, fmpQuoteRes, newsRes, ...fredSettled] =
+  const [goldRes, fmpCalRes, ffCalRes, fmpQuoteRes, fmpNewsRes, askGeoRes, rssFallbackRes, ...fredSettled] =
     await Promise.allSettled([
       fetchTimeout("https://data-asg.goldprice.org/dbXRates/USD", 2500),
-      TE_KEY
-        ? fetchTeICalendarByCountryIndicators("united states", customIndicators, spanMonths)
-        : Promise.resolve([]),
-      TE_KEY
-        ? fetchTeICalendarByTickers(customTickers, spanMonths)
-        : Promise.resolve([]),
       FMP_KEY
         ? fetchTimeout(
-            `https://financialmodelingprep.com/api/v3/economic_calendar?from=${from}&to=${to}&apikey=${FMP_KEY}`,
-            2800
+            `https://financialmodelingprep.com/stable/economic-calendar?from=${from}&to=${to}&apikey=${encodeURIComponent(FMP_KEY)}`,
+            3000
+          ).catch(() =>
+            fetchTimeout(
+              `https://financialmodelingprep.com/api/v3/economic_calendar?from=${from}&to=${to}&apikey=${encodeURIComponent(FMP_KEY)}`,
+              3000
+            )
           )
         : Promise.resolve([]),
-      fetchTimeout("https://nfs.faireconomy.media/ff_calendar_thisweek.json", 2500),
-      FMP_KEY
-        ? fetchTimeout(
-            `https://financialmodelingprep.com/api/v3/quote/DX-Y.NYB,CLUSD,^TNX,^TYX,XAGUSD,^GSPC,^NDX,USDJPY?apikey=${FMP_KEY}`,
-            2800
-          )
-        : Promise.resolve([]),
+      fetchTimeout("https://nfs.faireconomy.media/ff_calendar_thisweek.json", 2600),
+      fetchFmpQuotes(FMP_KEY),
+      fetchFmpLiveNews(FMP_KEY),
+      fetchAskNewsGeopolitical(),
       fetchTimeout(
         "https://news.google.com/rss/search?q=gold+OR+XAUUSD+OR+Federal+Reserve+OR+US+CPI+OR+NFP&hl=en-US&gl=US&ceid=US:en",
-        3000
+        2800
       ),
       ...fredSeriesIds.map((id) => fetchFredSeries(id, FRED_KEY))
     ]);
@@ -414,48 +384,49 @@ async function fetchFreshData() {
     }
   }
 
-  const teIndList = teIndRes.status === "fulfilled" ? teIndRes.value : [];
-  const teTickList = teTickRes.status === "fulfilled" ? teTickRes.value : [];
   const ffList =
     ffCalRes.status === "fulfilled"
-      ? normalizeCalendar(ffCalRes.value, "ForexFactory Live Feed")
+      ? normalizeCalendar(ffCalRes.value, "ForexFactory Live")
       : [];
   const fmpList =
     fmpCalRes.status === "fulfilled"
-      ? normalizeCalendar(fmpCalRes.value, "FMP Economic Calendar")
+      ? normalizeCalendar(fmpCalRes.value, "FMP Calendar")
       : [];
+  const calendar = mergeCalendars(ffList, fmpList);
 
-  const calendar = mergeCalendars(ffList, fmpList, teIndList, teTickList);
-
-  let fred = {};
+  const fred = {};
   fredSeriesIds.forEach((id, idx) => {
     const res = fredSettled[idx];
     if (res?.status === "fulfilled" && res.value) {
       fred[id] = res.value;
     }
   });
-  fred = enrichFredWithICalendar(fred, [...teIndList, ...teTickList]);
 
-  const news =
-    newsRes.status === "fulfilled"
-      ? parseRssItems(newsRes.value, "Google Market News")
+  const fmpNews = fmpNewsRes.status === "fulfilled" ? fmpNewsRes.value : [];
+  const rssNews =
+    rssFallbackRes.status === "fulfilled"
+      ? parseRssItems(rssFallbackRes.value, "Market News Feed")
       : [];
+  const news = fmpNews.length > 0 ? fmpNews : rssNews;
+
+  const geopolitical = askGeoRes.status === "fulfilled" ? askGeoRes.value : [];
 
   return {
     ok: true,
     timestamp: Date.now(),
     apiStatus: {
-      tradingEconomicsConfigured: Boolean(TE_KEY),
-      teIndicatorCount: teIndList.length,
-      teTickerCount: teTickList.length,
+      askNewsConfigured: Boolean(getAskNewsKey()),
+      askGeoCount: geopolitical.length,
       fmpConfigured: Boolean(FMP_KEY),
+      fmpNewsCount: fmpNews.length,
       fredConfigured: Boolean(FRED_KEY),
-      marketFeed: Boolean(quotes.xau || teIndList.length > 0 || teTickList.length > 0 || ffList.length > 0)
+      marketFeed: Boolean(quotes.xau || ffList.length > 0 || fmpList.length > 0)
     },
     quotes,
     fred,
     calendar,
-    news
+    news,
+    geopolitical
   };
 }
 
@@ -463,7 +434,7 @@ export default async function handler(req, res) {
   res.setHeader("Cache-Control", "no-store, max-age=0");
   const now = Date.now();
 
-  if (dataCache.payload && now - dataCache.ts < 2500) {
+  if (dataCache.payload && now - dataCache.ts < 3000) {
     return res.status(200).json(dataCache.payload);
   }
 
@@ -475,6 +446,9 @@ export default async function handler(req, res) {
     if ((!fresh.news || fresh.news.length === 0) && dataCache.payload?.news) {
       fresh.news = dataCache.payload.news;
     }
+    if ((!fresh.geopolitical || fresh.geopolitical.length === 0) && dataCache.payload?.geopolitical) {
+      fresh.geopolitical = dataCache.payload.geopolitical;
+    }
     dataCache = { payload: fresh, ts: Date.now() };
     return res.status(200).json(fresh);
   } catch (err) {
@@ -485,7 +459,8 @@ export default async function handler(req, res) {
       quotes: {},
       fred: {},
       calendar: [],
-      news: []
+      news: [],
+      geopolitical: []
     });
   }
 }
