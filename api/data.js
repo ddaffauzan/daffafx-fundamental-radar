@@ -61,7 +61,31 @@ const SCHEDULE_DEC2026_TO_2027 = [
   { title: "US CPI Release (Jan 2027 Data)", date: "2027-02-11T08:30:00-05:00", impact: "High", previous: "-", forecast: "-", actual: null, fredId: "CPIAUCSL", source: "U.S. BLS" },
   { title: "Non-Farm Employment Change (NFP)", date: "2027-03-05T08:30:00-05:00", impact: "High", previous: "-", forecast: "-", actual: null, fredId: "PAYEMS", source: "U.S. BLS" },
   { title: "US CPI Release (Feb 2027 Data)", date: "2027-03-10T08:30:00-04:00", impact: "High", previous: "-", forecast: "-", actual: null, fredId: "CPIAUCSL", source: "U.S. BLS" },
-  { title: "FOMC Interest Rate Decision & SEP", date: "2027-03-17T14:00:00-04:00", impact: "High", previous: "-", forecast: "-", actual: null, fredId: "FEDFUNDS", source: "Federal Reserve" }
+  { title: "FOMC Interest Rate Decision & SEP", date: "2027-03-17T14:00:00-04:00", impact: "High", previous: "-", forecast: "-", actual: null, fredId: "FEDFUNDS", source: "Federal Reserve" },
+  { title: "Non-Farm Employment Change (NFP)", date: "2027-04-02T08:30:00-04:00", impact: "High", previous: "-", forecast: "-", actual: null, fredId: "PAYEMS", source: "U.S. BLS" },
+  { title: "US CPI Release (Mar 2027 Data)", date: "2027-04-13T08:30:00-04:00", impact: "High", previous: "-", forecast: "-", actual: null, fredId: "CPIAUCSL", source: "U.S. BLS" },
+  { title: "FOMC Interest Rate Decision", date: "2027-04-28T14:00:00-04:00", impact: "High", previous: "-", forecast: "-", actual: null, fredId: "FEDFUNDS", source: "Federal Reserve" },
+  { title: "Non-Farm Employment Change (NFP)", date: "2027-05-07T08:30:00-04:00", impact: "High", previous: "-", forecast: "-", actual: null, fredId: "PAYEMS", source: "U.S. BLS" },
+  { title: "US CPI Release (Apr 2027 Data)", date: "2027-05-12T08:30:00-04:00", impact: "High", previous: "-", forecast: "-", actual: null, fredId: "CPIAUCSL", source: "U.S. BLS" },
+  { title: "Non-Farm Employment Change (NFP)", date: "2027-06-04T08:30:00-04:00", impact: "High", previous: "-", forecast: "-", actual: null, fredId: "PAYEMS", source: "U.S. BLS" },
+  { title: "US CPI Release (May 2027 Data)", date: "2027-06-10T08:30:00-04:00", impact: "High", previous: "-", forecast: "-", actual: null, fredId: "CPIAUCSL", source: "U.S. BLS" },
+  { title: "FOMC Interest Rate Decision & SEP", date: "2027-06-16T14:00:00-04:00", impact: "High", previous: "-", forecast: "-", actual: null, fredId: "FEDFUNDS", source: "Federal Reserve" },
+  { title: "Non-Farm Employment Change (NFP)", date: "2027-07-02T08:30:00-04:00", impact: "High", previous: "-", forecast: "-", actual: null, fredId: "PAYEMS", source: "U.S. BLS" },
+  { title: "US CPI Release (Jun 2027 Data)", date: "2027-07-14T08:30:00-04:00", impact: "High", previous: "-", forecast: "-", actual: null, fredId: "CPIAUCSL", source: "U.S. BLS" },
+  { title: "FOMC Interest Rate Decision", date: "2027-07-28T14:00:00-04:00", impact: "High", previous: "-", forecast: "-", actual: null, fredId: "FEDFUNDS", source: "Federal Reserve" },
+  { title: "Non-Farm Employment Change (NFP)", date: "2027-08-06T08:30:00-04:00", impact: "High", previous: "-", forecast: "-", actual: null, fredId: "PAYEMS", source: "U.S. BLS" },
+  { title: "US CPI Release (Jul 2027 Data)", date: "2027-08-11T08:30:00-04:00", impact: "High", previous: "-", forecast: "-", actual: null, fredId: "CPIAUCSL", source: "U.S. BLS" },
+  { title: "Non-Farm Employment Change (NFP)", date: "2027-09-03T08:30:00-04:00", impact: "High", previous: "-", forecast: "-", actual: null, fredId: "PAYEMS", source: "U.S. BLS" },
+  { title: "US CPI Release (Aug 2027 Data)", date: "2027-09-14T08:30:00-04:00", impact: "High", previous: "-", forecast: "-", actual: null, fredId: "CPIAUCSL", source: "U.S. BLS" },
+  { title: "FOMC Interest Rate Decision & SEP", date: "2027-09-15T14:00:00-04:00", impact: "High", previous: "-", forecast: "-", actual: null, fredId: "FEDFUNDS", source: "Federal Reserve" },
+  { title: "Non-Farm Employment Change (NFP)", date: "2027-10-01T08:30:00-04:00", impact: "High", previous: "-", forecast: "-", actual: null, fredId: "PAYEMS", source: "U.S. BLS" },
+  { title: "US CPI Release (Sep 2027 Data)", date: "2027-10-14T08:30:00-04:00", impact: "High", previous: "-", forecast: "-", actual: null, fredId: "CPIAUCSL", source: "U.S. BLS" },
+  { title: "FOMC Interest Rate Decision", date: "2027-10-27T14:00:00-04:00", impact: "High", previous: "-", forecast: "-", actual: null, fredId: "FEDFUNDS", source: "Federal Reserve" },
+  { title: "Non-Farm Employment Change (NFP)", date: "2027-11-05T08:30:00-04:00", impact: "High", previous: "-", forecast: "-", actual: null, fredId: "PAYEMS", source: "U.S. BLS" },
+  { title: "US CPI Release (Oct 2027 Data)", date: "2027-11-10T08:30:00-05:00", impact: "High", previous: "-", forecast: "-", actual: null, fredId: "CPIAUCSL", source: "U.S. BLS" },
+  { title: "FOMC Interest Rate Decision", date: "2027-11-17T14:00:00-05:00", impact: "High", previous: "-", forecast: "-", actual: null, fredId: "FEDFUNDS", source: "Federal Reserve" },
+  { title: "Non-Farm Employment Change (NFP)", date: "2027-12-03T08:30:00-05:00", impact: "High", previous: "-", forecast: "-", actual: null, fredId: "PAYEMS", source: "U.S. BLS" },
+  { title: "US CPI Release (Nov 2027 Data)", date: "2027-12-10T08:30:00-05:00", impact: "High", previous: "-", forecast: "-", actual: null, fredId: "CPIAUCSL", source: "U.S. BLS" }
 ];
 
 const FALLBACK_FRED_SERIES = {
@@ -80,10 +104,19 @@ const FALLBACK_FRED_SERIES = {
   WALCL: { actual: "6985000", previous: "7002000", date: "2026-12-02", status: "REFERENCE_BASELINE", history: [{ date: "W-5", value: 7060000 }, { date: "W-4", value: 7045000 }, { date: "W-3", value: 7025000 }, { date: "W-2", value: 7002000 }, { date: "W-1", value: 6985000 }] }
 };
 
+async function fetchJsonWithTimeout(url, headers = {}, timeoutMs = 4500) {
+  const res = await fetch(url, {
+    cache: "no-store",
+    signal: AbortSignal.timeout(timeoutMs),
+    headers
+  });
+  if (!res.ok) throw new Error(`HTTP ${res.status}`);
+  return res.json();
+}
+
 async function fetchYahooQuote(symbol) {
-  const url = `https://query1.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(symbol)}?interval=15m&range=5d`;
-  const res = await fetch(url, { headers: { "User-Agent": "Mozilla/5.0" } });
-  const json = await res.json();
+  const url = `https://query1.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(symbol)}?interval=15m&range=5d&_=${Date.now()}`;
+  const json = await fetchJsonWithTimeout(url, { "User-Agent": "Mozilla/5.0" }, 4000);
   const result = json?.chart?.result?.[0];
   const meta = result?.meta;
   if (!meta || typeof meta.regularMarketPrice !== "number") return null;
@@ -104,16 +137,15 @@ async function fetchYahooQuote(symbol) {
     ? new Date(meta.regularMarketTime * 1000).toISOString()
     : new Date().toISOString();
 
-  return { price, prevClose, chgPct, updatedAt, spark, status: "DELAYED_FEED" };
+  return { price, prevClose, chgPct, updatedAt, spark, status: "LIVE_FEED" };
 }
 
 async function fetchFredSeries(seriesId, apiKey) {
   const fallback = FALLBACK_FRED_SERIES[seriesId] || null;
   if (!apiKey) return fallback;
   try {
-    const url = `https://api.stlouisfed.org/fred/series/observations?series_id=${encodeURIComponent(seriesId)}&api_key=${encodeURIComponent(apiKey)}&file_type=json&sort_order=desc&limit=12`;
-    const res = await fetch(url);
-    const json = await res.json();
+    const url = `https://api.stlouisfed.org/fred/series/observations?series_id=${encodeURIComponent(seriesId)}&api_key=${encodeURIComponent(apiKey)}&file_type=json&sort_order=desc&limit=12&_=${Date.now()}`;
+    const json = await fetchJsonWithTimeout(url, {}, 4500);
     const obs = (json?.observations || []).filter((o) => o.value && o.value !== ".");
     if (obs.length === 0) return fallback;
     return {
@@ -130,14 +162,15 @@ async function fetchFredSeries(seriesId, apiKey) {
 
 async function fetchCalFeed(url, label) {
   try {
-    const res = await fetch(url, {
-      headers: {
+    const bustUrl = `${url}${url.includes("?") ? "&" : "?"}_=${Date.now()}`;
+    const data = await fetchJsonWithTimeout(
+      bustUrl,
+      {
         "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36",
         "Accept": "application/json"
-      }
-    });
-    if (!res.ok) return [];
-    const data = await res.json();
+      },
+      4500
+    );
     if (!Array.isArray(data)) return [];
     return data
       .filter((item) => String(item.country || "").toUpperCase() === "USD")
@@ -147,7 +180,9 @@ async function fetchCalFeed(url, label) {
         impact: String(item.impact || "Low").trim(),
         previous: item.previous && String(item.previous).trim() !== "" ? String(item.previous).trim() : "-",
         forecast: item.forecast && String(item.forecast).trim() !== "" ? String(item.forecast).trim() : "-",
-        actual: item.actual && String(item.actual).trim() !== "" ? String(item.actual).trim() : null,
+        actual: item.actual !== undefined && item.actual !== null && String(item.actual).trim() !== ""
+          ? String(item.actual).trim()
+          : null,
         source: label
       }));
   } catch (e) {
@@ -178,7 +213,8 @@ async function fetchUsCalendar(fredMap) {
 
   const map = new Map();
   for (const item of SCHEDULE_DEC2026_TO_2027) {
-    map.set(normalizeEventKey(item.title, item.date), { ...item });
+    const key = normalizeEventKey(item.title, item.date);
+    map.set(key, { ...item });
   }
 
   for (const liveItem of [...thisWeek, ...nextWeek]) {
@@ -191,8 +227,8 @@ async function fetchUsCalendar(fredMap) {
         impact: liveItem.impact || existing.impact,
         previous: liveItem.previous !== "-" ? liveItem.previous : existing.previous,
         forecast: liveItem.forecast !== "-" ? liveItem.forecast : existing.forecast,
-        actual: liveItem.actual || existing.actual,
-        source: liveItem.source
+        actual: liveItem.actual !== null ? liveItem.actual : existing.actual,
+        source: liveItem.actual !== null ? `${liveItem.source} (LIVE ACTUAL)` : liveItem.source
       });
     } else {
       map.set(key, liveItem);
@@ -206,8 +242,8 @@ async function fetchUsCalendar(fredMap) {
     const evMs = new Date(ev.date).getTime();
     if (!ev.actual && ev.fredId && fredMap[ev.fredId] && !Number.isNaN(evMs) && evMs <= nowMs) {
       const fSeries = fredMap[ev.fredId];
-      if (fSeries && fSeries.actual) {
-        return { ...ev, actual: `${fSeries.actual}`, source: `${ev.source} + FRED` };
+      if (fSeries && fSeries.actual && fSeries.status === "FRED_LIVE_API") {
+        return { ...ev, actual: `${fSeries.actual}`, source: `${ev.source} + FRED LIVE` };
       }
     }
     return ev;
@@ -239,8 +275,12 @@ function cleanHtml(str) {
 
 async function fetchUsNews() {
   const q = encodeURIComponent("Federal Reserve FOMC CPI PPI Nonfarm Payrolls US economy gold");
-  const url = `https://news.google.com/rss/search?q=${q}&hl=en-US&gl=US&ceid=US:en`;
-  const res = await fetch(url, { headers: { "User-Agent": "Mozilla/5.0" } });
+  const url = `https://news.google.com/rss/search?q=${q}&hl=en-US&gl=US&ceid=US:en&_=${Date.now()}`;
+  const res = await fetch(url, {
+    cache: "no-store",
+    signal: AbortSignal.timeout(4500),
+    headers: { "User-Agent": "Mozilla/5.0" }
+  });
   const xml = await res.text();
   const items = [];
   const regex = /<item>([\s\S]*?)<\/item>/g;
@@ -261,6 +301,9 @@ async function fetchUsNews() {
 
 module.exports = async (req, res) => {
   res.setHeader("Access-Control-Allow-Origin", "*");
+  res.setHeader("Cache-Control", "no-store, no-cache, must-revalidate, max-age=0");
+  res.setHeader("Pragma", "no-cache");
+
   const fredKey = process.env.FRED_API_KEY || "";
 
   const [
