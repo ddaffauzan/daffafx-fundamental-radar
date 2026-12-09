@@ -195,6 +195,14 @@
       border-color: var(--bull-txt);
       color: var(--bull-txt);
     }
+    .btn.btn-ai {
+      border-color: rgba(74, 222, 128, 0.45);
+      color: var(--bull-txt);
+    }
+    .btn.btn-ai:hover {
+      border-color: var(--bull-txt);
+      background: rgba(22, 163, 74, 0.14);
+    }
 
     .mobile-menu-btn { display: none; }
 
@@ -421,18 +429,21 @@
       font-size: 12px;
       max-width: 100%;
     }
-    .act-inp {
-      width: 72px;
+    .act-pill {
+      display: inline-block;
+      min-width: 64px;
+      text-align: center;
       background: var(--bg-elev);
-      color: var(--text);
+      color: var(--muted);
       border: 1px solid var(--border);
       border-radius: 4px;
-      padding: 3px 6px;
+      padding: 3px 7px;
       font-family: Consolas, monospace;
-      font-size: 11.5px;
+      font-size: 11px;
       font-weight: 700;
+      user-select: none;
     }
-    .act-inp.has-actual {
+    .act-pill.has-actual {
       border-color: rgba(74, 222, 128, 0.55);
       color: var(--bull-txt);
       background: rgba(22, 163, 74, 0.08);
@@ -494,6 +505,79 @@
       font-size: 12px;
       line-height: 1.55;
       overflow-wrap: anywhere;
+    }
+
+    /* Floating Modal Mengambang di Depan Kalender */
+    .cal-float-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 95;
+      background: rgba(4, 7, 12, 0.72);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .cal-float-backdrop.open {
+      display: flex;
+    }
+    .cal-float-modal {
+      width: min(640px, 100%);
+      max-height: 86vh;
+      background: var(--panel);
+      border: 1px solid rgba(74, 222, 128, 0.45);
+      border-radius: 12px;
+      box-shadow: 0 22px 54px rgba(0, 0, 0, 0.75);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    .cal-float-head {
+      background: var(--bg-elev);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .cal-float-body {
+      padding: 14px 16px;
+      overflow-y: auto;
+      display: grid;
+      gap: 10px;
+      font-size: 12.5px;
+      line-height: 1.6;
+      overflow-wrap: anywhere;
+    }
+    .cal-float-foot {
+      background: var(--bg-elev);
+      border-top: 1px solid var(--border);
+      padding: 10px 16px;
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+    }
+    .btn-close-x {
+      background: var(--panel-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      width: 30px;
+      height: 30px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: 0.12s;
+    }
+    .btn-close-x:hover {
+      border-color: var(--bear-txt);
+      color: var(--bear-txt);
+      background: var(--bear-bg);
     }
 
     .chat-log {
@@ -624,6 +708,25 @@
 <body>
   <div class="chart-tooltip" id="svgTooltip"></div>
 
+  <!-- Modal Mengambang Analisa AI Kalender (Dengan Tombol Silang ✕) -->
+  <div class="cal-float-backdrop" id="calFloatBackdrop" onclick="handleBackdropClick(event)">
+    <div class="cal-float-modal" role="dialog" aria-modal="true" aria-labelledby="calFloatTitle">
+      <div class="cal-float-head">
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+          <span class="badge b-bull">GEMINI AI</span>
+          <span id="calFloatTitle" style="font-size:13.5px;font-weight:700;">Analisa Event Kalender</span>
+        </div>
+        <button class="btn-close-x" id="btnCloseCalModal" onclick="closeCalFloatModal()" title="Tutup (✕)">✕</button>
+      </div>
+      <div class="cal-float-body" id="calFloatBody">
+        Memuat analisa...
+      </div>
+      <div class="cal-float-foot">
+        <button class="btn" onclick="closeCalFloatModal()">Tutup</button>
+      </div>
+    </div>
+  </div>
+
   <div class="app-shell">
     <aside class="sidebar" id="sidebar">
       <div class="brand">
@@ -647,7 +750,7 @@
 
       <div class="box-note" style="margin-top:auto;font-size:11px;color:var(--muted);">
         <strong style="color:var(--text);display:block;margin-bottom:3px;">Integritas Data Real</strong>
-        Hanya menampilkan data asli dari feed live, FMP Calendar, &amp; FRED API resmi. Skor dikunci bila data pendukung belum lengkap.
+        Hanya menampilkan data asli otomatis dari feed live, FMP API, &amp; FRED API resmi. Skor dikunci bila data pendukung belum lengkap.
       </div>
     </aside>
 
@@ -746,13 +849,13 @@
             <div class="kpi kpi-compact">
               <div class="kpi-top"><span>Kondisi Inflasi AS</span><span class="badge b-neut" id="ovInfBadge">CPI / PCE</span></div>
               <div class="kpi-val" id="ovInfVal">-</div>
-              <div class="kpi-sub" id="ovInfSub">Menunggu data FRED CPI &amp; Core PCE...</div>
+              <div class="kpi-sub" id="ovInfSub">Menunggu data CPI &amp; Core PCE...</div>
               <div class="kpi-meta"><span>BLS &amp; BEA</span><span id="ovInfTime">-</span></div>
             </div>
             <div class="kpi kpi-compact">
               <div class="kpi-top"><span>Tenaga Kerja &amp; GDP</span><span class="badge b-neut" id="ovLabBadge">NFP / UNRATE</span></div>
               <div class="kpi-val" id="ovLabVal">-</div>
-              <div class="kpi-sub" id="ovLabSub">Menunggu data FRED Pengangguran &amp; Claims...</div>
+              <div class="kpi-sub" id="ovLabSub">Menunggu data Pengangguran &amp; Claims...</div>
               <div class="kpi-meta"><span>BLS / BEA / DOL</span><span id="ovLabTime">-</span></div>
             </div>
             <div class="kpi kpi-compact">
@@ -816,7 +919,7 @@
         <section class="page-view" id="pg-calendar">
           <div class="card">
             <div class="card-head">
-              <span class="card-title"><span class="live-dot"></span>02. Economic Calendar US (Auto-Sync Live Tanpa Refresh)</span>
+              <span class="card-title"><span class="live-dot"></span>02. Economic Calendar US (Auto-Sync Live &amp; Analisa AI)</span>
               <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
                 <span class="badge b-neut" id="calFeedProviderBadge">SOURCE: SYNCING</span>
                 <span class="badge b-neut" id="nextCountdownBadge">Countdown: -</span>
@@ -850,21 +953,17 @@
                   <th>EVENT</th>
                   <th>PREVIOUS</th>
                   <th>FORECAST</th>
-                  <th>ACTUAL</th>
+                  <th>ACTUAL (AUTO)</th>
                   <th>SURPRISE</th>
                   <th>EKSPEKTASI (F VS P)</th>
                   <th>POST-BIAS (A VS F)</th>
-                  <th>DETAIL</th>
+                  <th>ANALISA AI</th>
                 </tr>
               </thead>
               <tbody id="calTableBody">
                 <tr><td colspan="10" style="color:var(--muted);">Memuat jadwal kalender real-time dari server...</td></tr>
               </tbody>
             </table>
-
-            <div class="box-note" style="margin-top:12px;" id="calDetailPanel">
-              <strong>Interpretasi Event:</strong> Klik tombol <em>Analisis</em> pada jadwal untuk melihat ekspektasi sebelum rilis (Forecast vs Previous), kejutan rilis (Actual vs Forecast), revisi Previous, serta reaksi USD, Yield, dan Gold.
-            </div>
           </div>
         </section>
 
@@ -905,7 +1004,7 @@
                   <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
                     <span class="badge b-neut" id="dcOutlookBadge">MENUNGGU GEMINI</span>
                     <span class="badge b-neut" id="dcFreqBadge">MONTHLY</span>
-                    <button class="btn" id="btnRefreshGeminiInd" onclick="requestGeminiIndicatorAnalysis(state.selectedDcId, true)">Analisa Gemini</button>
+                    <button class="btn btn-ai" id="btnRefreshGeminiInd" onclick="requestGeminiIndicatorAnalysis(state.selectedDcId, true)">Analisa Gemini</button>
                   </div>
                 </div>
                 <h4 style="margin:6px 0 2px;font-size:14px;" id="dcIndName">Pilih indikator dari tabel di bawah</h4>
@@ -988,7 +1087,7 @@
                 <option value="FRED:PPIACO">12. XAUUSD vs US PPI</option>
                 <option value="ECONOMICS:USCPI">13. XAUUSD vs US CPI</option>
               </select>
-              <button class="btn" id="btnImAskAi" onclick="requestGeminiIntermarketAnalysis(true)">Analisa AI Pasangan Ini</button>
+              <button class="btn btn-ai" id="btnImAskAi" onclick="requestGeminiIntermarketAnalysis(true)">Analisa AI Pasangan Ini</button>
             </div>
 
             <div class="grid-2" style="margin-bottom:14px;">
@@ -1114,19 +1213,19 @@
 
             <div class="card">
               <div class="card-head">
-                <span class="card-title">Asisten AI Gemini (Fundamental US &amp; Arah Market News)</span>
+                <span class="card-title">Asisten AI Gemini (Terhubung ke Kalender &amp; Live News Web)</span>
                 <span class="badge b-bull">GEMINI AI</span>
               </div>
               <div class="chat-log" id="aiChatLog">
-                <div class="msg ai">Halo Wak! Asisten AI Gemini siap membantu menjawab pertanyaan seputar <strong>fundamental AS</strong> (CPI, Core CPI, PCE, NFP, Unemployment, Jobless Claims, GDP, FOMC) dan <strong>arah market XAUUSD saat rilis news</strong> maupun pertanyaan lainnya.</div>
+                <div class="msg ai">Halo Wak! Asisten AI Gemini sudah terhubung otomatis ke <strong>Economic Calendar US</strong>, <strong>Live News</strong>, dan <strong>Data Makro AS</strong> yang tampil di web ini. Silakan tanyakan jadwal news hari ini, analisa rilis terbaru, atau potensi arah XAUUSD!</div>
               </div>
               <div class="toolbar-row" style="margin-bottom:8px;">
-                <button class="btn" onclick="askPreset('Analisa fundamental US dan potensi arah market XAUUSD saat news berdasarkan data live di terminal')">Fundamental &amp; Arah News</button>
+                <button class="btn" onclick="askPreset('Rangkum jadwal Economic Calendar US hari ini dan berita terbaru di web ini, lalu jelaskan potensi arah market XAUUSD!')">Baca Kalender &amp; News Web</button>
                 <button class="btn" onclick="askPreset('Bagaimana arah market XAUUSD jika CPI atau NFP rilis lebih tinggi vs lebih rendah dari Forecast, dan bagaimana cek DXY serta Real Yield?')">Panduan CPI &amp; NFP</button>
                 <button class="btn" onclick="askPreset('Buatkan skenario Bullish, Bearish, dan NO TRADE XAUUSD saat rilis news sesuai SOP H1 -> M15 -> M5')">Skenario News XAUUSD</button>
               </div>
               <form class="chat-form" id="aiChatForm">
-                <input class="inp" id="aiChatInput" placeholder="Tanya fundamental US, arah news, atau apa saja..." required />
+                <input class="inp" id="aiChatInput" placeholder="Tanya jadwal kalender, berita terbaru, fundamental US..." required />
                 <button class="btn" type="submit">KIRIM</button>
               </form>
             </div>
@@ -1215,7 +1314,7 @@
     <div class="ai-popup-head">
       <div>
         <div style="font-size:12.5px;font-weight:700;">Asisten AI Fundamental US &amp; News</div>
-        <div style="font-size:10.5px;color:var(--muted);">XAUUSD • DXY • Yield • Rilis Data AS</div>
+        <div style="font-size:10.5px;color:var(--muted);">Membaca Kalender, Live News, DXY &amp; Yield Web</div>
       </div>
       <div style="display:flex;gap:6px;align-items:center;">
         <span class="badge b-bull">LIVE AI</span>
@@ -1225,17 +1324,17 @@
 
     <div class="ai-popup-body">
       <div class="ai-quick-row">
-        <button class="ai-quick-btn" onclick="askPopupPreset('Analisa fundamental US terkini dan arah market XAUUSD saat news berdasarkan data terminal')">Arah News Saat Ini</button>
+        <button class="ai-quick-btn" onclick="askPopupPreset('Analisa jadwal kalender US & berita terbaru yang ada di web ini sekarang, bagaimana arah XAUUSD?')">Analisa Kalender &amp; News</button>
         <button class="ai-quick-btn" onclick="askPopupPreset('Bagaimana membaca Actual vs Forecast vs Previous pada CPI & NFP untuk arah XAUUSD?')">Baca Actual vs Fcst</button>
         <button class="ai-quick-btn" onclick="askPopupPreset('Cek reaksi DXY, US10Y, dan Real Yield saat rilis news sebelum entry XAUUSD')">Cek DXY &amp; Yield</button>
       </div>
 
       <div class="ai-popup-log" id="aiPopupLog">
-        <div class="msg ai">Siap bantu Wak! Tanyakan apa saja tentang <strong>fundamental AS</strong>, <strong>dampak rilis news</strong>, atau <strong>arah market XAUUSD</strong> saat event berlangsung.</div>
+        <div class="msg ai">Siap bantu Wak! Saya bisa membaca langsung jadwal <strong>Economic Calendar</strong> &amp; <strong>Berita Live</strong> di web ini. Tanyakan apa saja tentang rilis data AS atau arah XAUUSD.</div>
       </div>
 
       <form class="chat-form" id="aiPopupForm">
-        <input class="inp" id="aiPopupInput" placeholder="Tanya fundamental US / arah news..." required />
+        <input class="inp" id="aiPopupInput" placeholder="Tanya kalender, berita, atau arah news..." required />
         <button class="btn" type="submit">KIRIM</button>
       </form>
     </div>
@@ -1244,8 +1343,8 @@
   <script src="https://s3.tradingview.com/tv.js"></script>
   <script>
     const US_INDICATORS = [
-      { id: 1, name: "CPI YoY", cat: "Inflation", fred: "CPIAUCSL", freq: "MONTHLY", src: "U.S. BLS", higherGold: false, forecastRef: "-" },
-      { id: 2, name: "CPI MoM", cat: "Inflation", fred: "CPIAUCSL", freq: "MONTHLY", src: "U.S. BLS", higherGold: false, forecastRef: "-" },
+      { id: 1, name: "CPI YoY", cat: "Inflation", fred: "CPIAUCSL", freq: "MONTHLY", src: "U.S. BLS / FMP", higherGold: false, forecastRef: "-" },
+      { id: 2, name: "CPI MoM", cat: "Inflation", fred: "CPIAUCSL", freq: "MONTHLY", src: "U.S. BLS / FMP", higherGold: false, forecastRef: "-" },
       { id: 3, name: "Core CPI YoY", cat: "Inflation", fred: "CPILFESL", freq: "MONTHLY", src: "U.S. BLS", higherGold: false, forecastRef: "-" },
       { id: 4, name: "Core CPI MoM", cat: "Inflation", fred: "CPILFESL", freq: "MONTHLY", src: "U.S. BLS", higherGold: false, forecastRef: "-" },
       { id: 5, name: "PCE Price Index", cat: "Inflation", fred: "PCEPI", freq: "MONTHLY", src: "U.S. BEA", higherGold: false, forecastRef: "-" },
@@ -1254,24 +1353,24 @@
       { id: 8, name: "Core PPI", cat: "Inflation", fred: "PPIACO", freq: "MONTHLY", src: "U.S. BLS", higherGold: false, forecastRef: "-" },
       { id: 9, name: "Inflation Expectations", cat: "Inflation", fred: null, freq: "MONTHLY", src: "Univ. of Michigan / Fed", higherGold: false, forecastRef: "-" },
       { id: 10, name: "5Y & 10Y Breakeven Inflation", cat: "Inflation", fred: null, freq: "DAILY", src: "FRED / US Treasury", higherGold: true, forecastRef: "-" },
-      { id: 11, name: "Nonfarm Payrolls (NFP)", cat: "Employment", fred: "PAYEMS", freq: "MONTHLY", src: "U.S. BLS", higherGold: false, forecastRef: "-" },
-      { id: 12, name: "Unemployment Rate (Tingkat Pengangguran)", cat: "Employment", fred: "UNRATE", freq: "MONTHLY", src: "U.S. BLS", higherGold: true, forecastRef: "-" },
+      { id: 11, name: "Nonfarm Payrolls (NFP)", cat: "Employment", fred: "PAYEMS", freq: "MONTHLY", src: "U.S. BLS / FMP", higherGold: false, forecastRef: "-" },
+      { id: 12, name: "Unemployment Rate (Tingkat Pengangguran)", cat: "Employment", fred: "UNRATE", freq: "MONTHLY", src: "U.S. BLS / FMP", higherGold: true, forecastRef: "-" },
       { id: 13, name: "Average Hourly Earnings", cat: "Employment", fred: null, freq: "MONTHLY", src: "U.S. BLS", higherGold: false, forecastRef: "-" },
-      { id: 14, name: "Initial Jobless Claims", cat: "Employment", fred: "ICSA", freq: "WEEKLY", src: "U.S. Dept. of Labor", higherGold: true, forecastRef: "-" },
+      { id: 14, name: "Initial Jobless Claims", cat: "Employment", fred: "ICSA", freq: "WEEKLY", src: "U.S. DOL / FMP", higherGold: true, forecastRef: "-" },
       { id: 15, name: "Continuing Jobless Claims", cat: "Employment", fred: "CCSA", freq: "WEEKLY", src: "U.S. Dept. of Labor", higherGold: true, forecastRef: "-" },
       { id: 16, name: "Labor Force Participation", cat: "Employment", fred: null, freq: "MONTHLY", src: "U.S. BLS", higherGold: false, forecastRef: "-" },
       { id: 17, name: "JOLTS Job Openings", cat: "Employment", fred: null, freq: "MONTHLY", src: "U.S. BLS", higherGold: false, forecastRef: "-" },
       { id: 18, name: "ADP Employment", cat: "Employment", fred: null, freq: "MONTHLY", src: "ADP Research", higherGold: false, forecastRef: "-" },
-      { id: 19, name: "Fed Funds Rate (Suku Bunga Acuan)", cat: "Rates", fred: "FEDFUNDS", freq: "MONTHLY", src: "Federal Reserve", higherGold: false, forecastRef: "-" },
+      { id: 19, name: "Fed Funds Rate (Suku Bunga Acuan)", cat: "Rates", fred: "FEDFUNDS", freq: "MONTHLY", src: "Federal Reserve / FMP", higherGold: false, forecastRef: "-" },
       { id: 20, name: "US10Y Real Yield (TIPS)", cat: "Rates", fred: "DFII10", freq: "DAILY", src: "U.S. Treasury / FRED", higherGold: false, forecastRef: "-" },
-      { id: 21, name: "GDP Growth", cat: "Growth", fred: "GDP", freq: "QUARTERLY", src: "U.S. BEA", higherGold: false, forecastRef: "-" },
-      { id: 22, name: "Retail Sales", cat: "Growth", fred: null, freq: "MONTHLY", src: "U.S. Census Bureau", higherGold: false, forecastRef: "-" },
-      { id: 23, name: "Industrial Production", cat: "Growth", fred: null, freq: "MONTHLY", src: "Federal Reserve", higherGold: false, forecastRef: "-" },
+      { id: 21, name: "GDP Growth", cat: "Growth", fred: "GDP", freq: "QUARTERLY", src: "U.S. BEA / FMP", higherGold: false, forecastRef: "-" },
+      { id: 22, name: "Retail Sales", cat: "Growth", fred: "RETAIL", freq: "MONTHLY", src: "U.S. Census / FMP", higherGold: false, forecastRef: "-" },
+      { id: 23, name: "Industrial Production", cat: "Growth", fred: "INDPRO", freq: "MONTHLY", src: "Federal Reserve / FMP", higherGold: false, forecastRef: "-" },
       { id: 24, name: "ISM Manufacturing PMI", cat: "Growth", fred: null, freq: "MONTHLY", src: "ISM", higherGold: false, forecastRef: "-" },
       { id: 25, name: "ISM Services PMI", cat: "Growth", fred: null, freq: "MONTHLY", src: "ISM", higherGold: false, forecastRef: "-" },
-      { id: 26, name: "Consumer Confidence", cat: "Growth", fred: null, freq: "MONTHLY", src: "Conference Board", higherGold: false, forecastRef: "-" },
-      { id: 27, name: "Durable Goods Orders", cat: "Growth", fred: null, freq: "MONTHLY", src: "U.S. Census Bureau", higherGold: false, forecastRef: "-" },
-      { id: 28, name: "Housing Starts", cat: "Growth", fred: null, freq: "MONTHLY", src: "U.S. Census Bureau", higherGold: false, forecastRef: "-" },
+      { id: 26, name: "Consumer Confidence / Sentiment", cat: "Growth", fred: "SENTIMENT", freq: "MONTHLY", src: "Univ. of Michigan / FMP", higherGold: false, forecastRef: "-" },
+      { id: 27, name: "Durable Goods Orders", cat: "Growth", fred: "DURABLE", freq: "MONTHLY", src: "U.S. Census / FMP", higherGold: false, forecastRef: "-" },
+      { id: 28, name: "Housing Starts", cat: "Growth", fred: "HOUSING", freq: "MONTHLY", src: "U.S. Census / FMP", higherGold: false, forecastRef: "-" },
       { id: 29, name: "Existing Home Sales", cat: "Growth", fred: null, freq: "MONTHLY", src: "NAR", higherGold: false, forecastRef: "-" }
     ];
 
@@ -1378,7 +1477,6 @@
       quotes: {},
       fred: {},
       calendar: [],
-      manualActualMap: {},
       justReleasedKeys: new Set(),
       news: [],
       selectedDcId: 1,
@@ -1390,6 +1488,28 @@
       imPendingSym: null
     };
     let chatHistory = [];
+
+    function openCalFloatModal() {
+      const backdrop = document.getElementById("calFloatBackdrop");
+      if (backdrop) backdrop.classList.add("open");
+    }
+
+    function closeCalFloatModal() {
+      const backdrop = document.getElementById("calFloatBackdrop");
+      if (backdrop) backdrop.classList.remove("open");
+    }
+
+    function handleBackdropClick(e) {
+      if (e.target && e.target.id === "calFloatBackdrop") {
+        closeCalFloatModal();
+      }
+    }
+
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") {
+        closeCalFloatModal();
+      }
+    });
 
     function syncFullscreenButtonLabel() {
       const btn = document.getElementById("btnScreenFull");
@@ -1447,6 +1567,7 @@
     function buildFundamentalNewsPrompt(userText) {
       return [
         "Kamu adalah asisten riset fundamental AS & arah market XAUUSD pada terminal DAFFAFX.",
+        "Gunakan data langsung dari konteks terminal yang dikirim (termasuk daftar Economic Calendar US, Live News terbaru, harga live XAUUSD/DXY/Yield/Oil, serta indikator ekonomi AS).",
         "Fokus menjawab pertanyaan fundamental AS (CPI, Core CPI, PCE, NFP, Unemployment, Jobless Claims, GDP, FOMC/Fed) dan arah market XAUUSD saat rilis news (jelaskan Actual vs Forecast sebagai kejutan utama, Forecast vs Previous sebagai ekspektasi awal, revisi Previous, reaksi DXY/US10Y/Real Yield, serta konfirmasi H1 -> M15 -> M5 / NO TRADE jika tidak searah).",
         "Pertanyaan user: " + userText
       ].join("\n");
@@ -1455,7 +1576,7 @@
     async function sendToPopupGemini(userText) {
       toggleAiPopup(true);
       appendPopupChat("user", formatAiText(userText));
-      const loadingBubble = appendPopupChat("ai", "<em>Gemini sedang menganalisis fundamental AS &amp; arah news...</em>");
+      const loadingBubble = appendPopupChat("ai", "<em>Gemini sedang membaca kalender, berita &amp; menganalisis arah market...</em>");
 
       try {
         const res = await fetch("/api/chat", {
@@ -1698,10 +1819,6 @@
       }
       lastCalendarFingerprint = fp;
 
-      const activeInput = document.activeElement && document.activeElement.matches(".act-inp[data-act-idx]")
-        ? Number(document.activeElement.getAttribute("data-act-idx"))
-        : null;
-
       let lastDateKey = "";
       let pastHeaderShown = false;
       let html = "";
@@ -1751,54 +1868,94 @@
             <td data-label="Event"><strong>${ev.title}</strong></td>
             <td data-label="Previous">${ev.previous || "-"}</td>
             <td data-label="Forecast">${ev.forecast || "-"}</td>
-            <td data-label="Actual"><input class="act-inp ${hasAct ? "has-actual" : ""}" data-act-idx="${origIdx}" value="${ev.actual || ""}" placeholder="WAIT" onchange="setManualActual(${origIdx}, this.value)" /></td>
+            <td data-label="Actual (Auto)"><span class="act-pill ${hasAct ? "has-actual" : ""}">${hasAct ? ev.actual : "WAIT"}</span></td>
             <td data-label="Surprise">${res.surpriseTxt}</td>
             <td data-label="Ekspektasi"><span class="badge ${res.expBias.cls}">${res.expBias.txt}</span></td>
             <td data-label="Post-Bias"><span class="badge ${res.postBias.cls}">${res.postBias.txt}</span></td>
-            <td data-label="Detail"><button class="btn" onclick="inspectCalEvent(${origIdx})">Analisis</button></td>
+            <td data-label="Analisa AI"><button class="btn btn-ai" onclick="inspectCalEventWithAI(${origIdx})">Analisa AI</button></td>
           </tr>
         `;
       });
       tbody.innerHTML = html;
-
-      if (activeInput !== null) {
-        const restoreEl = tbody.querySelector(`.act-inp[data-act-idx="${activeInput}"]`);
-        if (restoreEl) {
-          restoreEl.focus();
-          const len = restoreEl.value.length;
-          restoreEl.setSelectionRange(len, len);
-        }
-      }
     }
 
-    function setManualActual(origIdx, val) {
-      const ev = state.calendar[origIdx];
-      if (!ev) return;
-      const cleaned = val.trim();
-      ev.actual = cleaned || null;
-      const key = makeCalEventKey(ev);
-      if (cleaned) state.manualActualMap[key] = cleaned;
-      else delete state.manualActualMap[key];
-
-      renderCalendarTable(true);
-      inspectCalEvent(origIdx);
-      recalcFundamentalScore();
-    }
-
-    function inspectCalEvent(origIdx, isAutoReleaseAlert = false) {
+    async function inspectCalEventWithAI(origIdx, isAutoReleaseAlert = false) {
       const ev = state.calendar[origIdx];
       if (!ev) return;
       const res = evaluateCalItem(ev);
+
+      document.getElementById("calFloatTitle").textContent = `${ev.title} (${formatWIB(ev.date)} WIB)`;
+      const bodyEl = document.getElementById("calFloatBody");
+
       const alertHeader = isAutoReleaseAlert
-        ? `<div style="color:var(--warn-txt);font-weight:800;margin-bottom:4px;">⚡ RILIS AKTUAL TERDETEKSI OTOMATIS (REAL-TIME):</div>`
+        ? `<div class="dc-detail-row" style="border-color:rgba(250,204,21,0.5);color:var(--warn-txt);font-weight:800;">⚡ RILIS AKTUAL TERDETEKSI OTOMATIS (REAL-TIME)</div>`
         : "";
-      document.getElementById("calDetailPanel").innerHTML = `
+
+      const summaryHtml = `
         ${alertHeader}
-        <strong>${ev.title} (${formatWIB(ev.date)} WIB)</strong> <span class="badge b-neut">${ev.source || "LIVE FEED"}</span><br/>
-        • <strong>Ekspektasi (Forecast vs Previous):</strong> Previous = ${ev.previous || "-"} | Forecast = ${ev.forecast || "-"} → ${res.expBias.txt}<br/>
-        • <strong>Kejutan Rilis (Actual vs Forecast):</strong> Actual = <strong>${ev.actual || "Menunggu rilis"}</strong> | Surprise = ${res.surpriseTxt} → Reaksi Awal: <strong>${res.postBias.txt}</strong><br/>
-        • <strong>SOP Pasca-Rilis:</strong> Cek revisi Previous, telaah komponen terkait, periksa reaksi USD (DXY) &amp; Yield, lalu konfirmasi struktur H1 → M15 → M5.
+        <div class="dc-detail-row">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px;">
+            <strong>Ringkasan Data Rilis</strong>
+            <span class="badge b-neut">${ev.source || "LIVE FEED"}</span>
+          </div>
+          <div><strong>Previous:</strong> ${ev.previous || "-"} &nbsp;|&nbsp; <strong>Forecast:</strong> ${ev.forecast || "-"} &nbsp;|&nbsp; <strong>Actual:</strong> <span style="color:var(--bull-txt);font-weight:700;">${ev.actual || "WAIT (Belum Rilis)"}</span></div>
+          <div style="margin-top:4px;"><strong>Surprise:</strong> ${res.surpriseTxt} &nbsp;|&nbsp; <span class="badge ${res.expBias.cls}">${res.expBias.txt}</span> &nbsp;<span class="badge ${res.postBias.cls}">${res.postBias.txt}</span></div>
+        </div>
       `;
+
+      bodyEl.innerHTML = `
+        ${summaryHtml}
+        <div class="dc-detail-row">
+          <strong style="color:var(--bull-txt);">Analisa AI Gemini (Dampak ke XAUUSD, DXY &amp; Yield):</strong><br/>
+          <span style="color:var(--muted);"><em>Gemini sedang menganalisis event ${ev.title} berdasarkan data kalender, berita live di web, serta kondisi pasar terkini...</em></span>
+        </div>
+      `;
+
+      openCalFloatModal();
+
+      const prompt = [
+        `Analisis event Economic Calendar US berikut untuk trading XAUUSD:`,
+        `- Event: ${ev.title}`,
+        `- Waktu Rilis (WIB): ${formatWIB(ev.date)}`,
+        `- Impact: ${ev.impact}`,
+        `- Previous: ${ev.previous || "-"} | Forecast: ${ev.forecast || "-"} | Actual: ${ev.actual || "Belum rilis (WAIT)"} | Surprise: ${res.surpriseTxt}`,
+        `Berikan analisis tajam berbahasa Indonesia dalam 3 poin singkat:`,
+        `1. Skenario & Ekspektasi Data (jika Actual sudah keluar jelaskan kejutan Actual vs Forecast; jika masih WAIT jelaskan skenario jika rilis lebih tinggi vs lebih rendah dari Forecast).`,
+        `2. Dampak ke DXY, US10Y/Real Yield, dan XAUUSD (sertakan keterkaitan dengan berita terkini di web jika relevan).`,
+        `3. SOP Eksekusi & Konfirmasi Chart (H1 -> M15 -> M5 / syarat NO TRADE).`
+      ].join("\n");
+
+      try {
+        const apiRes = await fetch("/api/chat", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            message: prompt,
+            history: [],
+            context: getTerminalSnapshot()
+          })
+        });
+        const data = await apiRes.json();
+        const aiText = data.ok && data.reply
+          ? formatAiText(data.reply)
+          : "Endpoint /api/chat belum merespons. Gunakan acuan SOP: bandingkan Actual vs Forecast sebagai kejutan utama, cek revisi Previous, dan validasi DXY serta US10Y.";
+
+        bodyEl.innerHTML = `
+          ${summaryHtml}
+          <div class="dc-detail-row">
+            <strong style="color:var(--bull-txt);">Analisa AI Gemini (Dampak ke XAUUSD, DXY &amp; Yield):</strong><br/>
+            <span style="color:var(--text);">${aiText}</span>
+          </div>
+        `;
+      } catch (e) {
+        bodyEl.innerHTML = `
+          ${summaryHtml}
+          <div class="dc-detail-row">
+            <strong style="color:var(--bull-txt);">SOP Pasca-Rilis:</strong><br/>
+            <span style="color:var(--muted);">Cek revisi Previous, telaah komponen terkait, periksa reaksi USD (DXY) &amp; Yield, lalu konfirmasi struktur H1 → M15 → M5.</span>
+          </div>
+        `;
+      }
     }
 
     function getIndicatorForecastFromCalendar(indName) {
@@ -1936,7 +2093,6 @@
       const prompt = [
         `Analisis indikator ekonomi AS "${ind.name}" (Kategori: ${ind.cat}, Frekuensi: ${ind.freq}, Sumber: ${ind.src}) untuk trading XAUUSD.`,
         `Data saat ini: Actual=${sData.actual || "-"}, Forecast=${sData.forecast || "-"}, Previous=${sData.previous || "-"}, Tanggal Rilis=${sData.date || "-"}.`,
-        `Konteks terminal: XAU=${document.getElementById("ovXauVal")?.textContent || "-"}, DXY=${document.getElementById("ovDxyVal")?.textContent || "-"}, US10Y=${document.getElementById("ovUs10yVal")?.textContent || "-"}, RealYield=${document.getElementById("ovRealYieldVal")?.textContent || "-"}.`,
         `Jawab ringkas dan terstruktur dalam Bahasa Indonesia dengan 3 bagian berawalan tepat:`,
         `DAMPAK_GOLD: jelaskan reaksi awal fundamental ke Gold jika Actual > Forecast vs < Forecast serta jalur DXY/Yield.`,
         `PROYEKSI_BULAN_INI: jelaskan kemungkinan arah data bulan ini dan faktor pemicu utamanya.`,
@@ -2038,7 +2194,7 @@
       document.getElementById("dcChartTitle").textContent = `Grafik Historis — ${ind.name}`;
       const pts = sData.history || [];
       if (pts.length < 2) {
-        svg.innerHTML = `<text x="50%" y="50%" fill="#8b9bb4" font-size="13" text-anchor="middle">Seri historis FRED belum tersedia untuk indikator ini</text>`;
+        svg.innerHTML = `<text x="50%" y="50%" fill="#8b9bb4" font-size="13" text-anchor="middle">Seri historis belum tersedia untuk indikator ini</text>`;
         return;
       }
 
@@ -2149,7 +2305,6 @@
 
       const prompt = [
         `Berikan analisis intermarket untuk pasangan "${g.title}" (${sym}) dalam konteks trading XAUUSD saat ini.`,
-        `Data live terminal: XAUUSD=${document.getElementById("ovXauVal")?.textContent || "-"}, DXY=${document.getElementById("ovDxyVal")?.textContent || "-"}, US10Y=${document.getElementById("ovUs10yVal")?.textContent || "-"}, RealYield=${document.getElementById("ovRealYieldVal")?.textContent || "-"}, WTI=${document.getElementById("ovOilVal")?.textContent || "-"}.`,
         `Jelaskan dalam 3 poin singkat & tajam berbahasa Indonesia: (1) Hubungan sebab-akibat terkini ke XAUUSD, (2) Sinyal konfirmasi yang harus dilihat trader sebelum entry, (3) Risiko divergensi.`
       ].join("\n");
 
@@ -2273,7 +2428,7 @@
         document.getElementById("aiScoreBadge").className = "badge b-neut";
         document.getElementById("aiScenarioOutput").innerHTML = `
           <strong>Skor Fundamental Dikunci:</strong> Skor tidak ditampilkan selama data sumber pendukung belum lengkap (${sup.count}/${sup.total} sumber aktif, ${nonZeroSliders}/7 faktor diisi).<br/>
-          • Lengkapi data quote/FRED/rilis aktual dan atur minimal 3 faktor skor di slider untuk mengaktifkan perhitungan skor valid.
+- Lengkapi data quote/FRED/rilis aktual dan atur minimal 3 faktor skor di slider untuk mengaktifkan perhitungan skor valid.
         `;
         return;
       }
@@ -2302,9 +2457,9 @@
       document.getElementById("aiScoreBadge").className = `badge ${cls}`;
       document.getElementById("aiScenarioOutput").innerHTML = `
         <strong>Output Fundamental Score:</strong> ${sTxt} (${regime}) | <strong>Confidence:</strong> ${conf}% | <strong>Keselarasan:</strong> ${alignLabel}<br/>
-        • <strong>Skenario Bullish:</strong> Rilis data AS lebih dingin dari Forecast + DXY &amp; Real Yield melemah + konfirmasi struktur H1/M15 bullish.<br/>
-        • <strong>Skenario Bearish:</strong> Rilis data AS lebih panas dari Forecast + DXY &amp; Real Yield menguat + konfirmasi struktur H1/M15 bearish.<br/>
-        • <strong>Skenario Campuran / Tidak Searah:</strong> Terapkan <strong>NO TRADE</strong> hingga struktur harga dan makro selaras.
+- <strong>Skenario Bullish:</strong> Rilis data AS lebih dingin dari Forecast + DXY &amp; Real Yield melemah + konfirmasi struktur H1/M15 bullish.<br/>
+- <strong>Skenario Bearish:</strong> Rilis data AS lebih panas dari Forecast + DXY &amp; Real Yield menguat + konfirmasi struktur H1/M15 bearish.<br/>
+- <strong>Skenario Campuran / Tidak Searah:</strong> Terapkan <strong>NO TRADE</strong> hingga struktur harga dan makro selaras.
       `;
     }
 
@@ -2318,17 +2473,54 @@
     }
 
     function getTerminalSnapshot() {
+      const f = state.fred || {};
+      const macroSummary = {};
+      Object.keys(f).forEach((k) => {
+        if (f[k] && f[k].actual !== undefined) {
+          macroSummary[k] = {
+            actual: f[k].actual,
+            previous: f[k].previous || "-",
+            date: f[k].date || "-"
+          };
+        }
+      });
+
+      const calendarEvents = Array.isArray(state.calendar)
+        ? state.calendar.slice(0, 18).map((ev) => ({
+            waktuWIB: formatWIB(ev.date),
+            impact: ev.impact,
+            event: ev.title,
+            previous: ev.previous || "-",
+            forecast: ev.forecast || "-",
+            actual: ev.actual || "WAIT"
+          }))
+        : [];
+
+      const latestNews = Array.isArray(state.news)
+        ? state.news.slice(0, 12).map((n) => ({
+            waktuWIB: formatWIB(n.pubDate),
+            source: n.source || "Market News",
+            title: n.title
+          }))
+        : [];
+
       return {
+        waktuWIBSekarang: new Date().toLocaleString("id-ID", { timeZone: "Asia/Jakarta" }),
         bias: document.getElementById("ovBiasText")?.textContent || "-",
-        oilusd: document.getElementById("ovOilVal")?.textContent || "-",
-        xau: document.getElementById("ovXauVal")?.textContent || "-",
-        dxy: document.getElementById("ovDxyVal")?.textContent || "-",
-        us02y: document.getElementById("ovUs02yVal")?.textContent || "-",
-        us10y: document.getElementById("ovUs10yVal")?.textContent || "-",
-        us30y: document.getElementById("ovUs30yVal")?.textContent || "-",
-        realYield: document.getElementById("ovRealYieldVal")?.textContent || "-",
-        fedRate: document.getElementById("ovFedRateVal")?.textContent || "-",
-        nextEvent: document.getElementById("nextCountdownBadge")?.textContent || "-"
+        livePrices: {
+          xauusd: document.getElementById("ovXauVal")?.textContent || "-",
+          dxy: document.getElementById("ovDxyVal")?.textContent || "-",
+          oilusd: document.getElementById("ovOilVal")?.textContent || "-",
+          us02y: document.getElementById("ovUs02yVal")?.textContent || "-",
+          us10y: document.getElementById("ovUs10yVal")?.textContent || "-",
+          us30y: document.getElementById("ovUs30yVal")?.textContent || "-",
+          realYield10Y: document.getElementById("ovRealYieldVal")?.textContent || "-",
+          fedFundsRate: document.getElementById("ovFedRateVal")?.textContent || "-"
+        },
+        nextEventCountdown: document.getElementById("nextCountdownBadge")?.textContent || "-",
+        economicCalendarUS: calendarEvents,
+        liveNewsHeadlines: latestNews,
+        usMacroIndicators: macroSummary
       };
     }
 
@@ -2344,7 +2536,7 @@
 
     async function sendToGeminiChat(userText) {
       appendChat("user", formatAiText(userText));
-      const loadingBubble = appendChat("ai", "<em>Gemini sedang menganalisis...</em>");
+      const loadingBubble = appendChat("ai", "<em>Gemini sedang membaca kalender, berita &amp; menganalisis...</em>");
 
       try {
         const res = await fetch("/api/chat", {
@@ -2530,13 +2722,12 @@
         let nextActual = null;
         if (hasLiveAct) {
           nextActual = rawLiveAct;
-          delete state.manualActualMap[k];
           if (cur && !cur.actual) {
             state.justReleasedKeys.add(k);
             newlyReleasedIdx = idx;
           }
-        } else if (state.manualActualMap[k]) {
-          nextActual = state.manualActualMap[k];
+        } else if (cur && cur.actual && cur.actual !== "RELEASED") {
+          nextActual = cur.actual;
         }
 
         const nextPrev = live.previous && live.previous !== "-" ? live.previous : (cur?.previous || "-");
@@ -2563,7 +2754,7 @@
       state.calendar = updated;
 
       if (newlyReleasedIdx !== -1) {
-        inspectCalEvent(newlyReleasedIdx, true);
+        inspectCalEventWithAI(newlyReleasedIdx, true);
       }
       return changed;
     }
@@ -2729,9 +2920,12 @@
 
         const calChanged = mergeCalendarUpdates(payload.calendar || []);
 
-        apiBadge.textContent = payload.apiStatus?.marketFeed ? "API: LIVE REAL" : "API: PARTIAL";
-        apiBadge.className = payload.apiStatus?.marketFeed ? "badge b-bull" : "badge b-neut";
-        fredTag.textContent = payload.apiStatus?.fredConfigured ? "FRED: LIVE API" : "FRED: BASELINE";
+        const hasFmp = Boolean(payload.apiStatus?.fmpConfigured || payload.apiStatus?.marketFeed);
+        const hasFred = Boolean(payload.apiStatus?.fredConfigured);
+        apiBadge.textContent = hasFmp ? "API: FMP LIVE" : "API: PARTIAL";
+        apiBadge.className = hasFmp ? "badge b-bull" : "badge b-neut";
+        fredTag.textContent = hasFmp && hasFred ? "FMP + FRED: LIVE" : hasFmp ? "FMP: LIVE DATA" : "FRED: BASELINE";
+        fredTag.className = hasFmp || hasFred ? "badge b-bull" : "badge b-neut";
 
         document.getElementById("lastUpdateTxt").textContent =
           "Update: " + new Date().toLocaleTimeString("en-GB", { timeZone: "Asia/Jakarta" }) + " WIB";
