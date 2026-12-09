@@ -9,12 +9,16 @@ export default async function handler(req, res) {
 
   async function fetchJsonSafe(url) {
     try {
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), 5000);
       const r = await fetch(url, {
+        signal: controller.signal,
         headers: {
-          "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) DAFFAFX-Live/2.0",
-          Accept: "application/json, text/plain, */*"
+          "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36",
+          "Accept": "application/json, text/plain, */*"
         }
       });
+      clearTimeout(timer);
       if (!r.ok) return null;
       const data = await r.json();
       if (data && typeof data === "object" && !Array.isArray(data) && (data["Error Message"] || data.error)) {
@@ -35,7 +39,7 @@ export default async function handler(req, res) {
     return [];
   }
 
-  const [fmpCalRaw, ffThisWeek, ffNextWeek, fmpQuotesRaw, yahooQuotesRaw] = await Promise.all([
+  const [fmpCalRaw, ffThisWeek, ffNextWeek, fmpQuotesRaw] = await Promise.all([
     fmpKey
       ? fetchJsonSafe(`https://financialmodelingprep.com/stable/economic-calendar?from=${fromDate}&to=${toDate}&apikey=${fmpKey}`)
       : Promise.resolve(null),
@@ -43,30 +47,10 @@ export default async function handler(req, res) {
     fetchJsonSafe("https://nfs.faireconomy.media/ff_calendar_nextweek.json"),
     fmpKey
       ? fetchJsonSafe(`https://financialmodelingprep.com/stable/quote?symbol=GCUSD,SIUSD,CLUSD,USDJPY,DX-Y.NYB&apikey=${fmpKey}`)
-      : Promise.resolve(null),
-    fetchJsonSafe("https://query1.finance.yahoo.com/v7/finance/quote?symbols=GC=F,SI=F,CL=F,DX-Y.NYB,JPY=X,%5EIRX,%5ETNX,%5ETYX,%5EGSPC,%5EIXIC")
+      : Promise.resolve(null)
   ]);
 
   const quotes = {};
-  const yList = yahooQuotesRaw?.quoteResponse?.result || [];
-  yList.forEach((item) => {
-    const sym = String(item.symbol || "").toUpperCase();
-    const px = Number(item.regularMarketPrice);
-    const chg = Number(item.regularMarketChangePercent || 0);
-    if (Number.isNaN(px)) return;
-
-    if (sym === "GC=F") quotes.xau = { price: px, chgPct: chg };
-    if (sym === "SI=F") quotes.silver = { price: px, chgPct: chg };
-    if (sym === "CL=F") quotes.wti = { price: px, chgPct: chg };
-    if (sym === "DX-Y.NYB") quotes.dxy = { price: px, chgPct: chg };
-    if (sym === "JPY=X") quotes.usdjpy = { price: px, chgPct: chg };
-    if (sym === "^IRX") quotes.us02y = { price: px, chgPct: chg };
-    if (sym === "^TNX") quotes.us10y = { price: px, chgPct: chg };
-    if (sym === "^TYX") quotes.us30y = { price: px, chgPct: chg };
-    if (sym === "^GSPC") quotes.sp500 = { price: px, chgPct: chg };
-    if (sym === "^IXIC") quotes.nasdaq = { price: px, chgPct: chg };
-  });
-
   extractArray(fmpQuotesRaw).forEach((item) => {
     const sym = String(item.symbol || "").toUpperCase();
     const px = Number(item.price);
