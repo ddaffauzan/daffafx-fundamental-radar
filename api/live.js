@@ -4,21 +4,20 @@ export default async function handler(req, res) {
 
   const fmpKey = (process.env.FMP_API_KEY || "").trim();
   const now = new Date();
-  const fromDate = new Date(now.getTime() - 14 * 86400000).toISOString().slice(0, 10);
-  const toDate = new Date(now.getTime() + 21 * 86400000).toISOString().slice(0, 10);
+  const fromDate = new Date(now.getTime() - 7 * 86400000).toISOString().slice(0, 10);
+  const toDate = new Date(now.getTime() + 14 * 86400000).toISOString().slice(0, 10);
 
-  async function fetchJsonSafe(url) {
+  async function fetchJsonFast(url, timeoutMs = 2500) {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), timeoutMs);
     try {
-      const controller = new AbortController();
-      const timer = setTimeout(() => controller.abort(), 5500);
       const r = await fetch(url, {
         signal: controller.signal,
         headers: {
-          "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36",
+          "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36",
           "Accept": "application/json, text/plain, */*"
         }
       });
-      clearTimeout(timer);
       if (!r.ok) return null;
       const data = await r.json();
       if (data && typeof data === "object" && !Array.isArray(data) && (data["Error Message"] || data.error)) {
@@ -27,6 +26,8 @@ export default async function handler(req, res) {
       return data;
     } catch {
       return null;
+    } finally {
+      clearTimeout(timer);
     }
   }
 
@@ -45,17 +46,34 @@ export default async function handler(req, res) {
     return Number.isNaN(d.getTime()) ? now.toISOString() : d.toISOString();
   }
 
+  function sortNearestFirst(list) {
+    const todayWibIso = new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Jakarta" });
+    const startTodayMs = new Date(`${todayWibIso}T00:00:00+07:00`).getTime();
+    const upcomingOrToday = [];
+    const past = [];
+
+    list.forEach((ev) => {
+      const t = new Date(ev.date).getTime();
+      if (!Number.isNaN(t) && t < startTodayMs) past.push(ev);
+      else upcomingOrToday.push(ev);
+    });
+
+    upcomingOrToday.sort((a, b) => new Date(a.date) - new Date(b.date));
+    past.sort((a, b) => new Date(b.date) - new Date(a.date));
+    return [...upcomingOrToday, ...past];
+  }
+
   const [fmpCalStable, fmpCalV3, ffThisWeek, ffNextWeek, fmpQuotesRaw] = await Promise.all([
     fmpKey
-      ? fetchJsonSafe(`https://financialmodelingprep.com/stable/economic-calendar?from=${fromDate}&to=${toDate}&apikey=${fmpKey}`)
+      ? fetchJsonFast(`https://financialmodelingprep.com/stable/economic-calendar?from=${fromDate}&to=${toDate}&apikey=${fmpKey}`)
       : Promise.resolve(null),
     fmpKey
-      ? fetchJsonSafe(`https://financialmodelingprep.com/api/v3/economic_calendar?from=${fromDate}&to=${toDate}&apikey=${fmpKey}`)
+      ? fetchJsonFast(`https://financialmodelingprep.com/api/v3/economic_calendar?from=${fromDate}&to=${toDate}&apikey=${fmpKey}`)
       : Promise.resolve(null),
-    fetchJsonSafe("https://nfs.faireconomy.media/ff_calendar_thisweek.json"),
-    fetchJsonSafe("https://nfs.faireconomy.media/ff_calendar_nextweek.json"),
+    fetchJsonFast("https://nfs.faireconomy.media/ff_calendar_thisweek.json"),
+    fetchJsonFast("https://nfs.faireconomy.media/ff_calendar_nextweek.json"),
     fmpKey
-      ? fetchJsonSafe(`https://financialmodelingprep.com/stable/quote?symbol=GCUSD,SIUSD,CLUSD,USDJPY,DX-Y.NYB&apikey=${fmpKey}`)
+      ? fetchJsonFast(`https://financialmodelingprep.com/stable/quote?symbol=GCUSD,SIUSD,CLUSD,USDJPY,DX-Y.NYB&apikey=${fmpKey}`)
       : Promise.resolve(null)
   ]);
 
@@ -110,10 +128,11 @@ export default async function handler(req, res) {
     }
   }
 
-  calendarLive.sort((a, b) => new Date(b.date) - new Date(a.date));
+  calendarLive = sortNearestFirst(calendarLive);
 
   return res.status(200).json({
     ok: true,
+    updatedAt: now.toISOString(),
     quotes,
     calendarLive
   });
