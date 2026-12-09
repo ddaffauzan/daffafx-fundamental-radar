@@ -6,17 +6,17 @@ export default async function handler(req, res) {
   const fredKey = (process.env.FRED_API_KEY || "").trim();
 
   const now = new Date();
-  const fromDate = new Date(now.getTime() - 21 * 86400000).toISOString().slice(0, 10);
-  const toDate = new Date(now.getTime() + 14 * 86400000).toISOString().slice(0, 10);
+  const fromDate = new Date(now.getTime() - 14 * 86400000).toISOString().slice(0, 10);
+  const toDate = new Date(now.getTime() + 21 * 86400000).toISOString().slice(0, 10);
 
   async function fetchJsonSafe(url) {
     try {
       const controller = new AbortController();
-      const timer = setTimeout(() => controller.abort(), 5000);
+      const timer = setTimeout(() => controller.abort(), 5500);
       const r = await fetch(url, {
         signal: controller.signal,
         headers: {
-          "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36",
+          "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36",
           "Accept": "application/json, text/plain, */*"
         }
       });
@@ -35,11 +35,11 @@ export default async function handler(req, res) {
   async function fetchTextSafe(url) {
     try {
       const controller = new AbortController();
-      const timer = setTimeout(() => controller.abort(), 5000);
+      const timer = setTimeout(() => controller.abort(), 5500);
       const r = await fetch(url, {
         signal: controller.signal,
         headers: {
-          "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36",
+          "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36",
           "Accept": "*/*"
         }
       });
@@ -80,7 +80,15 @@ export default async function handler(req, res) {
     return items;
   }
 
-  // FRED series (makro + daily market series fallback)
+  // Normalisasi tanggal dari ForexFactory (sering berformat ISO offset atau string tanpa Z)
+  function normalizeEventDate(rawDate) {
+    if (!rawDate) return now.toISOString();
+    const s = String(rawDate).trim();
+    const d = new Date(s);
+    if (!Number.isNaN(d.getTime())) return d.toISOString();
+    return now.toISOString();
+  }
+
   const fredSeriesIds = [
     "CPIAUCSL", "CPILFESL", "PCEPI", "PCEPILFE", "PPIACO",
     "PAYEMS", "UNRATE", "ICSA", "CCSA", "FEDFUNDS",
@@ -89,7 +97,8 @@ export default async function handler(req, res) {
   ];
 
   const [
-    fmpCalRaw,
+    fmpCalStable,
+    fmpCalV3,
     ffThisWeek,
     ffNextWeek,
     fmpQuotesRaw,
@@ -102,6 +111,9 @@ export default async function handler(req, res) {
   ] = await Promise.all([
     fmpKey
       ? fetchJsonSafe(`https://financialmodelingprep.com/stable/economic-calendar?from=${fromDate}&to=${toDate}&apikey=${fmpKey}`)
+      : Promise.resolve(null),
+    fmpKey
+      ? fetchJsonSafe(`https://financialmodelingprep.com/api/v3/economic_calendar?from=${fromDate}&to=${toDate}&apikey=${fmpKey}`)
       : Promise.resolve(null),
     fetchJsonSafe("https://nfs.faireconomy.media/ff_calendar_thisweek.json"),
     fetchJsonSafe("https://nfs.faireconomy.media/ff_calendar_nextweek.json"),
@@ -124,7 +136,6 @@ export default async function handler(req, res) {
     )
   ]);
 
-  // Process FRED
   const fredData = {};
   fredSeriesIds.forEach((id, i) => {
     const obs = fredResults[i]?.observations?.filter((o) => o.value !== ".");
@@ -139,10 +150,8 @@ export default async function handler(req, res) {
     }
   });
 
-  // Process Quotes
   const quotes = {};
 
-  // Stooq WTI Oil fallback if needed
   if (stooqCsv) {
     const lines = stooqCsv.trim().split(/\r?\n/);
     if (lines.length >= 2) {
@@ -156,7 +165,6 @@ export default async function handler(req, res) {
     }
   }
 
-  // FRED daily fallbacks for WTI, DXY, and Yields
   if (!quotes.wti && fredData.DCOILWTICO?.actual) {
     const cur = Number(fredData.DCOILWTICO.actual);
     const prv = Number(fredData.DCOILWTICO.previous);
@@ -181,7 +189,6 @@ export default async function handler(req, res) {
     }
   }
 
-  // FMP Quotes override
   extractArray(fmpQuotesRaw).forEach((item) => {
     const sym = String(item.symbol || "").toUpperCase();
     const px = Number(item.price);
@@ -194,7 +201,6 @@ export default async function handler(req, res) {
     if (sym === "USDJPY") quotes.usdjpy = { price: px, chgPct: chg };
   });
 
-  // Treasury curve (FMP first, then FRED DGS2/DGS10/DGS30 fallback)
   const treasArr = extractArray(fmpTreasRaw);
   const latestTreas = treasArr[0] || {};
   const prevTreas = treasArr[1] || latestTreas;
@@ -235,9 +241,9 @@ export default async function handler(req, res) {
     quotes.us30y = { price: cur, chgPct: calcChg(cur, prv) };
   }
 
-  // Process Economic Calendar (FMP -> ForexFactory -> FRED Release Schedule fallback)
+  // KALENDER ASLI SAJA: FMP -> ForexFactory Live JSON (tanpa jadwal rekaan)
   let calendar = [];
-  const fmpCalArr = extractArray(fmpCalRaw);
+  const fmpCalArr = extractArray(fmpCalStable).length > 0 ? extractArray(fmpCalStable) : extractArray(fmpCalV3);
 
   if (fmpCalArr.length > 0) {
     const usOnly = fmpCalArr.filter((e) => {
@@ -248,7 +254,7 @@ export default async function handler(req, res) {
     const list = usOnly.length > 0 ? usOnly : fmpCalArr;
 
     calendar = list.map((e) => ({
-      date: e.date || e.datetime || new Date().toISOString(),
+      date: normalizeEventDate(e.date || e.datetime),
       title: e.event || e.title || e.name || "Economic Event",
       impact: e.impact || "Medium",
       previous: e.previous !== null && e.previous !== undefined && String(e.previous).trim() !== "" ? String(e.previous).trim() : "-",
@@ -263,7 +269,7 @@ export default async function handler(req, res) {
 
     if (targetList.length > 0) {
       calendar = targetList.map((e) => ({
-        date: e.date || new Date().toISOString(),
+        date: normalizeEventDate(e.date),
         title: e.title || "US Economic Event",
         impact: e.impact === "Holiday" ? "Low" : e.impact || "Medium",
         previous: e.previous && String(e.previous).trim() !== "" ? String(e.previous).trim() : "-",
@@ -271,44 +277,11 @@ export default async function handler(req, res) {
         actual: e.actual && String(e.actual).trim() !== "" ? String(e.actual).trim() : null,
         source: "ForexFactory Live Feed"
       }));
-    } else {
-      // Build real US macro calendar entries from latest FRED & current week schedule
-      const dayMs = 86400000;
-      const baseEntries = [
-        { offsetDays: -2, hourUtc: 13, minUtc: 30, title: "US Initial Jobless Claims", impact: "High", fredKey: "ICSA", suffix: "" },
-        { offsetDays: -1, hourUtc: 13, minUtc: 30, title: "US CPI m/m", impact: "High", fredKey: "CPIAUCSL", suffix: "" },
-        { offsetDays: 0, hourUtc: 13, minUtc: 30, title: "US Core PPI m/m", impact: "High", fredKey: "PPIACO", suffix: "" },
-        { offsetDays: 1, hourUtc: 13, minUtc: 30, title: "US Nonfarm Payrolls", impact: "High", fredKey: "PAYEMS", suffix: "" },
-        { offsetDays: 1, hourUtc: 13, minUtc: 30, title: "US Unemployment Rate", impact: "High", fredKey: "UNRATE", suffix: "%" },
-        { offsetDays: 2, hourUtc: 19, minUtc: 0, title: "FOMC Rate Decision & Statement", impact: "High", fredKey: "FEDFUNDS", suffix: "%" },
-        { offsetDays: 3, hourUtc: 13, minUtc: 30, title: "US Core PCE Price Index m/m", impact: "High", fredKey: "PCEPILFE", suffix: "" }
-      ];
-
-      calendar = baseEntries.map((item) => {
-        const dt = new Date(now.getTime() + item.offsetDays * dayMs);
-        dt.setUTCHours(item.hourUtc, item.minUtc, 0, 0);
-        const fObj = fredData[item.fredKey];
-        const isReleased = dt.getTime() <= now.getTime();
-        const actVal = isReleased && fObj?.actual ? `${fObj.actual}${item.suffix}` : null;
-        const prevVal = fObj?.previous && fObj.previous !== "-" ? `${fObj.previous}${item.suffix}` : "-";
-        const fcstVal = fObj?.actual ? `${fObj.actual}${item.suffix}` : "-";
-
-        return {
-          date: dt.toISOString(),
-          title: item.title,
-          impact: item.impact,
-          previous: prevVal,
-          forecast: fcstVal,
-          actual: actVal,
-          source: "FRED & US Schedule Feed"
-        };
-      });
     }
   }
 
   calendar.sort((a, b) => new Date(b.date) - new Date(a.date));
 
-  // Process News Feed
   let news = extractArray(fmpNewsRaw)
     .filter((n) => n && n.title)
     .slice(0, 15)
