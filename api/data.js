@@ -9,10 +9,10 @@ export default async function handler(req, res) {
   const fromDate = new Date(now.getTime() - 14 * 86400000).toISOString().slice(0, 10);
   const toDate = new Date(now.getTime() + 21 * 86400000).toISOString().slice(0, 10);
 
-  async function fetchJsonSafe(url) {
+  async function fetchJsonSafe(url, timeoutMs = 4500) {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), timeoutMs);
     try {
-      const controller = new AbortController();
-      const timer = setTimeout(() => controller.abort(), 5500);
       const r = await fetch(url, {
         signal: controller.signal,
         headers: {
@@ -20,7 +20,6 @@ export default async function handler(req, res) {
           "Accept": "application/json, text/plain, */*"
         }
       });
-      clearTimeout(timer);
       if (!r.ok) return null;
       const data = await r.json();
       if (data && typeof data === "object" && !Array.isArray(data) && (data["Error Message"] || data.error)) {
@@ -29,13 +28,15 @@ export default async function handler(req, res) {
       return data;
     } catch {
       return null;
+    } finally {
+      clearTimeout(timer);
     }
   }
 
-  async function fetchTextSafe(url) {
+  async function fetchTextSafe(url, timeoutMs = 4500) {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), timeoutMs);
     try {
-      const controller = new AbortController();
-      const timer = setTimeout(() => controller.abort(), 5500);
       const r = await fetch(url, {
         signal: controller.signal,
         headers: {
@@ -43,11 +44,12 @@ export default async function handler(req, res) {
           "Accept": "*/*"
         }
       });
-      clearTimeout(timer);
       if (!r.ok) return "";
       return await r.text();
     } catch {
       return "";
+    } finally {
+      clearTimeout(timer);
     }
   }
 
@@ -80,13 +82,27 @@ export default async function handler(req, res) {
     return items;
   }
 
-  // Normalisasi tanggal dari ForexFactory (sering berformat ISO offset atau string tanpa Z)
   function normalizeEventDate(rawDate) {
     if (!rawDate) return now.toISOString();
-    const s = String(rawDate).trim();
-    const d = new Date(s);
-    if (!Number.isNaN(d.getTime())) return d.toISOString();
-    return now.toISOString();
+    const d = new Date(String(rawDate).trim());
+    return Number.isNaN(d.getTime()) ? now.toISOString() : d.toISOString();
+  }
+
+  function sortNearestFirst(list) {
+    const todayWibIso = new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Jakarta" });
+    const startTodayMs = new Date(`${todayWibIso}T00:00:00+07:00`).getTime();
+    const upcomingOrToday = [];
+    const past = [];
+
+    list.forEach((ev) => {
+      const t = new Date(ev.date).getTime();
+      if (!Number.isNaN(t) && t < startTodayMs) past.push(ev);
+      else upcomingOrToday.push(ev);
+    });
+
+    upcomingOrToday.sort((a, b) => new Date(a.date) - new Date(b.date));
+    past.sort((a, b) => new Date(b.date) - new Date(a.date));
+    return [...upcomingOrToday, ...past];
   }
 
   const fredSeriesIds = [
@@ -241,7 +257,6 @@ export default async function handler(req, res) {
     quotes.us30y = { price: cur, chgPct: calcChg(cur, prv) };
   }
 
-  // KALENDER ASLI SAJA: FMP -> ForexFactory Live JSON (tanpa jadwal rekaan)
   let calendar = [];
   const fmpCalArr = extractArray(fmpCalStable).length > 0 ? extractArray(fmpCalStable) : extractArray(fmpCalV3);
 
@@ -280,7 +295,7 @@ export default async function handler(req, res) {
     }
   }
 
-  calendar.sort((a, b) => new Date(b.date) - new Date(a.date));
+  calendar = sortNearestFirst(calendar);
 
   let news = extractArray(fmpNewsRaw)
     .filter((n) => n && n.title)
@@ -300,6 +315,7 @@ export default async function handler(req, res) {
 
   return res.status(200).json({
     ok: true,
+    updatedAt: now.toISOString(),
     apiStatus: {
       marketFeed: true,
       fmpConfigured: Boolean(fmpKey),
