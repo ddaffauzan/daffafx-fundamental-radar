@@ -1895,10 +1895,11 @@
         let lastDateKey = "";
         let sectionHtml = "";
 
-        list.forEach(({ ev, origIdx }) => {
+        list.forEach(({ ev, origIdx, ts }) => {
           const dObj = new Date(ev.date);
           const evWibIso = Number.isNaN(dObj.getTime()) ? "" : dObj.toLocaleDateString("en-CA", { timeZone: "Asia/Jakarta" });
           const isToday = !isArchiveSection && evWibIso === todayWibIso;
+          const isPastEvent = !Number.isNaN(ts) && ts <= nowMs;
 
           const dateKey = Number.isNaN(dObj.getTime())
             ? "TANPA TANGGAL"
@@ -1921,6 +1922,7 @@
           const isJustRel = state.justReleasedKeys.has(evKey);
           const cleanAct = extractCleanActual(ev.actual);
           const hasAct = cleanAct !== null;
+          const actDisplay = hasAct ? cleanAct : (isPastEvent ? "N/A" : "WAIT");
 
           sectionHtml += `
             <tr class="${isJustRel ? "row-just-released" : ""}">
@@ -1929,7 +1931,7 @@
               <td data-label="Event"><strong>${ev.title}</strong></td>
               <td data-label="Previous">${ev.previous || "-"}</td>
               <td data-label="Forecast">${ev.forecast || "-"}</td>
-              <td data-label="Actual (Auto)"><span class="act-pill ${hasAct ? "has-actual" : ""}">${hasAct ? cleanAct : "WAIT"}</span></td>
+              <td data-label="Actual (Auto)"><span class="act-pill ${hasAct ? "has-actual" : ""}">${actDisplay}</span></td>
               <td data-label="Surprise">${res.surpriseTxt}</td>
               <td data-label="Ekspektasi"><span class="badge ${res.expBias.cls}">${res.expBias.txt}</span></td>
               <td data-label="Post-Bias"><span class="badge ${res.postBias.cls}">${res.postBias.txt}</span></td>
@@ -2798,22 +2800,29 @@
     function mergeCalendarUpdates(incomingList) {
       if (!Array.isArray(incomingList) || incomingList.length === 0) return false;
       let changed = state.calFromCacheOnly;
+      let newlyReleasedIdx = -1;
+      const nowMs = Date.now();
       const prevMap = new Map(state.calendar.map((e) => [makeCalEventKey(e), e]));
 
-      const updated = incomingList.map((live) => {
+      const updated = incomingList.map((live, idx) => {
         const k = makeCalEventKey(live);
         const cur = prevMap.get(k);
         const liveAct = extractCleanActual(live.actual);
         const curAct = extractCleanActual(cur?.actual);
+        const evTime = new Date(live.date || cur?.date || "").getTime();
+        const isAlreadyPassed = !Number.isNaN(evTime) && evTime <= nowMs;
 
         let nextActual = null;
         if (liveAct !== null) {
           nextActual = liveAct;
           if (!curAct && !state.calFromCacheOnly) {
             state.justReleasedKeys.add(k);
+            if (newlyReleasedIdx === -1) newlyReleasedIdx = idx;
           }
         } else if (curAct !== null) {
           nextActual = curAct;
+        } else if (isAlreadyPassed && cur?.actual) {
+          nextActual = extractCleanActual(cur.actual);
         }
 
         const nextPrev = live.previous && live.previous !== "-" ? live.previous : (cur?.previous || "-");
@@ -2841,7 +2850,10 @@
       state.calFromCacheOnly = false;
       saveCachedCalendar(updated);
 
-      const newlyReleasedIdx = updated.findIndex((item) => state.justReleasedKeys.has(makeCalEventKey(item)));
+      if (changed) {
+        renderCalendarTable(true);
+      }
+
       if (newlyReleasedIdx !== -1) {
         const targetKey = makeCalEventKey(updated[newlyReleasedIdx]);
         state.justReleasedKeys.delete(targetKey);
@@ -2879,7 +2891,6 @@
       if (Array.isArray(liveRes.calendarLive) && liveRes.calendarLive.length > 0) {
         const calChanged = mergeCalendarUpdates(liveRes.calendarLive);
         if (calChanged) {
-          renderCalendarTable(true);
           renderDataCenter();
           recalcFundamentalScore();
         } else {
@@ -3049,7 +3060,7 @@
           "Update: " + new Date().toLocaleTimeString("en-GB", { timeZone: "Asia/Jakarta" }) + " WIB";
 
         updateOverviewKpis();
-        renderCalendarTable(!silent || calChanged);
+        if (!calChanged) renderCalendarTable(!silent);
         renderDataCenter();
         renderIntermarketMatrix();
         renderIntermarketInspector(state.selectedImSym);
@@ -3151,7 +3162,6 @@
       renderAiScoreEngine();
       renderHistReactions();
 
-      // Render data cache instan saat pertama kali buka halaman
       updateOverviewKpis();
       renderDataCenter();
       renderIntermarketMatrix();
