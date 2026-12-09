@@ -1,6 +1,6 @@
 let memCache = { payload: null, ts: 0 };
 
-async function fetchTimeout(url, ms = 2500, init = {}) {
+async function fetchTimeout(url, ms = 2800, init = {}) {
   const ac = new AbortController();
   const t = setTimeout(() => ac.abort(), ms);
   try {
@@ -10,11 +10,17 @@ async function fetchTimeout(url, ms = 2500, init = {}) {
       cache: "no-store",
       headers: {
         "User-Agent": "Mozilla/5.0 DAFFAFX-Terminal/1.0",
+        Accept: "application/json, text/plain, */*",
         ...(init.headers || {})
       }
     });
     if (!r.ok) throw new Error(`HTTP ${r.status}`);
-    return await r.json();
+    const text = await r.text();
+    try {
+      return JSON.parse(text);
+    } catch {
+      return text;
+    }
   } finally {
     clearTimeout(t);
   }
@@ -49,9 +55,12 @@ function extractActualValue(item) {
           item.actualValue,
           item.actual_value,
           item.actual_text,
+          item.LatestValue,
+          item.latestValue,
           item.outcome,
           item.result,
-          item.value
+          item.value,
+          item.Value
         ]
       : [item];
 
@@ -185,38 +194,77 @@ function mapTeImportance(rawImp) {
   return "Medium";
 }
 
-function normalizeTeEventsCalendar(rawList, country = "United States") {
-  if (!Array.isArray(rawList)) return [];
-  const targetCountry = String(country || "United States").trim().toLowerCase();
+function normalizeICalendarList(rawList, sourceLabel = "Trading Economics iCalendar") {
+  const arr = Array.isArray(rawList)
+    ? rawList
+    : Array.isArray(rawList?.data)
+    ? rawList.data
+    : [];
 
-  return rawList
+  return arr
     .filter((item) => {
       const c = String(item?.Country || item?.country || "").trim().toLowerCase();
-      return !c || c === targetCountry || c === "us" || c === "usa";
+      return !c || c === "united states" || c === "us" || c === "usa";
     })
-    .map((item) => ({
-      date: normalizeDateIso(item.Date || item.date || item.UTCDate || ""),
-      title: item.Event || item.event || item.Category || item.Indicator || "US Economic Event",
-      impact: mapTeImportance(item.Importance ?? item.importance),
-      previous: item.Previous ?? item.previous ?? "-",
-      forecast: item.Forecast ?? item.forecast ?? item.TEForecast ?? item.Consensus ?? "-",
-      actual: extractActualValue(item),
-      source: "Trading Economics Events"
-    }));
+    .map((item) => {
+      const cleanAct = extractActualValue(item);
+      const rawDate =
+        item.Date ||
+        item.date ||
+        item.UTCDate ||
+        item.StartDate ||
+        item.LastUpdate ||
+        "";
+      return {
+        date: normalizeDateIso(rawDate),
+        title:
+          item.Event ||
+          item.event ||
+          item.Category ||
+          item.Indicator ||
+          item.Ticker ||
+          item.ticker ||
+          "US Economic Indicator",
+        impact: mapTeImportance(item.Importance ?? item.importance),
+        previous: item.Previous ?? item.previous ?? "-",
+        forecast: item.Forecast ?? item.forecast ?? item.TEForecast ?? item.Consensus ?? "-",
+        actual: cleanAct,
+        source: sourceLabel
+      };
+    });
 }
 
-async function fetchTradingEconomicsEventsCalendar(country = "United States") {
+async function fetchTeICalendarByCountryIndicators(
+  countries = "united states",
+  indicators = "consumer price index cpi,core consumer prices,pce price index mom,core pce price index mom,producer prices,non farm payrolls,unemployment rate,initial jobless claims,gdp growth rate,interest rate",
+  spanMonths = 3
+) {
   const apiKey = getTradingEconomicsKey();
   if (!apiKey) return [];
 
-  const encodedCountry = encodeURIComponent(country);
-  const url = `https://api.tradingeconomics.com/calendar/events/country/${encodedCountry}?c=${encodeURIComponent(
+  const url = `https://api.tradingeconomics.com/icalendar/country/${encodeURIComponent(
+    countries
+  )}/indicator/${encodeURIComponent(indicators)}?c=${encodeURIComponent(
     apiKey
-  )}&f=json`;
+  )}&span=${encodeURIComponent(spanMonths)}M`;
 
   const data = await fetchTimeout(url, 3200);
-  if (!Array.isArray(data)) return [];
-  return normalizeTeEventsCalendar(data, country);
+  return normalizeICalendarList(data, "TE iCalendar Indicator");
+}
+
+async function fetchTeICalendarByTickers(
+  tickers = "CPIUS,CPICOREYOYUS,PCEUS,COREPCEMUS,PPIUS,NFPUS,USURTOT,INJCJC,GDPUS,FDTR",
+  spanMonths = 3
+) {
+  const apiKey = getTradingEconomicsKey();
+  if (!apiKey) return [];
+
+  const url = `https://api.tradingeconomics.com/icalendar/ticker/${encodeURIComponent(
+    tickers
+  )}?c=${encodeURIComponent(apiKey)}&span=${encodeURIComponent(spanMonths)}M`;
+
+  const data = await fetchTimeout(url, 3200);
+  return normalizeICalendarList(data, "TE iCalendar Ticker");
 }
 
 function normalizeCalendar(rawList, fallbackSource = "Economic Calendar") {
@@ -237,14 +285,22 @@ function normalizeCalendar(rawList, fallbackSource = "Economic Calendar") {
     }));
 }
 
+function canonicalTitleKey(title = "") {
+  return String(title)
+    .toLowerCase()
+    .replace(/\(.*?\)/g, "")
+    .replace(/\b(y\/y|m\/m|q\/q|yoy|mom|qoq|us|united states)\b/gi, "")
+    .replace(/[^a-z0-9]/g, "");
+}
+
 function mergeCalendars(...lists) {
   const map = new Map();
   const makeKey = (ev) => {
     const d = new Date(ev.date);
     const bucket = Number.isNaN(d.getTime())
-      ? String(ev.date || "").slice(0, 13)
-      : d.toISOString().slice(0, 13);
-    return `${bucket}_${String(ev.title || "").toLowerCase().replace(/[^a-z0-9]/g, "")}`;
+      ? String(ev.date || "").slice(0, 10)
+      : d.toISOString().slice(0, 10);
+    return `${bucket}_${canonicalTitleKey(ev.title)}`;
   };
 
   for (const list of lists) {
@@ -255,14 +311,17 @@ function mergeCalendars(...lists) {
       if (!prev) {
         map.set(key, item);
       } else {
-        const nextActual = extractActualValue(item.actual) || extractActualValue(prev.actual);
+        const itemAct = extractActualValue(item.actual);
+        const prevAct = extractActualValue(prev.actual);
+        const nextActual = itemAct || prevAct;
         map.set(key, {
           ...prev,
           ...item,
+          date: item.date || prev.date,
           previous: item.previous && item.previous !== "-" ? item.previous : prev.previous,
           forecast: item.forecast && item.forecast !== "-" ? item.forecast : prev.forecast,
           actual: nextActual,
-          source: nextActual && extractActualValue(item.actual) ? item.source : prev.source || item.source
+          source: itemAct ? item.source : (prev.source || item.source)
         });
       }
     }
@@ -280,9 +339,18 @@ async function fetchFreshLive() {
   const from = new Date(now.getTime() - 5 * 86400000).toISOString().slice(0, 10);
   const to = new Date(now.getTime() + 7 * 86400000).toISOString().slice(0, 10);
 
-  const [goldRes, teRes, fmpRes, ffRes] = await Promise.allSettled([
+  const customIndicators = process.env.TE_ICAL_INDICATORS || undefined;
+  const customTickers = process.env.TE_ICAL_TICKERS || undefined;
+  const spanMonths = Number(process.env.TE_ICAL_SPAN_MONTHS || 3) || 3;
+
+  const [goldRes, teIndRes, teTickRes, fmpRes, ffRes] = await Promise.allSettled([
     fetchTimeout("https://data-asg.goldprice.org/dbXRates/USD", 2500),
-    TE_KEY ? fetchTradingEconomicsEventsCalendar("United States") : Promise.resolve([]),
+    TE_KEY
+      ? fetchTeICalendarByCountryIndicators("united states", customIndicators, spanMonths)
+      : Promise.resolve([]),
+    TE_KEY
+      ? fetchTeICalendarByTickers(customTickers, spanMonths)
+      : Promise.resolve([]),
     FMP_KEY
       ? fetchTimeout(
           `https://financialmodelingprep.com/api/v3/economic_calendar?from=${from}&to=${to}&apikey=${FMP_KEY}`,
@@ -300,16 +368,21 @@ async function fetchFreshLive() {
     };
   }
 
-  const teList = teRes.status === "fulfilled" ? teRes.value : [];
+  const teIndList = teIndRes.status === "fulfilled" ? teIndRes.value : [];
+  const teTickList = teTickRes.status === "fulfilled" ? teTickRes.value : [];
   const ffList = ffRes.status === "fulfilled" ? normalizeCalendar(ffRes.value, "ForexFactory Live Feed") : [];
   const fmpList = fmpRes.status === "fulfilled" ? normalizeCalendar(fmpRes.value, "FMP Economic Calendar") : [];
-  const calendarLive = mergeCalendars(ffList, fmpList, teList);
+
+  // teIndList & teTickList ditempatkan paling akhir agar nilai Actual dari /icalendar menimpa status kosong
+  const calendarLive = mergeCalendars(ffList, fmpList, teIndList, teTickList);
 
   return {
     ok: true,
     timestamp: Date.now(),
     apiStatus: {
       tradingEconomicsConfigured: Boolean(TE_KEY),
+      teIndicatorCount: teIndList.length,
+      teTickerCount: teTickList.length,
       fmpConfigured: Boolean(FMP_KEY)
     },
     quotes,
