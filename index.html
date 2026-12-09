@@ -22,6 +22,7 @@
       --neut: #64748b;
       --neut-bg: rgba(100, 116, 139, 0.16);
       --neut-txt: #cbd5e1;
+      --warn-txt: #facc15;
     }
 
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
@@ -153,6 +154,30 @@
       font-variant-numeric: tabular-nums;
     }
 
+    .live-dot {
+      display: inline-block;
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--bull-txt);
+      margin-right: 5px;
+      box-shadow: 0 0 8px var(--bull-txt);
+      animation: pulseDot 1.6s infinite;
+    }
+    @keyframes pulseDot {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.35; transform: scale(0.85); }
+    }
+
+    @keyframes flashRow {
+      0% { background: rgba(250, 204, 21, 0.25); }
+      100% { background: transparent; }
+    }
+    .row-just-released {
+      animation: flashRow 2.5s ease-out;
+      background: rgba(74, 222, 128, 0.06);
+    }
+
     .btn {
       background: var(--panel-2);
       color: var(--text);
@@ -163,8 +188,13 @@
       font-weight: 600;
       cursor: pointer;
       white-space: nowrap;
+      transition: 0.12s;
     }
     .btn:hover { border-color: var(--muted); }
+    .btn.btn-active {
+      border-color: var(--bull-txt);
+      color: var(--bull-txt);
+    }
 
     .mobile-menu-btn { display: none; }
 
@@ -392,7 +422,7 @@
       max-width: 100%;
     }
     .act-inp {
-      width: 66px;
+      width: 72px;
       background: var(--bg-elev);
       color: var(--text);
       border: 1px solid var(--border);
@@ -400,6 +430,12 @@
       padding: 3px 6px;
       font-family: Consolas, monospace;
       font-size: 11.5px;
+      font-weight: 700;
+    }
+    .act-inp.has-actual {
+      border-color: rgba(74, 222, 128, 0.55);
+      color: var(--bull-txt);
+      background: rgba(22, 163, 74, 0.08);
     }
 
     @media (max-width: 768px) {
@@ -611,7 +647,7 @@
 
       <div class="box-note" style="margin-top:auto;font-size:11px;color:var(--muted);">
         <strong style="color:var(--text);display:block;margin-bottom:3px;">Integritas Data Real</strong>
-        Hanya menampilkan data asli dari feed live &amp; FRED API resmi. Skor dikunci bila data pendukung belum lengkap.
+        Hanya menampilkan data asli dari feed live, FMP Calendar, &amp; FRED API resmi. Skor dikunci bila data pendukung belum lengkap.
       </div>
     </aside>
 
@@ -628,6 +664,7 @@
 
         <div class="status-bar">
           <span class="badge b-neut" id="apiStatusBadge">API: CHECKING</span>
+          <span class="badge b-neut" id="calSourceBadge">CAL: SYNCING</span>
           <span style="color:var(--muted);font-family:Consolas,monospace;" id="lastUpdateTxt">Update: -</span>
           <button class="btn" id="btnRefreshAll">REFRESH</button>
           <button class="btn" id="btnScreenFull" onclick="togglePageFullscreen()">FULL LAYAR</button>
@@ -779,8 +816,11 @@
         <section class="page-view" id="pg-calendar">
           <div class="card">
             <div class="card-head">
-              <span class="card-title">02. Economic Calendar US (Auto-Sync Live Tanpa Refresh)</span>
-              <span class="badge b-neut" id="nextCountdownBadge">Countdown: -</span>
+              <span class="card-title"><span class="live-dot"></span>02. Economic Calendar US (Auto-Sync Live Tanpa Refresh)</span>
+              <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
+                <span class="badge b-neut" id="calFeedProviderBadge">SOURCE: SYNCING</span>
+                <span class="badge b-neut" id="nextCountdownBadge">Countdown: -</span>
+              </div>
             </div>
 
             <div class="toolbar-row">
@@ -811,7 +851,7 @@
                   <th>PREVIOUS</th>
                   <th>FORECAST</th>
                   <th>ACTUAL</th>
-                  <th>SURPRISE (%)</th>
+                  <th>SURPRISE</th>
                   <th>EKSPEKTASI (F VS P)</th>
                   <th>POST-BIAS (A VS F)</th>
                   <th>DETAIL</th>
@@ -852,7 +892,7 @@
                 <div class="card-head" style="margin-bottom:6px;padding-bottom:6px;gap:6px;">
                   <span class="card-title" id="dcChartTitle">Grafik Historis Indikator</span>
                   <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
-                    <button class="btn" id="btnDcModeHist" onclick="setDcChartMode('HISTORY')">Historis</button>
+                    <button class="btn btn-active" id="btnDcModeHist" onclick="setDcChartMode('HISTORY')">Historis</button>
                     <button class="btn" id="btnDcModeComp" onclick="setDcChartMode('COMPARE')">Actual vs Fcst vs Prev</button>
                     <button class="btn" onclick="toggleFullscreen('dcChartShell')">FULLSCREEN</button>
                   </div>
@@ -1339,6 +1379,7 @@
       fred: {},
       calendar: [],
       manualActualMap: {},
+      justReleasedKeys: new Set(),
       news: [],
       selectedDcId: 1,
       dcChartMode: "HISTORY",
@@ -1541,6 +1582,7 @@
     function evaluateCalItem(ev) {
       const p = parseVal(ev.previous), f = parseVal(ev.forecast), a = parseVal(ev.actual);
       const higherGold = isHigherBullishGold(ev.title);
+      const isPercentUnit = String(ev.forecast || ev.previous || ev.actual || "").includes("%");
 
       let expBias = { txt: "EXP: NEUTRAL", cls: "b-neut" };
       if (!Number.isNaN(p) && !Number.isNaN(f) && Math.abs(f - p) > 1e-9) {
@@ -1553,9 +1595,14 @@
       let postBias = { txt: "WAIT ACTUAL", cls: "b-neut" };
       if (ev.actual && !Number.isNaN(a) && !Number.isNaN(f)) {
         const diff = a - f;
-        const pct = Math.abs(f) > 1e-9 ? (diff / Math.abs(f)) * 100 : 0;
         const sign = diff > 0 ? "+" : "";
-        surpriseTxt = `${sign}${Number(diff.toFixed(3))} (${sign}${pct.toFixed(1)}%)`;
+        if (isPercentUnit) {
+          surpriseTxt = `${sign}${Number(diff.toFixed(2))}%`;
+        } else {
+          const pct = Math.abs(f) > 1e-9 ? (diff / Math.abs(f)) * 100 : 0;
+          surpriseTxt = `${sign}${formatShortNum(diff)} (${sign}${pct.toFixed(1)}%)`;
+        }
+
         if (Math.abs(diff) < 1e-9) {
           postBias = { txt: "NEUTRAL (IN-LINE)", cls: "b-neut" };
         } else {
@@ -1563,6 +1610,8 @@
           const buy = higherGold ? up : !up;
           postBias = buy ? { txt: "BULLISH GOLD", cls: "b-bull" } : { txt: "BEARISH GOLD", cls: "b-bear" };
         }
+      } else if (ev.actual) {
+        postBias = { txt: "RELEASED", cls: "b-bull" };
       }
       return { expBias, postBias, surpriseTxt };
     }
@@ -1572,6 +1621,26 @@
     function getCalendarFingerprint(list) {
       if (!Array.isArray(list)) return "";
       return list.map((ev) => `${ev.date}|${ev.title}|${ev.previous}|${ev.forecast}|${ev.actual || ""}`).join("||");
+    }
+
+    function updateCalendarSourceBadges() {
+      const topBadge = document.getElementById("calSourceBadge");
+      const secBadge = document.getElementById("calFeedProviderBadge");
+      if (!Array.isArray(state.calendar) || state.calendar.length === 0) {
+        if (topBadge) { topBadge.textContent = "CAL: EMPTY"; topBadge.className = "badge b-bear"; }
+        if (secBadge) { secBadge.textContent = "SOURCE: WAITING"; secBadge.className = "badge b-neut"; }
+        return;
+      }
+      const firstSrc = state.calendar[0]?.source || "LIVE FEED";
+      const isFmp = /fmp/i.test(firstSrc);
+      if (topBadge) {
+        topBadge.textContent = isFmp ? `CAL: FMP (${state.calendar.length})` : `CAL: LIVE (${state.calendar.length})`;
+        topBadge.className = "badge b-bull";
+      }
+      if (secBadge) {
+        secBadge.textContent = `SOURCE: ${firstSrc}`;
+        secBadge.className = isFmp ? "badge b-bull" : "badge b-neut";
+      }
     }
 
     function updateCalendarCountdown(filtered) {
@@ -1592,6 +1661,8 @@
     }
 
     function renderCalendarTable(forceRebuild = false) {
+      updateCalendarSourceBadges();
+
       const q = (document.getElementById("calSearch").value || "").toLowerCase();
       const imp = document.getElementById("calImpactFilter").value;
       const cat = document.getElementById("calCatFilter").value;
@@ -1669,14 +1740,18 @@
         }
 
         const res = evaluateCalItem(ev);
+        const evKey = makeCalEventKey(ev);
+        const isJustRel = state.justReleasedKeys.has(evKey);
+        const hasAct = Boolean(ev.actual && String(ev.actual).trim() !== "");
+
         html += `
-          <tr>
+          <tr class="${isJustRel ? "row-just-released" : ""}">
             <td data-label="Waktu">${formatWIB(ev.date)}</td>
             <td data-label="Impact"><span class="badge ${ev.impact === "High" ? "b-bear" : "b-neut"}">${ev.impact}</span></td>
             <td data-label="Event"><strong>${ev.title}</strong></td>
             <td data-label="Previous">${ev.previous || "-"}</td>
             <td data-label="Forecast">${ev.forecast || "-"}</td>
-            <td data-label="Actual"><input class="act-inp" data-act-idx="${origIdx}" value="${ev.actual || ""}" placeholder="WAIT" onchange="setManualActual(${origIdx}, this.value)" /></td>
+            <td data-label="Actual"><input class="act-inp ${hasAct ? "has-actual" : ""}" data-act-idx="${origIdx}" value="${ev.actual || ""}" placeholder="WAIT" onchange="setManualActual(${origIdx}, this.value)" /></td>
             <td data-label="Surprise">${res.surpriseTxt}</td>
             <td data-label="Ekspektasi"><span class="badge ${res.expBias.cls}">${res.expBias.txt}</span></td>
             <td data-label="Post-Bias"><span class="badge ${res.postBias.cls}">${res.postBias.txt}</span></td>
@@ -1710,34 +1785,38 @@
       recalcFundamentalScore();
     }
 
-    function inspectCalEvent(origIdx) {
+    function inspectCalEvent(origIdx, isAutoReleaseAlert = false) {
       const ev = state.calendar[origIdx];
       if (!ev) return;
       const res = evaluateCalItem(ev);
+      const alertHeader = isAutoReleaseAlert
+        ? `<div style="color:var(--warn-txt);font-weight:800;margin-bottom:4px;">⚡ RILIS AKTUAL TERDETEKSI OTOMATIS (REAL-TIME):</div>`
+        : "";
       document.getElementById("calDetailPanel").innerHTML = `
-        <strong>${ev.title} (${formatWIB(ev.date)} WIB)</strong><br/>
-- <strong>Ekspektasi (Forecast vs Previous):</strong> Previous = ${ev.previous || "-"} | Forecast = ${ev.forecast || "-"} -> ${res.expBias.txt}<br/>
-- <strong>Kejutan Rilis (Actual vs Forecast):</strong> Actual = ${ev.actual || "Menunggu rilis"} | Surprise = ${res.surpriseTxt} -> Reaksi Awal: <strong>${res.postBias.txt}</strong><br/>
-- <strong>SOP Pasca-Rilis:</strong> Cek revisi Previous, telaah komponen terkait, periksa reaksi USD (DXY) &amp; Yield, lalu konfirmasi struktur H1 → M15 → M5.
+        ${alertHeader}
+        <strong>${ev.title} (${formatWIB(ev.date)} WIB)</strong> <span class="badge b-neut">${ev.source || "LIVE FEED"}</span><br/>
+        • <strong>Ekspektasi (Forecast vs Previous):</strong> Previous = ${ev.previous || "-"} | Forecast = ${ev.forecast || "-"} → ${res.expBias.txt}<br/>
+        • <strong>Kejutan Rilis (Actual vs Forecast):</strong> Actual = <strong>${ev.actual || "Menunggu rilis"}</strong> | Surprise = ${res.surpriseTxt} → Reaksi Awal: <strong>${res.postBias.txt}</strong><br/>
+        • <strong>SOP Pasca-Rilis:</strong> Cek revisi Previous, telaah komponen terkait, periksa reaksi USD (DXY) &amp; Yield, lalu konfirmasi struktur H1 → M15 → M5.
       `;
     }
 
     function getIndicatorForecastFromCalendar(indName) {
       const nameLower = indName.toLowerCase();
       const match = state.calendar.find((ev) => {
-        const t = String(ev.title || "").toLowerCase();
-        if (nameLower.includes("cpi yoy") && t.includes("cpi y/y") && !t.includes("core")) return true;
-        if (nameLower.includes("cpi mom") && t.includes("cpi m/m") && !t.includes("core")) return true;
-        if (nameLower.includes("core cpi yoy") && t.includes("core cpi y/y")) return true;
-        if (nameLower.includes("core cpi mom") && t.includes("core cpi m/m")) return true;
+        const t = String(ev.title || "").toLowerCase().replace(/[()]/g, "");
+        if (nameLower.includes("cpi yoy") && (t.includes("cpi y/y") || t.includes("cpi yoy")) && !t.includes("core")) return true;
+        if (nameLower.includes("cpi mom") && (t.includes("cpi m/m") || t.includes("cpi mom")) && !t.includes("core")) return true;
+        if (nameLower.includes("core cpi yoy") && (t.includes("core cpi y/y") || t.includes("core cpi yoy"))) return true;
+        if (nameLower.includes("core cpi mom") && (t.includes("core cpi m/m") || t.includes("core cpi mom"))) return true;
         if (nameLower.includes("core pce") && t.includes("core pce")) return true;
-        if (nameLower === "ppi" && t.includes("ppi m/m") && !t.includes("core")) return true;
-        if (nameLower === "core ppi" && t.includes("core ppi m/m")) return true;
+        if (nameLower === "ppi" && (t.includes("ppi m/m") || t.includes("ppi mom")) && !t.includes("core")) return true;
+        if (nameLower === "core ppi" && (t.includes("core ppi m/m") || t.includes("core ppi mom"))) return true;
         if (nameLower.includes("nonfarm payrolls") && (t.includes("non-farm") || t.includes("nonfarm"))) return true;
         if (nameLower.includes("unemployment") && t.includes("unemployment rate")) return true;
         if (nameLower.includes("initial jobless") && t.includes("initial jobless")) return true;
         if (nameLower.includes("continuing jobless") && t.includes("continuing jobless")) return true;
-        if (nameLower.includes("fed funds") && t.includes("fomc interest rate")) return true;
+        if (nameLower.includes("fed funds") && (t.includes("fomc interest rate") || t.includes("fed interest rate"))) return true;
         if (nameLower.includes("gdp") && t.includes("gdp")) return true;
         if (nameLower.includes("retail sales") && t.includes("retail sales") && !t.includes("core")) return true;
         if (nameLower.includes("ism manufacturing") && t.includes("ism manufacturing")) return true;
@@ -1767,6 +1846,8 @@
 
     function setDcChartMode(mode) {
       state.dcChartMode = mode;
+      document.getElementById("btnDcModeHist")?.classList.toggle("btn-active", mode === "HISTORY");
+      document.getElementById("btnDcModeComp")?.classList.toggle("btn-active", mode === "COMPARE");
       selectDcIndicator(state.selectedDcId);
     }
 
@@ -2192,7 +2273,7 @@
         document.getElementById("aiScoreBadge").className = "badge b-neut";
         document.getElementById("aiScenarioOutput").innerHTML = `
           <strong>Skor Fundamental Dikunci:</strong> Skor tidak ditampilkan selama data sumber pendukung belum lengkap (${sup.count}/${sup.total} sumber aktif, ${nonZeroSliders}/7 faktor diisi).<br/>
-- Lengkapi data quote/FRED/rilis aktual dan atur minimal 3 faktor skor di slider untuk mengaktifkan perhitungan skor valid.
+          • Lengkapi data quote/FRED/rilis aktual dan atur minimal 3 faktor skor di slider untuk mengaktifkan perhitungan skor valid.
         `;
         return;
       }
@@ -2221,9 +2302,9 @@
       document.getElementById("aiScoreBadge").className = `badge ${cls}`;
       document.getElementById("aiScenarioOutput").innerHTML = `
         <strong>Output Fundamental Score:</strong> ${sTxt} (${regime}) | <strong>Confidence:</strong> ${conf}% | <strong>Keselarasan:</strong> ${alignLabel}<br/>
-- <strong>Skenario Bullish:</strong> Rilis data AS lebih dingin dari Forecast + DXY &amp; Real Yield melemah + konfirmasi struktur H1/M15 bullish.<br/>
-- <strong>Skenario Bearish:</strong> Rilis data AS lebih panas dari Forecast + DXY &amp; Real Yield menguat + konfirmasi struktur H1/M15 bearish.<br/>
-- <strong>Skenario Campuran / Tidak Searah:</strong> Terapkan <strong>NO TRADE</strong> hingga struktur harga dan makro selaras.
+        • <strong>Skenario Bullish:</strong> Rilis data AS lebih dingin dari Forecast + DXY &amp; Real Yield melemah + konfirmasi struktur H1/M15 bullish.<br/>
+        • <strong>Skenario Bearish:</strong> Rilis data AS lebih panas dari Forecast + DXY &amp; Real Yield menguat + konfirmasi struktur H1/M15 bearish.<br/>
+        • <strong>Skenario Campuran / Tidak Searah:</strong> Terapkan <strong>NO TRADE</strong> hingga struktur harga dan makro selaras.
       `;
     }
 
@@ -2392,6 +2473,10 @@
       if (nowMs - lastRenderTs[key] < 500) return;
       lastRenderTs[key] = nowMs;
 
+      if (rtSparkHistory[key].length === 0 && Array.isArray(state.quotes[key].spark) && state.quotes[key].spark.length > 0) {
+        rtSparkHistory[key] = state.quotes[key].spark.slice(-29);
+      }
+
       rtSparkHistory[key].push({ value: lp });
       if (rtSparkHistory[key].length > 30) rtSparkHistory[key].shift();
       if (rtSparkHistory[key].length >= 2) {
@@ -2432,10 +2517,11 @@
     function mergeCalendarUpdates(incomingList) {
       if (!Array.isArray(incomingList) || incomingList.length === 0) return false;
       let changed = false;
+      let newlyReleasedIdx = -1;
 
       const prevMap = new Map(state.calendar.map((e) => [makeCalEventKey(e), e]));
 
-      const updated = incomingList.map((live) => {
+      const updated = incomingList.map((live, idx) => {
         const k = makeCalEventKey(live);
         const cur = prevMap.get(k);
         const rawLiveAct = live.actual !== null && live.actual !== undefined ? String(live.actual).trim() : "";
@@ -2445,6 +2531,10 @@
         if (hasLiveAct) {
           nextActual = rawLiveAct;
           delete state.manualActualMap[k];
+          if (cur && !cur.actual) {
+            state.justReleasedKeys.add(k);
+            newlyReleasedIdx = idx;
+          }
         } else if (state.manualActualMap[k]) {
           nextActual = state.manualActualMap[k];
         }
@@ -2471,6 +2561,10 @@
 
       if (updated.length !== state.calendar.length) changed = true;
       state.calendar = updated;
+
+      if (newlyReleasedIdx !== -1) {
+        inspectCalEvent(newlyReleasedIdx, true);
+      }
       return changed;
     }
 
@@ -2486,7 +2580,8 @@
     async function syncLiveEndpoint(force = false) {
       if (isSyncingLive) return;
       const now = Date.now();
-      if (!force && now - lastLiveSyncMs < 3000) return;
+      const minGap = document.hidden ? 15000 : (hasImminentHighImpactNews() ? 2500 : 4500);
+      if (!force && now - lastLiveSyncMs < minGap) return;
 
       isSyncingLive = true;
       lastLiveSyncMs = now;
@@ -2529,6 +2624,8 @@
               renderCalendarTable(true);
               renderDataCenter();
               recalcFundamentalScore();
+            } else {
+              updateCalendarSourceBadges();
             }
           }
         }
@@ -2690,7 +2787,7 @@
         const now = Date.now();
         syncLiveEndpoint(false);
 
-        const fullInterval = hasImminentHighImpactNews() ? 5000 : 15000;
+        const fullInterval = document.hidden ? 60000 : (hasImminentHighImpactNews() ? 8000 : 20000);
         if (now - lastFullDataSyncMs >= fullInterval) {
           loadTerminalData(true);
         }
@@ -2698,6 +2795,13 @@
 
       connectPaxgWebSocket();
     }
+
+    document.addEventListener("visibilitychange", () => {
+      if (!document.hidden) {
+        syncLiveEndpoint(true);
+        loadTerminalData(true);
+      }
+    });
 
     ["calSearch", "calImpactFilter", "calCatFilter", "calDateFilter"].forEach((id) => {
       document.getElementById(id).addEventListener("input", () => renderCalendarTable(true));
