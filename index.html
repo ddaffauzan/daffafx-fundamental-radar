@@ -1328,7 +1328,8 @@
 
   <script src="https://s3.tradingview.com/tv.js" async onload="initTradingViewWidgets()"></script>
   <script>
-    const CAL_CACHE_KEY = "daffafx_cal_cache_v1";
+    const CAL_CACHE_KEY = "daffafx_cal_cache_v2";
+    const SNAPSHOT_CACHE_KEY = "daffafx_full_snapshot_v1";
 
     const earlyLiveFetch = fetch(`/api/live?_=${Date.now()}`, { cache: "no-store" })
       .then((r) => (r.ok ? r.json() : null))
@@ -1489,13 +1490,39 @@
       } catch (e) {}
     }
 
+    function loadCachedSnapshot() {
+      try {
+        const raw = localStorage.getItem(SNAPSHOT_CACHE_KEY);
+        return raw ? JSON.parse(raw) : null;
+      } catch (e) {
+        return null;
+      }
+    }
+
+    function saveCachedSnapshot() {
+      try {
+        localStorage.setItem(
+          SNAPSHOT_CACHE_KEY,
+          JSON.stringify({
+            ts: Date.now(),
+            quotes: state.quotes,
+            fred: state.fred,
+            news: state.news
+          })
+        );
+      } catch (e) {}
+    }
+
+    const cachedSnap = loadCachedSnapshot();
+    const initialCal = loadCachedCalendar();
+
     let state = {
-      quotes: {},
-      fred: {},
-      calendar: loadCachedCalendar(),
-      calFromCacheOnly: loadCachedCalendar().length > 0,
+      quotes: cachedSnap?.quotes || {},
+      fred: cachedSnap?.fred || {},
+      calendar: initialCal,
+      calFromCacheOnly: initialCal.length > 0,
       justReleasedKeys: new Set(),
-      news: [],
+      news: cachedSnap?.news || [],
       selectedDcId: 1,
       dcChartMode: "HISTORY",
       geminiIndCache: {},
@@ -1668,6 +1695,15 @@
       return Number.isNaN(v) ? NaN : v * mult;
     }
 
+    function extractCleanActual(val) {
+      if (val === null || val === undefined) return null;
+      const s = String(val).trim();
+      if (!s || s === "-" || s.toUpperCase() === "WAIT" || s.toUpperCase() === "NULL" || s.toUpperCase() === "N/A") {
+        return null;
+      }
+      return s;
+    }
+
     function formatWIB(iso) {
       if (!iso) return "-";
       const d = new Date(iso);
@@ -1714,13 +1750,18 @@
     }
 
     function makeCalEventKey(ev) {
-      return `${String(ev.date || "").trim()}_${String(ev.title || "").toLowerCase().replace(/[^a-z0-9]/g, "")}`;
+      const d = new Date(ev.date);
+      const dayBucket = Number.isNaN(d.getTime())
+        ? String(ev.date || "").slice(0, 13)
+        : d.toISOString().slice(0, 13);
+      return `${dayBucket}_${String(ev.title || "").toLowerCase().replace(/[^a-z0-9]/g, "")}`;
     }
 
     function evaluateCalItem(ev) {
-      const p = parseVal(ev.previous), f = parseVal(ev.forecast), a = parseVal(ev.actual);
+      const cleanAct = extractCleanActual(ev.actual);
+      const p = parseVal(ev.previous), f = parseVal(ev.forecast), a = parseVal(cleanAct);
       const higherGold = isHigherBullishGold(ev.title);
-      const isPercentUnit = String(ev.forecast || ev.previous || ev.actual || "").includes("%");
+      const isPercentUnit = String(ev.forecast || ev.previous || cleanAct || "").includes("%");
 
       let expBias = { txt: "EXP: NEUTRAL", cls: "b-neut" };
       if (!Number.isNaN(p) && !Number.isNaN(f) && Math.abs(f - p) > 1e-9) {
@@ -1731,7 +1772,7 @@
 
       let surpriseTxt = "-";
       let postBias = { txt: "WAIT ACTUAL", cls: "b-neut" };
-      if (ev.actual && !Number.isNaN(a) && !Number.isNaN(f)) {
+      if (cleanAct !== null && !Number.isNaN(a) && !Number.isNaN(f)) {
         const diff = a - f;
         const sign = diff > 0 ? "+" : "";
         if (isPercentUnit) {
@@ -1748,7 +1789,7 @@
           const buy = higherGold ? up : !up;
           postBias = buy ? { txt: "BULLISH GOLD", cls: "b-bull" } : { txt: "BEARISH GOLD", cls: "b-bear" };
         }
-      } else if (ev.actual) {
+      } else if (cleanAct !== null) {
         postBias = { txt: "RELEASED", cls: "b-bull" };
       }
       return { expBias, postBias, surpriseTxt };
@@ -1758,7 +1799,7 @@
 
     function getCalendarFingerprint(list) {
       if (!Array.isArray(list)) return "";
-      return list.map((ev) => `${ev.date}|${ev.title}|${ev.previous}|${ev.forecast}|${ev.actual || ""}`).join("||");
+      return list.map((ev) => `${ev.date}|${ev.title}|${ev.previous}|${ev.forecast}|${extractCleanActual(ev.actual) || ""}`).join("||");
     }
 
     function updateCalendarSourceBadges() {
@@ -1770,10 +1811,9 @@
         return;
       }
       const firstSrc = state.calendar[0]?.source || "LIVE FEED";
-      const isFmp = /fmp/i.test(firstSrc);
       const cacheTag = state.calFromCacheOnly ? " (CACHED)" : "";
       if (topBadge) {
-        topBadge.textContent = isFmp ? `CAL: FMP (${state.calendar.length})${cacheTag}` : `CAL: LIVE (${state.calendar.length})${cacheTag}`;
+        topBadge.textContent = `CAL: LIVE (${state.calendar.length})${cacheTag}`;
         topBadge.className = state.calFromCacheOnly ? "badge b-neut" : "badge b-bull";
       }
       if (secBadge) {
@@ -1782,9 +1822,9 @@
       }
     }
 
-    function updateCalendarCountdown(filtered) {
+    function updateCalendarCountdown(upcomingList) {
       const nowMs = Date.now();
-      const nextItem = filtered.find(({ ev }) => new Date(ev.date).getTime() > nowMs);
+      const nextItem = upcomingList.find(({ ev }) => new Date(ev.date).getTime() > nowMs);
       const badge = document.getElementById("nextCountdownBadge");
       if (!badge) return;
       if (nextItem) {
@@ -1795,7 +1835,7 @@
         const cdTxt = h > 0 ? `${h}j ${m}m ${s}d` : `${m}m ${s}d`;
         badge.textContent = `Next: ${nextItem.ev.title} (${cdTxt})`;
       } else {
-        badge.textContent = `${filtered.length} Event USD`;
+        badge.textContent = `${upcomingList.length} Event Aktif`;
       }
     }
 
@@ -1807,10 +1847,16 @@
       const cat = document.getElementById("calCatFilter").value;
       const dt = document.getElementById("calDateFilter").value;
 
+      const nowMs = Date.now();
       const todayWibIso = new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Jakarta" });
       const startTodayMs = new Date(`${todayWibIso}T00:00:00+07:00`).getTime();
 
-      const indexed = state.calendar.map((ev, origIdx) => ({ ev, origIdx }));
+      const indexed = state.calendar.map((ev, origIdx) => ({
+        ev,
+        origIdx,
+        ts: new Date(ev.date).getTime()
+      }));
+
       const filtered = indexed.filter(({ ev }) => {
         if (q && !ev.title.toLowerCase().includes(q)) return false;
         if (imp !== "ALL" && String(ev.impact).toLowerCase() !== imp.toLowerCase()) return false;
@@ -1822,11 +1868,19 @@
         return true;
       });
 
-      updateCalendarCountdown(filtered);
+      const activeOrUpcoming = filtered
+        .filter(({ ts }) => Number.isNaN(ts) || ts >= startTodayMs)
+        .sort((a, b) => (a.ts || 0) - (b.ts || 0));
+
+      const pastArchive = filtered
+        .filter(({ ts }) => !Number.isNaN(ts) && ts < startTodayMs)
+        .sort((a, b) => b.ts - a.ts);
+
+      updateCalendarCountdown(activeOrUpcoming.filter(({ ts }) => !Number.isNaN(ts) && ts > nowMs));
 
       const tbody = document.getElementById("calTableBody");
-      if (filtered.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="10" style="color:var(--muted);">Belum ada jadwal kalender dari feed FMP untuk rentang ini atau filter terlalu ketat. Klik REFRESH atau cek limit/endpoint FMP_API_KEY.</td></tr>`;
+      if (activeOrUpcoming.length === 0 && pastArchive.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="10" style="color:var(--muted);">Belum ada jadwal kalender dari feed untuk rentang ini. Klik REFRESH untuk memuat ulang.</td></tr>`;
         lastCalendarFingerprint = "";
         return;
       }
@@ -1837,63 +1891,68 @@
       }
       lastCalendarFingerprint = fp;
 
-      let lastDateKey = "";
-      let pastHeaderShown = false;
-      let html = "";
+      const buildRowsHtml = (list, isArchiveSection) => {
+        let lastDateKey = "";
+        let sectionHtml = "";
 
-      filtered.forEach(({ ev, origIdx }) => {
-        const dObj = new Date(ev.date);
-        const evWibIso = Number.isNaN(dObj.getTime()) ? "" : dObj.toLocaleDateString("en-CA", { timeZone: "Asia/Jakarta" });
-        const isToday = evWibIso === todayWibIso;
-        const isPast = !Number.isNaN(dObj.getTime()) && dObj.getTime() < startTodayMs;
+        list.forEach(({ ev, origIdx }) => {
+          const dObj = new Date(ev.date);
+          const evWibIso = Number.isNaN(dObj.getTime()) ? "" : dObj.toLocaleDateString("en-CA", { timeZone: "Asia/Jakarta" });
+          const isToday = !isArchiveSection && evWibIso === todayWibIso;
 
-        if (isPast && !pastHeaderShown) {
-          pastHeaderShown = true;
-          html += `
-            <tr>
-              <td colspan="10" style="background:#1c1917;color:#fca5a5;font-weight:800;padding:8px 12px;border-top:2px solid var(--border);">
-                ARSIP RILIS SEBELUMNYA (SUDAH LEWAT)
-              </td>
+          const dateKey = Number.isNaN(dObj.getTime())
+            ? "TANPA TANGGAL"
+            : dObj.toLocaleDateString("id-ID", { timeZone: "Asia/Jakarta", weekday: "long", day: "2-digit", month: "long", year: "numeric" });
+
+          if (dateKey !== lastDateKey) {
+            lastDateKey = dateKey;
+            const tag = isToday ? ` <span class="badge b-bull" style="margin-left:6px;">HARI INI</span>` : "";
+            sectionHtml += `
+              <tr>
+                <td colspan="10" style="background:var(--panel-2);color:${isArchiveSection ? "#cbd5e1" : "var(--bull-txt)"};font-weight:800;padding:8px 12px;border-top:2px solid var(--border);">
+                  ${dateKey}${tag}
+                </td>
+              </tr>
+            `;
+          }
+
+          const res = evaluateCalItem(ev);
+          const evKey = makeCalEventKey(ev);
+          const isJustRel = state.justReleasedKeys.has(evKey);
+          const cleanAct = extractCleanActual(ev.actual);
+          const hasAct = cleanAct !== null;
+
+          sectionHtml += `
+            <tr class="${isJustRel ? "row-just-released" : ""}">
+              <td data-label="Waktu">${formatWIB(ev.date)}</td>
+              <td data-label="Impact"><span class="badge ${ev.impact === "High" ? "b-bear" : "b-neut"}">${ev.impact}</span></td>
+              <td data-label="Event"><strong>${ev.title}</strong></td>
+              <td data-label="Previous">${ev.previous || "-"}</td>
+              <td data-label="Forecast">${ev.forecast || "-"}</td>
+              <td data-label="Actual (Auto)"><span class="act-pill ${hasAct ? "has-actual" : ""}">${hasAct ? cleanAct : "WAIT"}</span></td>
+              <td data-label="Surprise">${res.surpriseTxt}</td>
+              <td data-label="Ekspektasi"><span class="badge ${res.expBias.cls}">${res.expBias.txt}</span></td>
+              <td data-label="Post-Bias"><span class="badge ${res.postBias.cls}">${res.postBias.txt}</span></td>
+              <td data-label="Analisa AI"><button class="btn btn-ai" onclick="inspectCalEventWithAI(${origIdx})">Analisa AI</button></td>
             </tr>
           `;
-        }
+        });
+        return sectionHtml;
+      };
 
-        const dateKey = Number.isNaN(dObj.getTime())
-          ? "TANPA TANGGAL"
-          : dObj.toLocaleDateString("id-ID", { timeZone: "Asia/Jakarta", weekday: "long", day: "2-digit", month: "long", year: "numeric" });
+      let html = buildRowsHtml(activeOrUpcoming, false);
 
-        if (dateKey !== lastDateKey) {
-          lastDateKey = dateKey;
-          const tag = isToday ? ` <span class="badge b-bull" style="margin-left:6px;">HARI INI</span>` : "";
-          html += `
-            <tr>
-              <td colspan="10" style="background:var(--panel-2);color:var(--bull-txt);font-weight:800;padding:8px 12px;border-top:2px solid var(--border);">
-                ${dateKey}${tag}
-              </td>
-            </tr>
-          `;
-        }
-
-        const res = evaluateCalItem(ev);
-        const evKey = makeCalEventKey(ev);
-        const isJustRel = state.justReleasedKeys.has(evKey);
-        const hasAct = Boolean(ev.actual && String(ev.actual).trim() !== "");
-
+      if (pastArchive.length > 0) {
         html += `
-          <tr class="${isJustRel ? "row-just-released" : ""}">
-            <td data-label="Waktu">${formatWIB(ev.date)}</td>
-            <td data-label="Impact"><span class="badge ${ev.impact === "High" ? "b-bear" : "b-neut"}">${ev.impact}</span></td>
-            <td data-label="Event"><strong>${ev.title}</strong></td>
-            <td data-label="Previous">${ev.previous || "-"}</td>
-            <td data-label="Forecast">${ev.forecast || "-"}</td>
-            <td data-label="Actual (Auto)"><span class="act-pill ${hasAct ? "has-actual" : ""}">${hasAct ? ev.actual : "WAIT"}</span></td>
-            <td data-label="Surprise">${res.surpriseTxt}</td>
-            <td data-label="Ekspektasi"><span class="badge ${res.expBias.cls}">${res.expBias.txt}</span></td>
-            <td data-label="Post-Bias"><span class="badge ${res.postBias.cls}">${res.postBias.txt}</span></td>
-            <td data-label="Analisa AI"><button class="btn btn-ai" onclick="inspectCalEventWithAI(${origIdx})">Analisa AI</button></td>
+          <tr>
+            <td colspan="10" style="background:#1c1917;color:#fca5a5;font-weight:800;padding:9px 12px;border-top:2px solid var(--border);">
+              ARSIP RILIS SEBELUMNYA (SUDAH LEWAT — PALING BAWAH)
+            </td>
           </tr>
         `;
-      });
+        html += buildRowsHtml(pastArchive, true);
+      }
+
       tbody.innerHTML = html;
     }
 
@@ -1901,6 +1960,7 @@
       const ev = state.calendar[origIdx];
       if (!ev) return;
       const res = evaluateCalItem(ev);
+      const cleanAct = extractCleanActual(ev.actual);
 
       document.getElementById("calFloatTitle").textContent = `${ev.title} (${formatWIB(ev.date)} WIB)`;
       const bodyEl = document.getElementById("calFloatBody");
@@ -1916,7 +1976,7 @@
             <strong>Ringkasan Data Rilis</strong>
             <span class="badge b-neut">${ev.source || "LIVE FEED"}</span>
           </div>
-          <div><strong>Previous:</strong> ${ev.previous || "-"} &nbsp;|&nbsp; <strong>Forecast:</strong> ${ev.forecast || "-"} &nbsp;|&nbsp; <strong>Actual:</strong> <span style="color:var(--bull-txt);font-weight:700;">${ev.actual || "WAIT (Belum Rilis)"}</span></div>
+          <div><strong>Previous:</strong> ${ev.previous || "-"} &nbsp;|&nbsp; <strong>Forecast:</strong> ${ev.forecast || "-"} &nbsp;|&nbsp; <strong>Actual:</strong> <span style="color:var(--bull-txt);font-weight:700;">${cleanAct || "WAIT (Belum Rilis)"}</span></div>
           <div style="margin-top:4px;"><strong>Surprise:</strong> ${res.surpriseTxt} &nbsp;|&nbsp; <span class="badge ${res.expBias.cls}">${res.expBias.txt}</span> &nbsp;<span class="badge ${res.postBias.cls}">${res.postBias.txt}</span></div>
         </div>
       `;
@@ -1936,7 +1996,7 @@
         `- Event: ${ev.title}`,
         `- Waktu Rilis (WIB): ${formatWIB(ev.date)}`,
         `- Impact: ${ev.impact}`,
-        `- Previous: ${ev.previous || "-"} | Forecast: ${ev.forecast || "-"} | Actual: ${ev.actual || "Belum rilis (WAIT)"} | Surprise: ${res.surpriseTxt}`,
+        `- Previous: ${ev.previous || "-"} | Forecast: ${ev.forecast || "-"} | Actual: ${cleanAct || "Belum rilis (WAIT)"} | Surprise: ${res.surpriseTxt}`,
         `Berikan analisis tajam berbahasa Indonesia dalam 3 poin singkat:`,
         `1. Skenario & Ekspektasi Data (jika Actual sudah keluar jelaskan kejutan Actual vs Forecast; jika masih WAIT jelaskan skenario jika rilis lebih tinggi vs lebih rendah dari Forecast).`,
         `2. Dampak ke DXY, US10Y/Real Yield, dan XAUUSD (sertakan keterkaitan dengan berita terkini di web jika relevan).`,
@@ -2423,7 +2483,7 @@
       const hasDxy = Boolean(q.dxy && typeof q.dxy.price === "number");
       const hasYield = Boolean((q.us10y && typeof q.us10y.price === "number") || (q.us02y && typeof q.us02y.price === "number"));
       const hasFred = Boolean(f.DFII10 && f.FEDFUNDS && (f.CPIAUCSL || f.UNRATE));
-      const hasReleasedCal = Array.isArray(state.calendar) && state.calendar.some((e) => e.actual && String(e.actual).trim() !== "");
+      const hasReleasedCal = Array.isArray(state.calendar) && state.calendar.some((e) => extractCleanActual(e.actual) !== null);
 
       const checks = [hasXau, hasDxy, hasYield, hasFred, hasReleasedCal];
       const count = checks.filter(Boolean).length;
@@ -2504,13 +2564,13 @@
       });
 
       const calendarEvents = Array.isArray(state.calendar)
-        ? state.calendar.slice(0, 18).map((ev) => ({
+        ? state.calendar.slice(0, 20).map((ev) => ({
             waktuWIB: formatWIB(ev.date),
             impact: ev.impact,
             event: ev.title,
             previous: ev.previous || "-",
             forecast: ev.forecast || "-",
-            actual: ev.actual || "WAIT"
+            actual: extractCleanActual(ev.actual) || "WAIT"
           }))
         : [];
 
@@ -2691,7 +2751,7 @@
       }
 
       const nowMs = Date.now();
-      if (nowMs - lastRenderTs[key] < 500) return;
+      if (nowMs - lastRenderTs[key] < 400) return;
       lastRenderTs[key] = nowMs;
 
       if (rtSparkHistory[key].length === 0 && Array.isArray(state.quotes[key].spark) && state.quotes[key].spark.length > 0) {
@@ -2738,25 +2798,22 @@
     function mergeCalendarUpdates(incomingList) {
       if (!Array.isArray(incomingList) || incomingList.length === 0) return false;
       let changed = state.calFromCacheOnly;
-      let newlyReleasedIdx = -1;
-
       const prevMap = new Map(state.calendar.map((e) => [makeCalEventKey(e), e]));
 
-      const updated = incomingList.map((live, idx) => {
+      const updated = incomingList.map((live) => {
         const k = makeCalEventKey(live);
         const cur = prevMap.get(k);
-        const rawLiveAct = live.actual !== null && live.actual !== undefined ? String(live.actual).trim() : "";
-        const hasLiveAct = rawLiveAct !== "" && rawLiveAct !== "-" && rawLiveAct.toUpperCase() !== "WAIT";
+        const liveAct = extractCleanActual(live.actual);
+        const curAct = extractCleanActual(cur?.actual);
 
         let nextActual = null;
-        if (hasLiveAct) {
-          nextActual = rawLiveAct;
-          if (cur && !cur.actual && !state.calFromCacheOnly) {
+        if (liveAct !== null) {
+          nextActual = liveAct;
+          if (!curAct && !state.calFromCacheOnly) {
             state.justReleasedKeys.add(k);
-            newlyReleasedIdx = idx;
           }
-        } else if (cur && cur.actual && cur.actual !== "RELEASED") {
-          nextActual = cur.actual;
+        } else if (curAct !== null) {
+          nextActual = curAct;
         }
 
         const nextPrev = live.previous && live.previous !== "-" ? live.previous : (cur?.previous || "-");
@@ -2764,7 +2821,7 @@
 
         if (
           !cur ||
-          (cur.actual || null) !== nextActual ||
+          extractCleanActual(cur.actual) !== nextActual ||
           cur.previous !== nextPrev ||
           cur.forecast !== nextFcst
         ) {
@@ -2784,18 +2841,24 @@
       state.calFromCacheOnly = false;
       saveCachedCalendar(updated);
 
+      const newlyReleasedIdx = updated.findIndex((item) => state.justReleasedKeys.has(makeCalEventKey(item)));
       if (newlyReleasedIdx !== -1) {
+        const targetKey = makeCalEventKey(updated[newlyReleasedIdx]);
+        state.justReleasedKeys.delete(targetKey);
         inspectCalEventWithAI(newlyReleasedIdx, true);
       }
+
       return changed;
     }
 
-    function hasImminentHighImpactNews() {
+    function hasImminentOrWaitingNews() {
       const now = Date.now();
       return state.calendar.some((ev) => {
-        if (String(ev.impact).toLowerCase() !== "high") return false;
         const t = new Date(ev.date).getTime();
-        return !Number.isNaN(t) && Math.abs(t - now) <= 15 * 60 * 1000;
+        if (Number.isNaN(t)) return false;
+        const nearRelease = Math.abs(t - now) <= 20 * 60 * 1000;
+        const overdueWaiting = t <= now && extractCleanActual(ev.actual) === null && (now - t) <= 12 * 3600 * 1000;
+        return nearRelease || overdueWaiting;
       });
     }
 
@@ -2823,20 +2886,23 @@
           updateCalendarSourceBadges();
         }
       }
+      saveCachedSnapshot();
     }
 
     async function syncLiveEndpoint(force = false, prefetchedLive = null) {
       if (isSyncingLive && !prefetchedLive) return;
       const now = Date.now();
-      const minGap = document.hidden ? 15000 : (hasImminentHighImpactNews() ? 2500 : 4500);
+      const urgent = hasImminentOrWaitingNews();
+      const minGap = document.hidden ? 10000 : (urgent ? 1500 : 3000);
       if (!force && !prefetchedLive && now - lastLiveSyncMs < minGap) return;
 
       isSyncingLive = true;
       lastLiveSyncMs = now;
       try {
+        const forceQuery = urgent || force ? "&force=1" : "";
         const livePromise = prefetchedLive
           ? Promise.resolve(prefetchedLive)
-          : fetch(`/api/live?_=${now}`, { cache: "no-store" })
+          : fetch(`/api/live?_=${now}${forceQuery}`, { cache: "no-store" })
               .then((r) => (r.ok ? r.json() : null))
               .catch(() => null);
 
@@ -2866,7 +2932,7 @@
       const f = state.fred || {};
       const timeStr = new Date().toLocaleTimeString("en-GB", { timeZone: "Asia/Jakarta" });
 
-      const setQuoteCard = (obj, valId, chgId, timeId, sparkId, suffix = "") => {
+      const setQuoteCard = (obj, valId, chgId, timeId, sparkId, suffix = "", typeId = null, feedId = null) => {
         if (!obj || typeof obj.price !== "number" || Number.isNaN(obj.price)) return;
         const chg = Number(obj.chgPct || 0);
         const sign = chg >= 0 ? "+" : "";
@@ -2875,12 +2941,17 @@
         chgEl.textContent = `Harian: ${sign}${chg.toFixed(2)}%`;
         chgEl.style.color = chg >= 0 ? "var(--bull-txt)" : "var(--bear-txt)";
         if (timeId) document.getElementById(timeId).textContent = timeStr;
+        if (typeId) {
+          document.getElementById(typeId).textContent = "LIVE";
+          document.getElementById(typeId).className = "badge b-bull";
+        }
+        if (feedId) document.getElementById(feedId).textContent = "Market Feed";
         if (sparkId && obj.spark) renderMiniSpark(sparkId, obj.spark, chg >= 0 ? "#4ade80" : "#f87171");
       };
 
-      setQuoteCard(q.wti, "ovOilVal", "ovOilChg", "ovOilTime", "sparkOil");
-      setQuoteCard(q.xau, "ovXauVal", "ovXauChg", "ovXauTime", "sparkXau");
-      setQuoteCard(q.dxy, "ovDxyVal", "ovDxyChg", "ovDxyTime", "sparkDxy");
+      setQuoteCard(q.wti, "ovOilVal", "ovOilChg", "ovOilTime", "sparkOil", "", "ovOilType", "ovOilFeed");
+      setQuoteCard(q.xau, "ovXauVal", "ovXauChg", "ovXauTime", "sparkXau", "", "ovXauType", "ovXauFeed");
+      setQuoteCard(q.dxy, "ovDxyVal", "ovDxyChg", "ovDxyTime", "sparkDxy", "", "ovDxyType", "ovDxyFeed");
       setQuoteCard(q.us02y, "ovUs02yVal", "ovUs02yChg", "ovUs02yTime", "sparkUs02y", "%");
       setQuoteCard(q.us10y, "ovUs10yVal", "ovUs10yChg", "ovUs10yTime", "sparkUs10y", "%");
       setQuoteCard(q.us30y, "ovUs30yVal", "ovUs30yChg", "ovUs30yTime", null, "%");
@@ -2965,9 +3036,11 @@
           ? mergeCalendarUpdates(payload.calendar)
           : false;
 
+        saveCachedSnapshot();
+
         const hasFmp = Boolean(payload.apiStatus?.fmpConfigured || payload.apiStatus?.marketFeed);
         const hasFred = Boolean(payload.apiStatus?.fredConfigured);
-        apiBadge.textContent = hasFmp ? "API: FMP LIVE" : "API: PARTIAL";
+        apiBadge.textContent = hasFmp ? "API: LIVE" : "API: PARTIAL";
         apiBadge.className = hasFmp ? "badge b-bull" : "badge b-neut";
         fredTag.textContent = hasFmp && hasFred ? "FMP + FRED: LIVE" : hasFmp ? "FMP: LIVE DATA" : "FRED: BASELINE";
         fredTag.className = hasFmp || hasFred ? "badge b-bull" : "badge b-neut";
@@ -3012,7 +3085,7 @@
           } catch (e) {}
         };
         ws.onclose = () => {
-          paxgReconnectTimer = setTimeout(connectPaxgWebSocket, 4000);
+          paxgReconnectTimer = setTimeout(connectPaxgWebSocket, 3000);
         };
       } catch (e) {}
     }
@@ -3026,7 +3099,7 @@
         const now = Date.now();
         syncLiveEndpoint(false);
 
-        const fullInterval = document.hidden ? 60000 : (hasImminentHighImpactNews() ? 8000 : 20000);
+        const fullInterval = document.hidden ? 45000 : (hasImminentOrWaitingNews() ? 6000 : 15000);
         if (now - lastFullDataSyncMs >= fullInterval) {
           loadTerminalData(true);
         }
@@ -3078,6 +3151,11 @@
       renderAiScoreEngine();
       renderHistReactions();
 
+      // Render data cache instan saat pertama kali buka halaman
+      updateOverviewKpis();
+      renderDataCenter();
+      renderIntermarketMatrix();
+      renderNewsFeed();
       if (state.calendar.length > 0) {
         renderCalendarTable(true);
       }
