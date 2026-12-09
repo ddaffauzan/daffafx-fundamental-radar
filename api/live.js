@@ -5,16 +5,16 @@ export default async function handler(req, res) {
   const fmpKey = (process.env.FMP_API_KEY || "").trim();
   const now = new Date();
   const fromDate = new Date(now.getTime() - 14 * 86400000).toISOString().slice(0, 10);
-  const toDate = new Date(now.getTime() + 14 * 86400000).toISOString().slice(0, 10);
+  const toDate = new Date(now.getTime() + 21 * 86400000).toISOString().slice(0, 10);
 
   async function fetchJsonSafe(url) {
     try {
       const controller = new AbortController();
-      const timer = setTimeout(() => controller.abort(), 5000);
+      const timer = setTimeout(() => controller.abort(), 5500);
       const r = await fetch(url, {
         signal: controller.signal,
         headers: {
-          "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36",
+          "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36",
           "Accept": "application/json, text/plain, */*"
         }
       });
@@ -39,9 +39,18 @@ export default async function handler(req, res) {
     return [];
   }
 
-  const [fmpCalRaw, ffThisWeek, ffNextWeek, fmpQuotesRaw] = await Promise.all([
+  function normalizeEventDate(rawDate) {
+    if (!rawDate) return now.toISOString();
+    const d = new Date(String(rawDate).trim());
+    return Number.isNaN(d.getTime()) ? now.toISOString() : d.toISOString();
+  }
+
+  const [fmpCalStable, fmpCalV3, ffThisWeek, ffNextWeek, fmpQuotesRaw] = await Promise.all([
     fmpKey
       ? fetchJsonSafe(`https://financialmodelingprep.com/stable/economic-calendar?from=${fromDate}&to=${toDate}&apikey=${fmpKey}`)
+      : Promise.resolve(null),
+    fmpKey
+      ? fetchJsonSafe(`https://financialmodelingprep.com/api/v3/economic_calendar?from=${fromDate}&to=${toDate}&apikey=${fmpKey}`)
       : Promise.resolve(null),
     fetchJsonSafe("https://nfs.faireconomy.media/ff_calendar_thisweek.json"),
     fetchJsonSafe("https://nfs.faireconomy.media/ff_calendar_nextweek.json"),
@@ -64,7 +73,7 @@ export default async function handler(req, res) {
   });
 
   let calendarLive = [];
-  const fmpCalArr = extractArray(fmpCalRaw);
+  const fmpCalArr = extractArray(fmpCalStable).length > 0 ? extractArray(fmpCalStable) : extractArray(fmpCalV3);
 
   if (fmpCalArr.length > 0) {
     const usOnly = fmpCalArr.filter((e) => {
@@ -75,7 +84,7 @@ export default async function handler(req, res) {
     const list = usOnly.length > 0 ? usOnly : fmpCalArr;
 
     calendarLive = list.map((e) => ({
-      date: e.date || e.datetime || new Date().toISOString(),
+      date: normalizeEventDate(e.date || e.datetime),
       title: e.event || e.title || e.name || "Economic Event",
       impact: e.impact || "Medium",
       previous: e.previous !== null && e.previous !== undefined && String(e.previous).trim() !== "" ? String(e.previous).trim() : "-",
@@ -88,15 +97,17 @@ export default async function handler(req, res) {
     const ffUsd = ffCombined.filter((e) => String(e.country || "").toUpperCase() === "USD");
     const targetList = ffUsd.length > 0 ? ffUsd : ffCombined;
 
-    calendarLive = targetList.map((e) => ({
-      date: e.date || new Date().toISOString(),
-      title: e.title || "US Economic Event",
-      impact: e.impact === "Holiday" ? "Low" : e.impact || "Medium",
-      previous: e.previous && String(e.previous).trim() !== "" ? String(e.previous).trim() : "-",
-      forecast: e.forecast && String(e.forecast).trim() !== "" ? String(e.forecast).trim() : "-",
-      actual: e.actual && String(e.actual).trim() !== "" ? String(e.actual).trim() : null,
-      source: "ForexFactory Live Feed"
-    }));
+    if (targetList.length > 0) {
+      calendarLive = targetList.map((e) => ({
+        date: normalizeEventDate(e.date),
+        title: e.title || "US Economic Event",
+        impact: e.impact === "Holiday" ? "Low" : e.impact || "Medium",
+        previous: e.previous && String(e.previous).trim() !== "" ? String(e.previous).trim() : "-",
+        forecast: e.forecast && String(e.forecast).trim() !== "" ? String(e.forecast).trim() : "-",
+        actual: e.actual && String(e.actual).trim() !== "" ? String(e.actual).trim() : null,
+        source: "ForexFactory Live Feed"
+      }));
+    }
   }
 
   calendarLive.sort((a, b) => new Date(b.date) - new Date(a.date));
