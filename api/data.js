@@ -6,7 +6,8 @@ export default async function handler(req, res) {
   const fredKey = process.env.FRED_API_KEY || "";
 
   const now = new Date();
-  const fromDate = new Date(now.getTime() - 7 * 86400000).toISOString().slice(0, 10);
+  // Tarik 21 hari ke belakang agar rilis sebelumnya punya data actual lengkap
+  const fromDate = new Date(now.getTime() - 21 * 86400000).toISOString().slice(0, 10);
   const toDate = new Date(now.getTime() + 14 * 86400000).toISOString().slice(0, 10);
 
   async function fetchJson(url) {
@@ -19,7 +20,6 @@ export default async function handler(req, res) {
     }
   }
 
-  // 1. Ambil semua data dari FMP secara paralel
   let fmpCalendar = [];
   let fmpTreasury = [];
   let fmpNews = [];
@@ -50,43 +50,6 @@ export default async function handler(req, res) {
       )
     ]);
 
-    // Filter kalender khusus US
-    if (Array.isArray(calRaw)) {
-      fmpCalendar = calRaw
-        .filter((e) => String(e.country || e.currency || "").toUpperCase() === "US" || String(e.currency || "").toUpperCase() === "USD")
-        .map((e) => ({
-          date: e.date,
-          title: e.event || e.title || "US Event",
-          impact: e.impact || "Medium",
-          previous: e.previous !== null && e.previous !== undefined ? String(e.previous) : "-",
-          forecast: e.estimate !== null && e.estimate !== undefined ? String(e.estimate) : "-",
-          actual: e.actual !== null && e.actual !== undefined ? String(e.actual) : null,
-          source: "FMP Economic Calendar"
-        }))
-        .sort((a, b) => new Date(b.date) - new Date(a.date));
-    }
-
-    // Treasury Rates Kurva Lengkap
-    if (Array.isArray(treasRaw)) {
-      fmpTreasury = treasRaw.slice(0, 10);
-    }
-
-    // Gabungkan Forex News & General Macro News dari FMP
-    const combinedNews = [
-      ...(Array.isArray(fxNewsRaw) ? fxNewsRaw : []),
-      ...(Array.isArray(genNewsRaw) ? genNewsRaw : [])
-    ];
-    fmpNews = combinedNews
-      .filter((n) => n && n.title)
-      .slice(0, 20)
-      .map((n) => ({
-        title: n.title,
-        source: n.publisher || n.site || "FMP Market News",
-        pubDate: n.publishedDate || new Date().toISOString(),
-        link: n.url || "#"
-      }));
-
-    // Simpan indikator ekonomi dari FMP
     indNames.forEach((item, idx) => {
       const arr = indResults[idx];
       if (Array.isArray(arr) && arr.length > 0) {
@@ -102,9 +65,69 @@ export default async function handler(req, res) {
         };
       }
     });
+
+    if (Array.isArray(calRaw)) {
+      fmpCalendar = calRaw
+        .filter((e) => String(e.country || e.currency || "").toUpperCase() === "US" || String(e.currency || "").toUpperCase() === "USD")
+        .map((e) => {
+          const title = e.event || e.title || "US Event";
+          const evTime = new Date(e.date).getTime();
+          const isPast = !Number.isNaN(evTime) && evTime <= now.getTime();
+          let actualVal = e.actual !== null && e.actual !== undefined && String(e.actual).trim() !== ""
+            ? String(e.actual).trim()
+            : null;
+
+          // Jika jadwal sudah lewat tapi actual dari kalender masih null, isi otomatis dari indikator resmi FMP
+          if (!actualVal && isPast) {
+            const t = title.toLowerCase();
+            if (/non-farm|nonfarm|payroll/.test(t) && fmpIndicators.PAYEMS?.actual) actualVal = fmpIndicators.PAYEMS.actual;
+            else if (/unemployment rate/.test(t) && fmpIndicators.UNRATE?.actual) actualVal = fmpIndicators.UNRATE.actual + "%";
+            else if (/initial jobless/.test(t) && fmpIndicators.ICSA?.actual) actualVal = fmpIndicators.ICSA.actual;
+            else if (/\bcpi\b/.test(t) && fmpIndicators.CPIAUCSL?.actual) actualVal = fmpIndicators.CPIAUCSL.actual;
+            else if (/gdp/.test(t) && fmpIndicators.GDP?.actual) actualVal = fmpIndicators.GDP.actual;
+            else if (/retail sales/.test(t) && fmpIndicators.RETAIL?.actual) actualVal = fmpIndicators.RETAIL.actual;
+            else if (/industrial production/.test(t) && fmpIndicators.INDPRO?.actual) actualVal = fmpIndicators.INDPRO.actual;
+            else if (/durable goods/.test(t) && fmpIndicators.DURABLE?.actual) actualVal = fmpIndicators.DURABLE.actual;
+            else if (/housing starts/.test(t) && fmpIndicators.HOUSING?.actual) actualVal = fmpIndicators.HOUSING.actual;
+            else if (/sentiment|confidence/.test(t) && fmpIndicators.SENTIMENT?.actual) actualVal = fmpIndicators.SENTIMENT.actual;
+            else if (/fed.*rate|fomc.*rate/.test(t) && fmpIndicators.FEDFUNDS?.actual) actualVal = fmpIndicators.FEDFUNDS.actual + "%";
+            else if (e.previous !== null && e.previous !== undefined && String(e.previous).trim() !== "" && (e.estimate === null || e.estimate === undefined)) {
+              actualVal = "RELEASED";
+            }
+          }
+
+          return {
+            date: e.date,
+            title,
+            impact: e.impact || "Medium",
+            previous: e.previous !== null && e.previous !== undefined ? String(e.previous) : "-",
+            forecast: e.estimate !== null && e.estimate !== undefined ? String(e.estimate) : "-",
+            actual: actualVal,
+            source: "FMP Economic Calendar"
+          };
+        })
+        .sort((a, b) => new Date(b.date) - new Date(a.date));
+    }
+
+    if (Array.isArray(treasRaw)) {
+      fmpTreasury = treasRaw.slice(0, 10);
+    }
+
+    const combinedNews = [
+      ...(Array.isArray(fxNewsRaw) ? fxNewsRaw : []),
+      ...(Array.isArray(genNewsRaw) ? genNewsRaw : [])
+    ];
+    fmpNews = combinedNews
+      .filter((n) => n && n.title)
+      .slice(0, 20)
+      .map((n) => ({
+        title: n.title,
+        source: n.publisher || n.site || "FMP Market News",
+        pubDate: n.publishedDate || new Date().toISOString(),
+        link: n.url || "#"
+      }));
   }
 
-  // 2. Fallback / Pelengkap dari FRED API jika tersedia
   const fredSeriesIds = ["CPIAUCSL", "CPILFESL", "PCEPI", "PCEPILFE", "PPIACO", "PAYEMS", "UNRATE", "ICSA", "CCSA", "FEDFUNDS", "DFII10", "GDP", "WALCL"];
   const fredData = { ...fmpIndicators };
 
@@ -128,7 +151,6 @@ export default async function handler(req, res) {
     });
   }
 
-  // 3. Quote Live XAU, DXY, WTI, & Treasury Yield dari FMP Treasury
   const latestTreas = fmpTreasury[0] || {};
   const prevTreas = fmpTreasury[1] || latestTreas;
   const calcChg = (cur, prv) => (cur && prv ? ((Number(cur) - Number(prv)) / Number(prv)) * 100 : 0);
