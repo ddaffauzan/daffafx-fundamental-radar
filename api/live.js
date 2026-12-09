@@ -1,92 +1,103 @@
-export default async function handler(req, res) {
-  res.setHeader("Access-Control-Allow-Origin", "*");
-  res.setHeader("Cache-Control", "no-store, max-age=0");
+let memCache = { payload: null, ts: 0 };
 
-  const fmpKey = (process.env.FMP_API_KEY || "").trim();
+async function fetchTimeout(url, ms = 4000) {
+  const ac = new AbortController();
+  const t = setTimeout(() => ac.abort(), ms);
+  try {
+    const r = await fetch(url, { signal: ac.signal, cache: "no-store" });
+    if (!r.ok) throw new Error(`HTTP ${r.status}`);
+    return await r.json();
+  } finally {
+    clearTimeout(t);
+  }
+}
+
+function extractActualValue(item) {
+  const candidates = [
+    item?.actual,
+    item?.actualValue,
+    item?.actual_value,
+    item?.result,
+    item?.value
+  ];
+  for (const val of candidates) {
+    if (val === null || val === undefined) continue;
+    const str = String(val).trim();
+    if (str !== "" && str !== "-" && str.toUpperCase() !== "WAIT" && str.toUpperCase() !== "NULL") {
+      return str;
+    }
+  }
+  return null;
+}
+
+function normalizeCalendar(rawList) {
+  if (!Array.isArray(rawList)) return [];
+  return rawList
+    .filter((item) => !item.country || item.country === "US" || item.country === "USD")
+    .map((item) => {
+      const actualVal = extractActualValue(item);
+      return {
+        date: item.date || item.datetime || "",
+        title: item.event || item.title || "US Event",
+        impact: item.impact || "Medium",
+        previous: item.previous ?? item.prev ?? "-",
+        forecast: item.estimate ?? item.forecast ?? item.consensus ?? "-",
+        actual: actualVal,
+        source: item.source || "FMP Economic Calendar"
+      };
+    });
+}
+
+async function fetchFreshLive() {
+  const FMP_KEY = process.env.FMP_API_KEY || "";
   const now = new Date();
-  const fromDate = new Date(now.getTime() - 7 * 86400000).toISOString().slice(0, 10);
-  const toDate = new Date(now.getTime() + 14 * 86400000).toISOString().slice(0, 10);
+  const from = new Date(now.getTime() - 4 * 86400000).toISOString().slice(0, 10);
+  const to = new Date(now.getTime() + 7 * 86400000).toISOString().slice(0, 10);
 
-  async function fetchJsonFast(url, timeoutMs = 3000) {
-    const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), timeoutMs);
-    try {
-      const r = await fetch(url, {
-        signal: controller.signal,
-        headers: {
-          "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36",
-          "Accept": "application/json, text/plain, */*"
-        }
-      });
-      if (!r.ok) return null;
-      const data = await r.json();
-      if (data && typeof data === "object" && !Array.isArray(data) && (data["Error Message"] || data.error)) {
-        return null;
-      }
-      return data;
-    } catch {
-      return null;
-    } finally {
-      clearTimeout(timer);
-    }
-  }
-
-  function extractArray(raw) {
-    if (Array.isArray(raw)) return raw;
-    if (raw && typeof raw === "object") {
-      if (Array.isArray(raw.data)) return raw.data;
-      if (Array.isArray(raw.results)) return raw.results;
-    }
-    return [];
-  }
-
-  const [fmpCal, ffThis, ffNext, fmpQuote] = await Promise.all([
-    fmpKey ? fetchJsonFast(`https://financialmodelingprep.com/stable/economic-calendar?from=${fromDate}&to=${toDate}&apikey=${fmpKey}`) : null,
-    fetchJsonFast("https://nfs.faireconomy.media/ff_calendar_thisweek.json"),
-    fetchJsonFast("https://nfs.faireconomy.media/ff_calendar_nextweek.json"),
-    fmpKey ? fetchJsonFast(`https://financialmodelingprep.com/stable/quote?symbol=GCUSD,SIUSD,CLUSD,USDJPY,DX-Y.NYB&apikey=${fmpKey}`) : null
+  const [goldRes, calRes] = await Promise.allSettled([
+    fetchTimeout("https://data-asg.goldprice.org/dbXRates/USD", 3500),
+    FMP_KEY
+      ? fetchTimeout(
+          `https://financialmodelingprep.com/api/v3/economic_calendar?from=${from}&to=${to}&apikey=${FMP_KEY}`,
+          4500
+        )
+      : Promise.resolve([])
   ]);
 
   const quotes = {};
-  extractArray(fmpQuote).forEach((item) => {
-    const sym = String(item.symbol || "").toUpperCase();
-    const px = Number(item.price);
-    const chg = Number(item.changesPercentage ?? item.changePercentage ?? 0);
-    if (Number.isNaN(px)) return;
-    if (sym === "GCUSD") quotes.xau = { price: px, chgPct: chg };
-    if (sym === "SIUSD") quotes.silver = { price: px, chgPct: chg };
-    if (sym === "CLUSD") quotes.wti = { price: px, chgPct: chg };
-    if (sym === "DX-Y.NYB") quotes.dxy = { price: px, chgPct: chg };
-    if (sym === "USDJPY") quotes.usdjpy = { price: px, chgPct: chg };
-  });
-
-  let calendarLive = [];
-  const fmpArr = extractArray(fmpCal);
-  if (fmpArr.length > 0) {
-    calendarLive = fmpArr
-      .filter((e) => ["US", "USA", "UNITED STATES", "USD"].includes(String(e.country || e.currency || "").toUpperCase()))
-      .map((e) => ({
-        date: new Date(e.date || e.datetime || now).toISOString(),
-        title: e.event || e.title || e.name || "US Economic Event",
-        impact: e.impact || "Medium",
-        previous: e.previous !== null && e.previous !== undefined && String(e.previous).trim() !== "" ? String(e.previous).trim() : "-",
-        forecast: e.estimate !== null && e.estimate !== undefined && String(e.estimate).trim() !== "" ? String(e.estimate).trim() : "-",
-        actual: e.actual !== null && e.actual !== undefined && String(e.actual).trim() !== "" ? String(e.actual).trim() : null,
-        source: "FMP Live"
-      }));
-  } else {
-    const ffAll = [...extractArray(ffThis), ...extractArray(ffNext)];
-    const ffUsd = ffAll.filter((e) => String(e.country || "").toUpperCase() === "USD");
-    calendarLive = (ffUsd.length > 0 ? ffUsd : ffAll).map((e) => ({
-      date: new Date(e.date || now).toISOString(),
-      title: e.title || "US Economic Event",
-      impact: e.impact === "Holiday" ? "Low" : e.impact || "Medium",
-      previous: e.previous && String(e.previous).trim() !== "" ? String(e.previous).trim() : "-",
-      forecast: e.forecast && String(e.forecast).trim() !== "" ? String(e.forecast).trim() : "-",
-      actual: e.actual && String(e.actual).trim() !== "" ? String(e.actual).trim() : null,
-      source: "ForexFactory Live"
-    }));
+  if (goldRes.status === "fulfilled" && goldRes.value?.items?.[0]?.xauPrice) {
+    quotes.xau = {
+      price: Number(goldRes.value.items[0].xauPrice),
+      chgPct: Number(goldRes.value.items[0].pcXau || 0)
+    };
   }
 
-  return res.status(200).json({ ok: true, quotes, calendarLive });
+  const calendarLive =
+    calRes.status === "fulfilled" ? normalizeCalendar(calRes.value) : [];
+
+  return {
+    ok: true,
+    timestamp: Date.now(),
+    quotes,
+    calendarLive
+  };
+}
+
+export default async function handler(req, res) {
+  res.setHeader("Cache-Control", "no-store, max-age=0");
+  const now = Date.now();
+  const force = req.query?.force === "1";
+
+  if (!force && memCache.payload && now - memCache.ts < 2000) {
+    return res.status(200).json(memCache.payload);
+  }
+
+  try {
+    const fresh = await fetchFreshLive();
+    memCache = { payload: fresh, ts: Date.now() };
+    return res.status(200).json(fresh);
+  } catch (err) {
+    if (memCache.payload) return res.status(200).json(memCache.payload);
+    return res.status(200).json({ ok: false, error: err.message, quotes: {}, calendarLive: [] });
+  }
 }
