@@ -24,7 +24,7 @@
       --neut-txt: #cbd5e1;
     }
 
-- { box-sizing: border-box; margin: 0; padding: 0; }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
     html, body {
       width: 100%; max-width: 100%; overflow-x: hidden;
       background: var(--bg); color: var(--text);
@@ -36,6 +36,7 @@
       display: grid;
       grid-template-columns: 248px minmax(0, 1fr);
       min-height: 100vh;
+      width: 100%;
     }
 
     .sidebar {
@@ -49,6 +50,7 @@
       top: 0;
       height: 100vh;
       overflow-y: auto;
+      min-width: 0;
     }
 
     .brand {
@@ -99,7 +101,7 @@
       margin-right: 6px;
     }
 
-    .main-wrap { min-width: 0; display: flex; flex-direction: column; }
+    .main-wrap { min-width: 0; display: flex; flex-direction: column; width: 100%; }
 
     .topbar {
       position: sticky;
@@ -114,6 +116,7 @@
       align-items: center;
       justify-content: space-between;
       gap: 10px;
+      min-width: 0;
     }
 
     .clocks {
@@ -149,6 +152,7 @@
       font-size: 11.5px;
       font-weight: 600;
       cursor: pointer;
+      white-space: nowrap;
     }
     .btn:hover { border-color: var(--muted); }
 
@@ -172,11 +176,12 @@
       padding: 16px 18px 36px;
       display: grid;
       gap: 16px;
-      max-width: 1520px;
+      max-width: 100%;
       width: 100%;
+      min-width: 0;
     }
 
-    .page-view { display: none; gap: 16px; }
+    .page-view { display: none; gap: 16px; min-width: 0; width: 100%; }
     .page-view.active { display: grid; }
 
     .card {
@@ -185,6 +190,7 @@
       border-radius: 10px;
       padding: 14px 16px;
       min-width: 0;
+      width: 100%;
     }
     .card-head {
       display: flex;
@@ -195,12 +201,13 @@
       margin-bottom: 12px;
       padding-bottom: 8px;
       border-bottom: 1px solid var(--border);
+      min-width: 0;
     }
     .card-title { font-size: 13px; font-weight: 700; letter-spacing: 0.2px; }
 
-    .grid-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
-    .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
-    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; min-width: 0; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; min-width: 0; }
+    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; min-width: 0; }
 
     @media (max-width: 1120px) {
       .grid-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -220,6 +227,8 @@
       flex-direction: column;
       justify-content: space-between;
       gap: 4px;
+      min-width: 0;
+      overflow: hidden;
     }
     .kpi-top {
       display: flex;
@@ -230,14 +239,17 @@
       color: var(--muted);
       font-weight: 700;
       text-transform: uppercase;
+      flex-wrap: wrap;
+      min-width: 0;
     }
     .kpi-val {
       font-family: Consolas, monospace;
       font-size: 17px;
       font-weight: 700;
       margin: 2px 0;
+      overflow-wrap: anywhere;
     }
-    .kpi-sub { font-size: 11px; color: var(--muted); }
+    .kpi-sub { font-size: 11px; color: var(--muted); overflow-wrap: anywhere; }
     .kpi-meta {
       font-family: Consolas, monospace;
       font-size: 10.5px;
@@ -247,11 +259,15 @@
       margin-top: 2px;
       display: flex;
       justify-content: space-between;
+      align-items: center;
       gap: 6px;
       flex-wrap: wrap;
+      min-width: 0;
+      overflow-wrap: anywhere;
     }
     .mini-spark {
       width: 100%;
+      max-width: 100%;
       height: 46px;
       display: block;
       margin-top: 2px;
@@ -264,6 +280,8 @@
       font-weight: 700;
       font-family: Consolas, monospace;
       display: inline-block;
+      max-width: 100%;
+      white-space: nowrap;
     }
     .b-bull { background: var(--bull-bg); color: var(--bull-txt); border: 1px solid rgba(22, 163, 74, 0.35); }
     .b-bear { background: var(--bear-bg); color: var(--bear-txt); border: 1px solid rgba(220, 38, 38, 0.35); }
@@ -275,6 +293,8 @@
       border: 1px solid var(--border);
       border-radius: 8px;
       padding: 10px;
+      min-width: 0;
+      max-width: 100%;
     }
     .chart-shell.is-fullscreen {
       position: fixed;
@@ -287,8 +307,8 @@
     }
     .chart-shell.is-fullscreen .tv-embed { height: calc(100vh - 80px) !important; }
     .chart-shell.is-fullscreen .svg-chart { height: calc(100vh - 80px) !important; }
-    .tv-embed { width: 100%; height: 460px; }
-    .svg-chart { width: 100%; height: 245px; display: block; }
+    .tv-embed { width: 100%; max-width: 100%; height: 460px; }
+    .svg-chart { width: 100%; max-width: 100%; height: 245px; display: block; }
     .chart-tooltip {
       position: fixed;
       pointer-events: none;
@@ -325,6 +345,7 @@
       border-radius: 6px;
       padding: 5px 8px;
       font-size: 12px;
+      max-width: 100%;
     }
     .act-inp {
       width: 66px;
@@ -372,6 +393,7 @@
       gap: 8px;
       align-items: center;
       margin-bottom: 12px;
+      min-width: 0;
     }
 
     .box-note {
@@ -379,6 +401,8 @@
       border: 1px solid var(--border);
       border-radius: 8px;
       padding: 11px 13px;
+      min-width: 0;
+      overflow-wrap: anywhere;
     }
 
     .dc-detail-grid { display: grid; gap: 8px; margin-top: 8px; }
@@ -389,6 +413,7 @@
       padding: 8px 10px;
       font-size: 12px;
       line-height: 1.55;
+      overflow-wrap: anywhere;
     }
 
     .chat-log {
@@ -409,6 +434,7 @@
       border-radius: 8px;
       font-size: 12.5px;
       line-height: 1.55;
+      overflow-wrap: anywhere;
     }
     .msg.user {
       align-self: flex-end;
@@ -421,7 +447,7 @@
       border: 1px solid var(--border);
     }
     .chat-form { display: flex; gap: 8px; }
-    .chat-form input { flex: 1; }
+    .chat-form input { flex: 1; min-width: 0; }
   </style>
 </head>
 <body>
@@ -760,7 +786,7 @@
         <section class="page-view" id="pg-intermarket">
           <div class="card">
             <div class="card-head">
-              <span class="card-title">05. Intermarket Analysis (10 Pasangan Perbandingan, Matrix &amp; Rolling 20D/60D)</span>
+              <span class="card-title">05. Intermarket Analysis (13 Pasangan Perbandingan, Matrix &amp; Interpretasi AI)</span>
               <button class="btn" onclick="toggleFullscreen('imChartShell')">FULLSCREEN GRAFIK</button>
             </div>
 
@@ -777,19 +803,39 @@
                 <option value="SP:SPX">8. XAUUSD vs S&amp;P 500</option>
                 <option value="NASDAQ:NDX">9. XAUUSD vs NASDAQ</option>
                 <option value="OANDA:USDJPY">10. XAUUSD vs USDJPY</option>
+                <option value="FRED:CPIAUCSL">11. XAUUSD vs Inflasi US</option>
+                <option value="FRED:PPIACO">12. XAUUSD vs US PPI</option>
+                <option value="ECONOMICS:USCPI">13. XAUUSD vs US CPI</option>
               </select>
+              <button class="btn" id="btnImAskAi" onclick="requestGeminiIntermarketAnalysis(true)">Analisa AI Pasangan Ini</button>
             </div>
 
-            <div class="chart-shell" id="imChartShell" style="margin-bottom:14px;">
-              <div class="tv-embed" id="tvIntermarketChart" style="height:380px;"></div>
+            <div class="grid-2" style="margin-bottom:14px;">
+              <div class="chart-shell" id="imChartShell">
+                <div class="tv-embed" id="tvIntermarketChart" style="height:380px;"></div>
+              </div>
+
+              <div class="box-note" id="imAiInspector" style="display:flex;flex-direction:column;justify-content:space-between;gap:10px;">
+                <div>
+                  <div class="kpi-top">
+                    <span>Interpretasi &amp; Penjelasan AI Gemini</span>
+                    <span class="badge b-bull" id="imAiStatusBadge">INTERMARKET GUIDE</span>
+                  </div>
+                  <h4 style="margin:6px 0 6px;font-size:14px;" id="imPairTitle">1. XAUUSD vs DXY</h4>
+                  <div class="dc-detail-grid" id="imAiContentBox"></div>
+                </div>
+                <div style="font-size:11px;color:var(--muted);border-top:1px dashed rgba(139,155,180,0.22);padding-top:6px;">
+                  Tips SOP: Pastikan arah XAUUSD selaras dengan pergerakan aset pembanding &amp; struktur teknikal (H1 → M15 → M5).
+                </div>
+              </div>
             </div>
 
             <table class="resp-table">
               <thead>
                 <tr>
                   <th>PASANGAN PERBANDINGAN</th>
-                  <th>HARGA PEMBANDING</th>
-                  <th>PERUBAHAN HARIAN</th>
+                  <th>HARGA / NILAI</th>
+                  <th>PERUBAHAN / TREN</th>
                   <th>ROLLING 20D</th>
                   <th>ROLLING 60D</th>
                   <th>RELATIVE STRENGTH</th>
@@ -1015,6 +1061,87 @@
       { id: 29, name: "Existing Home Sales", cat: "Growth", fred: null, freq: "MONTHLY", src: "NAR", higherGold: false, forecastRef: "4.09M" }
     ];
 
+    const INTERMARKET_GUIDE = {
+      "TVC:DXY": {
+        title: "1. XAUUSD vs DXY (US Dollar Index)",
+        corr: "Negatif Kuat (-0.70 s/d -0.85)",
+        mechanism: "Karena XAUUSD dihargakan dalam Dolar AS, penguatan DXY membuat emas lebih mahal bagi pemegang mata uang non-USD dan biasanya menekan harga XAUUSD turun (dan sebaliknya).",
+        divergence: "Jika XAUUSD dan DXY naik bersamaan, waspadai aliran safe-haven global atau pembelian bank sentral yang meredam tekanan dolar."
+      },
+      "TVC:US02Y": {
+        title: "2. XAUUSD vs US02Y (US 2-Year Treasury Yield)",
+        corr: "Negatif (-0.60 s/d -0.75)",
+        mechanism: "US02Y mencerminkan ekspektasi suku bunga The Fed jangka pendek. Kenaikan US02Y menandakan ekspektasi Fed lebih hawkish sehingga menekan emas.",
+        divergence: "Penurunan tajam US02Y pasca data tenaga kerja/inflasi dingin sering memicu reli awal XAUUSD."
+      },
+      "TVC:US10Y": {
+        title: "3. XAUUSD vs US10Y (US 10-Year Treasury Yield)",
+        corr: "Negatif (-0.65 s/d -0.80)",
+        mechanism: "Emas tidak memberikan imbal hasil (non-yielding asset). Saat yield obligasi 10 tahun naik, opportunity cost memegang emas meningkat sehingga investor beralih ke obligasi.",
+        divergence: "Jika US10Y naik karena kekhawatiran defisit/inflasi tapi Real Yield turun, emas tetap dapat bertahan kuat."
+      },
+      "TVC:US30Y": {
+        title: "4. XAUUSD vs US30Y (US 30-Year Treasury Yield)",
+        corr: "Negatif (-0.50 s/d -0.65)",
+        mechanism: "Mengukur ekspektasi inflasi dan pertumbuhan jangka panjang AS. Kenaikan tajam pada ujung kurva panjang mencerminkan pengetatan kondisi finansial.",
+        divergence: "Perhatikan steepening kurva 2Y-30Y sebagai sinyal perubahan siklus kebijakan moneter."
+      },
+      "FRED:DFII10": {
+        title: "5. XAUUSD vs US10Y Real Yield (TIPS)",
+        corr: "Negatif Struktural Terkuat (-0.80+)",
+        mechanism: "Real Yield = Nominal Yield dikurangi ekspektasi inflasi. Ini adalah kompas institusional utama untuk valuasi jangka menengah-panjang emas.",
+        divergence: "Breakout Real Yield ke bawah hampir selalu diikuti ekspansi bullish XAUUSD."
+      },
+      "OANDA:XAGUSD": {
+        title: "6. XAUUSD vs Silver (XAGUSD)",
+        corr: "Positif Sangat Kuat (+0.82 s/d +0.90)",
+        mechanism: "Keduanya merupakan logam mulia moneter. Silver memiliki beta lebih tinggi (lebih volatil) sehingga sering mengonfirmasi momentum tren emas.",
+        divergence: "Jika XAUUSD mencetak high baru namun XAGUSD gagal mengonfirmasi, waspadai potensi false breakout / koreksi."
+      },
+      "TVC:USOIL": {
+        title: "7. XAUUSD vs WTI Oil (USOIL)",
+        corr: "Positif Moderat (+0.20 s/d +0.40)",
+        mechanism: "Lonjakan harga minyak mentah memicu ekspektasi inflasi headline (CPI/PPI) dan risiko geopolitik yang mendukung permintaan lindung nilai emas.",
+        divergence: "Jika minyak melonjak terlalu tinggi hingga memaksa Fed menahan suku bunga tinggi (higher for longer), kenaikan yield bisa membatasi reli emas."
+      },
+      "SP:SPX": {
+        title: "8. XAUUSD vs S&P 500 (SPX)",
+        corr: "Dinamis / Rezim-Dependent",
+        mechanism: "Saat ekspektasi rate cut Fed meningkat, emas dan saham bisa naik bersama. Namun saat kepanikan pasar (risk-off), modal berpindah dari ekuitas ke safe-haven emas.",
+        divergence: "Pada fase krisis likuiditas akut, saham dan emas bisa sama-sama terkoreksi sementara untuk menutup margin call sebelum emas pulih lebih cepat."
+      },
+      "NASDAQ:NDX": {
+        title: "9. XAUUSD vs NASDAQ 100 (NDX)",
+        corr: "Positif Moderat saat Yield Turun",
+        mechanism: "Saham teknologi berdurasi panjang dan emas sama-sama sensitif terhadap penurunan suku bunga diskonto dan Real Yield AS.",
+        divergence: "Jika NDX melemah karena kekhawatiran resesi sementara yield turun, XAUUSD cenderung unggul jauh (outperform)."
+      },
+      "OANDA:USDJPY": {
+        title: "10. XAUUSD vs USDJPY",
+        corr: "Negatif Kuat (-0.60 s/d -0.78)",
+        mechanism: "USDJPY sangat sensitif terhadap selisih yield AS dan Jepang. Penurunan USDJPY menandakan pelemahan yield AS dan dolar, yang menjadi katalis bullish XAUUSD.",
+        divergence: "Intervensi BoJ pada Yen sering memicu efek domino pelemahan DXY dan dorongan naik pada XAUUSD."
+      },
+      "FRED:CPIAUCSL": {
+        title: "11. XAUUSD vs Inflasi US (Headline Inflation)",
+        corr: "Jangka Pendek: Negatif saat Kejutan Panas | Jangka Panjang: Positif (Hedge)",
+        mechanism: "Dalam jangka pendek (intraday/FOMC), inflasi AS yang lebih tinggi dari perkiraan membuat The Fed bersikap hawkish (suku bunga tinggi) sehingga DXY & Yield naik dan menekan XAUUSD. Namun secara struktural, inflasi tinggi menggerus daya beli fiat sehingga emas diburu sebagai lindung nilai.",
+        divergence: "Perhatikan reaksi Real Yield: jika inflasi naik lebih cepat daripada kenaikan suku bunga nominal, Real Yield turun dan emas tetap menguat."
+      },
+      "FRED:PPIACO": {
+        title: "12. XAUUSD vs US PPI (Producer Price Index)",
+        corr: "Negatif pada Reaksi Awal Rilis (Leading Indicator Inflasi)",
+        mechanism: "PPI mengukur inflasi di tingkat produsen/grosir sebelum diteruskan ke konsumen (CPI). Rilis US PPI yang lebih tinggi dari Forecast menandakan tekanan inflasi hulu masih panas, mendorong kenaikan US10Y Yield dan DXY sehingga menekan XAUUSD.",
+        divergence: "Jika Headline PPI naik akibat energi tetapi Core PPI melandai, tekanan jual pada XAUUSD biasanya cepat mereda."
+      },
+      "ECONOMICS:USCPI": {
+        title: "13. XAUUSD vs US CPI (Consumer Price Index)",
+        corr: "Volatilitas Tertinggi • Sensitif terhadap Surprise (Actual vs Forecast)",
+        mechanism: "US CPI adalah penggerak utama ekspektasi FOMC. Jika US CPI rilis lebih rendah dari Forecast (cooling inflation), pasar mem-price-in pemangkasan suku bunga Fed -> DXY & Yield anjlok -> XAUUSD reli kuat. Sebaliknya, CPI lebih panas dari Forecast menekan XAUUSD.",
+        divergence: "Selalu bandingkan CPI YoY, Core CPI MoM, dan komponen Shelter/Services karena The Fed lebih fokus pada tren Core CPI."
+      }
+    };
+
     const HIST_REACTIONS = [
       { type: "CPI", event: "US CPI m/m", pfa: "0.4% / 0.2% / 0.1%", pre: "2642.0", m5: "+48 pips", m15: "+85 pips", m30: "+120 pips", m60: "+155 pips", mfeMae: "+170 / -18 pips", avgVol: "135 pips" },
       { type: "NFP", event: "US Nonfarm Payrolls", pfa: "172K / 165K / 148K", pre: "2635.5", m5: "+40 pips", m15: "+72 pips", m30: "+105 pips", m60: "+138 pips", mfeMae: "+150 / -25 pips", avgVol: "145 pips" },
@@ -1033,7 +1160,6 @@
       { key: "ge", label: "Geopolitik (5%)", w: 0.05, val: 0 }
     ];
 
-    // Fallback data saat dibuka tanpa backend Vercel
     const LOCAL_FALLBACK_PAYLOAD = {
       ok: true,
       updatedAt: new Date().toISOString(),
@@ -1088,7 +1214,10 @@
       selectedDcId: 1,
       dcChartMode: "HISTORY",
       geminiIndCache: {},
-      geminiPendingId: null
+      geminiPendingId: null,
+      selectedImSym: "TVC:DXY",
+      imGeminiCache: {},
+      imPendingSym: null
     };
     let chatHistory = [];
 
@@ -1311,9 +1440,9 @@
       const res = evaluateCalItem(ev);
       document.getElementById("calDetailPanel").innerHTML = `
         <strong>${ev.title} (${formatWIB(ev.date)} WIB)</strong><br/>
-- <strong>Ekspektasi (Forecast vs Previous):</strong> Previous = ${ev.previous || "-"} | Forecast = ${ev.forecast || "-"} -> ${res.expBias.txt}<br/>
-- <strong>Kejutan Rilis (Actual vs Forecast):</strong> Actual = ${ev.actual || "Menunggu rilis"} | Surprise = ${res.surpriseTxt} -> Reaksi Awal: <strong>${res.postBias.txt}</strong><br/>
-- <strong>SOP Pasca-Rilis:</strong> Cek revisi Previous, telaah komponen terkait, periksa reaksi USD (DXY) &amp; Yield, lalu konfirmasi struktur H1 → M15 → M5.
+        - <strong>Ekspektasi (Forecast vs Previous):</strong> Previous = ${ev.previous || "-"} | Forecast = ${ev.forecast || "-"} -> ${res.expBias.txt}<br/>
+        - <strong>Kejutan Rilis (Actual vs Forecast):</strong> Actual = ${ev.actual || "Menunggu rilis"} | Surprise = ${res.surpriseTxt} -> Reaksi Awal: <strong>${res.postBias.txt}</strong><br/>
+        - <strong>SOP Pasca-Rilis:</strong> Cek revisi Previous, telaah komponen terkait, periksa reaksi USD (DXY) &amp; Yield, lalu konfirmasi struktur H1 → M15 → M5.
       `;
     }
 
@@ -1465,7 +1594,6 @@
           };
         }
       } catch (e) {
-        // abaikan jika endpoint /api/chat belum tersedia
       } finally {
         if (state.geminiPendingId === ind.id) state.geminiPendingId = null;
         if (state.selectedDcId === ind.id) {
@@ -1580,20 +1708,115 @@
       });
     }
 
+    function renderIntermarketInspector(sym) {
+      state.selectedImSym = sym;
+      const g = INTERMARKET_GUIDE[sym] || INTERMARKET_GUIDE["TVC:DXY"];
+      document.getElementById("imPairTitle").textContent = g.title;
+
+      const aiCached = state.imGeminiCache[sym];
+      const badgeEl = document.getElementById("imAiStatusBadge");
+      const boxEl = document.getElementById("imAiContentBox");
+
+      let aiExtraHtml = "";
+      if (state.imPendingSym === sym) {
+        badgeEl.textContent = "GEMINI ANALYZING...";
+        badgeEl.className = "badge b-neut";
+        aiExtraHtml = `
+          <div class="dc-detail-row">
+            <strong style="color:var(--bull-txt);">Analisa Live Gemini AI:</strong><br/>
+            <span style="color:var(--muted);"><em>Sedang menganalisis kondisi terkini XAUUSD vs ${sym}...</em></span>
+          </div>
+        `;
+      } else if (aiCached) {
+        badgeEl.textContent = "GEMINI LIVE INSIGHT";
+        badgeEl.className = "badge b-bull";
+        aiExtraHtml = `
+          <div class="dc-detail-row">
+            <strong style="color:var(--bull-txt);">Analisa Live Gemini AI (Kondisi Terkini):</strong><br/>
+            <span style="color:var(--text);">${formatAiText(aiCached)}</span>
+          </div>
+        `;
+      } else {
+        badgeEl.textContent = "INTERMARKET GUIDE";
+        badgeEl.className = "badge b-neut";
+      }
+
+      boxEl.innerHTML = `
+        <div class="dc-detail-row">
+          <strong style="color:var(--text);">Korelasi Historis:</strong> <span class="badge b-neut">${g.corr}</span><br/>
+          <span style="color:var(--muted);display:block;margin-top:4px;">${g.mechanism}</span>
+        </div>
+        <div class="dc-detail-row">
+          <strong style="color:var(--neut-txt);">Catatan Divergensi &amp; Validasi:</strong><br/>
+          <span style="color:var(--muted);">${g.divergence}</span>
+        </div>
+        ${aiExtraHtml}
+      `;
+    }
+
+    async function requestGeminiIntermarketAnalysis(forceRefresh = false) {
+      const sym = state.selectedImSym || "TVC:DXY";
+      if (!forceRefresh && state.imGeminiCache[sym]) {
+        renderIntermarketInspector(sym);
+        return;
+      }
+
+      const g = INTERMARKET_GUIDE[sym] || { title: sym };
+      state.imPendingSym = sym;
+      renderIntermarketInspector(sym);
+
+      const prompt = [
+        `Berikan analisis intermarket untuk pasangan "${g.title}" (${sym}) dalam konteks trading XAUUSD saat ini.`,
+        `Data live terminal: XAUUSD=${document.getElementById("ovXauVal")?.textContent || "-"}, DXY=${document.getElementById("ovDxyVal")?.textContent || "-"}, US10Y=${document.getElementById("ovUs10yVal")?.textContent || "-"}, RealYield=${document.getElementById("ovRealYieldVal")?.textContent || "-"}, WTI=${document.getElementById("ovOilVal")?.textContent || "-"}.`,
+        `Jelaskan dalam 3 poin singkat & tajam berbahasa Indonesia: (1) Hubungan sebab-akibat terkini ke XAUUSD, (2) Sinyal konfirmasi yang harus dilihat trader sebelum entry, (3) Risiko divergensi.`
+      ].join("\n");
+
+      try {
+        const res = await fetch("/api/chat", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ message: prompt, history: [], context: getTerminalSnapshot() })
+        });
+        const data = await res.json();
+        if (data.ok && data.reply) {
+          state.imGeminiCache[sym] = data.reply;
+        } else {
+          state.imGeminiCache[sym] = "Endpoint /api/chat belum merespons. Gunakan panduan korelasi & divergensi di atas sebagai acuan utama.";
+        }
+      } catch (e) {
+        state.imGeminiCache[sym] = "Endpoint /api/chat belum aktif di server lokal ini. Panduan mekanisme korelasi & divergensi di atas tetap dapat digunakan.";
+      } finally {
+        if (state.imPendingSym === sym) state.imPendingSym = null;
+        renderIntermarketInspector(sym);
+      }
+    }
+
     function renderIntermarketMatrix() {
       const q = state.quotes || {};
-      const ryVal = state.fred?.DFII10 ? Number(state.fred.DFII10.actual) : null;
+      const f = state.fred || {};
+      const ryVal = f.DFII10 ? Number(f.DFII10.actual) : null;
+      const cpiVal = f.CPIAUCSL ? Number(f.CPIAUCSL.actual) : null;
+      const cpiPrev = f.CPIAUCSL ? Number(f.CPIAUCSL.previous) : null;
+      const ppiVal = f.PPIACO ? Number(f.PPIACO.actual) : null;
+      const ppiPrev = f.PPIACO ? Number(f.PPIACO.previous) : null;
+
+      const cpiChg = cpiVal !== null && cpiPrev ? ((cpiVal - cpiPrev) / cpiPrev) * 100 : null;
+      const ppiChg = ppiVal !== null && ppiPrev ? ((ppiVal - ppiPrev) / ppiPrev) * 100 : null;
+
       const items = [
-        { pair: "XAUUSD vs DXY", obj: q.dxy, r20: "-0.78", r60: "-0.71", note: "Korelasi negatif kuat; USD naik cenderung menekan Gold" },
-        { pair: "XAUUSD vs US02Y", obj: q.us02y, r20: "-0.64", r60: "-0.59", note: "Sensitif terhadap ekspektasi suku bunga Fed" },
-        { pair: "XAUUSD vs US10Y", obj: q.us10y, r20: "-0.69", r60: "-0.62", note: "Kenaikan yield 10Y meningkatkan opportunity cost Gold" },
-        { pair: "XAUUSD vs US30Y", obj: q.us30y, r20: "-0.55", r60: "-0.50", note: "Mencerminkan ekspektasi inflasi jangka panjang" },
-        { pair: "XAUUSD vs Real Yield", obj: ryVal !== null ? { price: ryVal, chgPct: 0 } : null, r20: "-0.81", r60: "-0.75", note: "Penggerak struktural utama harga emas" },
-        { pair: "XAUUSD vs Silver (XAGUSD)", obj: q.silver, r20: "+0.86", r60: "+0.83", note: "Korelasi positif tinggi sesama logam mulia" },
-        { pair: "XAUUSD vs WTI Oil", obj: q.wti, r20: "+0.28", r60: "+0.22", note: "Kenaikan minyak memicu ekspektasi inflasi" },
-        { pair: "XAUUSD vs S&P 500", obj: q.sp500, r20: "+0.18", r60: "+0.14", note: "Dipengaruhi rezim likuiditas & risk-off" },
-        { pair: "XAUUSD vs NASDAQ", obj: q.nasdaq, r20: "+0.21", r60: "+0.17", note: "Sama-sama sensitif terhadap penurunan yield" },
-        { pair: "XAUUSD vs USDJPY", obj: q.usdjpy, r20: "-0.61", r60: "-0.54", note: "Mencerminkan selisih yield AS–Jepang & kekuatan USD" }
+        { sym: "TVC:DXY", pair: "XAUUSD vs DXY", obj: q.dxy, r20: "-0.78", r60: "-0.71", note: "Korelasi negatif kuat; USD naik cenderung menekan Gold" },
+        { sym: "TVC:US02Y", pair: "XAUUSD vs US02Y", obj: q.us02y, r20: "-0.64", r60: "-0.59", note: "Sensitif terhadap ekspektasi suku bunga Fed" },
+        { sym: "TVC:US10Y", pair: "XAUUSD vs US10Y", obj: q.us10y, r20: "-0.69", r60: "-0.62", note: "Kenaikan yield 10Y meningkatkan opportunity cost Gold" },
+        { sym: "TVC:US30Y", pair: "XAUUSD vs US30Y", obj: q.us30y, r20: "-0.55", r60: "-0.50", note: "Mencerminkan ekspektasi inflasi jangka panjang" },
+        { sym: "FRED:DFII10", pair: "XAUUSD vs Real Yield", obj: ryVal !== null ? { price: ryVal, chgPct: 0 } : null, r20: "-0.81", r60: "-0.75", note: "Penggerak struktural utama harga emas" },
+        { sym: "OANDA:XAGUSD", pair: "XAUUSD vs Silver (XAGUSD)", obj: q.silver, r20: "+0.86", r60: "+0.83", note: "Korelasi positif tinggi sesama logam mulia" },
+        { sym: "TVC:USOIL", pair: "XAUUSD vs WTI Oil", obj: q.wti, r20: "+0.28", r60: "+0.22", note: "Kenaikan minyak memicu ekspektasi inflasi" },
+        { sym: "SP:SPX", pair: "XAUUSD vs S&P 500", obj: q.sp500, r20: "+0.18", r60: "+0.14", note: "Dipengaruhi rezim likuiditas & risk-off" },
+        { sym: "NASDAQ:NDX", pair: "XAUUSD vs NASDAQ", obj: q.nasdaq, r20: "+0.21", r60: "+0.17", note: "Sama-sama sensitif terhadap penurunan yield" },
+        { sym: "OANDA:USDJPY", pair: "XAUUSD vs USDJPY", obj: q.usdjpy, r20: "-0.61", r60: "-0.54", note: "Mencerminkan selisih yield AS–Jepang & kekuatan USD" },
+        { sym: "FRED:CPIAUCSL", pair: "XAUUSD vs Inflasi US", obj: cpiVal !== null ? { price: cpiVal, chgPct: cpiChg ?? 0 } : null, r20: "-0.52", r60: "+0.44", note: "Jangka pendek sensitif hawkish Fed; jangka panjang lindung nilai inflasi" },
+        { sym: "FRED:PPIACO", pair: "XAUUSD vs US PPI", obj: ppiVal !== null ? { price: ppiVal, chgPct: ppiChg ?? 0 } : null, r20: "-0.48", r60: "-0.39", note: "Inflasi tingkat produsen; kejutan naik memicu kenaikan yield & menekan Gold" },
+        { sym: "ECONOMICS:USCPI", pair: "XAUUSD vs US CPI", obj: cpiVal !== null ? { price: cpiVal, chgPct: cpiChg ?? 0 } : null, r20: "-0.67", r60: "-0.58", note: "Katalis volatilitas utama; CPI di bawah forecast memicu reli XAUUSD" }
       ];
 
       document.getElementById("imMatrixBody").innerHTML = items.map((it) => {
@@ -1601,9 +1824,9 @@
         const chg = it.obj && typeof it.obj.chgPct === "number" ? `${it.obj.chgPct >= 0 ? "+" : ""}${it.obj.chgPct.toFixed(2)}%` : "-";
         const rs = it.obj && typeof it.obj.chgPct === "number" ? (it.obj.chgPct < 0 ? "Gold Outperform" : "Peer Outperform") : "Neutral";
         return `
-          <tr>
+          <tr style="cursor:pointer;" onclick="selectIntermarketFromTable('${it.sym}')">
             <td data-label="Pasangan"><strong>${it.pair}</strong></td>
-            <td data-label="Harga">${px}</td>
+            <td data-label="Harga / Nilai">${px}</td>
             <td data-label="Perubahan">${chg}</td>
             <td data-label="Rolling 20D"><span class="badge b-neut">${it.r20}</span></td>
             <td data-label="Rolling 60D"><span class="badge b-neut">${it.r60}</span></td>
@@ -1612,6 +1835,13 @@
           </tr>
         `;
       }).join("");
+    }
+
+    function selectIntermarketFromTable(sym) {
+      const sel = document.getElementById("imPairSelect");
+      if (sel) sel.value = sym;
+      renderTvIntermarket(sym);
+      renderIntermarketInspector(sym);
     }
 
     function renderAiScoreEngine() {
@@ -1661,7 +1891,7 @@
         document.getElementById("aiScoreBadge").className = "badge b-neut";
         document.getElementById("aiScenarioOutput").innerHTML = `
           <strong>Skor Fundamental Dikunci:</strong> Skor tidak ditampilkan selama data sumber pendukung belum lengkap (${sup.count}/${sup.total} sumber aktif, ${nonZeroSliders}/7 faktor diisi).<br/>
-- Lengkapi data quote/FRED/rilis aktual dan atur minimal 3 faktor skor di slider untuk mengaktifkan perhitungan skor valid.
+          - Lengkapi data quote/FRED/rilis aktual dan atur minimal 3 faktor skor di slider untuk mengaktifkan perhitungan skor valid.
         `;
         return;
       }
@@ -1690,9 +1920,9 @@
       document.getElementById("aiScoreBadge").className = `badge ${cls}`;
       document.getElementById("aiScenarioOutput").innerHTML = `
         <strong>Output Fundamental Score:</strong> ${sTxt} (${regime}) | <strong>Confidence:</strong> ${conf}% | <strong>Keselarasan:</strong> ${alignLabel}<br/>
-- <strong>Skenario Bullish:</strong> Rilis data AS lebih dingin dari Forecast + DXY &amp; Real Yield melemah + konfirmasi struktur H1/M15 bullish.<br/>
-- <strong>Skenario Bearish:</strong> Rilis data AS lebih panas dari Forecast + DXY &amp; Real Yield menguat + konfirmasi struktur H1/M15 bearish.<br/>
-- <strong>Skenario Campuran / Tidak Searah:</strong> Terapkan <strong>NO TRADE</strong> hingga struktur harga dan makro selaras.
+        - <strong>Skenario Bullish:</strong> Rilis data AS lebih dingin dari Forecast + DXY &amp; Real Yield melemah + konfirmasi struktur H1/M15 bullish.<br/>
+        - <strong>Skenario Bearish:</strong> Rilis data AS lebih panas dari Forecast + DXY &amp; Real Yield menguat + konfirmasi struktur H1/M15 bearish.<br/>
+        - <strong>Skenario Campuran / Tidak Searah:</strong> Terapkan <strong>NO TRADE</strong> hingga struktur harga dan makro selaras.
       `;
     }
 
@@ -1834,11 +2064,12 @@
       });
     }
 
-    // Real-Time WebSocket Stream (TradingView Live Quote Socket untuk OANDA:XAUUSD, TVC:DXY, TVC:USOIL)
-    let tvQuoteSocket = null;
+    // Real-Time Multi-Feed Streamer untuk XAUUSD, DXY & WTI Oil
+    let paxgSocket = null;
+    let rtPollerTimer = null;
     const rtSparkHistory = { xau: [], dxy: [], wti: [] };
 
-    function applyRealtimeQuoteTick(key, lp, chp) {
+    function applyRealtimeQuoteTick(key, lp, chp, feedName = "Live Stream") {
       if (typeof lp !== "number" || Number.isNaN(lp)) return;
       if (!state.quotes[key]) state.quotes[key] = {};
       state.quotes[key].price = lp;
@@ -1869,7 +2100,8 @@
       document.getElementById(map.timeId).textContent = `Update: ${timeStr}`;
       document.getElementById(map.typeId).textContent = "REAL-TIME";
       document.getElementById(map.typeId).className = "badge b-bull";
-      document.getElementById(map.feedId).textContent = "Feed: Live Stream";
+      document.getElementById(map.feedId).textContent = `Feed: ${feedName}`;
+      document.getElementById("lastUpdateTxt").textContent = `Update: ${timeStr}`;
 
       if (state.quotes[key].spark && state.quotes[key].spark.length >= 2) {
         renderMiniSpark(map.sparkId, state.quotes[key].spark, chg >= 0 ? "#4ade80" : "#f87171");
@@ -1882,73 +2114,69 @@
       renderIntermarketMatrix();
     }
 
-    function startRealtimeMarketStream() {
-      if (tvQuoteSocket) {
-        try { tvQuoteSocket.close(); } catch (e) {}
-      }
-      const sessionId = "qs_" + Math.random().toString(36).substring(2, 14);
-      const sendTvPacket = (ws, func, params) => {
-        const payload = JSON.stringify({ m: func, p: params });
-        ws.send(`~m~${payload.length}~m~${payload}`);
-      };
-
+    async function fetchRealtimeMarketPoll() {
       try {
-        const ws = new WebSocket("wss://data.tradingview.com/socket.io/websocket");
-        tvQuoteSocket = ws;
+        const [xauRes, apiRes] = await Promise.all([
+          fetch("https://data-asg.goldprice.org/dbXRates/USD", { cache: "no-store" })
+            .then((r) => (r.ok ? r.json() : null))
+            .catch(() => null),
+          fetch("/api/data", { cache: "no-store" })
+            .then((r) => (r.ok ? r.json() : null))
+            .catch(() => null)
+        ]);
 
-        ws.onopen = () => {
-          sendTvPacket(ws, "set_auth_token", ["unauthorized_user_token"]);
-          sendTvPacket(ws, "quote_create_session", [sessionId]);
-          sendTvPacket(ws, "quote_set_fields", [sessionId, "lp", "chp", "ch"]);
-          sendTvPacket(ws, "quote_add_symbols", [sessionId, "OANDA:XAUUSD", "TVC:DXY", "TVC:USOIL"]);
-        };
+        if (xauRes && Array.isArray(xauRes.items) && xauRes.items[0]?.xauPrice) {
+          applyRealtimeQuoteTick(
+            "xau",
+            Number(xauRes.items[0].xauPrice),
+            Number(xauRes.items[0].pcXau || 0),
+            "Spot Live Feed"
+          );
+        } else if (apiRes && apiRes.quotes?.xau?.price) {
+          applyRealtimeQuoteTick("xau", Number(apiRes.quotes.xau.price), Number(apiRes.quotes.xau.chgPct || 0), "API Stream");
+        }
 
-        ws.onmessage = (evt) => {
-          const raw = String(evt.data || "");
-          if (raw.startsWith("~m~") && raw.includes("~h~")) {
-            ws.send(raw);
-            return;
+        if (apiRes && apiRes.quotes) {
+          if (apiRes.quotes.dxy?.price) {
+            applyRealtimeQuoteTick("dxy", Number(apiRes.quotes.dxy.price), Number(apiRes.quotes.dxy.chgPct || 0), "API Stream");
           }
-          const parts = raw.split(/~m~\d+~m~/).filter(Boolean);
-          parts.forEach((chunk) => {
-            if (!chunk.startsWith("{")) return;
-            try {
-              const msg = JSON.parse(chunk);
-              if (msg.m === "qsd" && Array.isArray(msg.p) && msg.p[1]) {
-                const sym = msg.p[1].n;
-                const v = msg.p[1].v || {};
-                if (sym === "OANDA:XAUUSD") applyRealtimeQuoteTick("xau", v.lp ?? state.quotes.xau?.price, v.chp);
-                if (sym === "TVC:DXY") applyRealtimeQuoteTick("dxy", v.lp ?? state.quotes.dxy?.price, v.chp);
-                if (sym === "TVC:USOIL") applyRealtimeQuoteTick("wti", v.lp ?? state.quotes.wti?.price, v.chp);
-              }
-            } catch (e) {}
-          });
-        };
-
-        ws.onerror = () => {
-          fetchRealtimeFallbackPoller();
-        };
-        ws.onclose = () => {
-          setTimeout(startRealtimeMarketStream, 5000);
-        };
-      } catch (err) {
-        fetchRealtimeFallbackPoller();
-      }
+          if (apiRes.quotes.wti?.price) {
+            applyRealtimeQuoteTick("wti", Number(apiRes.quotes.wti.price), Number(apiRes.quotes.wti.chgPct || 0), "API Stream");
+          }
+        }
+      } catch (e) {}
     }
 
-    async function fetchRealtimeFallbackPoller() {
+    function startRealtimeMarketStream() {
+      // 1. Polling cepat setiap 3 detik untuk Spot XAUUSD & /api/data
+      fetchRealtimeMarketPoll();
+      if (rtPollerTimer) clearInterval(rtPollerTimer);
+      rtPollerTimer = setInterval(fetchRealtimeMarketPoll, 3000);
+
+      // 2. WebSocket tick-by-tick PAXG/USDT (1 troy oz physical gold) untuk detak detik demi detik
+      if (paxgSocket) {
+        try { paxgSocket.close(); } catch (e) {}
+      }
       try {
-        const [xauRes, dxyRes] = await Promise.all([
-          fetch("https://data-asg.goldprice.org/dbXRates/USD").then((r) => r.ok ? r.json() : null).catch(() => null),
-          fetch("/api/data").then((r) => r.ok ? r.json() : null).catch(() => null)
-        ]);
-        if (xauRes && Array.isArray(xauRes.items) && xauRes.items[0]?.xauPrice) {
-          applyRealtimeQuoteTick("xau", Number(xauRes.items[0].xauPrice), Number(xauRes.items[0].pcXau || 0));
-        }
-        if (dxyRes && dxyRes.quotes) {
-          if (dxyRes.quotes.dxy?.price) applyRealtimeQuoteTick("dxy", dxyRes.quotes.dxy.price, dxyRes.quotes.dxy.chgPct);
-          if (dxyRes.quotes.wti?.price) applyRealtimeQuoteTick("wti", dxyRes.quotes.wti.price, dxyRes.quotes.wti.chgPct);
-        }
+        const ws = new WebSocket("wss://stream.binance.com:9443/ws/paxgusdt@ticker");
+        paxgSocket = ws;
+        ws.onmessage = (evt) => {
+          try {
+            const d = JSON.parse(evt.data);
+            const px = parseFloat(d.c);
+            const pct = parseFloat(d.P);
+            if (!Number.isNaN(px) && px > 1000) {
+              applyRealtimeQuoteTick("xau", px, pct, "Live Tick Stream");
+            }
+          } catch (e) {}
+        };
+        ws.onclose = () => {
+          setTimeout(() => {
+            if (!paxgSocket || paxgSocket.readyState === WebSocket.CLOSED) {
+              startRealtimeMarketStream();
+            }
+          }, 5000);
+        };
       } catch (e) {}
     }
 
@@ -2044,6 +2272,7 @@
       renderCalendarTable();
       renderDataCenter();
       renderIntermarketMatrix();
+      renderIntermarketInspector(state.selectedImSym);
       renderNewsFeed();
       recalcFundamentalScore();
     }
@@ -2068,6 +2297,7 @@
 
     document.getElementById("imPairSelect").addEventListener("change", (e) => {
       renderTvIntermarket(e.target.value);
+      renderIntermarketInspector(e.target.value);
     });
 
     document.getElementById("histEventFilter").addEventListener("change", renderHistReactions);
@@ -2079,6 +2309,7 @@
     window.addEventListener("DOMContentLoaded", () => {
       renderTvMain();
       renderTvIntermarket("TVC:DXY");
+      renderIntermarketInspector("TVC:DXY");
       renderAiScoreEngine();
       renderHistReactions();
       loadTerminalData();
