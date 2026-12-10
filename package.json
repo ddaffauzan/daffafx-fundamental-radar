@@ -1,0 +1,9 @@
+{
+  "name": "daffafx-fundamental-radar",
+  "version": "2.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "check": "node --check lib/server.js && node --check api/data.js && node --check api/live.js && node --check api/chat.js && node --check api/health.js"
+  }
+}
