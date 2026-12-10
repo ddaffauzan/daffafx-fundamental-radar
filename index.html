@@ -35,7 +35,7 @@
       --warn-txt: #facc15;
     }
 
-- { box-sizing: border-box; margin: 0; padding: 0; }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
 
     html, body {
       background: var(--bg);
@@ -1754,6 +1754,15 @@
       }[c]));
     }
 
+    function sanitizeExternalUrl(rawUrl) {
+      try {
+        const u = new URL(rawUrl);
+        return ["https:", "http:"].includes(u.protocol) ? u.href : "#";
+      } catch {
+        return "#";
+      }
+    }
+
     function hasCleanValue(value) {
       return value !== null && value !== undefined && value !== "" && value !== "-";
     }
@@ -2009,7 +2018,7 @@
           sectionHtml += `
             <tr class="${isJustRel ? "row-just-released" : ""}">
               <td data-label="Waktu">${formatWIB(ev.date, ev.timeMode)}</td>
-              <td data-label="Impact"><span class="badge ${ev.impact === "High" ? "b-bear" : "b-neut"}">${ev.impact}</span></td>
+              <td data-label="Impact"><span class="badge ${ev.impact === "High" ? "b-bear" : "b-neut"}">${escapeHtml(ev.impact)}</span></td>
               <td data-label="Event"><strong>${escapeHtml(ev.title)}</strong></td>
               <td data-label="Previous">${formatCalendarValue(ev, ev.previous)}</td>
               <td data-label="Forecast">${formatCalendarValue(ev, ev.forecast)}</td>
@@ -2058,7 +2067,7 @@
         <div class="dc-detail-row">
           <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px;">
             <strong>Ringkasan Data Rilis</strong>
-            <span class="badge b-neut">${ev.source || "LIVE FEED"}</span>
+            <span class="badge b-neut">${escapeHtml(ev.source || "LIVE FEED")}</span>
           </div>
           <div><strong>Previous:</strong> ${formatCalendarValue(ev, ev.previous)} &nbsp;|&nbsp; <strong>Revised Previous:</strong> ${formatCalendarValue(ev, ev.revisedPrevious)} &nbsp;|&nbsp; <strong>Forecast:</strong> ${formatCalendarValue(ev, ev.forecast)} &nbsp;|&nbsp; <strong>Actual:</strong> <span style="color:var(--bull-txt);font-weight:700;">${hasCleanValue(cleanAct) ? formatCalendarValue(ev, cleanAct) : "WAIT (Belum Rilis)"}</span></div>
           <div style="margin-top:4px;"><strong>Surprise:</strong> ${res.surpriseTxt} &nbsp;|&nbsp; <span class="badge ${res.expBias.cls}">${res.expBias.txt}</span> &nbsp;<span class="badge ${res.postBias.cls}">${res.postBias.txt}</span></div>
@@ -2381,7 +2390,7 @@
           const y = botY - h;
           return `
             <rect x="${x}" y="${y}" width="${barW}" height="${h}" rx="4" fill="${b.color}" opacity="0.88" />
-            <text x="${x + barW / 2}" y="${y - 8}" fill="#f2f2f2" font-family="Consolas, monospace" font-size="11.5" font-weight="700" text-anchor="middle">${b.raw}</text>
+            <text x="${x + barW / 2}" y="${y - 8}" fill="#f2f2f2" font-family="Consolas, monospace" font-size="11.5" font-weight="700" text-anchor="middle">${escapeHtml(b.raw)}</text>
             <text x="${x + barW / 2}" y="222" fill="#8e8e93" font-family="Consolas, monospace" font-size="11" text-anchor="middle">${b.label}</text>
           `;
         }).join("");
@@ -2423,9 +2432,9 @@
         const labelY = c.y < 54 ? c.y + 16 : c.y - 9;
         return `
           <line x1="${c.x}" y1="${c.y}" x2="${c.x}" y2="${botY}" stroke="#1c1c1c" stroke-width="1" />
-          <circle cx="${c.x}" cy="${c.y}" r="${isLast ? 5.5 : 4.5}" fill="${dotColor}" stroke="#000000" stroke-width="1.5" data-tip="${c.label}" />
+          <circle cx="${c.x}" cy="${c.y}" r="${isLast ? 5.5 : 4.5}" fill="${dotColor}" stroke="#000000" stroke-width="1.5" data-tip="${escapeHtml(c.label)}" />
           <text x="${c.x}" y="${labelY}" fill="${isLast ? "#facc15" : "#f2f2f2"}" font-family="Consolas, monospace" font-size="10.5" font-weight="700" text-anchor="middle">${c.valText}</text>
-          <text x="${c.x}" y="224" fill="#8e8e93" font-family="Consolas, monospace" font-size="10" text-anchor="middle">${c.date}</text>
+          <text x="${c.x}" y="224" fill="#8e8e93" font-family="Consolas, monospace" font-size="10" text-anchor="middle">${escapeHtml(c.date)}</text>
         `;
       }).join("");
 
@@ -2461,7 +2470,7 @@
         aiExtraHtml = `
           <div class="dc-detail-row">
             <strong style="color:var(--bull-txt);">Analisa Live Gemini AI:</strong><br/>
-            <span style="color:var(--muted);"><em>Sedang menganalisis kondisi terkini XAUUSD vs ${sym}...</em></span>
+            <span style="color:var(--muted);"><em>Sedang menganalisis kondisi terkini XAUUSD vs ${escapeHtml(sym)}...</em></span>
           </div>
         `;
       } else if (aiCached) {
@@ -2630,7 +2639,7 @@
         document.getElementById("aiScoreBadge").className = "badge b-neut";
         document.getElementById("aiScenarioOutput").innerHTML = `
           <strong>Skor Fundamental Dikunci:</strong> Skor tidak ditampilkan selama data sumber pendukung belum lengkap (${sup.count}/${sup.total} sumber aktif, ${nonZeroSliders}/7 faktor diisi).<br/>
-- Lengkapi data quote/FRED/rilis aktual dan atur minimal 3 faktor skor di slider untuk mengaktifkan perhitungan skor valid.
+          • Lengkapi data quote/FRED/rilis aktual dan atur minimal 3 faktor skor di slider untuk mengaktifkan perhitungan skor valid.
         `;
         return;
       }
@@ -2659,9 +2668,9 @@
       document.getElementById("aiScoreBadge").className = `badge ${cls}`;
       document.getElementById("aiScenarioOutput").innerHTML = `
         <strong>Output Fundamental Score:</strong> ${sTxt} (${regime}) | <strong>Confidence:</strong> ${conf}% | <strong>Keselarasan:</strong> ${alignLabel}<br/>
-- <strong>Skenario Bullish:</strong> Rilis data AS lebih dingin dari Forecast + DXY & Real Yield melemah + konfirmasi struktur H1/M15 bullish.<br/>
-- <strong>Skenario Bearish:</strong> Rilis data AS lebih panas dari Forecast + DXY & Real Yield menguat + konfirmasi struktur H1/M15 bearish.<br/>
-- <strong>Skenario Campuran / Tidak Searah:</strong> Terapkan <strong>NO TRADE</strong> hingga struktur harga dan makro selaras.
+        • <strong>Skenario Bullish:</strong> Rilis data AS lebih dingin dari Forecast + DXY & Real Yield melemah + konfirmasi struktur H1/M15 bullish.<br/>
+        • <strong>Skenario Bearish:</strong> Rilis data AS lebih panas dari Forecast + DXY & Real Yield menguat + konfirmasi struktur H1/M15 bearish.<br/>
+        • <strong>Skenario Campuran / Tidak Searah:</strong> Terapkan <strong>NO TRADE</strong> hingga struktur harga dan makro selaras.
       `;
     }
 
@@ -2811,11 +2820,9 @@
         box.innerHTML = '<div class="box-note">Belum ada headline geopolitik yang cocok pada feed saat ini. Ini bukan berarti tidak ada risiko geopolitik.</div>';
         return;
       }
-      const safe = value => String(value ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
       box.innerHTML = relevant.map(n => {
-        let href = "#";
-        try { const u = new URL(n.link); if (["https:", "http:"].includes(u.protocol)) href = u.href; } catch {}
-        return `<div class="box-note" style="margin-bottom:7px;"><div style="font-size:10px;color:var(--muted);">${safe(n.source)} • ${formatWIB(n.pubDate)}</div><div style="font-weight:700;margin:3px 0;">${safe(n.title)}</div><a href="${href}" target="_blank" rel="noopener noreferrer" style="color:var(--bull-txt);">Buka sumber asli →</a></div>`;
+        const href = sanitizeExternalUrl(n.link);
+        return `<div class="box-note" style="margin-bottom:7px;"><div style="font-size:10px;color:var(--muted);">${escapeHtml(n.source)} • ${formatWIB(n.pubDate)}</div><div style="font-weight:700;margin:3px 0;">${escapeHtml(n.title)}</div><a href="${href}" target="_blank" rel="noopener noreferrer" style="color:var(--bull-txt);">Buka sumber asli →</a></div>`;
       }).join("");
     }
 
@@ -2826,14 +2833,13 @@
         renderGeopoliticalMonitor();
         return;
       }
-      const providerLine = `<div class="box-note" style="font-size:10px;color:var(--muted);margin-bottom:8px;">NEWS SOURCE: ${String(state.newsProvider || "FMP").replace(/[<>]/g, "")} ${state.newsStale ? "• CACHED / STALE" : ""}</div>`;
+      const providerLine = `<div class="box-note" style="font-size:10px;color:var(--muted);margin-bottom:8px;">NEWS SOURCE: ${escapeHtml(state.newsProvider || "FMP")} ${state.newsStale ? "• CACHED / STALE" : ""}</div>`;
       box.innerHTML = providerLine + state.news.map((n) => {
-        const safeUrl = (() => { try { const u = new URL(n.link); return ["https:", "http:"].includes(u.protocol) ? u.href : "#"; } catch { return "#"; } })();
-        const safeText = value => String(value ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+        const safeUrl = sanitizeExternalUrl(n.link);
         return `
         <div class="box-note" style="margin-bottom:8px;">
-          <div style="font-size:11px;color:var(--muted);">${safeText(n.source)} • ${formatWIB(n.pubDate)}</div>
-          <div style="font-weight:700;margin:3px 0;">${safeText(n.title)}</div>
+          <div style="font-size:11px;color:var(--muted);">${escapeHtml(n.source)} • ${formatWIB(n.pubDate)}</div>
+          <div style="font-weight:700;margin:3px 0;">${escapeHtml(n.title)}</div>
           <a href="${safeUrl}" target="_blank" rel="noopener noreferrer" style="color:var(--bull-txt);font-size:12px;font-weight:600;">Buka Berita Asli →</a>
         </div>`;
       }).join("");
@@ -2851,6 +2857,9 @@
 
     function renderTvMain() {
       if (typeof TradingView === "undefined") return;
+      const el = document.getElementById("tvMainChart");
+      if (!el) return;
+      el.innerHTML = "";
       new TradingView.widget({
         container_id: "tvMainChart",
         autosize: true,
@@ -3331,8 +3340,12 @@
         renderCalendarTable(true);
       }
 
-      earlyLiveFetch.then((liveRes) => syncLiveEndpoint(true, liveRes));
-      earlyDataFetch.then((dataRes) => loadTerminalData(false, dataRes));
+      earlyLiveFetch.then((liveRes) => {
+        if (liveRes) syncLiveEndpoint(true, liveRes);
+      });
+      earlyDataFetch.then((dataRes) => {
+        if (dataRes) loadTerminalData(false, dataRes);
+      });
 
       startRealtimeEngine();
     }
