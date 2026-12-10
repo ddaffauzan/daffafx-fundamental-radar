@@ -35,7 +35,7 @@
       --warn-txt: #facc15;
     }
 
-    * { box-sizing: border-box; margin: 0; padding: 0; }
+- { box-sizing: border-box; margin: 0; padding: 0; }
 
     html, body {
       background: var(--bg);
@@ -1505,158 +1505,6 @@
     };
     let chatHistory = [];
 
-    function extractNumericPrice(raw) {
-      if (typeof raw === "number") return Number.isFinite(raw) ? raw : NaN;
-      if (typeof raw === "string") {
-        const cleaned = raw.replace(/[^0-9.-]/g, "");
-        const n = parseFloat(cleaned);
-        return Number.isFinite(n) ? n : NaN;
-      }
-      if (!raw || typeof raw !== "object") return NaN;
-
-      const candidates = [
-        raw.price, raw.last, raw.close, raw.value, raw.actual,
-        raw.c, raw.bid, raw.ask, raw.rate, raw.px
-      ];
-      for (const c of candidates) {
-        if (typeof c === "number" && Number.isFinite(c)) return c;
-        if (typeof c === "string" && c.trim() !== "") {
-          const n = parseFloat(c.replace(/[^0-9.-]/g, ""));
-          if (Number.isFinite(n)) return n;
-        }
-      }
-      return NaN;
-    }
-
-    function extractNumericChange(raw) {
-      if (!raw || typeof raw !== "object") return 0;
-      const candidates = [
-        raw.chgPct, raw.changePercent, raw.changesPercentage,
-        raw.pctChange, raw.dp, raw.changePct24h, raw.change
-      ];
-      for (const c of candidates) {
-        if (typeof c === "number" && Number.isFinite(c)) return c;
-        if (typeof c === "string" && c.trim() !== "") {
-          const n = parseFloat(c.replace(/[^0-9.-]/g, ""));
-          if (Number.isFinite(n)) return n;
-        }
-      }
-      return 0;
-    }
-
-    function normalizeQuotesMap(rawQuotes) {
-      const src = rawQuotes && typeof rawQuotes === "object" ? rawQuotes : {};
-      const out = {};
-
-      const aliases = {
-        xau: ["xau", "xauusd", "XAU", "XAUUSD", "gold", "GOLD", "paxg", "PAXG"],
-        dxy: ["dxy", "DXY", "dxyIndex", "dollarIndex", "USDX"],
-        wti: ["wti", "WTI", "oil", "OIL", "oilusd", "OILUSD", "usoil", "USOIL", "crude", "CL"],
-        us02y: ["us02y", "US02Y", "us2y", "US2Y", "t2y", "T2Y", "yield2y", "y2", "DGS2"],
-        us10y: ["us10y", "US10Y", "t10y", "T10Y", "yield10y", "y10", "DGS10"],
-        us30y: ["us30y", "US30Y", "t30y", "T30Y", "yield30y", "y30", "DGS30"],
-        silver: ["silver", "SILVER", "xagusd", "XAGUSD", "xag", "XAG"],
-        sp500: ["sp500", "SP500", "spx", "SPX", "spy", "SPY"],
-        nasdaq: ["nasdaq", "NASDAQ", "ndx", "NDX", "qqq", "QQQ"],
-        usdjpy: ["usdjpy", "USDJPY"]
-      };
-
-      Object.entries(aliases).forEach(([targetKey, keys]) => {
-        for (const k of keys) {
-          if (src[k] !== undefined && src[k] !== null) {
-            const px = extractNumericPrice(src[k]);
-            if (!Number.isNaN(px)) {
-              const chg = extractNumericChange(src[k]);
-              const spark = Array.isArray(src[k]?.spark)
-                ? src[k].spark
-                : (Array.isArray(src[k]?.history) ? src[k].history : undefined);
-              out[targetKey] = {
-                ...(state.quotes[targetKey] || {}),
-                ...(typeof src[k] === "object" ? src[k] : {}),
-                price: px,
-                chgPct: chg,
-                ...(spark ? { spark } : {})
-              };
-              break;
-            }
-          }
-        }
-      });
-
-      return out;
-    }
-
-    function normalizeFredMap(rawFred) {
-      const src = rawFred && typeof rawFred === "object" ? rawFred : {};
-      const out = { ...src };
-
-      const fredAliases = {
-        DFII10: ["DFII10", "dfii10", "realYield", "real_yield", "REAL_YIELD", "tips10y", "TIPS10Y"],
-        FEDFUNDS: ["FEDFUNDS", "fedfunds", "DFF", "dff", "DFEDTARU", "dfedtaru", "fedRate", "fed_rate"],
-        CPIAUCSL: ["CPIAUCSL", "cpiaucsl", "cpi", "CPI"],
-        PCEPILFE: ["PCEPILFE", "pcepilfe", "corePce", "core_pce"],
-        UNRATE: ["UNRATE", "unrate", "unemployment", "UNEMPLOYMENT"],
-        ICSA: ["ICSA", "icsa", "joblessClaims", "initialClaims"],
-        WALCL: ["WALCL", "walcl", "balanceSheet", "fedBalanceSheet"]
-      };
-
-      Object.entries(fredAliases).forEach(([canonKey, keys]) => {
-        if (out[canonKey] && hasCleanValue(out[canonKey].actual)) return;
-        for (const k of keys) {
-          const item = src[k];
-          if (item !== undefined && item !== null) {
-            if (typeof item === "object" && hasCleanValue(item.actual)) {
-              out[canonKey] = item;
-              break;
-            }
-            const numVal = extractNumericPrice(item);
-            if (!Number.isNaN(numVal)) {
-              out[canonKey] = {
-                actual: String(numVal),
-                previous: item?.previous ?? "-",
-                date: item?.date ?? new Date().toISOString().slice(0, 10),
-                history: Array.isArray(item?.history) ? item.history : []
-              };
-              break;
-            }
-          }
-        }
-      });
-
-      return out;
-    }
-
-    function syncFredYieldFallbacksToQuotes() {
-      const f = state.fred || {};
-      const mapPairs = [
-        ["us02y", ["DGS2", "US02Y", "T2Y"]],
-        ["us10y", ["DGS10", "US10Y", "T10Y"]],
-        ["us30y", ["DGS30", "US30Y", "T30Y"]],
-        ["dxy", ["DTWEXBGS", "DXY"]]
-      ];
-      mapPairs.forEach(([qKey, fredKeys]) => {
-        if (state.quotes[qKey] && typeof state.quotes[qKey].price === "number" && !Number.isNaN(state.quotes[qKey].price)) {
-          return;
-        }
-        for (const fk of fredKeys) {
-          const item = f[fk];
-          if (item && hasCleanValue(item.actual)) {
-            const px = extractNumericPrice(item.actual);
-            if (!Number.isNaN(px)) {
-              const prev = extractNumericPrice(item.previous);
-              const chgPct = !Number.isNaN(prev) && Math.abs(prev) > 1e-9 ? ((px - prev) / Math.abs(prev)) * 100 : 0;
-              state.quotes[qKey] = {
-                price: px,
-                chgPct,
-                spark: Array.isArray(item.history) ? item.history : []
-              };
-              break;
-            }
-          }
-        }
-      });
-    }
-
     function resolveLatestFedFundsRate() {
       const f = state.fred || {};
       const calFed = Array.isArray(state.calendar)
@@ -2782,7 +2630,7 @@
         document.getElementById("aiScoreBadge").className = "badge b-neut";
         document.getElementById("aiScenarioOutput").innerHTML = `
           <strong>Skor Fundamental Dikunci:</strong> Skor tidak ditampilkan selama data sumber pendukung belum lengkap (${sup.count}/${sup.total} sumber aktif, ${nonZeroSliders}/7 faktor diisi).<br/>
-          • Lengkapi data quote/FRED/rilis aktual dan atur minimal 3 faktor skor di slider untuk mengaktifkan perhitungan skor valid.
+- Lengkapi data quote/FRED/rilis aktual dan atur minimal 3 faktor skor di slider untuk mengaktifkan perhitungan skor valid.
         `;
         return;
       }
@@ -2811,9 +2659,9 @@
       document.getElementById("aiScoreBadge").className = `badge ${cls}`;
       document.getElementById("aiScenarioOutput").innerHTML = `
         <strong>Output Fundamental Score:</strong> ${sTxt} (${regime}) | <strong>Confidence:</strong> ${conf}% | <strong>Keselarasan:</strong> ${alignLabel}<br/>
-        • <strong>Skenario Bullish:</strong> Rilis data AS lebih dingin dari Forecast + DXY & Real Yield melemah + konfirmasi struktur H1/M15 bullish.<br/>
-        • <strong>Skenario Bearish:</strong> Rilis data AS lebih panas dari Forecast + DXY & Real Yield menguat + konfirmasi struktur H1/M15 bearish.<br/>
-        • <strong>Skenario Campuran / Tidak Searah:</strong> Terapkan <strong>NO TRADE</strong> hingga struktur harga dan makro selaras.
+- <strong>Skenario Bullish:</strong> Rilis data AS lebih dingin dari Forecast + DXY & Real Yield melemah + konfirmasi struktur H1/M15 bullish.<br/>
+- <strong>Skenario Bearish:</strong> Rilis data AS lebih panas dari Forecast + DXY & Real Yield menguat + konfirmasi struktur H1/M15 bearish.<br/>
+- <strong>Skenario Campuran / Tidak Searah:</strong> Terapkan <strong>NO TRADE</strong> hingga struktur harga dan makro selaras.
       `;
     }
 
@@ -3179,30 +3027,21 @@
 
     function isOverviewEmpty() {
       const q = state.quotes || {};
-      return !(
-        q.xau && typeof q.xau.price === "number" &&
-        q.dxy && typeof q.dxy.price === "number" &&
-        q.wti && typeof q.wti.price === "number" &&
-        q.us10y && typeof q.us10y.price === "number"
-      );
+      return !(q.xau && typeof q.xau.price === "number" && q.dxy && typeof q.dxy.price === "number");
     }
 
     function applyLiveApiResponse(liveRes) {
       if (!liveRes || liveRes.ok === false) return false;
-      const normQ = normalizeQuotesMap(liveRes.quotes || liveRes.prices || liveRes.market || {});
-      if (normQ.xau?.price) applyRealtimeQuoteTick("xau", Number(normQ.xau.price), Number(normQ.xau.chgPct || 0), "API Live");
-      if (normQ.dxy?.price) applyRealtimeQuoteTick("dxy", Number(normQ.dxy.price), Number(normQ.dxy.chgPct || 0), "API Live");
-      if (normQ.wti?.price) applyRealtimeQuoteTick("wti", Number(normQ.wti.price), Number(normQ.wti.chgPct || 0), "API Live");
+      const q = liveRes.quotes || {};
+      if (q.xau?.price) applyRealtimeQuoteTick("xau", Number(q.xau.price), Number(q.xau.chgPct || 0), "API Live");
+      if (q.dxy?.price) applyRealtimeQuoteTick("dxy", Number(q.dxy.price), Number(q.dxy.chgPct || 0), "API Live");
+      if (q.wti?.price) applyRealtimeQuoteTick("wti", Number(q.wti.price), Number(q.wti.chgPct || 0), "API Live");
 
       ["us02y", "us10y", "us30y", "silver", "sp500", "nasdaq", "usdjpy"].forEach((symKey) => {
-        if (normQ[symKey] && typeof normQ[symKey].price === "number") {
-          state.quotes[symKey] = { ...(state.quotes[symKey] || {}), ...normQ[symKey] };
+        if (q[symKey] && typeof q[symKey].price === "number") {
+          state.quotes[symKey] = { ...(state.quotes[symKey] || {}), ...q[symKey] };
         }
       });
-      if (liveRes.fred && Object.keys(liveRes.fred).length > 0) {
-        state.fred = normalizeFredMap({ ...state.fred, ...liveRes.fred });
-      }
-      syncFredYieldFallbacksToQuotes();
       updateOverviewKpis();
 
       if (liveRes.apiStatus?.fmpNewsProvider) state.newsProvider = liveRes.apiStatus.fmpNewsProvider;
@@ -3268,7 +3107,6 @@
     }
 
     function updateOverviewKpis() {
-      syncFredYieldFallbacksToQuotes();
       const q = state.quotes || {};
       const f = state.fred || {};
       const timeStr = new Date().toLocaleTimeString("en-GB", { timeZone: "Asia/Jakarta" });
@@ -3362,20 +3200,16 @@
 
         if (!payload || payload.ok === false) throw new Error("Payload invalid");
 
-        const rawQ = payload.quotes || payload.prices || payload.market;
-        if (rawQ) {
-          const normQ = normalizeQuotesMap(rawQ);
-          Object.keys(normQ).forEach((k) => {
-            if (normQ[k] && typeof normQ[k].price === "number" && !Number.isNaN(normQ[k].price)) {
-              state.quotes[k] = { ...(state.quotes[k] || {}), ...normQ[k] };
+        if (payload.quotes) {
+          Object.keys(payload.quotes).forEach((k) => {
+            if (payload.quotes[k] && typeof payload.quotes[k].price === "number" && !Number.isNaN(payload.quotes[k].price)) {
+              state.quotes[k] = { ...(state.quotes[k] || {}), ...payload.quotes[k] };
             }
           });
         }
         if (payload.fred && Object.keys(payload.fred).length > 0) {
-          state.fred = normalizeFredMap({ ...state.fred, ...payload.fred });
+          state.fred = { ...state.fred, ...payload.fred };
         }
-        syncFredYieldFallbacksToQuotes();
-
         if (Array.isArray(payload.news) && payload.news.length > 0) {
           state.news = payload.news;
         }
@@ -3482,10 +3316,6 @@
     });
 
     function bootstrapApp() {
-      state.quotes = normalizeQuotesMap(state.quotes);
-      state.fred = normalizeFredMap(state.fred);
-      syncFredYieldFallbacksToQuotes();
-
       syncFullscreenButtonLabel();
       updateClocks();
       initTradingViewWidgets();
