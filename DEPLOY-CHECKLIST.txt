@@ -1,0 +1,22 @@
+DAFFAFX FUNDAMENTAL RADAR 2.0 - DEPLOY CHECKLIST
+
+[ ] Backup repository lama.
+[ ] Upload seluruh isi ZIP, termasuk api/ dan lib/.
+[ ] Set GEMINI_API_KEY di Vercel.
+[ ] Set FMP_API_KEY di Vercel (jika paket FMP memberi akses Forex News/quotes).
+[ ] Set FRED_API_KEY di Vercel (opsional).
+[ ] Redeploy Vercel.
+[ ] Buka /api/health dan cek provider configured.
+[ ] Buka /api/data dan cek calendar + quotes + news.
+[ ] Buka /api/live dan cek calendarLive.
+[ ] Buka /api/live?action=analyze-event dengan POST dari UI event untuk tes AI event.
+[ ] Uji kalender saat rilis berita; catat waktu rilis resmi dan waktu Actual diterima.
+[ ] Jangan labeli kalender sebagai guaranteed real-time sebelum pengujian latensi.
+
+Environment Variables:
+GEMINI_API_KEY=
+GEMINI_MODEL=gemini-2.5-flash
+FMP_API_KEY=
+FRED_API_KEY=
+
+Jangan commit .env atau API key ke GitHub.
