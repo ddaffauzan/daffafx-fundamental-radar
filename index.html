@@ -566,21 +566,21 @@
           <div class="grid-4">
             <div class="kpi kpi-compact">
               <div class="kpi-top"><span>Fed Funds Rate</span><span class="badge b-bull" id="ovFedRateBadge">FOMC TARGET</span></div>
-              <div class="kpi-val" id="ovFedRateVal">4.00% - 4.25%</div>
-              <div class="kpi-sub" id="ovFedRateSub">Eff. Rate: 3.89% • Hike +25 bps</div>
-              <div class="kpi-meta"><span id="ovFedRateSrc">Federal Reserve / FRED</span><span id="ovFedRateTime">2026-12-09</span></div>
+              <div class="kpi-val" id="ovFedRateVal">4.25%</div>
+              <div class="kpi-sub" id="ovFedRateSub">Keputusan FOMC Terbaru • Eff. 3.89%</div>
+              <div class="kpi-meta"><span id="ovFedRateSrc">FOMC Live Release</span><span id="ovFedRateTime">2026-12-09</span></div>
             </div>
             <div class="kpi kpi-compact">
               <div class="kpi-top"><span>Kondisi Inflasi AS</span><span class="badge b-neut" id="ovInfBadge">CPI / PCE</span></div>
               <div class="kpi-val" id="ovInfVal">-</div>
               <div class="kpi-sub" id="ovInfSub">Menunggu data CPI & Core PCE...</div>
-              <div class="kpi-meta"><span>BLS & BEA</span><span id="ovInfTime">-</span></div>
+              <div class="kpi-meta"><span id="ovInfSrc">BLS & BEA</span><span id="ovInfTime">-</span></div>
             </div>
             <div class="kpi kpi-compact">
               <div class="kpi-top"><span>Tenaga Kerja & GDP</span><span class="badge b-neut" id="ovLabBadge">NFP / UNRATE</span></div>
               <div class="kpi-val" id="ovLabVal">-</div>
-              <div class="kpi-sub" id="ovLabSub">Menunggu data Pengangguran & Claims...</div>
-              <div class="kpi-meta"><span>BLS / BEA / DOL</span><span id="ovLabTime">-</span></div>
+              <div class="kpi-sub" id="ovLabSub">Menunggu data NFP, Pengangguran & Claims...</div>
+              <div class="kpi-meta"><span id="ovLabSrc">BLS / BEA / DOL</span><span id="ovLabTime">-</span></div>
             </div>
             <div class="kpi kpi-compact">
               <div class="kpi-top"><span>Geopolitik & News</span><span class="badge b-neut" id="ovGeoBadge">LIVE FEED</span></div>
@@ -764,8 +764,8 @@
             <div class="grid-3" style="margin-bottom:14px;">
               <div class="kpi kpi-compact">
                 <div class="kpi-top"><span>Federal Funds Rate</span><span class="badge b-bull">FOMC TARGET</span></div>
-                <div class="kpi-val" id="fedFundsVal">4.00% - 4.25%</div>
-                <div class="kpi-sub" id="fedFundsSub">Hike +25 bps (9 Des 2026) • Eff. 3.89%</div>
+                <div class="kpi-val" id="fedFundsVal">4.25%</div>
+                <div class="kpi-sub" id="fedFundsSub">Keputusan FOMC Terbaru • Eff. 3.89%</div>
               </div>
               <div class="kpi kpi-compact">
                 <div class="kpi-top"><span>CME FedWatch & Dot Plot</span><span class="badge b-neut">PROYEKSI 2027</span></div>
@@ -783,7 +783,7 @@
                 <tr><th>KOMPONEN KEBIJAKAN</th><th>FREKUENSI</th><th>SUMBER RESMI</th><th>FUNGSI & ANALISIS HAWKISH / DOVISH</th></tr>
               </thead>
               <tbody>
-                <tr><td data-label="Komponen"><strong>Federal Funds Rate Target Range</strong></td><td data-label="Frekuensi">FOMC / Daily</td><td data-label="Sumber">Federal Reserve / FRED</td><td data-label="Analisis">Target range terkini 4.00%–4.25% (naik +25 bps pada FOMC 9 Desember 2026); Effective Rate 3.89%.</td></tr>
+                <tr><td data-label="Komponen"><strong>Federal Funds Rate Target Range</strong></td><td data-label="Frekuensi">FOMC / Daily</td><td data-label="Sumber">Federal Reserve / FRED</td><td data-label="Analisis">Target terkini 4.25% (FOMC 9 Desember 2026); Effective Rate 3.89%.</td></tr>
                 <tr><td data-label="Komponen"><strong>CME FedWatch Probability</strong></td><td data-label="Frekuensi">Live / Daily</td><td data-label="Sumber">CME Group</td><td data-label="Analisis">Mengukur probabilitas pasar untuk Rate Cut vs Rate Hike pada rapat FOMC mendatang.</td></tr>
                 <tr><td data-label="Komponen"><strong>FOMC Meeting Schedule & Statement</strong></td><td data-label="Frekuensi">8x per tahun</td><td data-label="Sumber">Federal Reserve</td><td data-label="Analisis">Perubahan kalimat pada statement menandakan pergeseran bias Hawkish atau Dovish.</td></tr>
                 <tr><td data-label="Komponen"><strong>FOMC Minutes</strong></td><td data-label="Frekuensi">3 minggu pasca FOMC</td><td data-label="Sumber">Federal Reserve</td><td data-label="Analisis">Detail perdebatan internal anggota FOMC mengenai inflasi, tenaga kerja, dan jalur suku bunga.</td></tr>
@@ -1079,18 +1079,18 @@
     const SNAPSHOT_CACHE_KEY = "daffafx_full_snapshot_v1";
 
     const LATEST_FED_POLICY = {
-      targetRange: "4.00% - 4.25%",
+      targetRange: "4.25%",
       upperLimit: "4.25",
       effectiveRate: "3.89",
-      previousTarget: "3.75% - 4.00%",
+      previousTarget: "4.25%",
       decisionDate: "2026-12-09",
-      note: "FOMC Hike +25 bps (9 Des 2026) • Eff. 3.89%",
+      note: "Keputusan FOMC Terbaru • Eff. 3.89%",
       history: [
         { date: "2025-12", value: 3.72 },
         { date: "2026-03", value: 3.64 },
         { date: "2026-06", value: 3.63 },
         { date: "2026-09", value: 3.88 },
-        { date: "2026-12", value: 4.125 }
+        { date: "2026-12", value: 4.25 }
       ]
     };
 
@@ -1121,7 +1121,7 @@
       { id: 16, name: "Labor Force Participation", cat: "Employment", fred: null, freq: "MONTHLY", src: "U.S. BLS", higherGold: false, forecastRef: "-" },
       { id: 17, name: "JOLTS Job Openings", cat: "Employment", fred: null, freq: "MONTHLY", src: "U.S. BLS", higherGold: false, forecastRef: "-" },
       { id: 18, name: "ADP Employment", cat: "Employment", fred: null, freq: "MONTHLY", src: "ADP Research", higherGold: false, forecastRef: "-" },
-      { id: 19, name: "Fed Funds Rate (Suku Bunga Acuan)", cat: "Rates", fred: "FEDFUNDS", freq: "FOMC / DAILY", src: "Federal Reserve / FRED", higherGold: false, forecastRef: "4.00% - 4.25%" },
+      { id: 19, name: "Fed Funds Rate (Suku Bunga Acuan)", cat: "Rates", fred: "FEDFUNDS", freq: "FOMC / DAILY", src: "Federal Reserve / FRED", higherGold: false, forecastRef: "4.25%" },
       { id: 20, name: "US10Y Real Yield (TIPS)", cat: "Rates", fred: "DFII10", freq: "DAILY", src: "U.S. Treasury / FRED", higherGold: false, forecastRef: "-" },
       { id: 21, name: "GDP Growth", cat: "Growth", fred: "GDP", freq: "QUARTERLY", src: "U.S. BEA / FMP", higherGold: false, forecastRef: "-" },
       { id: 22, name: "Retail Sales", cat: "Growth", fred: "RETAIL", freq: "MONTHLY", src: "U.S. Census / FMP", higherGold: false, forecastRef: "-" },
@@ -1220,7 +1220,7 @@
       { type: "NFP", event: "US Nonfarm Payrolls", pfa: "172K / 165K / 148K", pre: "2635.5", m5: "+40 pips", m15: "+72 pips", m30: "+105 pips", m60: "+138 pips", mfeMae: "+150 / -25 pips", avgVol: "145 pips" },
       { type: "PCE", event: "US Core PCE m/m", pfa: "0.3% / 0.2% / 0.2%", pre: "2650.0", m5: "+15 pips", m15: "-20 pips", m30: "+25 pips", m60: "+40 pips", mfeMae: "+55 / -35 pips", avgVol: "75 pips" },
       { type: "PPI", event: "US PPI Final Demand", pfa: "0.3% / 0.2% / 0.4%", pre: "2660.0", m5: "-38 pips", m15: "-68 pips", m30: "-95 pips", m60: "-115 pips", mfeMae: "+14 / -125 pips", avgVol: "95 pips" },
-      { type: "FOMC", event: "FOMC Rate Decision + Presser", pfa: "4.00% / 4.25% / 4.25%", pre: "2648.0", m5: "+55 pips", m15: "-45 pips", m30: "+95 pips", m60: "+160 pips", mfeMae: "+185 / -60 pips", avgVol: "190 pips" }
+      { type: "FOMC", event: "FOMC Rate Decision + Presser", pfa: "4.25% / 4.25% / 4.25%", pre: "2648.0", m5: "+55 pips", m15: "-45 pips", m30: "+95 pips", m60: "+160 pips", mfeMae: "+185 / -60 pips", avgVol: "190 pips" }
     ];
 
     const SCORE_WEIGHTS = [
@@ -1293,37 +1293,40 @@
     };
     let chatHistory = [];
 
+    function getLatestReleasedCalMatch(regex) {
+      if (!Array.isArray(state.calendar)) return null;
+      return state.calendar
+        .filter((ev) => regex.test(String(ev.title || "")) && extractCleanActual(ev.actual) !== null)
+        .sort((a, b) => new Date(b.date || 0) - new Date(a.date || 0))[0] || null;
+    }
+
     function resolveLatestFedFundsRate() {
       const f = state.fred || {};
-      const calFed = Array.isArray(state.calendar)
-        ? state.calendar.find((ev) => {
-            const t = String(ev.title || "").toLowerCase();
-            return (t.includes("fomc") || t.includes("fed interest rate") || t.includes("federal funds")) && extractCleanActual(ev.actual) !== null;
-          })
-        : null;
+      const calFed = getLatestReleasedCalMatch(/fomc|fed interest rate|federal funds rate/i);
 
       if (calFed) {
         const actClean = extractCleanActual(calFed.actual);
         const displayVal = String(actClean).includes("%") ? actClean : `${actClean}%`;
+        const effTxt = f.DFF && hasCleanValue(f.DFF.actual) ? `${f.DFF.actual}%` : `${LATEST_FED_POLICY.effectiveRate}%`;
         return {
           display: displayVal,
           numeric: parseVal(actClean) || 4.25,
           previous: calFed.previous && calFed.previous !== "-" ? calFed.previous : LATEST_FED_POLICY.previousTarget,
           date: calFed.date ? String(calFed.date).slice(0, 10) : LATEST_FED_POLICY.decisionDate,
-          sub: `Keputusan FOMC Terbaru • Eff. ${LATEST_FED_POLICY.effectiveRate}%`,
+          sub: `Keputusan FOMC Terbaru • Eff. ${effTxt}`,
           source: "FOMC Live Release"
         };
       }
 
       if (f.DFEDTARU && hasCleanValue(f.DFEDTARU.actual)) {
         const up = Number(f.DFEDTARU.actual);
-        const low = !Number.isNaN(up) ? (up - 0.25).toFixed(2) : "4.00";
+        const effTxt = f.DFF && hasCleanValue(f.DFF.actual) ? `${f.DFF.actual}%` : `${LATEST_FED_POLICY.effectiveRate}%`;
         return {
-          display: !Number.isNaN(up) ? `${low}% - ${up.toFixed(2)}%` : `${f.DFEDTARU.actual}%`,
+          display: !Number.isNaN(up) ? `${up.toFixed(2)}%` : `${f.DFEDTARU.actual}%`,
           numeric: up || 4.25,
           previous: f.DFEDTARU.previous || LATEST_FED_POLICY.previousTarget,
           date: f.DFEDTARU.date || LATEST_FED_POLICY.decisionDate,
-          sub: `Target Range • Eff. ${f.DFF?.actual || LATEST_FED_POLICY.effectiveRate}%`,
+          sub: `Keputusan FOMC Terbaru • Eff. ${effTxt}`,
           source: "FRED (DFEDTARU)"
         };
       }
@@ -1332,11 +1335,11 @@
         const dffDate = String(f.DFF.date || "");
         if (dffDate >= "2026-12-01") {
           return {
-            display: `${LATEST_FED_POLICY.targetRange}`,
-            numeric: Number(f.DFF.actual) || 3.89,
+            display: LATEST_FED_POLICY.targetRange,
+            numeric: Number(f.DFF.actual) || 4.25,
             previous: f.DFF.previous || LATEST_FED_POLICY.previousTarget,
             date: dffDate,
-            sub: `Eff. Rate: ${f.DFF.actual}% • ${LATEST_FED_POLICY.note}`,
+            sub: `Keputusan FOMC Terbaru • Eff. ${f.DFF.actual}%`,
             source: "FRED (DFF) & FOMC"
           };
         }
@@ -1348,7 +1351,7 @@
         previous: LATEST_FED_POLICY.previousTarget,
         date: LATEST_FED_POLICY.decisionDate,
         sub: LATEST_FED_POLICY.note,
-        source: "Federal Reserve / FRED"
+        source: "FOMC Live Release"
       };
     }
 
@@ -2535,7 +2538,6 @@
           .then((fx) => {
             const rates = fx?.rates;
             if (rates && rates.EUR && rates.JPY && rates.GBP && rates.CAD && rates.SEK && rates.CHF) {
-              // Rumus standar indeks USD (ICE DXY)
               const dxyApprox = 50.14348112 *
                 Math.pow(rates.EUR, -0.576) *
                 Math.pow(rates.JPY, 0.136) *
@@ -2641,7 +2643,10 @@
       state.calFromCacheOnly = false;
       saveCachedCalendar(updated);
 
-      if (changed) renderCalendarTable(true);
+      if (changed) {
+        renderCalendarTable(true);
+        updateOverviewKpis();
+      }
       if (newlyReleasedIdx !== -1) {
         const targetKey = makeCalEventKey(updated[newlyReleasedIdx]);
         state.justReleasedKeys.delete(targetKey);
@@ -2678,7 +2683,6 @@
           state.quotes[symKey] = { ...(state.quotes[symKey] || {}), ...q[symKey] };
         }
       });
-      updateOverviewKpis();
 
       if (liveRes.apiStatus?.fmpNewsProvider) state.newsProvider = liveRes.apiStatus.fmpNewsProvider;
       if (typeof liveRes.apiStatus?.newsStale === "boolean") state.newsStale = liveRes.apiStatus.newsStale;
@@ -2696,6 +2700,7 @@
           updateCalendarSourceBadges();
         }
       }
+      updateOverviewKpis();
       saveCachedSnapshot();
       return true;
     }
@@ -2766,6 +2771,7 @@
         document.getElementById("ovRealYieldTime").textContent = f.DFII10.date || "-";
       }
 
+      // --- KARTU 1: FED FUNDS RATE ---
       const fedInfo = resolveLatestFedFundsRate();
       document.getElementById("ovFedRateVal").textContent = fedInfo.display;
       document.getElementById("ovFedRateSub").textContent = fedInfo.sub;
@@ -2779,18 +2785,80 @@
         document.getElementById("fedWalclVal").textContent = `$${formatShortNum(f.WALCL.actual)}M`;
       }
 
-      if (f.CPIAUCSL && hasCleanValue(f.CPIAUCSL.actual)) {
+      // --- KARTU 2: KONDISI INFLASI AS (Prioritas Rilis Aktual Kalender -> Fallback FRED) ---
+      const calCpiYoy = getLatestReleasedCalMatch(/\bcpi\s*y\/y\b|\bcpi\s*yoy\b/i);
+      const calCpiMom = getLatestReleasedCalMatch(/\bcpi\s*m\/m\b|\bcpi\s*mom\b/i);
+      const calCoreCpi = getLatestReleasedCalMatch(/core\s*cpi/i);
+      const calPce = getLatestReleasedCalMatch(/core\s*pce/i);
+      const latestCalInf = calCpiYoy || calCpiMom || calCoreCpi || calPce;
+
+      const fredCpiDate = f.CPIAUCSL?.date ? String(f.CPIAUCSL.date).slice(0, 10) : "";
+      const calInfDate = latestCalInf?.date ? String(latestCalInf.date).slice(0, 10) : "";
+
+      if (latestCalInf && (!fredCpiDate || calInfDate >= fredCpiDate)) {
+        const actVal = formatCalendarValue(latestCalInf, extractCleanActual(latestCalInf.actual));
+        const prevVal = formatCalendarValue(latestCalInf, latestCalInf.previous);
+        const fcstVal = formatCalendarValue(latestCalInf, latestCalInf.forecast);
+        const shortName = /core\s*pce/i.test(latestCalInf.title) ? "Core PCE"
+          : /core\s*cpi/i.test(latestCalInf.title) ? "Core CPI"
+          : "CPI";
+        document.getElementById("ovInfVal").textContent = `${shortName} ${actVal}`;
+        document.getElementById("ovInfSub").textContent = `Prev: ${prevVal} • Fcst: ${fcstVal}`;
+        document.getElementById("ovInfSrc").textContent = latestCalInf.source || "BLS Live Release";
+        document.getElementById("ovInfTime").textContent = calInfDate || timeStr;
+      } else if (f.CPIAUCSL && hasCleanValue(f.CPIAUCSL.actual)) {
         document.getElementById("ovInfVal").textContent = `CPI ${formatShortNum(f.CPIAUCSL.actual)}`;
         const pceTxt = f.PCEPILFE && hasCleanValue(f.PCEPILFE.actual) ? ` • Core PCE ${formatShortNum(f.PCEPILFE.actual)}` : "";
         document.getElementById("ovInfSub").textContent = `Prev: ${f.CPIAUCSL.previous || "-"}${pceTxt}`;
-        document.getElementById("ovInfTime").textContent = f.CPIAUCSL.date || timeStr;
+        document.getElementById("ovInfSrc").textContent = "BLS & BEA (FRED)";
+        document.getElementById("ovInfTime").textContent = fredCpiDate || timeStr;
       }
 
-      if (f.UNRATE && hasCleanValue(f.UNRATE.actual)) {
+      // --- KARTU 3: TENAGA KERJA & GDP (Prioritas Rilis Aktual NFP / UNRATE / Claims Kalender -> Fallback FRED) ---
+      const calNfp = getLatestReleasedCalMatch(/non-?farm\s*payrolls|\bnfp\b/i);
+      const calUnrate = getLatestReleasedCalMatch(/unemployment\s*rate/i);
+      const calClaims = getLatestReleasedCalMatch(/initial\s*jobless\s*claims/i);
+      const latestCalLab = calNfp || calUnrate || calClaims;
+
+      const fredLabDate = (f.UNRATE?.date || f.ICSA?.date || "").slice(0, 10);
+      const calLabDate = latestCalLab?.date ? String(latestCalLab.date).slice(0, 10) : "";
+
+      if (latestCalLab && (!fredLabDate || calLabDate >= fredLabDate)) {
+        if (calNfp) {
+          const nfpAct = formatCalendarValue(calNfp, extractCleanActual(calNfp.actual));
+          const nfpPrev = formatCalendarValue(calNfp, calNfp.previous);
+          const unrateTxt = calUnrate
+            ? ` • Unrate ${formatCalendarValue(calUnrate, extractCleanActual(calUnrate.actual))}`
+            : (f.UNRATE && hasCleanValue(f.UNRATE.actual) ? ` • Unrate ${f.UNRATE.actual}%` : "");
+          document.getElementById("ovLabVal").textContent = `NFP ${nfpAct}`;
+          document.getElementById("ovLabSub").textContent = `Prev: ${nfpPrev}${unrateTxt}`;
+          document.getElementById("ovLabSrc").textContent = calNfp.source || "BLS Live Release";
+          document.getElementById("ovLabTime").textContent = String(calNfp.date).slice(0, 10);
+        } else if (calUnrate) {
+          const urAct = formatCalendarValue(calUnrate, extractCleanActual(calUnrate.actual));
+          const urPrev = formatCalendarValue(calUnrate, calUnrate.previous);
+          const claimsTxt = calClaims
+            ? ` • Claims ${formatCalendarValue(calClaims, extractCleanActual(calClaims.actual))}`
+            : (f.ICSA && hasCleanValue(f.ICSA.actual) ? ` • Claims ${formatShortNum(f.ICSA.actual)}` : "");
+          document.getElementById("ovLabVal").textContent = `Unrate ${urAct}`;
+          document.getElementById("ovLabSub").textContent = `Prev: ${urPrev}${claimsTxt}`;
+          document.getElementById("ovLabSrc").textContent = calUnrate.source || "BLS Live Release";
+          document.getElementById("ovLabTime").textContent = String(calUnrate.date).slice(0, 10);
+        } else if (calClaims) {
+          const clAct = formatCalendarValue(calClaims, extractCleanActual(calClaims.actual));
+          const clPrev = formatCalendarValue(calClaims, calClaims.previous);
+          const urTxt = f.UNRATE && hasCleanValue(f.UNRATE.actual) ? ` • Unrate ${f.UNRATE.actual}%` : "";
+          document.getElementById("ovLabVal").textContent = `Claims ${clAct}`;
+          document.getElementById("ovLabSub").textContent = `Prev: ${clPrev}${urTxt}`;
+          document.getElementById("ovLabSrc").textContent = calClaims.source || "DOL Live Release";
+          document.getElementById("ovLabTime").textContent = String(calClaims.date).slice(0, 10);
+        }
+      } else if (f.UNRATE && hasCleanValue(f.UNRATE.actual)) {
         document.getElementById("ovLabVal").textContent = `Unrate ${f.UNRATE.actual}%`;
         const icsaTxt = f.ICSA && hasCleanValue(f.ICSA.actual) ? ` • Claims ${formatShortNum(f.ICSA.actual)}` : "";
         document.getElementById("ovLabSub").textContent = `Prev: ${f.UNRATE.previous || "-"}${icsaTxt}`;
-        document.getElementById("ovLabTime").textContent = f.UNRATE.date || timeStr;
+        document.getElementById("ovLabSrc").textContent = "BLS / DOL (FRED)";
+        document.getElementById("ovLabTime").textContent = fredLabDate || timeStr;
       }
 
       if (Array.isArray(state.news) && state.news.length > 0 && state.news[0]?.title) {
