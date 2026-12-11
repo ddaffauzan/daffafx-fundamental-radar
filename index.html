@@ -335,7 +335,7 @@
       z-index: 100;
     }
 
-    /* Live Broadcast & Latest YT Fallback Frame */
+    /* YouTube Live & Latest Video Player Stage */
     .stream-stage {
       position: relative;
       width: 100%;
@@ -352,6 +352,18 @@
       border: 0;
       display: block;
       background: #000000;
+    }
+    .yt-placeholder {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      padding: 18px;
+      text-align: center;
+      background: radial-gradient(circle at center, #141414 0%, #050505 100%);
     }
     .stream-link-bar {
       display: flex;
@@ -372,6 +384,31 @@
       padding: 9px 11px;
       margin-top: 8px;
       font-size: 11.5px;
+    }
+    .yt-pick-list {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      margin-top: 8px;
+    }
+    .yt-pick-btn {
+      width: 100%;
+      text-align: left;
+      background: var(--panel-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 6px 9px;
+      font-size: 11px;
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+    .yt-pick-btn:hover, .yt-pick-btn.active {
+      border-color: var(--bull-txt);
+      color: var(--bull-txt);
     }
 
     table { width: 100%; border-collapse: collapse; font-size: 12px; }
@@ -507,7 +544,7 @@
       </div>
 
       <div class="nav-list" id="navList">
-        <button class="nav-item active" data-page="pg-overview"><span><span class="nav-num">01</span>Overview & SOP</span></button>
+        <button class="nav-item active" data-page="pg-overview"><span><span class="nav-num">01</span>Overview &amp; SOP</span></button>
         <button class="nav-item" data-page="pg-calendar"><span><span class="nav-num">02</span>Economic Calendar</span></button>
         <button class="nav-item" data-page="pg-datacenter"><span><span class="nav-num">03</span>US Data Center (29)</span></button>
         <button class="nav-item" data-page="pg-fed"><span><span class="nav-num">04</span>Fed Policy Tracker</span></button>
@@ -515,14 +552,14 @@
         <button class="nav-item" data-page="pg-flow"><span><span class="nav-num">06</span>Institutional Flow</span></button>
         <button class="nav-item" data-page="pg-gold"><span><span class="nav-num">07</span>Gold Market Analysis</span></button>
         <button class="nav-item" data-page="pg-geo"><span><span class="nav-num">08</span>Geopolitical Monitor</span></button>
-        <button class="nav-item" data-page="pg-ai"><span><span class="nav-num">09</span>AI Analyzer & Chat</span></button>
+        <button class="nav-item" data-page="pg-ai"><span><span class="nav-num">09</span>AI Analyzer &amp; Chat</span></button>
         <button class="nav-item" data-page="pg-history"><span><span class="nav-num">10</span>Historical Reaction</span></button>
-        <button class="nav-item" data-page="pg-news"><span><span class="nav-num">11</span>Live News & Sources</span></button>
+        <button class="nav-item" data-page="pg-news"><span><span class="nav-num">11</span>Live News &amp; Sources</span></button>
       </div>
 
       <div class="box-note" style="margin-top:auto;font-size:11px;color:var(--muted);">
         <strong style="color:var(--text);display:block;margin-bottom:3px;">Integritas Data Real</strong>
-        Mengambil data live publik (Goldprice, FRED, FX) serta feed server `/api/live` & `/api/data` tanpa data palsu.
+        Mengambil data live publik (Goldprice, FRED, FX) serta feed server `/api/live` &amp; `/api/data` tanpa data palsu.
       </div>
     </aside>
 
@@ -620,13 +657,13 @@
             <div class="kpi kpi-compact">
               <div class="kpi-top"><span>Kondisi Inflasi AS</span><span class="badge b-neut" id="ovInfBadge">CPI / PCE</span></div>
               <div class="kpi-val" id="ovInfVal">-</div>
-              <div class="kpi-sub" id="ovInfSub">Menunggu data CPI & Core PCE...</div>
-              <div class="kpi-meta"><span id="ovInfSrc">BLS & BEA</span><span id="ovInfTime">-</span></div>
+              <div class="kpi-sub" id="ovInfSub">Menunggu data CPI &amp; Core PCE...</div>
+              <div class="kpi-meta"><span id="ovInfSrc">BLS &amp; BEA</span><span id="ovInfTime">-</span></div>
             </div>
             <div class="kpi kpi-compact">
-              <div class="kpi-top"><span>Tenaga Kerja & GDP</span><span class="badge b-neut" id="ovLabBadge">NFP / UNRATE</span></div>
+              <div class="kpi-top"><span>Tenaga Kerja &amp; GDP</span><span class="badge b-neut" id="ovLabBadge">NFP / UNRATE</span></div>
               <div class="kpi-val" id="ovLabVal">-</div>
-              <div class="kpi-sub" id="ovLabSub">Menunggu data NFP, Pengangguran & Claims...</div>
+              <div class="kpi-sub" id="ovLabSub">Menunggu data NFP, Pengangguran &amp; Claims...</div>
               <div class="kpi-meta"><span id="ovLabSrc">BLS / BEA / DOL</span><span id="ovLabTime">-</span></div>
             </div>
             <div class="kpi kpi-compact" style="cursor:pointer;" onclick="jumpToPage('pg-calendar')" title="Klik untuk buka Economic Calendar">
@@ -661,7 +698,7 @@
               <p style="margin-top:4px;color:var(--bear-txt);"><strong>Cenderung Bearish Gold (Awal):</strong> CPI, Core CPI, Core PCE, NFP, atau GDP rilis <em>lebih tinggi</em> dari Forecast; Unemployment atau Jobless Claims rilis <em>lebih rendah</em> dari Forecast.</p>
             </div>
             <div class="box-note">
-              <div class="kpi-top"><span>Catatan Geopolitik & Skenario</span><span class="badge b-neut">NO AUTO-BIAS</span></div>
+              <div class="kpi-top"><span>Catatan Geopolitik &amp; Skenario</span><span class="badge b-neut">NO AUTO-BIAS</span></div>
               <p style="margin-top:6px;">Risiko geopolitik dapat memicu minat safe-haven, tetapi penguatan USD, likuiditas ketat, atau respons pasar obligasi bisa mengubah atau meredam dampaknya pada XAUUSD.</p>
               <p style="margin-top:4px;">Jika bias makro dan struktur teknikal (H1 → M15 → M5) tidak searah, terapkan <strong>NO TRADE</strong>.</p>
             </div>
@@ -679,7 +716,7 @@
                 <strong>3. Periksa Revisi Previous:</strong> Cek apakah data bulan/periode sebelumnya direvisi naik atau turun karena dapat mengubah narasi tren.
               </div>
               <div class="box-note">
-                <strong>4. Analisis Komponen & Reaksi Intermarket:</strong> Cek rincian komponen terkait lalu periksa reaksi <em>USD (DXY)</em>, <em>Yield (US10Y/Real Yield)</em>, dan <em>Gold (XAUUSD)</em>.<br/>
+                <strong>4. Analisis Komponen &amp; Reaksi Intermarket:</strong> Cek rincian komponen terkait lalu periksa reaksi <em>USD (DXY)</em>, <em>Yield (US10Y/Real Yield)</em>, dan <em>Gold (XAUUSD)</em>.<br/>
                 <strong>5. Konfirmasi Chart (H1 → M15 → M5):</strong> Validasi dengan struktur pasar H1, M15, dan M5. Jika fundamental dan teknikal tidak searah, pilih <strong>NO TRADE</strong>.
               </div>
             </div>
@@ -689,7 +726,7 @@
         <section class="page-view" id="pg-calendar">
           <div class="card">
             <div class="card-head">
-              <span class="card-title"><span class="live-dot"></span>02. Economic Calendar US (Auto-Sync Live & Analisa AI)</span>
+              <span class="card-title"><span class="live-dot"></span>02. Economic Calendar US (Auto-Sync Live &amp; Analisa AI)</span>
               <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
                 <span class="badge b-neut" id="calFeedProviderBadge">SOURCE: SYNCING</span>
                 <span class="badge b-neut" id="nextCountdownBadge">Countdown: -</span>
@@ -740,7 +777,7 @@
         <section class="page-view" id="pg-datacenter">
           <div class="card">
             <div class="card-head">
-              <span class="card-title">03. US Economic Data Center (29 Indikator Makro + Pengangguran & Suku Bunga)</span>
+              <span class="card-title">03. US Economic Data Center (29 Indikator Makro + Pengangguran &amp; Suku Bunga)</span>
               <span class="badge b-neut" id="fredStatusTag">FRED: CHECKING</span>
             </div>
 
@@ -749,8 +786,8 @@
               <select class="sel" id="dcCatFilter">
                 <option value="ALL">Semua Kategori (29)</option>
                 <option value="Inflation">Inflation Data</option>
-                <option value="Employment">Employment & Unemployment</option>
-                <option value="Rates">Interest Rates & Fed Policy</option>
+                <option value="Employment">Employment &amp; Unemployment</option>
+                <option value="Rates">Interest Rates &amp; Fed Policy</option>
                 <option value="Growth">Economic Growth</option>
               </select>
             </div>
@@ -769,7 +806,7 @@
               </div>
               <div class="box-note" id="dcInspector">
                 <div class="kpi-top">
-                  <span>Detail, Dampak Gold & Proyeksi Bulan Ini</span>
+                  <span>Detail, Dampak Gold &amp; Proyeksi Bulan Ini</span>
                   <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
                     <span class="badge b-neut" id="dcOutlookBadge">MENUNGGU GEMINI</span>
                     <span class="badge b-neut" id="dcFreqBadge">MONTHLY</span>
@@ -777,7 +814,7 @@
                   </div>
                 </div>
                 <h4 style="margin:6px 0 2px;font-size:14px;" id="dcIndName">Pilih indikator dari tabel di bawah</h4>
-                <p id="dcIndMeta" style="color:var(--muted);font-size:11.5px;margin-bottom:8px;">Sumber resmi & tanggal rilis</p>
+                <p id="dcIndMeta" style="color:var(--muted);font-size:11.5px;margin-bottom:8px;">Sumber resmi &amp; tanggal rilis</p>
                 <div class="dc-detail-grid" id="dcIndAnalysisBox"></div>
               </div>
             </div>
@@ -815,7 +852,7 @@
                 <div class="kpi-sub" id="fedFundsSub">Keputusan FOMC Terbaru • Eff. 3.89%</div>
               </div>
               <div class="kpi kpi-compact">
-                <div class="kpi-top"><span>CME FedWatch & Dot Plot</span><span class="badge b-neut">PROYEKSI 2027</span></div>
+                <div class="kpi-top"><span>CME FedWatch &amp; Dot Plot</span><span class="badge b-neut">PROYEKSI 2027</span></div>
                 <div class="kpi-val">Median 4.6% (2027)</div>
                 <div class="kpi-sub">FOMC memproyeksikan 2x kenaikan lanjutan di 2027</div>
               </div>
@@ -827,15 +864,15 @@
             </div>
             <table class="resp-table">
               <thead>
-                <tr><th>KOMPONEN KEBIJAKAN</th><th>FREKUENSI</th><th>SUMBER RESMI</th><th>FUNGSI & ANALISIS HAWKISH / DOVISH</th></tr>
+                <tr><th>KOMPONEN KEBIJAKAN</th><th>FREKUENSI</th><th>SUMBER RESMI</th><th>FUNGSI &amp; ANALISIS HAWKISH / DOVISH</th></tr>
               </thead>
               <tbody>
                 <tr><td data-label="Komponen"><strong>Federal Funds Rate Target Range</strong></td><td data-label="Frekuensi">FOMC / Daily</td><td data-label="Sumber">Federal Reserve / FRED</td><td data-label="Analisis">Target terkini 4.25% (FOMC 9 Desember 2026); Effective Rate 3.89%.</td></tr>
                 <tr><td data-label="Komponen"><strong>CME FedWatch Probability</strong></td><td data-label="Frekuensi">Live / Daily</td><td data-label="Sumber">CME Group</td><td data-label="Analisis">Mengukur probabilitas pasar untuk Rate Cut vs Rate Hike pada rapat FOMC mendatang.</td></tr>
-                <tr><td data-label="Komponen"><strong>FOMC Meeting Schedule & Statement</strong></td><td data-label="Frekuensi">8x per tahun</td><td data-label="Sumber">Federal Reserve</td><td data-label="Analisis">Perubahan kalimat pada statement menandakan pergeseran bias Hawkish atau Dovish.</td></tr>
+                <tr><td data-label="Komponen"><strong>FOMC Meeting Schedule &amp; Statement</strong></td><td data-label="Frekuensi">8x per tahun</td><td data-label="Sumber">Federal Reserve</td><td data-label="Analisis">Perubahan kalimat pada statement menandakan pergeseran bias Hawkish atau Dovish.</td></tr>
                 <tr><td data-label="Komponen"><strong>FOMC Minutes</strong></td><td data-label="Frekuensi">3 minggu pasca FOMC</td><td data-label="Sumber">Federal Reserve</td><td data-label="Analisis">Detail perdebatan internal anggota FOMC mengenai inflasi, tenaga kerja, dan jalur suku bunga.</td></tr>
                 <tr><td data-label="Komponen"><strong>Federal Reserve Dot Plot (SEP)</strong></td><td data-label="Frekuensi">Quarterly</td><td data-label="Sumber">Federal Reserve</td><td data-label="Analisis">Proyeksi median suku bunga anggota Fed: 4.1% akhir 2026 dan 4.6% akhir 2027.</td></tr>
-                <tr><td data-label="Komponen"><strong>Jerome Powell / Fed Chair Speech</strong></td><td data-label="Frekuensi">Event-driven</td><td data-label="Sumber">Federal Reserve</td><td data-label="Analisis">Konferensi pers & pidato Ketua Fed sering memicu volatilitas dua arah pada DXY dan XAUUSD.</td></tr>
+                <tr><td data-label="Komponen"><strong>Jerome Powell / Fed Chair Speech</strong></td><td data-label="Frekuensi">Event-driven</td><td data-label="Sumber">Federal Reserve</td><td data-label="Analisis">Konferensi pers &amp; pidato Ketua Fed sering memicu volatilitas dua arah pada DXY dan XAUUSD.</td></tr>
                 <tr><td data-label="Komponen"><strong>Beige Book</strong></td><td data-label="Frekuensi">8x per tahun</td><td data-label="Sumber">Federal Reserve</td><td data-label="Analisis">Laporan kualitatif kondisi ekonomi di 12 distrik Federal Reserve menjelang rapat FOMC.</td></tr>
               </tbody>
             </table>
@@ -845,7 +882,7 @@
         <section class="page-view" id="pg-intermarket">
           <div class="card">
             <div class="card-head">
-              <span class="card-title">05. Intermarket Analysis (13 Pasangan Perbandingan, Matrix & Interpretasi AI)</span>
+              <span class="card-title">05. Intermarket Analysis (13 Pasangan Perbandingan, Matrix &amp; Interpretasi AI)</span>
               <button class="btn" onclick="toggleFullscreen('imChartShell')">FULLSCREEN GRAFIK</button>
             </div>
 
@@ -859,7 +896,7 @@
                 <option value="FRED:DFII10">5. XAUUSD vs Real Yield</option>
                 <option value="OANDA:XAGUSD">6. XAUUSD vs Silver</option>
                 <option value="TVC:USOIL">7. XAUUSD vs WTI Oil</option>
-                <option value="SP:SPX">8. XAUUSD vs S&P 500</option>
+                <option value="SP:SPX">8. XAUUSD vs S&amp;P 500</option>
                 <option value="NASDAQ:NDX">9. XAUUSD vs NASDAQ</option>
                 <option value="OANDA:USDJPY">10. XAUUSD vs USDJPY</option>
                 <option value="FRED:CPIAUCSL">11. XAUUSD vs Inflasi US</option>
@@ -877,14 +914,14 @@
               <div class="box-note" id="imAiInspector" style="display:flex;flex-direction:column;justify-content:space-between;gap:10px;">
                 <div>
                   <div class="kpi-top">
-                    <span>Interpretasi & Penjelasan AI Gemini</span>
+                    <span>Interpretasi &amp; Penjelasan AI Gemini</span>
                     <span class="badge b-bull" id="imAiStatusBadge">INTERMARKET GUIDE</span>
                   </div>
                   <h4 style="margin:6px 0 6px;font-size:14px;" id="imPairTitle">1. XAUUSD vs DXY</h4>
                   <div class="dc-detail-grid" id="imAiContentBox"></div>
                 </div>
                 <div style="font-size:11px;color:var(--muted);border-top:1px dashed #242424;padding-top:6px;">
-                  Tips SOP: Pastikan arah XAUUSD selaras dengan pergerakan aset pembanding & struktur teknikal (H1 → M15 → M5).
+                  Tips SOP: Pastikan arah XAUUSD selaras dengan pergerakan aset pembanding &amp; struktur teknikal (H1 → M15 → M5).
                 </div>
               </div>
             </div>
@@ -909,25 +946,25 @@
         <section class="page-view" id="pg-flow">
           <div class="card">
             <div class="card-head">
-              <span class="card-title">06. Institutional Flow (CFTC COT, Gold ETF & Central Bank Reserves)</span>
+              <span class="card-title">06. Institutional Flow (CFTC COT, Gold ETF &amp; Central Bank Reserves)</span>
               <span class="badge b-neut">WEEKLY / MONTHLY / QUARTERLY</span>
             </div>
             <div class="grid-3" style="margin-bottom:14px;">
-              <div class="kpi kpi-compact"><div class="kpi-top"><span>COT Report (CFTC)</span><span class="badge b-neut">WEEKLY</span></div><div class="kpi-val">CFTC Disaggregated</div><div class="kpi-sub">Managed Money, Commercial & Open Interest</div></div>
-              <div class="kpi kpi-compact"><div class="kpi-top"><span>Gold ETF Flow & Holdings</span><span class="badge b-neut">DAILY / WEEKLY</span></div><div class="kpi-val">World Gold Council</div><div class="kpi-sub">Gold ETF Inflow, Outflow & Holdings (tonnes)</div></div>
-              <div class="kpi kpi-compact"><div class="kpi-top"><span>Central Bank Gold Reserves</span><span class="badge b-neut">MONTHLY / QTR</span></div><div class="kpi-val">WGC / IMF IFS</div><div class="kpi-sub">Central Bank Gold Purchases & Reserves</div></div>
+              <div class="kpi kpi-compact"><div class="kpi-top"><span>COT Report (CFTC)</span><span class="badge b-neut">WEEKLY</span></div><div class="kpi-val">CFTC Disaggregated</div><div class="kpi-sub">Managed Money, Commercial &amp; Open Interest</div></div>
+              <div class="kpi kpi-compact"><div class="kpi-top"><span>Gold ETF Flow &amp; Holdings</span><span class="badge b-neut">DAILY / WEEKLY</span></div><div class="kpi-val">World Gold Council</div><div class="kpi-sub">Gold ETF Inflow, Outflow &amp; Holdings (tonnes)</div></div>
+              <div class="kpi kpi-compact"><div class="kpi-top"><span>Central Bank Gold Reserves</span><span class="badge b-neut">MONTHLY / QTR</span></div><div class="kpi-val">WGC / IMF IFS</div><div class="kpi-sub">Central Bank Gold Purchases &amp; Reserves</div></div>
             </div>
             <table class="resp-table">
               <thead>
                 <tr><th>METRIK INSTITUSIONAL</th><th>FREKUENSI</th><th>SUMBER RESMI</th><th>STATUS DATA</th><th>FUNGSI ANALISIS</th></tr>
               </thead>
               <tbody>
-                <tr><td data-label="Metrik"><strong>Managed Money Long & Short</strong></td><td data-label="Frekuensi">Weekly (Jumat)</td><td data-label="Sumber">CFTC COT</td><td data-label="Status"><span class="badge b-neut">CFTC PUBLIC</span></td><td data-label="Fungsi">Mengukur posisi beli dan jual hedge fund / spekulan besar pada futures emas.</td></tr>
-                <tr><td data-label="Metrik"><strong>Commercial Long & Short</strong></td><td data-label="Frekuensi">Weekly (Jumat)</td><td data-label="Sumber">CFTC COT</td><td data-label="Status"><span class="badge b-neut">CFTC PUBLIC</span></td><td data-label="Fungsi">Melihat aktivitas lindung nilai (hedging) produsen & institusi fisik emas.</td></tr>
-                <tr><td data-label="Metrik"><strong>Net Speculative Position & Weekly Change</strong></td><td data-label="Frekuensi">Weekly</td><td data-label="Sumber">CFTC COT</td><td data-label="Status"><span class="badge b-neut">CFTC PUBLIC</span></td><td data-label="Fungsi">Selisih posisi net long/short dan perubahan mingguan untuk mendeteksi akumulasi/distribusi.</td></tr>
+                <tr><td data-label="Metrik"><strong>Managed Money Long &amp; Short</strong></td><td data-label="Frekuensi">Weekly (Jumat)</td><td data-label="Sumber">CFTC COT</td><td data-label="Status"><span class="badge b-neut">CFTC PUBLIC</span></td><td data-label="Fungsi">Mengukur posisi beli dan jual hedge fund / spekulan besar pada futures emas.</td></tr>
+                <tr><td data-label="Metrik"><strong>Commercial Long &amp; Short</strong></td><td data-label="Frekuensi">Weekly (Jumat)</td><td data-label="Sumber">CFTC COT</td><td data-label="Status"><span class="badge b-neut">CFTC PUBLIC</span></td><td data-label="Fungsi">Melihat aktivitas lindung nilai (hedging) produsen &amp; institusi fisik emas.</td></tr>
+                <tr><td data-label="Metrik"><strong>Net Speculative Position &amp; Weekly Change</strong></td><td data-label="Frekuensi">Weekly</td><td data-label="Sumber">CFTC COT</td><td data-label="Status"><span class="badge b-neut">CFTC PUBLIC</span></td><td data-label="Fungsi">Selisih posisi net long/short dan perubahan mingguan untuk mendeteksi akumulasi/distribusi.</td></tr>
                 <tr><td data-label="Metrik"><strong>Open Interest (Futures)</strong></td><td data-label="Frekuensi">Daily / Weekly</td><td data-label="Sumber">CME / CFTC</td><td data-label="Status"><span class="badge b-neut">EXCHANGE</span></td><td data-label="Fungsi">Mengukur total kontrak aktif untuk memvalidasi kekuatan tren harga emas.</td></tr>
                 <tr><td data-label="Metrik"><strong>Gold ETF Inflow / Outflow / Total Holdings</strong></td><td data-label="Frekuensi">Weekly / Monthly</td><td data-label="Sumber">World Gold Council</td><td data-label="Status"><span class="badge b-neut">WGC DATA</span></td><td data-label="Fungsi">Arus dana investor institusional pada ETF berbasis emas fisik (seperti GLD/IAU).</td></tr>
-                <tr><td data-label="Metrik"><strong>Central Bank Gold Purchases & Reserves</strong></td><td data-label="Frekuensi">Monthly / Quarterly</td><td data-label="Sumber">World Gold Council</td><td data-label="Status"><span class="badge b-neut">WGC DATA</span></td><td data-label="Fungsi">Pembelian bersih bank sentral global sebagai penopang permintaan struktural emas.</td></tr>
+                <tr><td data-label="Metrik"><strong>Central Bank Gold Purchases &amp; Reserves</strong></td><td data-label="Frekuensi">Monthly / Quarterly</td><td data-label="Sumber">World Gold Council</td><td data-label="Status"><span class="badge b-neut">WGC DATA</span></td><td data-label="Fungsi">Pembelian bersih bank sentral global sebagai penopang permintaan struktural emas.</td></tr>
               </tbody>
             </table>
           </div>
@@ -936,25 +973,25 @@
         <section class="page-view" id="pg-gold">
           <div class="card">
             <div class="card-head">
-              <span class="card-title">07. Gold Market Analysis (Spot, Futures, Supply & Demand)</span>
+              <span class="card-title">07. Gold Market Analysis (Spot, Futures, Supply &amp; Demand)</span>
               <span class="badge b-neut">WORLD GOLD COUNCIL • COMEX</span>
             </div>
             <div class="grid-3" style="margin-bottom:14px;">
               <div class="kpi kpi-compact"><div class="kpi-top"><span>Gold Spot / Futures</span><span class="badge b-bull">REAL-TIME</span></div><div class="kpi-val" id="gmSpotVal">-</div><div class="kpi-sub">XAUUSD Live Spot Feed</div></div>
               <div class="kpi kpi-compact"><div class="kpi-top"><span>Demand Pillars</span><span class="badge b-neut">QUARTERLY</span></div><div class="kpi-val">ETF • CB • Jewelry • Tech</div><div class="kpi-sub">Empat komponen permintaan global WGC</div></div>
-              <div class="kpi kpi-compact"><div class="kpi-top"><span>Supply Pillars</span><span class="badge b-neut">QUARTERLY</span></div><div class="kpi-val">Mine + Recycling</div><div class="kpi-sub">Produksi tambang & pasokan daur ulang</div></div>
+              <div class="kpi kpi-compact"><div class="kpi-top"><span>Supply Pillars</span><span class="badge b-neut">QUARTERLY</span></div><div class="kpi-val">Mine + Recycling</div><div class="kpi-sub">Produksi tambang &amp; pasokan daur ulang</div></div>
             </div>
             <table class="resp-table">
               <thead>
                 <tr><th>KOMPONEN PASAR EMAS</th><th>FREKUENSI</th><th>SUMBER</th><th>PERAN FUNDAMENTAL</th></tr>
               </thead>
               <tbody>
-                <tr><td data-label="Komponen"><strong>Gold Spot & Futures Price</strong></td><td data-label="Frekuensi">Live / Delayed</td><td data-label="Sumber">OTC Spot / CME COMEX</td><td data-label="Peran">Memantau spread spot-futures dan struktur kurva berjangka emas.</td></tr>
+                <tr><td data-label="Komponen"><strong>Gold Spot &amp; Futures Price</strong></td><td data-label="Frekuensi">Live / Delayed</td><td data-label="Sumber">OTC Spot / CME COMEX</td><td data-label="Peran">Memantau spread spot-futures dan struktur kurva berjangka emas.</td></tr>
                 <tr><td data-label="Komponen"><strong>Gold Futures Open Interest</strong></td><td data-label="Frekuensi">Daily</td><td data-label="Sumber">CME Group</td><td data-label="Peran">Konfirmasi partisipasi likuiditas baru saat breakout atau pembalikan harga.</td></tr>
                 <tr><td data-label="Komponen"><strong>Gold ETF Demand</strong></td><td data-label="Frekuensi">Monthly / Quarterly</td><td data-label="Sumber">World Gold Council</td><td data-label="Peran">Permintaan investasi finansial yang sensitif terhadap Real Yield dan suku bunga Fed.</td></tr>
                 <tr><td data-label="Komponen"><strong>Central Bank Demand</strong></td><td data-label="Frekuensi">Quarterly</td><td data-label="Sumber">World Gold Council</td><td data-label="Peran">Permintaan cadangan devisa negara yang menopang lantai harga jangka panjang.</td></tr>
-                <tr><td data-label="Komponen"><strong>Jewelry & Industrial Demand</strong></td><td data-label="Frekuensi">Quarterly</td><td data-label="Sumber">World Gold Council</td><td data-label="Peran">Permintaan fisik musiman (Asia/Timur Tengah) serta kebutuhan sektor elektronik/teknologi.</td></tr>
-                <tr><td data-label="Komponen"><strong>Gold Mine Production & Recycling Supply</strong></td><td data-label="Frekuensi">Quarterly</td><td data-label="Sumber">World Gold Council</td><td data-label="Peran">Total pasokan baru dari tambang dan suplai daur ulang saat harga emas tinggi.</td></tr>
+                <tr><td data-label="Komponen"><strong>Jewelry &amp; Industrial Demand</strong></td><td data-label="Frekuensi">Quarterly</td><td data-label="Sumber">World Gold Council</td><td data-label="Peran">Permintaan fisik musiman (Asia/Timur Tengah) serta kebutuhan sektor elektronik/teknologi.</td></tr>
+                <tr><td data-label="Komponen"><strong>Gold Mine Production &amp; Recycling Supply</strong></td><td data-label="Frekuensi">Quarterly</td><td data-label="Sumber">World Gold Council</td><td data-label="Peran">Total pasokan baru dari tambang dan suplai daur ulang saat harga emas tinggi.</td></tr>
               </tbody>
             </table>
           </div>
@@ -963,14 +1000,14 @@
         <section class="page-view" id="pg-geo">
           <div class="card">
             <div class="card-head">
-              <span class="card-title">08. Geopolitical Monitor & Risk Context</span>
+              <span class="card-title">08. Geopolitical Monitor &amp; Risk Context</span>
               <span class="badge b-neut">KONTEKS RISIKO • BUKAN OTOMATIS BULLISH</span>
             </div>
             <div class="grid-2">
-              <div class="box-note"><strong>1–3. Konflik Geopolitik, Perang Internasional & Ketegangan AS–China:</strong> Dapat memicu permintaan safe-haven, tetapi reaksi akhir XAUUSD tetap bergantung pada aliran likuiditas, pergerakan DXY, dan respons yield obligasi AS.</div>
-              <div class="box-note"><strong>4–6. Sanksi Ekonomi, Kebijakan Tarif AS & Risiko Perdagangan Global:</strong> Tarif impor dapat memengaruhi prospek inflasi dan pertumbuhan, sementara penguatan USD atau kenaikan yield bisa menahan reli emas.</div>
-              <div class="box-note"><strong>7–8. Ketegangan Timur Tengah & Krisis Energi:</strong> Gangguan pasokan energi berpotensi mendorong harga minyak dan ekspektasi inflasi, namun dampaknya ke Gold tetap perlu divalidasi dengan Real Yield & DXY.</div>
-              <div class="box-note"><strong>9–10. Risiko Resesi Global & Respons Pasar:</strong> Perlambatan ekonomi sering memicu pergeseran ekspektasi kebijakan moneter, tetapi fase likuiditas ketat dapat membatasi kenaikan awal Gold.</div>
+              <div class="box-note"><strong>1–3. Konflik Geopolitik, Perang Internasional &amp; Ketegangan AS–China:</strong> Dapat memicu permintaan safe-haven, tetapi reaksi akhir XAUUSD tetap bergantung pada aliran likuiditas, pergerakan DXY, dan respons yield obligasi AS.</div>
+              <div class="box-note"><strong>4–6. Sanksi Ekonomi, Kebijakan Tarif AS &amp; Risiko Perdagangan Global:</strong> Tarif impor dapat memengaruhi prospek inflasi dan pertumbuhan, sementara penguatan USD atau kenaikan yield bisa menahan reli emas.</div>
+              <div class="box-note"><strong>7–8. Ketegangan Timur Tengah &amp; Krisis Energi:</strong> Gangguan pasokan energi berpotensi mendorong harga minyak dan ekspektasi inflasi, namun dampaknya ke Gold tetap perlu divalidasi dengan Real Yield &amp; DXY.</div>
+              <div class="box-note"><strong>9–10. Risiko Resesi Global &amp; Respons Pasar:</strong> Perlambatan ekonomi sering memicu pergeseran ekspektasi kebijakan moneter, tetapi fase likuiditas ketat dapat membatasi kenaikan awal Gold.</div>
             </div>
             <div class="card" style="margin-top:12px;">
               <div class="card-head">
@@ -999,15 +1036,15 @@
 
             <div class="card">
               <div class="card-head">
-                <span class="card-title">Asisten AI Gemini (Terhubung ke Kalender & Live News Web)</span>
+                <span class="card-title">Asisten AI Gemini (Terhubung ke Kalender &amp; Live News Web)</span>
                 <span class="badge b-bull">GEMINI AI</span>
               </div>
               <div class="chat-log" id="aiChatLog">
                 <div class="msg ai">Halo Wak! Asisten AI Gemini sudah terhubung otomatis ke <strong>Economic Calendar US</strong>, <strong>Live News</strong>, dan <strong>Data Makro AS</strong> yang tampil di web ini. Silakan tanyakan jadwal news hari ini, analisa rilis terbaru, atau potensi arah XAUUSD!</div>
               </div>
               <div class="toolbar-row" style="margin-bottom:8px;">
-                <button class="btn" onclick="askPreset('Rangkum jadwal Economic Calendar US hari ini dan berita terbaru di web ini, lalu jelaskan potensi arah market XAUUSD!')">Baca Kalender & News Web</button>
-                <button class="btn" onclick="askPreset('Bagaimana arah market XAUUSD jika CPI atau NFP rilis lebih tinggi vs lebih rendah dari Forecast, dan bagaimana cek DXY serta Real Yield?')">Panduan CPI & NFP</button>
+                <button class="btn" onclick="askPreset('Rangkum jadwal Economic Calendar US hari ini dan berita terbaru di web ini, lalu jelaskan potensi arah market XAUUSD!')">Baca Kalender &amp; News Web</button>
+                <button class="btn" onclick="askPreset('Bagaimana arah market XAUUSD jika CPI atau NFP rilis lebih tinggi vs lebih rendah dari Forecast, dan bagaimana cek DXY serta Real Yield?')">Panduan CPI &amp; NFP</button>
                 <button class="btn" onclick="askPreset('Buatkan skenario Bullish, Bearish, dan NO TRADE XAUUSD saat rilis news sesuai SOP H1 -> M15 -> M5')">Skenario News XAUUSD</button>
               </div>
               <form class="chat-form" id="aiChatForm">
@@ -1021,7 +1058,7 @@
         <section class="page-view" id="pg-history">
           <div class="card">
             <div class="card-head">
-              <span class="card-title">10. Historical News Reaction (5m, 15m, 30m, 60m, MFE & MAE)</span>
+              <span class="card-title">10. Historical News Reaction (5m, 15m, 30m, 60m, MFE &amp; MAE)</span>
               <span class="badge b-neut">REAKSI HISTORIS XAUUSD</span>
             </div>
             <div class="toolbar-row">
@@ -1054,66 +1091,68 @@
         </section>
 
         <section class="page-view" id="pg-news">
-          <!-- OFFICIAL LIVE SPEECH / BROADCAST & LATEST YT FALLBACK MONITOR -->
+          <!-- YOUTUBE LIVE & LATEST VIDEO RADAR (THE FED & WHITE HOUSE) -->
           <div class="card">
             <div class="card-head">
-              <span class="card-title"><span class="live-dot red"></span>Official Live Broadcasts &amp; Radar Pidato (The Fed &amp; White House)</span>
+              <span class="card-title"><span class="live-dot red"></span>YouTube Radar Pidato &amp; Video Terbaru (The Fed &amp; White House)</span>
               <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
-                <span class="badge b-neut" id="liveSpeechDetectBadge">STANDBY • OFFICIAL STREAM</span>
-                <button class="btn btn-active" id="btnStreamFed" onclick="switchOfficialStream('FED')">The Fed (FOMC / Chair)</button>
-                <button class="btn" id="btnStreamWh" onclick="switchOfficialStream('WH')">White House (Presiden AS)</button>
+                <span class="badge b-neut" id="liveSpeechDetectBadge">YOUTUBE • STANDBY</span>
+                <button class="btn btn-active" id="btnStreamFed" onclick="switchOfficialStream('FED')">The Fed (@federalreserve)</button>
+                <button class="btn" id="btnStreamWh" onclick="switchOfficialStream('WH')">White House (@WhiteHouse)</button>
                 <button class="btn btn-ai" id="btnSummarizeSpeechAi" onclick="summarizeSpeechOrYtWithAi(true)">Rangkum / Jelaskan Isi AI</button>
               </div>
             </div>
 
             <div class="grid-2">
               <div>
-                <div class="stream-stage">
+                <div class="stream-stage" id="ytPlayerStage">
                   <iframe
                     id="officialStreamFrame"
-                    src="https://www.federalreserve.gov/newsevents/live-broadcast.htm"
-                    title="Official Live Stream or Latest YouTube Video"
-                    allow="autoplay; fullscreen; picture-in-picture"
-                    referrerpolicy="no-referrer-when-downgrade"
+                    src=""
+                    title="YouTube Live or Latest Video Player"
+                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                    allowfullscreen
                   ></iframe>
                 </div>
+
                 <div class="stream-link-bar">
-                  <span id="streamCaptionTxt" style="color:var(--muted);">Feed Resmi Federal Reserve (Siaran aktif otomatis saat FOMC Press Conference / Pidato Ketua Fed berlangsung).</span>
+                  <span id="streamCaptionTxt" style="color:var(--muted);">Mode 100% YouTube: jika tidak ada siaran live, video YouTube terbaru tampil &amp; bisa diputar langsung di sini.</span>
                   <div style="display:flex;gap:6px;flex-wrap:wrap;">
-                    <a id="streamDirectLink" href="https://www.federalreserve.gov/newsevents/live-broadcast.htm" target="_blank" rel="noopener noreferrer" class="btn btn-ai">Buka Portal Resmi ↗</a>
-                    <a id="streamYtLink" href="https://www.youtube.com/@federalreserve/live" target="_blank" rel="noopener noreferrer" class="btn">YouTube Live ↗</a>
+                    <a id="streamYtLink" href="https://www.youtube.com/@federalreserve/live" target="_blank" rel="noopener noreferrer" class="btn btn-ai">Buka di YouTube ↗</a>
+                    <a id="streamYtVideosLink" href="https://www.youtube.com/@federalreserve/videos" target="_blank" rel="noopener noreferrer" class="btn">Daftar Video YT ↗</a>
                   </div>
                 </div>
 
                 <div class="yt-latest-box" id="ytLatestFallbackBox">
                   <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;margin-bottom:4px;">
-                    <strong style="color:var(--warn-txt);">Video YouTube Terbaru (Saat Tidak Ada Siaran Live)</strong>
-                    <span class="badge b-neut" id="ytFallbackStatusBadge">AUTO-DETECT</span>
+                    <strong style="color:var(--warn-txt);">Video YouTube Terbaru Kanal Terpilih</strong>
+                    <span class="badge b-neut" id="ytFallbackStatusBadge">YT AUTO</span>
                   </div>
                   <div id="ytLatestContent" style="color:var(--muted);line-height:1.5;">
-                    Memeriksa video YouTube terbaru pada kanal resmi &amp; feed berita...
+                    Memuat daftar video YouTube terbaru...
                   </div>
+                  <div class="yt-pick-list" id="ytVideoPickerList"></div>
                 </div>
               </div>
 
               <div style="display:flex;flex-direction:column;gap:8px;justify-content:flex-start;">
                 <div class="box-note">
                   <div class="kpi-top">
-                    <span>Radar Pidato &amp; Konferensi Pers</span>
-                    <span class="badge b-bull" id="speechAlertStatus">MONITORING</span>
+                    <span>Status Pidato / Siaran YouTube</span>
+                    <span class="badge b-bull" id="speechAlertStatus">YT MONITOR</span>
                   </div>
                   <div id="speechHeadlineBox" style="margin-top:6px;font-size:12px;line-height:1.55;">
-                    Belum terdeteksi pidato darurat di headline menit ini. Gunakan tombol <strong>The Fed</strong> atau <strong>White House</strong> di atas untuk memantau siaran langsung atau video YouTube terbaru.
+                    Belum ada pidato live yang berlangsung. Video YouTube terbaru dari kanal terpilih otomatis dimuat ke kotak pemutar di samping agar bisa langsung diputar.
                   </div>
                 </div>
 
                 <div class="box-note">
                   <div class="kpi-top">
-                    <span>Ringkasan &amp; Penjelasan Isi Pidato / YT Berita (Gemini AI)</span>
+                    <span>Ringkasan &amp; Penjelasan Isi Video YT / Pidato (Gemini AI)</span>
                     <span class="badge b-bull" id="speechAiBadge">READY</span>
                   </div>
                   <div id="speechAiSummaryBox" style="margin-top:6px;font-size:12px;line-height:1.58;color:var(--text);">
-                    Klik <strong>Rangkum / Jelaskan Isi AI</strong> untuk merangkum isi pidato resmi, konferensi pers, atau video YouTube berita terbaru beserta konteks pasar XAUUSD saat ini.
+                    Klik <strong>Rangkum / Jelaskan Isi AI</strong> untuk merangkum isi video YouTube terbaru / pidato yang sedang dipilih beserta dampaknya ke DXY, Yield, dan XAUUSD.
                   </div>
                 </div>
               </div>
@@ -1147,7 +1186,7 @@
                   <tr><td data-label="Institusi"><strong>U.S. BEA</strong></td><td data-label="Data">GDP Growth, PCE, Core PCE, Personal Income</td><td data-label="Frekuensi">Monthly / Quarterly</td></tr>
                   <tr><td data-label="Institusi"><strong>CFTC</strong></td><td data-label="Data">Commitments of Traders (COT Report)</td><td data-label="Frekuensi">Weekly</td></tr>
                   <tr><td data-label="Institusi"><strong>World Gold Council</strong></td><td data-label="Data">Gold ETF flow, permintaan fisik, cadangan bank sentral</td><td data-label="Frekuensi">Monthly / Quarterly</td></tr>
-                  <tr><td data-label="Institusi"><strong>U.S. EIA</strong></td><td data-label="Data">Persediaan & harga minyak mentah serta energi</td><td data-label="Frekuensi">Weekly</td></tr>
+                  <tr><td data-label="Institusi"><strong>U.S. EIA</strong></td><td data-label="Data">Persediaan &amp; harga minyak mentah serta energi</td><td data-label="Frekuensi">Weekly</td></tr>
                 </tbody>
               </table>
             </div>
@@ -1157,9 +1196,9 @@
     </div>
   </div>
 
-  <button class="ai-fab-btn" id="aiFabBtn" onclick="toggleAiPopup()" title="Asisten AI Fundamental US & Arah News">AI</button>
+  <button class="ai-fab-btn" id="aiFabBtn" onclick="toggleAiPopup()" title="Asisten AI Fundamental US &amp; Arah News">AI</button>
 
-  <div class="ai-popup-panel" id="aiPopupPanel" role="dialog" aria-label="Asisten AI Fundamental US & Arah Market">
+  <div class="ai-popup-panel" id="aiPopupPanel" role="dialog" aria-label="Asisten AI Fundamental US &amp; Arah Market">
     <div class="ai-popup-head">
       <div>
         <div style="font-size:12.5px;font-weight:700;">Asisten AI Fundamental US &amp; News</div>
@@ -1173,8 +1212,8 @@
 
     <div class="ai-popup-body">
       <div class="ai-quick-row">
-        <button class="ai-quick-btn" onclick="askPopupPreset('Analisa jadwal kalender US & berita terbaru yang ada di web ini sekarang, bagaimana arah XAUUSD?')">Analisa Kalender &amp; News</button>
-        <button class="ai-quick-btn" onclick="askPopupPreset('Bagaimana membaca Actual vs Forecast vs Previous pada CPI & NFP untuk arah XAUUSD?')">Baca Actual vs Fcst</button>
+        <button class="ai-quick-btn" onclick="askPopupPreset('Analisa jadwal kalender US &amp; berita terbaru yang ada di web ini sekarang, bagaimana arah XAUUSD?')">Analisa Kalender &amp; News</button>
+        <button class="ai-quick-btn" onclick="askPopupPreset('Bagaimana membaca Actual vs Forecast vs Previous pada CPI &amp; NFP untuk arah XAUUSD?')">Baca Actual vs Fcst</button>
         <button class="ai-quick-btn" onclick="askPopupPreset('Cek reaksi DXY, US10Y, dan Real Yield saat rilis news sebelum entry XAUUSD')">Cek DXY &amp; Yield</button>
       </div>
 
@@ -1210,24 +1249,25 @@
       ]
     };
 
-    const OFFICIAL_STREAMS = {
+    // Konfigurasi 100% berbasis YouTube untuk The Fed dan White House
+    const OFFICIAL_YT_CHANNELS = {
       FED: {
-        label: "The Fed (FOMC / Chair)",
-        channelName: "Federal Reserve",
-        embedUrl: "https://www.federalreserve.gov/newsevents/live-broadcast.htm",
-        directUrl: "https://www.federalreserve.gov/newsevents/live-broadcast.htm",
+        label: "The Fed (@federalreserve)",
+        channelName: "Federal Reserve YouTube",
         ytLiveUrl: "https://www.youtube.com/@federalreserve/live",
-        ytChannelVideosUrl: "https://www.youtube.com/@federalreserve/videos",
-        caption: "Feed Resmi Federal Reserve (Siaran aktif otomatis saat FOMC Press Conference / Pidato Ketua Fed berlangsung)."
+        ytVideosUrl: "https://www.youtube.com/@federalreserve/videos",
+        defaultVideoId: "",
+        captionLive: "Siaran langsung YouTube Federal Reserve aktif.",
+        captionLatest: "Tidak ada siaran live di YouTube — menampilkan video YouTube terbaru Federal Reserve (klik play di kotak)."
       },
       WH: {
-        label: "White House (Presiden AS)",
-        channelName: "The White House",
-        embedUrl: "https://www.whitehouse.gov/live/",
-        directUrl: "https://www.whitehouse.gov/live/",
+        label: "White House (@WhiteHouse)",
+        channelName: "The White House YouTube",
         ytLiveUrl: "https://www.youtube.com/@WhiteHouse/live",
-        ytChannelVideosUrl: "https://www.youtube.com/@WhiteHouse/videos",
-        caption: "Feed Resmi The White House (Siaran langsung pidato Presiden AS, Press Briefing & pengumuman kebijakan)."
+        ytVideosUrl: "https://www.youtube.com/@WhiteHouse/videos",
+        defaultVideoId: "",
+        captionLive: "Siaran langsung YouTube The White House aktif.",
+        captionLatest: "Tidak ada siaran live di YouTube — menampilkan video YouTube terbaru White House (klik play di kotak)."
       }
     };
 
@@ -1430,6 +1470,7 @@
       imPendingSym: null,
       activeStreamKey: "FED",
       isSpeechLiveActive: false,
+      selectedYtVideoId: null,
       latestYtItem: null,
       speechAiSummary: null,
       speechAiLoading: false
@@ -1447,110 +1488,162 @@
       return m ? m[1] : null;
     }
 
-    function findLatestYtFromFeed(streamKey) {
+    function collectYouTubeVideosFromFeed(streamKey) {
       const list = Array.isArray(state.news) ? state.news : [];
       const channelHint = streamKey === "WH"
         ? /white house|trump|biden|president|oval office|press briefing/i
         : /fomc|powell|federal reserve|fed chair|monetary policy|rate/i;
 
-      const ytEntries = list
+      const parsed = list
         .map((n) => {
-          const vid = extractYouTubeId(n.link || n.url || n.videoUrl || "");
-          return vid ? { ...n, videoId: vid, url: n.link || n.url || `https://www.youtube.com/watch?v=${vid}` } : null;
+          const vid = n.videoId || n.youtubeId || extractYouTubeId(n.link || n.url || n.videoUrl || "");
+          if (!vid) return null;
+          return {
+            videoId: vid,
+            title: n.title || "Video YouTube Berita",
+            source: n.source || (streamKey === "WH" ? "The White House YouTube" : "Federal Reserve YouTube"),
+            pubDate: n.pubDate || new Date().toISOString(),
+            url: n.link || n.url || `https://www.youtube.com/watch?v=${vid}`,
+            isChannelMatch: channelHint.test(`${n.title || ""} ${n.source || ""}`)
+          };
         })
         .filter(Boolean);
 
-      const matched = ytEntries.find((x) => channelHint.test(`${x.title || ""} ${x.source || ""}`));
-      if (matched) return matched;
-      if (ytEntries.length > 0) return ytEntries[0];
+      // Deduplicate by videoId
+      const seen = new Set();
+      const unique = parsed.filter((item) => {
+        if (seen.has(item.videoId)) return false;
+        seen.add(item.videoId);
+        return true;
+      });
 
-      // Jika feed berita tidak memuat video YouTube langsung, siapkan tautan video/kanal resmi terbaru sesuai tab
-      if (streamKey === "WH") {
-        return {
-          title: "Latest White House Official Videos & Press Briefings",
-          source: "The White House YouTube",
+      const matchedFirst = [
+        ...unique.filter((x) => x.isChannelMatch),
+        ...unique.filter((x) => !x.isChannelMatch)
+      ];
+
+      if (matchedFirst.length > 0) return matchedFirst;
+
+      const cfg = OFFICIAL_YT_CHANNELS[streamKey] || OFFICIAL_YT_CHANNELS.FED;
+      if (cfg.defaultVideoId) {
+        return [{
+          videoId: cfg.defaultVideoId,
+          title: `Video Terbaru ${cfg.channelName}`,
+          source: cfg.channelName,
           pubDate: new Date().toISOString(),
-          url: "https://www.youtube.com/@WhiteHouse/videos",
-          channelUrl: "https://www.youtube.com/@WhiteHouse/videos",
-          videoId: null,
-          isChannelFallback: true
-        };
+          url: `https://www.youtube.com/watch?v=${cfg.defaultVideoId}`,
+          isChannelMatch: true
+        }];
       }
-      return {
-        title: "Latest Federal Reserve Official Videos & FOMC Pressers",
-        source: "Federal Reserve YouTube",
-        pubDate: new Date().toISOString(),
-        url: "https://www.youtube.com/@federalreserve/videos",
-        channelUrl: "https://www.youtube.com/@federalreserve/videos",
-        videoId: null,
-        isChannelFallback: true
-      };
+      return [];
+    }
+
+    function selectYtVideoToPlay(videoId) {
+      state.selectedYtVideoId = videoId;
+      renderStreamOrLatestYt();
     }
 
     function renderStreamOrLatestYt() {
       const key = state.activeStreamKey || "FED";
-      const cfg = OFFICIAL_STREAMS[key] || OFFICIAL_STREAMS.FED;
-      const frame = document.getElementById("officialStreamFrame");
+      const cfg = OFFICIAL_YT_CHANNELS[key] || OFFICIAL_YT_CHANNELS.FED;
+      const stage = document.getElementById("ytPlayerStage");
       const ytBox = document.getElementById("ytLatestContent");
+      const pickerEl = document.getElementById("ytVideoPickerList");
       const ytBadge = document.getElementById("ytFallbackStatusBadge");
-      const dLink = document.getElementById("streamDirectLink");
       const yLink = document.getElementById("streamYtLink");
+      const vLink = document.getElementById("streamYtVideosLink");
       const cap = document.getElementById("streamCaptionTxt");
 
-      if (dLink) dLink.href = cfg.directUrl;
       if (yLink) yLink.href = cfg.ytLiveUrl;
+      if (vLink) vLink.href = cfg.ytVideosUrl;
 
-      const latestYt = findLatestYtFromFeed(key);
-      state.latestYtItem = latestYt;
+      const ytList = collectYouTubeVideosFromFeed(key);
+      const chosen = ytList.find((v) => v.videoId === state.selectedYtVideoId) || ytList[0] || null;
+      state.latestYtItem = chosen;
+
+      // Render daftar video YT terbaru agar bisa diklik & diputar langsung di player
+      if (pickerEl) {
+        if (ytList.length > 0) {
+          pickerEl.innerHTML = ytList.slice(0, 4).map((v) => {
+            const activeCls = chosen && chosen.videoId === v.videoId ? "active" : "";
+            return `<button type="button" class="yt-pick-btn ${activeCls}" onclick="selectYtVideoToPlay('${escapeHtml(v.videoId)}')">
+              <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">▶ ${escapeHtml(v.title)}</span>
+              <span class="badge b-neut">PLAY YT</span>
+            </button>`;
+          }).join("");
+        } else {
+          pickerEl.innerHTML = `<div style="color:var(--muted);font-size:11px;">Belum ada video YouTube di feed saat ini. Klik tombol <strong>Buka di YouTube ↗</strong> untuk melihat video terbaru kanal resmi.</div>`;
+        }
+      }
 
       if (state.isSpeechLiveActive) {
-        if (cap) cap.textContent = cfg.caption;
-        if (frame && frame.src !== cfg.embedUrl) frame.src = cfg.embedUrl;
+        if (cap) cap.textContent = cfg.captionLive;
         if (ytBadge) {
-          ytBadge.textContent = "LIVE ACTIVE";
+          ytBadge.textContent = "YT LIVE";
           ytBadge.className = "badge b-bear";
         }
+        const liveSrc = chosen?.videoId
+          ? `https://www.youtube.com/embed/${encodeURIComponent(chosen.videoId)}?autoplay=1&rel=0`
+          : "";
+        if (stage) {
+          stage.innerHTML = liveSrc
+            ? `<iframe id="officialStreamFrame" src="${liveSrc}" title="YouTube Live Stream" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe>`
+            : `<div class="yt-placeholder">
+                <div class="badge b-bear">SIARAN PIDATO AKTIF</div>
+                <div style="font-size:13.5px;font-weight:700;">Siaran Langsung YouTube ${escapeHtml(cfg.label)}</div>
+                <div style="color:var(--muted);font-size:11.5px;max-width:340px;">Buka halaman Live YouTube resmi untuk menonton siaran langsung yang sedang berjalan.</div>
+                <a href="${sanitizeExternalUrl(cfg.ytLiveUrl)}" target="_blank" rel="noopener noreferrer" class="btn btn-ai">Putar di YouTube Live ↗</a>
+              </div>`;
+        }
         if (ytBox) {
-          const safeYtUrl = sanitizeExternalUrl(latestYt.url);
-          ytBox.innerHTML = `Siaran langsung sedang aktif. Video YouTube terbaru di kanal resmi: <a href="${safeYtUrl}" target="_blank" rel="noopener noreferrer" style="color:var(--bull-txt);font-weight:700;">${escapeHtml(latestYt.title)} ↗</a>`;
+          ytBox.innerHTML = chosen
+            ? `<div><strong>Video / Live Aktif:</strong> ${escapeHtml(chosen.title)}</div><div style="color:var(--muted);margin-top:2px;">${escapeHtml(chosen.source)} • ${formatWIB(chosen.pubDate)}</div>`
+            : `<div>Memantau siaran live YouTube ${escapeHtml(cfg.label)}...</div>`;
         }
         return;
       }
 
-      // Tidak ada siaran live aktif -> tampilkan video YouTube terbaru di kanal resmi mereka
-      if (cap) {
-        cap.textContent = `Tidak ada siaran live aktif — menampilkan video YouTube terbaru resmi (${cfg.channelName}).`;
-      }
+      // Tidak ada siaran live -> putar video YouTube terbaru di kotak player
+      if (cap) cap.textContent = cfg.captionLatest;
       if (ytBadge) {
-        ytBadge.textContent = latestYt.videoId ? "LATEST YT VIDEO" : "OFFICIAL YT CHANNEL";
+        ytBadge.textContent = chosen ? "LATEST YT VIDEO" : "YT CHANNEL";
         ytBadge.className = "badge b-bull";
       }
 
-      if (latestYt.videoId) {
-        const embedYt = `https://www.youtube.com/embed/${latestYt.videoId}`;
-        if (frame && frame.src !== embedYt) frame.src = embedYt;
-      } else if (frame && frame.src !== cfg.embedUrl) {
-        frame.src = cfg.embedUrl;
+      if (stage) {
+        if (chosen && chosen.videoId) {
+          const embedUrl = `https://www.youtube.com/embed/${encodeURIComponent(chosen.videoId)}?rel=0`;
+          stage.innerHTML = `<iframe id="officialStreamFrame" src="${embedUrl}" title="${escapeHtml(chosen.title)}" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe>`;
+        } else {
+          stage.innerHTML = `<div class="yt-placeholder">
+            <div class="badge b-neut">TIDAK ADA LIVE • MODE YOUTUBE</div>
+            <div style="font-size:13.5px;font-weight:700;">${escapeHtml(cfg.label)}</div>
+            <div style="color:var(--muted);font-size:11.5px;max-width:360px;">Saat ini tidak ada siaran live. Klik tombol di bawah untuk melihat daftar video YouTube terbaru kanal resmi.</div>
+            <a href="${sanitizeExternalUrl(cfg.ytVideosUrl)}" target="_blank" rel="noopener noreferrer" class="btn btn-ai">Lihat Video YouTube Terbaru ↗</a>
+          </div>`;
+        }
       }
 
       if (ytBox) {
-        const safeUrl = sanitizeExternalUrl(latestYt.url);
-        const safeChannelUrl = sanitizeExternalUrl(latestYt.channelUrl || cfg.ytChannelVideosUrl);
-        ytBox.innerHTML = `
-          <div><strong>Judul:</strong> ${escapeHtml(latestYt.title)}</div>
-          <div style="margin-top:3px;">
-            <span style="color:var(--muted);">Kanal: ${escapeHtml(latestYt.source || cfg.channelName)} • ${formatWIB(latestYt.pubDate)}</span>
-            &nbsp;•&nbsp;
-            <a href="${safeUrl}" target="_blank" rel="noopener noreferrer" style="color:var(--bull-txt);font-weight:700;">Tonton Video Terbaru di YouTube ↗</a>
-            &nbsp;|&nbsp;
-            <a href="${safeChannelUrl}" target="_blank" rel="noopener noreferrer" style="color:var(--neut-txt);">Semua Video Kanal ↗</a>
-          </div>
-        `;
+        if (chosen) {
+          const safeUrl = sanitizeExternalUrl(chosen.url);
+          ytBox.innerHTML = `
+            <div><strong>Video YT Terbaru:</strong> ${escapeHtml(chosen.title)}</div>
+            <div style="margin-top:3px;">
+              <span style="color:var(--muted);">Sumber: ${escapeHtml(chosen.source)} • ${formatWIB(chosen.pubDate)}</span>
+              &nbsp;•&nbsp;
+              <a href="${safeUrl}" target="_blank" rel="noopener noreferrer" style="color:var(--bull-txt);font-weight:700;">Buka di YouTube ↗</a>
+            </div>
+          `;
+        } else {
+          ytBox.innerHTML = `Tidak ada siaran live. <a href="${sanitizeExternalUrl(cfg.ytVideosUrl)}" target="_blank" rel="noopener noreferrer" style="color:var(--bull-txt);font-weight:700;">Buka Video Terbaru ${escapeHtml(cfg.channelName)} di YouTube ↗</a>`;
+        }
       }
     }
 
     function switchOfficialStream(key) {
       state.activeStreamKey = key;
+      state.selectedYtVideoId = null;
       document.getElementById("btnStreamFed")?.classList.toggle("btn-active", key === "FED");
       document.getElementById("btnStreamWh")?.classList.toggle("btn-active", key === "WH");
       renderStreamOrLatestYt();
@@ -1577,20 +1670,20 @@
       if (activeCalSpeech) {
         state.isSpeechLiveActive = true;
         const isWh = /white house|president|trump|biden/i.test(activeCalSpeech.title);
-        badgeEl.textContent = "LIVE / IMMINENT SPEECH";
+        badgeEl.textContent = "YT LIVE ACTIVE";
         badgeEl.className = "badge b-bear";
         if (statusEl) {
-          statusEl.textContent = "ACTIVE EVENT";
+          statusEl.textContent = "LIVE SPEECH";
           statusEl.className = "badge b-bear";
         }
-        boxEl.innerHTML = `<strong style="color:var(--warn-txt);">⚡ Jadwal Pidato Aktif:</strong> ${escapeHtml(activeCalSpeech.title)} (${formatWIB(activeCalSpeech.date, activeCalSpeech.timeMode)}).<br/>Pantau kanal <strong>${isWh ? "White House (Presiden AS)" : "The Fed (FOMC / Chair)"}</strong> dan klik <strong>Rangkum / Jelaskan Isi AI</strong>.`;
+        boxEl.innerHTML = `<strong style="color:var(--warn-txt);">⚡ Pidato / Jadwal Aktif:</strong> ${escapeHtml(activeCalSpeech.title)} (${formatWIB(activeCalSpeech.date, activeCalSpeech.timeMode)}).<br/>Kanal YouTube: <strong>${isWh ? "White House (@WhiteHouse)" : "The Fed (@federalreserve)"}</strong>. Klik <strong>Rangkum / Jelaskan Isi AI</strong> untuk ringkasan.`;
       } else {
         state.isSpeechLiveActive = false;
         if (relevantNews.length > 0) {
-          badgeEl.textContent = "NO LIVE • LATEST YT & NEWS";
+          badgeEl.textContent = "NO LIVE • LATEST YT";
           badgeEl.className = "badge b-bull";
           if (statusEl) {
-            statusEl.textContent = `${relevantNews.length} HEADLINE`;
+            statusEl.textContent = `${relevantNews.length} TOPIK`;
             statusEl.className = "badge b-bull";
           }
           boxEl.innerHTML = relevantNews.map((n) => {
@@ -1598,13 +1691,13 @@
             return `<div style="margin-bottom:5px;">• <span style="color:var(--muted);font-size:10.5px;">[${escapeHtml(n.source)} • ${formatWIB(n.pubDate)}]</span> <a href="${href}" target="_blank" rel="noopener noreferrer" style="color:var(--text);text-decoration:none;font-weight:600;">${escapeHtml(n.title)} ↗</a></div>`;
           }).join("");
         } else {
-          badgeEl.textContent = "NO LIVE • LATEST YT VIDEO";
+          badgeEl.textContent = "NO LIVE • LATEST YT";
           badgeEl.className = "badge b-neut";
           if (statusEl) {
             statusEl.textContent = "STANDBY";
             statusEl.className = "badge b-neut";
           }
-          boxEl.innerHTML = `Tidak ada siaran pidato live saat ini. Radar menampilkan <strong>video YouTube terbaru</strong> dari kanal resmi di sebelah kiri dan siap merangkum isinya lewat AI.`;
+          boxEl.innerHTML = `Tidak ada siaran live di YouTube saat ini. Video YouTube terbaru dari kanal terpilih sudah dimuat di kotak kiri dan bisa langsung diputar.`;
         }
       }
 
@@ -1616,15 +1709,15 @@
       const badgeEl = document.getElementById("speechAiBadge");
       if (!sumBox) return;
 
-      const streamCfg = OFFICIAL_STREAMS[state.activeStreamKey] || OFFICIAL_STREAMS.FED;
-      const ytInfo = state.latestYtItem || findLatestYtFromFeed(state.activeStreamKey);
+      const streamCfg = OFFICIAL_YT_CHANNELS[state.activeStreamKey] || OFFICIAL_YT_CHANNELS.FED;
+      const ytInfo = state.latestYtItem || (collectYouTubeVideosFromFeed(state.activeStreamKey)[0] || null);
       const speechRegex = /\b(fomc|powell|warsh|fed chair|federal reserve|press conference|white house|president|trump|biden|remarks|address|speech|live)\b/i;
       const relatedHeadlines = (state.news || [])
         .filter((n) => speechRegex.test(`${n.title || ""} ${n.source || ""}`))
         .slice(0, 5)
         .map((n) => `- [${n.source || "News"}] ${n.title} (${formatWIB(n.pubDate)})`);
 
-      const cacheKey = `${state.activeStreamKey}_${ytInfo?.title || ""}_${relatedHeadlines[0] || ""}`;
+      const cacheKey = `${state.activeStreamKey}_${ytInfo?.videoId || ""}_${ytInfo?.title || ""}_${relatedHeadlines[0] || ""}`;
       if (!forceRefresh && state.speechAiSummary && state.speechAiSummary.key === cacheKey) {
         sumBox.innerHTML = formatAiText(state.speechAiSummary.text);
         return;
@@ -1635,17 +1728,17 @@
         badgeEl.textContent = "ANALYZING...";
         badgeEl.className = "badge b-neut";
       }
-      sumBox.innerHTML = `<em>Gemini sedang merangkum &amp; menjelaskan isi pidato / video YouTube terbaru (${escapeHtml(streamCfg.label)})...</em>`;
+      sumBox.innerHTML = `<em>Gemini sedang merangkum &amp; menjelaskan isi video YouTube / pidato (${escapeHtml(streamCfg.label)})...</em>`;
 
       const prompt = [
         `Kamu adalah analis riset makro & berita pada terminal DAFFAFX.`,
-        `Kanal terpilih: ${streamCfg.label} (${streamCfg.channelName}).`,
-        `Status siaran live: ${state.isSpeechLiveActive ? "Sedang berlangsung / mendekati jadwal" : "Tidak ada siaran live aktif; menampilkan video YouTube terbaru kanal resmi"}.`,
-        `Video YouTube terbaru yang tampil: "${ytInfo?.title || "-"}" (Sumber: ${ytInfo?.source || streamCfg.channelName}, Tautan: ${ytInfo?.url || "-"}).`,
+        `Kanal YouTube terpilih: ${streamCfg.label} (${streamCfg.channelName}).`,
+        `Status siaran live: ${state.isSpeechLiveActive ? "Sedang berlangsung / mendekati jadwal pidato" : "Tidak ada siaran live; menampilkan video YouTube terbaru kanal resmi"}.`,
+        `Video YouTube yang tampil: "${ytInfo?.title || "Video terbaru kanal resmi"}" (Video ID: ${ytInfo?.videoId || "-"}, Tautan: ${ytInfo?.url || streamCfg.ytVideosUrl}).`,
         relatedHeadlines.length > 0 ? `Headline terkait pidato/berita terbaru:\n${relatedHeadlines.join("\n")}` : "Tidak ada headline pidato khusus di feed saat ini.",
         `Jelaskan dalam Bahasa Indonesia yang jelas dan ringkas:`,
-        `1. **Rangkuman Isi Pidato / Video YouTube Berita Terbaru:** Uraikan inti topik, kebijakan/isu utama yang dibahas pada pidato atau video berita tersebut berdasarkan konteks & headline tersedia.`,
-        `2. **Poin Penting & Konteks Market:** Soroti implikasi terhadap kebijakan suku bunga, inflasi, tarif/geopolitik, serta reaksi DXY, Yield, dan XAUUSD.`
+        `1. **Rangkuman Isi Video YouTube / Pidato:** Jelaskan inti topik, pernyataan/isu kebijakan utama, dan konteks pembicaraan berdasarkan judul, tautan YouTube, serta headline terkait.`,
+        `2. **Dampak ke Market & XAUUSD:** Uraikan potensi reaksi DXY, US10Y/Real Yield, dan XAUUSD serta hal yang perlu dicek di chart (H1 -> M15 -> M5).`
       ].join("\n");
 
       try {
@@ -1657,9 +1750,9 @@
             history: chatHistory,
             context: {
               ...getTerminalSnapshot(),
-              selectedStream: streamCfg.label,
+              selectedYouTubeChannel: streamCfg.label,
               isSpeechLiveActive: state.isSpeechLiveActive,
-              latestYouTubeVideo: ytInfo
+              selectedYouTubeVideo: ytInfo
             }
           })
         });
@@ -1811,7 +1904,7 @@
     async function sendToPopupGemini(userText) {
       toggleAiPopup(true);
       appendPopupChat("user", formatAiText(userText));
-      const loadingBubble = appendPopupChat("ai", "<em>Gemini sedang membaca kalender, berita & menganalisis arah market...</em>");
+      const loadingBubble = appendPopupChat("ai", "<em>Gemini sedang membaca kalender, berita &amp; menganalisis arah market...</em>");
 
       try {
         const res = await fetch("/api/chat", {
@@ -2248,7 +2341,7 @@
         </div>
       `;
 
-      bodyEl.innerHTML = `${summaryHtml}<div class="dc-detail-row"><strong style="color:var(--bull-txt);">Analisa AI Gemini (Dampak ke XAUUSD, DXY & Yield):</strong><br/><span style="color:var(--muted);"><em>Gemini sedang menganalisis event ${escapeHtml(ev.title)}...</em></span></div>`;
+      bodyEl.innerHTML = `${summaryHtml}<div class="dc-detail-row"><strong style="color:var(--bull-txt);">Analisa AI Gemini (Dampak ke XAUUSD, DXY &amp; Yield):</strong><br/><span style="color:var(--muted);"><em>Gemini sedang menganalisis event ${escapeHtml(ev.title)}...</em></span></div>`;
       openCalFloatModal();
 
       const prompt = [
@@ -2277,7 +2370,7 @@
         replyText = "1. **Ekspektasi & Kejutan:** Bandingkan Actual vs Forecast sebagai kejutan utama dan cek revisi Previous.\n2. **Dampak Market:** Pantau reaksi DXY serta US10Y/Real Yield terhadap XAUUSD.\n3. **SOP Chart:** Konfirmasi struktur H1 -> M15 -> M5; jika tidak searah terapkan NO TRADE.";
       }
 
-      bodyEl.innerHTML = `${summaryHtml}<div class="dc-detail-row"><strong style="color:var(--bull-txt);">Analisa AI Gemini (Dampak ke XAUUSD, DXY & Yield):</strong><br/><span style="color:var(--text);">${formatAiText(replyText)}</span></div>`;
+      bodyEl.innerHTML = `${summaryHtml}<div class="dc-detail-row"><strong style="color:var(--bull-txt);">Analisa AI Gemini (Dampak ke XAUUSD, DXY &amp; Yield):</strong><br/><span style="color:var(--text);">${formatAiText(replyText)}</span></div>`;
     }
 
     function getIndicatorForecastFromCalendar(indName) {
@@ -2379,9 +2472,9 @@
         badgeEl.textContent = cached.outlookLabel || "GEMINI READY";
         badgeEl.className = `badge ${cached.outlookCls || "b-neut"}`;
         boxEl.innerHTML = `
-          <div class="dc-detail-row"><strong style="color:var(--text);">1. Detail & Dampak ke Gold (XAUUSD):</strong><br/><span style="color:var(--muted);">${formatAiText(cached.goldImpact)}</span></div>
-          <div class="dc-detail-row"><strong style="color:var(--bull-txt);">2. Proyeksi Bulan Ini & Faktor Pemicu (Gemini):</strong><br/><span style="color:var(--text);">${formatAiText(cached.monthOutlook)}</span></div>
-          <div class="dc-detail-row"><strong style="color:var(--neut-txt);">3. SOP & Konfirmasi Chart:</strong><br/><span style="color:var(--muted);">${formatAiText(cached.sopCheck)}</span></div>
+          <div class="dc-detail-row"><strong style="color:var(--text);">1. Detail &amp; Dampak ke Gold (XAUUSD):</strong><br/><span style="color:var(--muted);">${formatAiText(cached.goldImpact)}</span></div>
+          <div class="dc-detail-row"><strong style="color:var(--bull-txt);">2. Proyeksi Bulan Ini &amp; Faktor Pemicu (Gemini):</strong><br/><span style="color:var(--text);">${formatAiText(cached.monthOutlook)}</span></div>
+          <div class="dc-detail-row"><strong style="color:var(--neut-txt);">3. SOP &amp; Konfirmasi Chart:</strong><br/><span style="color:var(--muted);">${formatAiText(cached.sopCheck)}</span></div>
         `;
         return;
       }
@@ -2555,7 +2648,7 @@
 
       boxEl.innerHTML = `
         <div class="dc-detail-row"><strong style="color:var(--text);">Korelasi Historis:</strong> <span class="badge b-neut">${g.corr}</span><br/><span style="color:var(--muted);display:block;margin-top:4px;">${g.mechanism}</span></div>
-        <div class="dc-detail-row"><strong style="color:var(--neut-txt);">Catatan Divergensi & Validasi:</strong><br/><span style="color:var(--muted);">${g.divergence}</span></div>
+        <div class="dc-detail-row"><strong style="color:var(--neut-txt);">Catatan Divergensi &amp; Validasi:</strong><br/><span style="color:var(--muted);">${g.divergence}</span></div>
         ${aiExtraHtml}
       `;
     }
@@ -2795,7 +2888,7 @@
         document.getElementById("ovAlignStatus").textContent = "Selaras: Menunggu";
         document.getElementById("aiScoreBadge").textContent = `SYNCING • SUMBER ${sup.count}/${sup.total}`;
         document.getElementById("aiScoreBadge").className = "badge b-neut";
-        document.getElementById("aiScenarioOutput").innerHTML = `<strong>Menunggu Feed Overview:</strong> Bias akan otomatis dihitung begitu feed market & makro masuk (${sup.count}/${sup.total} sumber aktif).`;
+        document.getElementById("aiScenarioOutput").innerHTML = `<strong>Menunggu Feed Overview:</strong> Bias akan otomatis dihitung begitu feed market &amp; makro masuk (${sup.count}/${sup.total} sumber aktif).`;
         return;
       }
 
@@ -2892,7 +2985,7 @@
 
     async function sendToGeminiChat(userText) {
       appendChat("user", formatAiText(userText));
-      const loadingBubble = appendChat("ai", "<em>Gemini sedang membaca kalender, berita & menganalisis...</em>");
+      const loadingBubble = appendChat("ai", "<em>Gemini sedang membaca kalender, berita &amp; menganalisis...</em>");
 
       try {
         const res = await fetch("/api/chat", {
@@ -3600,6 +3693,7 @@
       renderDataCenter();
       renderIntermarketMatrix();
       renderNewsFeed();
+      renderStreamOrLatestYt();
       if (state.calendar.length > 0) renderCalendarTable(true);
 
       syncPublicBrowserFeeds(true);
