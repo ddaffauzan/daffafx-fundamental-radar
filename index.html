@@ -1048,7 +1048,7 @@
                 <button class="btn" onclick="askPreset('Buatkan skenario Bullish, Bearish, dan NO TRADE XAUUSD saat rilis news sesuai SOP H1 -> M15 -> M5')">Skenario News XAUUSD</button>
               </div>
               <form class="chat-form" id="aiChatForm">
-                <input class="inp" id="aiChatInput" placeholder="Tanya jadwal kalender, berita terbaru, fundamental US..." required />
+                <input class="inp" id="aiChatInput" placeholder="Tanya kalender, berita terbaru, fundamental US..." required />
                 <button class="btn" type="submit">KIRIM</button>
               </form>
             </div>
@@ -1106,13 +1106,11 @@
             <div class="grid-2">
               <div>
                 <div class="stream-stage" id="ytPlayerStage">
-                  <iframe
-                    id="officialStreamFrame"
-                    src=""
-                    title="YouTube Live or Latest Video Player"
-                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-                    allowfullscreen
-                  ></iframe>
+                  <div class="yt-placeholder" id="ytStagePlaceholder">
+                    <div class="badge b-neut">TIDAK ADA LIVE • MODE YOUTUBE</div>
+                    <div style="font-size:13.5px;font-weight:700;">The Fed (@federalreserve)</div>
+                    <div style="color:var(--muted);font-size:11.5px;max-width:360px;">Memuat video YouTube terbaru agar bisa diputar langsung di sini...</div>
+                  </div>
                 </div>
 
                 <div class="stream-link-bar">
@@ -1250,6 +1248,8 @@
     };
 
     // Konfigurasi 100% berbasis YouTube untuk The Fed dan White House
+    // Catatan: jika feed/RSS/API mengembalikan videoId atau URL YouTube terbaru, sistem otomatis memutarnya di <iframe>.
+    // Jika belum ada videoId dari feed, fallback tetap mengarah ke halaman /videos & /live kanal resmi tanpa mengarang video ID palsu.
     const OFFICIAL_YT_CHANNELS = {
       FED: {
         label: "The Fed (@federalreserve)",
@@ -1257,8 +1257,8 @@
         ytLiveUrl: "https://www.youtube.com/@federalreserve/live",
         ytVideosUrl: "https://www.youtube.com/@federalreserve/videos",
         defaultVideoId: "",
-        captionLive: "Siaran langsung YouTube Federal Reserve aktif.",
-        captionLatest: "Tidak ada siaran live di YouTube — menampilkan video YouTube terbaru Federal Reserve (klik play di kotak)."
+        captionLive: "Siaran langsung YouTube Federal Reserve aktif — diputar langsung di kotak ini.",
+        captionLatest: "Tidak ada siaran live di YouTube — memutar video YouTube terbaru Federal Reserve langsung di kotak ini."
       },
       WH: {
         label: "White House (@WhiteHouse)",
@@ -1266,8 +1266,8 @@
         ytLiveUrl: "https://www.youtube.com/@WhiteHouse/live",
         ytVideosUrl: "https://www.youtube.com/@WhiteHouse/videos",
         defaultVideoId: "",
-        captionLive: "Siaran langsung YouTube The White House aktif.",
-        captionLatest: "Tidak ada siaran live di YouTube — menampilkan video YouTube terbaru White House (klik play di kotak)."
+        captionLive: "Siaran langsung YouTube The White House aktif — diputar langsung di kotak ini.",
+        captionLatest: "Tidak ada siaran live di YouTube — memutar video YouTube terbaru White House langsung di kotak ini."
       }
     };
 
@@ -1509,7 +1509,6 @@
         })
         .filter(Boolean);
 
-      // Deduplicate by videoId
       const seen = new Set();
       const unique = parsed.filter((item) => {
         if (seen.has(item.videoId)) return false;
@@ -1561,18 +1560,17 @@
       const chosen = ytList.find((v) => v.videoId === state.selectedYtVideoId) || ytList[0] || null;
       state.latestYtItem = chosen;
 
-      // Render daftar video YT terbaru agar bisa diklik & diputar langsung di player
       if (pickerEl) {
         if (ytList.length > 0) {
           pickerEl.innerHTML = ytList.slice(0, 4).map((v) => {
             const activeCls = chosen && chosen.videoId === v.videoId ? "active" : "";
             return `<button type="button" class="yt-pick-btn ${activeCls}" onclick="selectYtVideoToPlay('${escapeHtml(v.videoId)}')">
               <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">▶ ${escapeHtml(v.title)}</span>
-              <span class="badge b-neut">PLAY YT</span>
+              <span class="badge b-neut">PLAY IN-APP</span>
             </button>`;
           }).join("");
         } else {
-          pickerEl.innerHTML = `<div style="color:var(--muted);font-size:11px;">Belum ada video YouTube di feed saat ini. Klik tombol <strong>Buka di YouTube ↗</strong> untuk melihat video terbaru kanal resmi.</div>`;
+          pickerEl.innerHTML = `<div style="color:var(--muted);font-size:11px;">Belum ada video YouTube dari feed saat ini. Saat feed atau YouTube Data API / RSS menyertakan video terbaru kanal <strong>${escapeHtml(cfg.label)}</strong>, video akan otomatis muncul dan bisa langsung diputar di kotak kiri.</div>`;
         }
       }
 
@@ -1582,18 +1580,18 @@
           ytBadge.textContent = "YT LIVE";
           ytBadge.className = "badge b-bear";
         }
-        const liveSrc = chosen?.videoId
-          ? `https://www.youtube.com/embed/${encodeURIComponent(chosen.videoId)}?autoplay=1&rel=0`
-          : "";
         if (stage) {
-          stage.innerHTML = liveSrc
-            ? `<iframe id="officialStreamFrame" src="${liveSrc}" title="YouTube Live Stream" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe>`
-            : `<div class="yt-placeholder">
-                <div class="badge b-bear">SIARAN PIDATO AKTIF</div>
-                <div style="font-size:13.5px;font-weight:700;">Siaran Langsung YouTube ${escapeHtml(cfg.label)}</div>
-                <div style="color:var(--muted);font-size:11.5px;max-width:340px;">Buka halaman Live YouTube resmi untuk menonton siaran langsung yang sedang berjalan.</div>
-                <a href="${sanitizeExternalUrl(cfg.ytLiveUrl)}" target="_blank" rel="noopener noreferrer" class="btn btn-ai">Putar di YouTube Live ↗</a>
-              </div>`;
+          if (chosen?.videoId) {
+            const liveSrc = `https://www.youtube.com/embed/${encodeURIComponent(chosen.videoId)}?autoplay=1&rel=0`;
+            stage.innerHTML = `<iframe id="officialStreamFrame" src="${liveSrc}" title="YouTube Live Stream" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe>`;
+          } else {
+            stage.innerHTML = `<div class="yt-placeholder">
+              <div class="badge b-bear">SIARAN PIDATO AKTIF</div>
+              <div style="font-size:13.5px;font-weight:700;">Siaran Langsung YouTube ${escapeHtml(cfg.label)}</div>
+              <div style="color:var(--muted);font-size:11.5px;max-width:350px;">ID video live belum diterima dari feed server. Buka halaman Live YouTube resmi jika perlu.</div>
+              <a href="${sanitizeExternalUrl(cfg.ytLiveUrl)}" target="_blank" rel="noopener noreferrer" class="btn btn-ai">Buka di YouTube Live ↗</a>
+            </div>`;
+          }
         }
         if (ytBox) {
           ytBox.innerHTML = chosen
@@ -1603,11 +1601,11 @@
         return;
       }
 
-      // Tidak ada siaran live -> putar video YouTube terbaru di kotak player
+      // Mode standar tanpa redirect: putar video YouTube terbaru langsung di kotak player
       if (cap) cap.textContent = cfg.captionLatest;
       if (ytBadge) {
-        ytBadge.textContent = chosen ? "LATEST YT VIDEO" : "YT CHANNEL";
-        ytBadge.className = "badge b-bull";
+        ytBadge.textContent = chosen ? "PLAYING LATEST YT" : "YT STANDBY";
+        ytBadge.className = chosen ? "badge b-bull" : "badge b-neut";
       }
 
       if (stage) {
@@ -1618,7 +1616,7 @@
           stage.innerHTML = `<div class="yt-placeholder">
             <div class="badge b-neut">TIDAK ADA LIVE • MODE YOUTUBE</div>
             <div style="font-size:13.5px;font-weight:700;">${escapeHtml(cfg.label)}</div>
-            <div style="color:var(--muted);font-size:11.5px;max-width:360px;">Saat ini tidak ada siaran live. Klik tombol di bawah untuk melihat daftar video YouTube terbaru kanal resmi.</div>
+            <div style="color:var(--muted);font-size:11.5px;max-width:360px;">Saat ini tidak ada siaran live. Video YouTube terbaru akan tampil dan diputar di sini begitu feed menyertakan video kanal resmi.</div>
             <a href="${sanitizeExternalUrl(cfg.ytVideosUrl)}" target="_blank" rel="noopener noreferrer" class="btn btn-ai">Lihat Video YouTube Terbaru ↗</a>
           </div>`;
         }
@@ -1628,7 +1626,7 @@
         if (chosen) {
           const safeUrl = sanitizeExternalUrl(chosen.url);
           ytBox.innerHTML = `
-            <div><strong>Video YT Terbaru:</strong> ${escapeHtml(chosen.title)}</div>
+            <div><strong>Video YT Terbaru (In-App Player):</strong> ${escapeHtml(chosen.title)}</div>
             <div style="margin-top:3px;">
               <span style="color:var(--muted);">Sumber: ${escapeHtml(chosen.source)} • ${formatWIB(chosen.pubDate)}</span>
               &nbsp;•&nbsp;
@@ -1636,7 +1634,7 @@
             </div>
           `;
         } else {
-          ytBox.innerHTML = `Tidak ada siaran live. <a href="${sanitizeExternalUrl(cfg.ytVideosUrl)}" target="_blank" rel="noopener noreferrer" style="color:var(--bull-txt);font-weight:700;">Buka Video Terbaru ${escapeHtml(cfg.channelName)} di YouTube ↗</a>`;
+          ytBox.innerHTML = `Tidak ada siaran live. <a href="${sanitizeExternalUrl(cfg.ytVideosUrl)}" target="_blank" rel="noopener noreferrer" style="color:var(--bull-txt);font-weight:700;">Lihat Video Terbaru ${escapeHtml(cfg.channelName)} di YouTube ↗</a>`;
         }
       }
     }
@@ -1697,7 +1695,7 @@
             statusEl.textContent = "STANDBY";
             statusEl.className = "badge b-neut";
           }
-          boxEl.innerHTML = `Tidak ada siaran live di YouTube saat ini. Video YouTube terbaru dari kanal terpilih sudah dimuat di kotak kiri dan bisa langsung diputar.`;
+          boxEl.innerHTML = `Tidak ada siaran live di YouTube saat ini. Video YouTube terbaru dari kanal terpilih otomatis dimuat ke kotak pemutar di kiri agar bisa diputar langsung di tempat.`;
         }
       }
 
