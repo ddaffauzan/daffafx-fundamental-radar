@@ -2625,14 +2625,24 @@
       bodyEl.innerHTML = `${summaryHtml}<div class="dc-detail-row"><strong style="color:var(--bull-txt);">Analisa AI Gemini (Dampak ke XAUUSD, DXY &amp; Yield):</strong><br/><span style="color:var(--muted);"><em>Gemini sedang menganalisis event ${escapeHtml(ev.title)}...</em></span></div>`;
       openCalFloatModal();
 
+      const actualIsReleased = hasCleanValue(cleanAct);
       const prompt = [
-        `Analisis event Economic Calendar US berikut untuk trading XAUUSD:`,
-        `- Event: ${ev.title}`,
-        `- Waktu Rilis (WIB): ${formatWIB(ev.date, ev.timeMode)}`,
-        `- Impact: ${ev.impact}`,
-        `- Previous: ${formatCalendarValue(ev, ev.previous)} | Revised Previous: ${formatCalendarValue(ev, ev.revisedPrevious)} | Forecast: ${formatCalendarValue(ev, ev.forecast)} | Actual: ${hasCleanValue(cleanAct) ? formatCalendarValue(ev, cleanAct) : "Belum rilis (WAIT)"} | Surprise: ${res.surpriseTxt}`,
-        `Berikan analisis tajam berbahasa Indonesia dalam 3 poin singkat: (1) Skenario & Ekspektasi Data, (2) Dampak ke DXY, US10Y/Real Yield, dan XAUUSD, (3) SOP Eksekusi & Konfirmasi Chart (H1 -> M15 -> M5 / NO TRADE).`
-      ].join("\n");
+        `Kamu analis makro institusional khusus dampak berita AS terhadap emas (XAUUSD). Tulis Bahasa Indonesia yang rapi, singkat, mudah dipindai, tanpa paragraf panjang.`,
+        `EVENT: ${ev.title}`,
+        `WAKTU WIB: ${formatWIB(ev.date, ev.timeMode)} | IMPACT KALENDER: ${ev.impact}`,
+        `PREVIOUS: ${formatCalendarValue(ev, ev.previous)} | REVISED PREVIOUS: ${formatCalendarValue(ev, ev.revisedPrevious)} | FORECAST: ${formatCalendarValue(ev, ev.forecast)} | ACTUAL: ${actualIsReleased ? formatCalendarValue(ev, cleanAct) : "BELUM RILIS"} | SURPRISE: ${actualIsReleased ? res.surpriseTxt : "BELUM DAPAT DIHITUNG"}`,
+        `STATUS DATA: ${actualIsReleased ? "ACTUAL SUDAH TERSEDIA" : "PRE-RELEASE / WAIT ACTUAL"}.`,
+        `ATURAN WAJIB: Jika Actual belum tersedia, jangan mengarang Actual, surprise, hasil rilis, atau menyebut data sudah keluar. Forecast hanya ekspektasi pasar dan bukan hasil aktual. Jangan menyatakan EXP sebagai post-release bias. Jelaskan arah yang mungkin HANYA sebagai skenario bersyarat. Untuk data Federal Budget Balance, jelaskan bahwa dampak langsung biasanya lebih rendah daripada CPI, NFP, PCE, atau FOMC; jangan berlebihan mengklaim pengaruh ke Treasury yield. Nilai negatif berarti defisit, nilai positif berarti surplus; perbandingan bulan-ke-bulan perlu hati-hati karena faktor musiman/penerimaan pajak. Jangan menambahkan angka makro yang tidak ada di input. Jangan menampilkan kode error, HTTP status, debug, atau teks teknis sistem.`,
+        `Gunakan format PERSIS berikut, tiap bagian maksimal 1-2 kalimat:`,
+        `🧭 STATUS: [PRE-RELEASE / ACTUAL RELEASED]`,
+        `📊 INTI DATA: [jelaskan Previous, Forecast, Actual, dan surprise; jika belum rilis tulis "Actual belum tersedia — surprise belum dihitung"]`,
+        `🟡 EKSPEKTASI: [apa arti forecast, dengan bahasa bersyarat]`,
+        `🟢⬆️ GOLD BULLISH: [kondisi data/reaksi pasar yang dapat mendukung emas]`,
+        `🔴⬇️ GOLD BEARISH: [kondisi data/reaksi pasar yang dapat menekan emas]`,
+        `⚪ KEPUTUSAN: [WAIT ACTUAL / WAIT MARKET CONFIRMATION / NO TRADE]`,
+        `🔎 KONFIRMASI: [pantau DXY, US10Y/real yield dan reaksi XAUUSD; H1 -> M15 -> M5].`,
+        `PENTING: Jangan memberi satu arah bullish/bearish sebagai kepastian saat Actual belum rilis. Gunakan ikon panah hanya untuk skenario, bukan sinyal entry.`
+      ].join("\\n");
 
       let replyText = "";
       try {
@@ -2648,10 +2658,12 @@
       } catch (e) {}
 
       if (!replyText) {
-        replyText = "1. **Ekspektasi & Kejutan:** Bandingkan Actual vs Forecast sebagai kejutan utama dan cek revisi Previous.\n2. **Dampak Market:** Pantau reaksi DXY serta US10Y/Real Yield terhadap XAUUSD.\n3. **SOP Chart:** Konfirmasi struktur H1 -> M15 -> M5; jika tidak searah terapkan NO TRADE.";
+        replyText = actualIsReleased
+          ? "🧭 STATUS: ACTUAL RELEASED\n📊 INTI DATA: Actual tersedia; bandingkan dengan Forecast dan periksa revisi Previous.\n⚪ KEPUTUSAN: WAIT MARKET CONFIRMATION.\n🔎 KONFIRMASI: Pantau DXY, US10Y/real yield, lalu reaksi XAUUSD pada H1 → M15 → M5.\n\nGemini belum berhasil merespons. Ini panduan fallback, bukan analisis AI."
+          : "🧭 STATUS: PRE-RELEASE / WAIT ACTUAL\n📊 INTI DATA: Actual belum tersedia — surprise belum dihitung. Forecast bukan hasil rilis.\n🟡 EKSPEKTASI: Gunakan Forecast hanya sebagai skenario, bukan konfirmasi arah.\n🟢⬆️ GOLD BULLISH: Emas dapat terbantu jika data aktual/reaksi pasar melemahkan USD dan yield.\n🔴⬇️ GOLD BEARISH: Emas dapat tertekan jika data aktual/reaksi pasar menguatkan USD dan yield.\n⚪ KEPUTUSAN: WAIT ACTUAL — NO TRADE berdasarkan event ini saja.\n🔎 KONFIRMASI: Pantau DXY, US10Y/real yield, dan XAUUSD H1 → M15 → M5.\n\nGemini belum berhasil merespons. Ini panduan fallback, bukan analisis AI.";
       }
 
-      bodyEl.innerHTML = `${summaryHtml}<div class="dc-detail-row"><strong style="color:var(--bull-txt);">Analisa AI Gemini (Dampak ke XAUUSD, DXY &amp; Yield):</strong><br/><span style="color:var(--text);">${formatAiText(replyText)}</span></div>`;
+      bodyEl.innerHTML = `${summaryHtml}<div class="dc-detail-row"><strong style="color:var(--bull-txt);">✦ Analisa Gemini — Dampak ke XAUUSD, DXY &amp; Yield</strong><div style="margin-top:9px;color:var(--text);line-height:1.75;">${formatAiText(replyText)}</div></div>`;
     }
 
     function getIndicatorForecastFromCalendar(indName) {
