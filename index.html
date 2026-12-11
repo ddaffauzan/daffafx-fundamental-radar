@@ -335,7 +335,7 @@
       z-index: 100;
     }
 
-    /* Live Broadcast Stream Frame */
+    /* Live Broadcast & Latest YT Fallback Frame */
     .stream-stage {
       position: relative;
       width: 100%;
@@ -363,6 +363,14 @@
       border: 1px solid var(--border);
       border-radius: 7px;
       padding: 8px 10px;
+      font-size: 11.5px;
+    }
+    .yt-latest-box {
+      background: var(--bg-elev);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 9px 11px;
+      margin-top: 8px;
       font-size: 11.5px;
     }
 
@@ -1046,14 +1054,15 @@
         </section>
 
         <section class="page-view" id="pg-news">
-          <!-- OFFICIAL LIVE SPEECH / BROADCAST MONITOR (THE FED & WHITE HOUSE) -->
+          <!-- OFFICIAL LIVE SPEECH / BROADCAST & LATEST YT FALLBACK MONITOR -->
           <div class="card">
             <div class="card-head">
-              <span class="card-title"><span class="live-dot red"></span>Official Live Broadcasts (Pidato Presiden AS & The Fed / FOMC)</span>
+              <span class="card-title"><span class="live-dot red"></span>Official Live Broadcasts &amp; Radar Pidato (The Fed &amp; White House)</span>
               <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
                 <span class="badge b-neut" id="liveSpeechDetectBadge">STANDBY • OFFICIAL STREAM</span>
                 <button class="btn btn-active" id="btnStreamFed" onclick="switchOfficialStream('FED')">The Fed (FOMC / Chair)</button>
                 <button class="btn" id="btnStreamWh" onclick="switchOfficialStream('WH')">White House (Presiden AS)</button>
+                <button class="btn btn-ai" id="btnSummarizeSpeechAi" onclick="summarizeSpeechOrYtWithAi(true)">Rangkum / Jelaskan Isi AI</button>
               </div>
             </div>
 
@@ -1063,7 +1072,7 @@
                   <iframe
                     id="officialStreamFrame"
                     src="https://www.federalreserve.gov/newsevents/live-broadcast.htm"
-                    title="Official Live Stream"
+                    title="Official Live Stream or Latest YouTube Video"
                     allow="autoplay; fullscreen; picture-in-picture"
                     referrerpolicy="no-referrer-when-downgrade"
                   ></iframe>
@@ -1075,23 +1084,37 @@
                     <a id="streamYtLink" href="https://www.youtube.com/@federalreserve/live" target="_blank" rel="noopener noreferrer" class="btn">YouTube Live ↗</a>
                   </div>
                 </div>
+
+                <div class="yt-latest-box" id="ytLatestFallbackBox">
+                  <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;margin-bottom:4px;">
+                    <strong style="color:var(--warn-txt);">Video YouTube Terbaru (Saat Tidak Ada Siaran Live)</strong>
+                    <span class="badge b-neut" id="ytFallbackStatusBadge">AUTO-DETECT</span>
+                  </div>
+                  <div id="ytLatestContent" style="color:var(--muted);line-height:1.5;">
+                    Memeriksa video YouTube terbaru pada kanal resmi &amp; feed berita...
+                  </div>
+                </div>
               </div>
 
-              <div style="display:flex;flex-direction:column;gap:8px;justify-content:space-between;">
+              <div style="display:flex;flex-direction:column;gap:8px;justify-content:flex-start;">
                 <div class="box-note">
-                  <div class="kpi-top"><span>Radar Pidato & Konferensi Pers Live</span><span class="badge b-bull" id="speechAlertStatus">MONITORING</span></div>
+                  <div class="kpi-top">
+                    <span>Radar Pidato &amp; Konferensi Pers</span>
+                    <span class="badge b-bull" id="speechAlertStatus">MONITORING</span>
+                  </div>
                   <div id="speechHeadlineBox" style="margin-top:6px;font-size:12px;line-height:1.55;">
-                    Belum terdeteksi pidato darurat di headline menit ini. Gunakan tombol di atas untuk memantau langsung kanal resmi <strong>Federal Reserve</strong> maupun <strong>The White House</strong> saat FOMC Presser atau pengumuman Presiden AS.
+                    Belum terdeteksi pidato darurat di headline menit ini. Gunakan tombol <strong>The Fed</strong> atau <strong>White House</strong> di atas untuk memantau siaran langsung atau video YouTube terbaru.
                   </div>
                 </div>
 
                 <div class="box-note">
-                  <div class="kpi-top"><span>SOP Trading Saat Pidato Live (Fed / Presiden AS)</span><span class="badge b-neut">VOLATILITY GUARD</span></div>
-                  <p style="margin-top:6px;font-size:12px;color:var(--muted);">
-                    1. <strong style="color:var(--text);">Tunggu Kalimat Kunci:</strong> Pidato The Fed (suku bunga/inflasi) & Presiden AS (tarif/sanksi/geopolitik) sering memicu spike dua arah.<br/>
-                    2. <strong style="color:var(--text);">Validasi DXY & US10Y:</strong> Jangan entry hanya karena satu kalimat; pastikan DXY dan US10Y bergerak searah mengonfirmasi arah XAUUSD.<br/>
-                    3. <strong style="color:var(--text);">Tunggu Close Candle M15:</strong> Biarkan likuiditas awal mereda sebelum eksekusi.
-                  </p>
+                  <div class="kpi-top">
+                    <span>Ringkasan &amp; Penjelasan Isi Pidato / YT Berita (Gemini AI)</span>
+                    <span class="badge b-bull" id="speechAiBadge">READY</span>
+                  </div>
+                  <div id="speechAiSummaryBox" style="margin-top:6px;font-size:12px;line-height:1.58;color:var(--text);">
+                    Klik <strong>Rangkum / Jelaskan Isi AI</strong> untuk merangkum isi pidato resmi, konferensi pers, atau video YouTube berita terbaru beserta konteks pasar XAUUSD saat ini.
+                  </div>
                 </div>
               </div>
             </div>
@@ -1100,7 +1123,7 @@
           <div class="grid-2">
             <div class="card">
               <div class="card-head">
-                <span class="card-title">11. Live Economic & Geopolitical News</span>
+                <span class="card-title">11. Live Economic &amp; Geopolitical News</span>
                 <span class="badge b-neut">KLIK UNTUK MEMBUKA</span>
               </div>
               <div id="newsFeedContainer">Memuat berita real-time...</div>
@@ -1139,8 +1162,8 @@
   <div class="ai-popup-panel" id="aiPopupPanel" role="dialog" aria-label="Asisten AI Fundamental US & Arah Market">
     <div class="ai-popup-head">
       <div>
-        <div style="font-size:12.5px;font-weight:700;">Asisten AI Fundamental US & News</div>
-        <div style="font-size:10.5px;color:var(--muted);">Membaca Kalender, Live News, DXY & Yield Web</div>
+        <div style="font-size:12.5px;font-weight:700;">Asisten AI Fundamental US &amp; News</div>
+        <div style="font-size:10.5px;color:var(--muted);">Membaca Kalender, Live News, DXY &amp; Yield Web</div>
       </div>
       <div style="display:flex;gap:6px;align-items:center;">
         <span class="badge b-bull">LIVE AI</span>
@@ -1150,13 +1173,13 @@
 
     <div class="ai-popup-body">
       <div class="ai-quick-row">
-        <button class="ai-quick-btn" onclick="askPopupPreset('Analisa jadwal kalender US & berita terbaru yang ada di web ini sekarang, bagaimana arah XAUUSD?')">Analisa Kalender & News</button>
+        <button class="ai-quick-btn" onclick="askPopupPreset('Analisa jadwal kalender US & berita terbaru yang ada di web ini sekarang, bagaimana arah XAUUSD?')">Analisa Kalender &amp; News</button>
         <button class="ai-quick-btn" onclick="askPopupPreset('Bagaimana membaca Actual vs Forecast vs Previous pada CPI & NFP untuk arah XAUUSD?')">Baca Actual vs Fcst</button>
-        <button class="ai-quick-btn" onclick="askPopupPreset('Cek reaksi DXY, US10Y, dan Real Yield saat rilis news sebelum entry XAUUSD')">Cek DXY & Yield</button>
+        <button class="ai-quick-btn" onclick="askPopupPreset('Cek reaksi DXY, US10Y, dan Real Yield saat rilis news sebelum entry XAUUSD')">Cek DXY &amp; Yield</button>
       </div>
 
       <div class="ai-popup-log" id="aiPopupLog">
-        <div class="msg ai">Siap bantu Wak! Saya bisa membaca langsung jadwal <strong>Economic Calendar</strong> & <strong>Berita Live</strong> di web ini. Tanyakan apa saja tentang rilis data AS atau arah XAUUSD.</div>
+        <div class="msg ai">Siap bantu Wak! Saya bisa membaca langsung jadwal <strong>Economic Calendar</strong> &amp; <strong>Berita Live</strong> di web ini. Tanyakan apa saja tentang rilis data AS atau arah XAUUSD.</div>
       </div>
 
       <form class="chat-form" id="aiPopupForm">
@@ -1189,15 +1212,21 @@
 
     const OFFICIAL_STREAMS = {
       FED: {
+        label: "The Fed (FOMC / Chair)",
+        channelName: "Federal Reserve",
         embedUrl: "https://www.federalreserve.gov/newsevents/live-broadcast.htm",
         directUrl: "https://www.federalreserve.gov/newsevents/live-broadcast.htm",
-        ytUrl: "https://www.youtube.com/@federalreserve/live",
+        ytLiveUrl: "https://www.youtube.com/@federalreserve/live",
+        ytChannelVideosUrl: "https://www.youtube.com/@federalreserve/videos",
         caption: "Feed Resmi Federal Reserve (Siaran aktif otomatis saat FOMC Press Conference / Pidato Ketua Fed berlangsung)."
       },
       WH: {
+        label: "White House (Presiden AS)",
+        channelName: "The White House",
         embedUrl: "https://www.whitehouse.gov/live/",
         directUrl: "https://www.whitehouse.gov/live/",
-        ytUrl: "https://www.youtube.com/@WhiteHouse/live",
+        ytLiveUrl: "https://www.youtube.com/@WhiteHouse/live",
+        ytChannelVideosUrl: "https://www.youtube.com/@WhiteHouse/videos",
         caption: "Feed Resmi The White House (Siaran langsung pidato Presiden AS, Press Briefing & pengumuman kebijakan)."
       }
     };
@@ -1399,7 +1428,11 @@
       selectedImSym: "TVC:DXY",
       imGeminiCache: {},
       imPendingSym: null,
-      activeStreamKey: "FED"
+      activeStreamKey: "FED",
+      isSpeechLiveActive: false,
+      latestYtItem: null,
+      speechAiSummary: null,
+      speechAiLoading: false
     };
     let chatHistory = [];
 
@@ -1408,23 +1441,119 @@
       if (targetBtn) targetBtn.click();
     }
 
-    function switchOfficialStream(key) {
+    function extractYouTubeId(rawUrl) {
+      if (!rawUrl || typeof rawUrl !== "string") return null;
+      const m = rawUrl.match(/(?:youtube\.com\/(?:watch\?v=|embed\/|live\/|shorts\/)|youtu\.be\/)([A-Za-z0-9_-]{6,})/);
+      return m ? m[1] : null;
+    }
+
+    function findLatestYtFromFeed(streamKey) {
+      const list = Array.isArray(state.news) ? state.news : [];
+      const channelHint = streamKey === "WH"
+        ? /white house|trump|biden|president|oval office|press briefing/i
+        : /fomc|powell|federal reserve|fed chair|monetary policy|rate/i;
+
+      const ytEntries = list
+        .map((n) => {
+          const vid = extractYouTubeId(n.link || n.url || n.videoUrl || "");
+          return vid ? { ...n, videoId: vid, url: n.link || n.url || `https://www.youtube.com/watch?v=${vid}` } : null;
+        })
+        .filter(Boolean);
+
+      const matched = ytEntries.find((x) => channelHint.test(`${x.title || ""} ${x.source || ""}`));
+      if (matched) return matched;
+      if (ytEntries.length > 0) return ytEntries[0];
+
+      // Jika feed berita tidak memuat video YouTube langsung, siapkan tautan video/kanal resmi terbaru sesuai tab
+      if (streamKey === "WH") {
+        return {
+          title: "Latest White House Official Videos & Press Briefings",
+          source: "The White House YouTube",
+          pubDate: new Date().toISOString(),
+          url: "https://www.youtube.com/@WhiteHouse/videos",
+          channelUrl: "https://www.youtube.com/@WhiteHouse/videos",
+          videoId: null,
+          isChannelFallback: true
+        };
+      }
+      return {
+        title: "Latest Federal Reserve Official Videos & FOMC Pressers",
+        source: "Federal Reserve YouTube",
+        pubDate: new Date().toISOString(),
+        url: "https://www.youtube.com/@federalreserve/videos",
+        channelUrl: "https://www.youtube.com/@federalreserve/videos",
+        videoId: null,
+        isChannelFallback: true
+      };
+    }
+
+    function renderStreamOrLatestYt() {
+      const key = state.activeStreamKey || "FED";
       const cfg = OFFICIAL_STREAMS[key] || OFFICIAL_STREAMS.FED;
+      const frame = document.getElementById("officialStreamFrame");
+      const ytBox = document.getElementById("ytLatestContent");
+      const ytBadge = document.getElementById("ytFallbackStatusBadge");
+      const dLink = document.getElementById("streamDirectLink");
+      const yLink = document.getElementById("streamYtLink");
+      const cap = document.getElementById("streamCaptionTxt");
+
+      if (dLink) dLink.href = cfg.directUrl;
+      if (yLink) yLink.href = cfg.ytLiveUrl;
+
+      const latestYt = findLatestYtFromFeed(key);
+      state.latestYtItem = latestYt;
+
+      if (state.isSpeechLiveActive) {
+        if (cap) cap.textContent = cfg.caption;
+        if (frame && frame.src !== cfg.embedUrl) frame.src = cfg.embedUrl;
+        if (ytBadge) {
+          ytBadge.textContent = "LIVE ACTIVE";
+          ytBadge.className = "badge b-bear";
+        }
+        if (ytBox) {
+          const safeYtUrl = sanitizeExternalUrl(latestYt.url);
+          ytBox.innerHTML = `Siaran langsung sedang aktif. Video YouTube terbaru di kanal resmi: <a href="${safeYtUrl}" target="_blank" rel="noopener noreferrer" style="color:var(--bull-txt);font-weight:700;">${escapeHtml(latestYt.title)} ↗</a>`;
+        }
+        return;
+      }
+
+      // Tidak ada siaran live aktif -> tampilkan video YouTube terbaru di kanal resmi mereka
+      if (cap) {
+        cap.textContent = `Tidak ada siaran live aktif — menampilkan video YouTube terbaru resmi (${cfg.channelName}).`;
+      }
+      if (ytBadge) {
+        ytBadge.textContent = latestYt.videoId ? "LATEST YT VIDEO" : "OFFICIAL YT CHANNEL";
+        ytBadge.className = "badge b-bull";
+      }
+
+      if (latestYt.videoId) {
+        const embedYt = `https://www.youtube.com/embed/${latestYt.videoId}`;
+        if (frame && frame.src !== embedYt) frame.src = embedYt;
+      } else if (frame && frame.src !== cfg.embedUrl) {
+        frame.src = cfg.embedUrl;
+      }
+
+      if (ytBox) {
+        const safeUrl = sanitizeExternalUrl(latestYt.url);
+        const safeChannelUrl = sanitizeExternalUrl(latestYt.channelUrl || cfg.ytChannelVideosUrl);
+        ytBox.innerHTML = `
+          <div><strong>Judul:</strong> ${escapeHtml(latestYt.title)}</div>
+          <div style="margin-top:3px;">
+            <span style="color:var(--muted);">Kanal: ${escapeHtml(latestYt.source || cfg.channelName)} • ${formatWIB(latestYt.pubDate)}</span>
+            &nbsp;•&nbsp;
+            <a href="${safeUrl}" target="_blank" rel="noopener noreferrer" style="color:var(--bull-txt);font-weight:700;">Tonton Video Terbaru di YouTube ↗</a>
+            &nbsp;|&nbsp;
+            <a href="${safeChannelUrl}" target="_blank" rel="noopener noreferrer" style="color:var(--neut-txt);">Semua Video Kanal ↗</a>
+          </div>
+        `;
+      }
+    }
+
+    function switchOfficialStream(key) {
       state.activeStreamKey = key;
       document.getElementById("btnStreamFed")?.classList.toggle("btn-active", key === "FED");
       document.getElementById("btnStreamWh")?.classList.toggle("btn-active", key === "WH");
-
-      const frame = document.getElementById("officialStreamFrame");
-      if (frame && frame.src !== cfg.embedUrl) frame.src = cfg.embedUrl;
-
-      const cap = document.getElementById("streamCaptionTxt");
-      if (cap) cap.textContent = cfg.caption;
-
-      const dLink = document.getElementById("streamDirectLink");
-      if (dLink) dLink.href = cfg.directUrl;
-
-      const yLink = document.getElementById("streamYtLink");
-      if (yLink) yLink.href = cfg.ytUrl;
+      renderStreamOrLatestYt();
     }
 
     function updateOfficialSpeechRadar() {
@@ -1436,7 +1565,6 @@
       const speechRegex = /\b(fomc|powell|warsh|fed chair|federal reserve|press conference|white house|president|trump|biden|remarks|address|speech|live)\b/i;
       const nowMs = Date.now();
 
-      // Cek event kalender yang sedang/baru saja mulai dalam rentang -30m s/d +60m
       const activeCalSpeech = (state.calendar || []).find((ev) => {
         if (!speechRegex.test(String(ev.title || ""))) return false;
         const ts = new Date(ev.date).getTime();
@@ -1447,6 +1575,7 @@
       const relevantNews = (state.news || []).filter((n) => speechRegex.test(String(n.title || ""))).slice(0, 3);
 
       if (activeCalSpeech) {
+        state.isSpeechLiveActive = true;
         const isWh = /white house|president|trump|biden/i.test(activeCalSpeech.title);
         badgeEl.textContent = "LIVE / IMMINENT SPEECH";
         badgeEl.className = "badge b-bear";
@@ -1454,28 +1583,105 @@
           statusEl.textContent = "ACTIVE EVENT";
           statusEl.className = "badge b-bear";
         }
-        boxEl.innerHTML = `<strong style="color:var(--warn-txt);">⚡ Jadwal Pidato Aktif:</strong> ${escapeHtml(activeCalSpeech.title)} (${formatWIB(activeCalSpeech.date, activeCalSpeech.timeMode)}).<br/>Klik tab <strong>${isWh ? "White House (Presiden AS)" : "The Fed (FOMC / Chair)"}</strong> untuk memantau siaran langsung.`;
+        boxEl.innerHTML = `<strong style="color:var(--warn-txt);">⚡ Jadwal Pidato Aktif:</strong> ${escapeHtml(activeCalSpeech.title)} (${formatWIB(activeCalSpeech.date, activeCalSpeech.timeMode)}).<br/>Pantau kanal <strong>${isWh ? "White House (Presiden AS)" : "The Fed (FOMC / Chair)"}</strong> dan klik <strong>Rangkum / Jelaskan Isi AI</strong>.`;
+      } else {
+        state.isSpeechLiveActive = false;
+        if (relevantNews.length > 0) {
+          badgeEl.textContent = "NO LIVE • LATEST YT & NEWS";
+          badgeEl.className = "badge b-bull";
+          if (statusEl) {
+            statusEl.textContent = `${relevantNews.length} HEADLINE`;
+            statusEl.className = "badge b-bull";
+          }
+          boxEl.innerHTML = relevantNews.map((n) => {
+            const href = sanitizeExternalUrl(n.link);
+            return `<div style="margin-bottom:5px;">• <span style="color:var(--muted);font-size:10.5px;">[${escapeHtml(n.source)} • ${formatWIB(n.pubDate)}]</span> <a href="${href}" target="_blank" rel="noopener noreferrer" style="color:var(--text);text-decoration:none;font-weight:600;">${escapeHtml(n.title)} ↗</a></div>`;
+          }).join("");
+        } else {
+          badgeEl.textContent = "NO LIVE • LATEST YT VIDEO";
+          badgeEl.className = "badge b-neut";
+          if (statusEl) {
+            statusEl.textContent = "STANDBY";
+            statusEl.className = "badge b-neut";
+          }
+          boxEl.innerHTML = `Tidak ada siaran pidato live saat ini. Radar menampilkan <strong>video YouTube terbaru</strong> dari kanal resmi di sebelah kiri dan siap merangkum isinya lewat AI.`;
+        }
+      }
+
+      renderStreamOrLatestYt();
+    }
+
+    async function summarizeSpeechOrYtWithAi(forceRefresh = false) {
+      const sumBox = document.getElementById("speechAiSummaryBox");
+      const badgeEl = document.getElementById("speechAiBadge");
+      if (!sumBox) return;
+
+      const streamCfg = OFFICIAL_STREAMS[state.activeStreamKey] || OFFICIAL_STREAMS.FED;
+      const ytInfo = state.latestYtItem || findLatestYtFromFeed(state.activeStreamKey);
+      const speechRegex = /\b(fomc|powell|warsh|fed chair|federal reserve|press conference|white house|president|trump|biden|remarks|address|speech|live)\b/i;
+      const relatedHeadlines = (state.news || [])
+        .filter((n) => speechRegex.test(`${n.title || ""} ${n.source || ""}`))
+        .slice(0, 5)
+        .map((n) => `- [${n.source || "News"}] ${n.title} (${formatWIB(n.pubDate)})`);
+
+      const cacheKey = `${state.activeStreamKey}_${ytInfo?.title || ""}_${relatedHeadlines[0] || ""}`;
+      if (!forceRefresh && state.speechAiSummary && state.speechAiSummary.key === cacheKey) {
+        sumBox.innerHTML = formatAiText(state.speechAiSummary.text);
         return;
       }
 
-      if (relevantNews.length > 0) {
-        badgeEl.textContent = "SPEECH HEADLINES DETECTED";
-        badgeEl.className = "badge b-bull";
-        if (statusEl) {
-          statusEl.textContent = `${relevantNews.length} HEADLINE`;
-          statusEl.className = "badge b-bull";
-        }
-        boxEl.innerHTML = relevantNews.map((n) => {
-          const href = sanitizeExternalUrl(n.link);
-          return `<div style="margin-bottom:5px;">• <span style="color:var(--muted);font-size:10.5px;">[${escapeHtml(n.source)} • ${formatWIB(n.pubDate)}]</span> <a href="${href}" target="_blank" rel="noopener noreferrer" style="color:var(--text);text-decoration:none;font-weight:600;">${escapeHtml(n.title)} ↗</a></div>`;
-        }).join("");
-      } else {
-        badgeEl.textContent = "STANDBY • OFFICIAL STREAM";
+      state.speechAiLoading = true;
+      if (badgeEl) {
+        badgeEl.textContent = "ANALYZING...";
         badgeEl.className = "badge b-neut";
-        if (statusEl) {
-          statusEl.textContent = "MONITORING";
-          statusEl.className = "badge b-bull";
+      }
+      sumBox.innerHTML = `<em>Gemini sedang merangkum &amp; menjelaskan isi pidato / video YouTube terbaru (${escapeHtml(streamCfg.label)})...</em>`;
+
+      const prompt = [
+        `Kamu adalah analis riset makro & berita pada terminal DAFFAFX.`,
+        `Kanal terpilih: ${streamCfg.label} (${streamCfg.channelName}).`,
+        `Status siaran live: ${state.isSpeechLiveActive ? "Sedang berlangsung / mendekati jadwal" : "Tidak ada siaran live aktif; menampilkan video YouTube terbaru kanal resmi"}.`,
+        `Video YouTube terbaru yang tampil: "${ytInfo?.title || "-"}" (Sumber: ${ytInfo?.source || streamCfg.channelName}, Tautan: ${ytInfo?.url || "-"}).`,
+        relatedHeadlines.length > 0 ? `Headline terkait pidato/berita terbaru:\n${relatedHeadlines.join("\n")}` : "Tidak ada headline pidato khusus di feed saat ini.",
+        `Jelaskan dalam Bahasa Indonesia yang jelas dan ringkas:`,
+        `1. **Rangkuman Isi Pidato / Video YouTube Berita Terbaru:** Uraikan inti topik, kebijakan/isu utama yang dibahas pada pidato atau video berita tersebut berdasarkan konteks & headline tersedia.`,
+        `2. **Poin Penting & Konteks Market:** Soroti implikasi terhadap kebijakan suku bunga, inflasi, tarif/geopolitik, serta reaksi DXY, Yield, dan XAUUSD.`
+      ].join("\n");
+
+      try {
+        const res = await fetch("/api/chat", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            message: prompt,
+            history: chatHistory,
+            context: {
+              ...getTerminalSnapshot(),
+              selectedStream: streamCfg.label,
+              isSpeechLiveActive: state.isSpeechLiveActive,
+              latestYouTubeVideo: ytInfo
+            }
+          })
+        });
+        const data = await res.json();
+        const replyText = data?.reply || data?.message || "";
+        if (!res.ok || !(data?.success || data?.ok) || !replyText) {
+          throw new Error(data?.error || data?.message || `HTTP ${res.status}`);
         }
+        state.speechAiSummary = { key: cacheKey, text: replyText };
+        sumBox.innerHTML = formatAiText(replyText);
+        if (badgeEl) {
+          badgeEl.textContent = "AI SUMMARY READY";
+          badgeEl.className = "badge b-bull";
+        }
+      } catch (err) {
+        sumBox.innerHTML = `<span style="color:var(--bear-txt);">Gagal merangkum isi dengan AI: ${escapeHtml(err?.message || "Koneksi terputus")}</span>`;
+        if (badgeEl) {
+          badgeEl.textContent = "ERROR";
+          badgeEl.className = "badge b-bear";
+        }
+      } finally {
+        state.speechAiLoading = false;
       }
     }
 
@@ -1862,7 +2068,6 @@
       }
     }
 
-    // Sinkronisasi real-time untuk Header Countdown dan Kartu Overview Next High-Impact Event
     function updateNextHighImpactWidgets() {
       const nowMs = Date.now();
       const allFuture = (state.calendar || [])
@@ -1906,7 +2111,6 @@
         return;
       }
 
-      // Fallback jika tidak ada event future di list, tampilkan event High-Impact terakhir yang baru rilis
       const latestReleasedHigh = (state.calendar || [])
         .filter((ev) => String(ev.impact || "").toLowerCase() === "high" && extractCleanActual(ev.actual) !== null)
         .sort((a, b) => new Date(b.date || 0) - new Date(a.date || 0))[0];
@@ -3081,6 +3285,7 @@
           updateCalendarSourceBadges();
         }
       }
+      updateOfficialSpeechRadar();
       updateOverviewKpis();
       recalcFundamentalScore();
       saveCachedSnapshot();
@@ -3153,7 +3358,6 @@
         document.getElementById("ovRealYieldTime").textContent = f.DFII10.date || "-";
       }
 
-      // --- KARTU 1: FED FUNDS RATE ---
       const fedInfo = resolveLatestFedFundsRate();
       document.getElementById("ovFedRateVal").textContent = fedInfo.display;
       document.getElementById("ovFedRateSub").textContent = fedInfo.sub;
@@ -3167,7 +3371,6 @@
         document.getElementById("fedWalclVal").textContent = `$${formatShortNum(f.WALCL.actual)}M`;
       }
 
-      // --- KARTU 2: KONDISI INFLASI AS ---
       const calCpiYoy = getLatestReleasedCalMatch(/\bcpi\s*y\/y\b|\bcpi\s*yoy\b/i);
       const calCpiMom = getLatestReleasedCalMatch(/\bcpi\s*m\/m\b|\bcpi\s*mom\b/i);
       const calCoreCpi = getLatestReleasedCalMatch(/core\s*cpi/i);
@@ -3196,7 +3399,6 @@
         document.getElementById("ovInfTime").textContent = fredCpiDate || timeStr;
       }
 
-      // --- KARTU 3: TENAGA KERJA & GDP ---
       const calNfp = getLatestReleasedCalMatch(/non-?farm\s*payrolls|\bnfp\b/i);
       const calUnrate = getLatestReleasedCalMatch(/unemployment\s*rate/i);
       const calClaims = getLatestReleasedCalMatch(/initial\s*jobless\s*claims/i);
@@ -3243,9 +3445,7 @@
         document.getElementById("ovLabTime").textContent = fredLabDate || timeStr;
       }
 
-      // --- KARTU 4: NEXT HIGH-IMPACT EVENT & COUNTDOWN ---
       updateNextHighImpactWidgets();
-
       recalcFundamentalScore();
     }
 
