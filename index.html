@@ -1113,27 +1113,24 @@
         <section class="page-view" id="pg-flow">
           <div class="card">
             <div class="card-head">
-              <span class="card-title">06. Institutional Flow (CFTC COT, Gold ETF &amp; Central Bank Reserves)</span>
-              <span class="badge b-neut">WEEKLY / MONTHLY / QUARTERLY</span>
+              <span class="card-title">06. Institutional Positioning &amp; Gold Demand</span>
+              <span class="badge b-neut">DATA PROVENANCE</span>
             </div>
             <div class="grid-3" style="margin-bottom:14px;">
-              <div class="kpi kpi-compact"><div class="kpi-top"><span>COT Report (CFTC)</span><span class="badge b-neut">WEEKLY</span></div><div class="kpi-val">CFTC Disaggregated</div><div class="kpi-sub">Managed Money, Commercial &amp; Open Interest</div></div>
-              <div class="kpi kpi-compact"><div class="kpi-top"><span>Gold ETF Flow &amp; Holdings</span><span class="badge b-neut">DAILY / WEEKLY</span></div><div class="kpi-val">World Gold Council</div><div class="kpi-sub">Gold ETF Inflow, Outflow &amp; Holdings (tonnes)</div></div>
-              <div class="kpi kpi-compact"><div class="kpi-top"><span>Central Bank Gold Reserves</span><span class="badge b-neut">MONTHLY / QTR</span></div><div class="kpi-val">WGC / IMF IFS</div><div class="kpi-sub">Central Bank Gold Purchases &amp; Reserves</div></div>
+              <div class="kpi kpi-compact"><div class="kpi-top"><span>CFTC Gold — Legacy Futures Only</span><span class="badge b-bull" id="flowCotStatus">SYNCING</span></div><div class="kpi-val" id="flowCotNet">-</div><div class="kpi-sub" id="flowCotSub">Non-commercial net position</div></div>
+              <div class="kpi kpi-compact"><div class="kpi-top"><span>Gold ETF Flow &amp; Holdings</span><span class="badge b-neut">NOT CONNECTED</span></div><div class="kpi-val">UNAVAILABLE</div><div class="kpi-sub">Menunggu dataset resmi WGC / penyedia ETF yang tervalidasi.</div></div>
+              <div class="kpi kpi-compact"><div class="kpi-top"><span>Central Bank Gold Reserves</span><span class="badge b-neut">NOT CONNECTED</span></div><div class="kpi-val">UNAVAILABLE</div><div class="kpi-sub">Menunggu data resmi WGC / IMF dengan periode dan revisi.</div></div>
             </div>
             <table class="resp-table">
-              <thead>
-                <tr><th>METRIK INSTITUSIONAL</th><th>FREKUENSI</th><th>SUMBER RESMI</th><th>STATUS DATA</th><th>FUNGSI ANALISIS</th></tr>
-              </thead>
+              <thead><tr><th>METRIK</th><th>FREKUENSI</th><th>SUMBER</th><th>STATUS</th><th>INTERPRETASI</th></tr></thead>
               <tbody>
-                <tr><td data-label="Metrik"><strong>Managed Money Long &amp; Short</strong></td><td data-label="Frekuensi">Weekly (Jumat)</td><td data-label="Sumber">CFTC COT</td><td data-label="Status"><span class="badge b-neut">CFTC PUBLIC</span></td><td data-label="Fungsi">Mengukur posisi beli dan jual hedge fund / spekulan besar pada futures emas.</td></tr>
-                <tr><td data-label="Metrik"><strong>Commercial Long &amp; Short</strong></td><td data-label="Frekuensi">Weekly (Jumat)</td><td data-label="Sumber">CFTC COT</td><td data-label="Status"><span class="badge b-neut">CFTC PUBLIC</span></td><td data-label="Fungsi">Melihat aktivitas lindung nilai (hedging) produsen &amp; institusi fisik emas.</td></tr>
-                <tr><td data-label="Metrik"><strong>Net Speculative Position &amp; Weekly Change</strong></td><td data-label="Frekuensi">Weekly</td><td data-label="Sumber">CFTC COT</td><td data-label="Status"><span class="badge b-neut">CFTC PUBLIC</span></td><td data-label="Fungsi">Selisih posisi net long/short dan perubahan mingguan untuk mendeteksi akumulasi/distribusi.</td></tr>
-                <tr><td data-label="Metrik"><strong>Open Interest (Futures)</strong></td><td data-label="Frekuensi">Daily / Weekly</td><td data-label="Sumber">CME / CFTC</td><td data-label="Status"><span class="badge b-neut">EXCHANGE</span></td><td data-label="Fungsi">Mengukur total kontrak aktif untuk memvalidasi kekuatan tren harga emas.</td></tr>
-                <tr><td data-label="Metrik"><strong>Gold ETF Inflow / Outflow / Total Holdings</strong></td><td data-label="Frekuensi">Weekly / Monthly</td><td data-label="Sumber">World Gold Council</td><td data-label="Status"><span class="badge b-neut">WGC DATA</span></td><td data-label="Fungsi">Arus dana investor institusional pada ETF berbasis emas fisik (seperti GLD/IAU).</td></tr>
-                <tr><td data-label="Metrik"><strong>Central Bank Gold Purchases &amp; Reserves</strong></td><td data-label="Frekuensi">Monthly / Quarterly</td><td data-label="Sumber">World Gold Council</td><td data-label="Status"><span class="badge b-neut">WGC DATA</span></td><td data-label="Fungsi">Pembelian bersih bank sentral global sebagai penopang permintaan struktural emas.</td></tr>
+                <tr><td data-label="Metrik"><strong>Non-Commercial Long / Short / Net</strong></td><td data-label="Frekuensi">Mingguan</td><td data-label="Sumber">CFTC Legacy Futures Only</td><td data-label="Status"><span class="badge b-bull" id="flowCotRowStatus">SYNCING</span></td><td data-label="Interpretasi">Posisi spekulan non-commercial pada futures COMEX; bukan Managed Money Disaggregated dan bukan keseluruhan pasar spot.</td></tr>
+                <tr><td data-label="Metrik"><strong>Perubahan Net &amp; Open Interest</strong></td><td data-label="Frekuensi">Mingguan</td><td data-label="Sumber">CFTC Legacy Futures Only</td><td data-label="Status"><span class="badge b-bull">CFTC API</span></td><td data-label="Interpretasi">Mengukur perubahan posisi dan konteks partisipasi futures; bukan sinyal entry tunggal.</td></tr>
+                <tr><td data-label="Metrik"><strong>Gold ETF Inflow / Outflow / Holdings</strong></td><td data-label="Frekuensi">Harian / Bulanan</td><td data-label="Sumber">World Gold Council / issuer</td><td data-label="Status"><span class="badge b-neut">NOT CONNECTED</span></td><td data-label="Interpretasi">Belum ada angka ditampilkan sebelum feed resmi dan tanggal observasi dapat diverifikasi.</td></tr>
+                <tr><td data-label="Metrik"><strong>Central Bank Purchases &amp; Reserves</strong></td><td data-label="Frekuensi">Bulanan / Kuartalan</td><td data-label="Sumber">World Gold Council / IMF</td><td data-label="Status"><span class="badge b-neut">NOT CONNECTED</span></td><td data-label="Interpretasi">Data permintaan struktural; tidak diperlakukan sebagai arus transaksi intraday.</td></tr>
               </tbody>
             </table>
+            <p style="margin-top:10px;color:var(--muted);font-size:11px;">CFTC COT memakai posisi per Selasa dan umumnya dipublikasikan Jumat. Cache backend enam jam; pembaruan aktual mengikuti jadwal publikasi CFTC, bukan polling real-time.</p>
           </div>
         </section>
 
@@ -3939,6 +3936,11 @@
       const oiSub = document.getElementById("cotOiSub"); if (oiSub) oiSub.textContent = cot.openInterest == null ? "Open interest tidak tersedia" : ("Open interest " + fmt(cot.openInterest));
       const report = document.getElementById("cotUpdatedMeta"); if (report) report.textContent = "Report date: " + (cot.reportDate || "-") + (cot.stale ? " • cached" : "");
       const source = document.getElementById("cotSourceMeta"); if (source) source.textContent = cot.sourceUrl ? "Sumber: CFTC Legacy Futures Only • Gold COMEX (088691)" : "Sumber CFTC belum tersedia";
+      const flowStatus = document.getElementById("flowCotStatus");
+      if (flowStatus) { flowStatus.textContent = cot.available === false ? "UNAVAILABLE" : (cot.stale ? "STALE" : "CFTC DATA"); flowStatus.className = "badge " + (cot.available === false || cot.stale ? "b-neut" : "b-bull"); }
+      const flowNet = document.getElementById("flowCotNet"); if (flowNet) flowNet.textContent = cot.nonCommercialNet == null ? "UNAVAILABLE" : fmt(cot.nonCommercialNet);
+      const flowSub = document.getElementById("flowCotSub"); if (flowSub) flowSub.textContent = cot.reportDate ? ("Non-commercial net • Report " + cot.reportDate + " • Weekly Δ " + (cot.weeklyNetChange == null ? "-" : fmt(cot.weeklyNetChange))) : (cot.error || "Belum ada laporan");
+      const flowRow = document.getElementById("flowCotRowStatus"); if (flowRow) { flowRow.textContent = cot.available === false ? "UNAVAILABLE" : (cot.stale ? "STALE" : "VERIFIED SOURCE"); flowRow.className = "badge " + (cot.available === false || cot.stale ? "b-neut" : "b-bull"); }
       const vix = state.quotes && state.quotes.vix;
       const vixEl = document.getElementById("ovVixVal"); if (vixEl) vixEl.textContent = vix && vix.price != null ? Number(vix.price).toFixed(2) : "-";
       const vixSub = document.getElementById("ovVixSub"); if (vixSub) vixSub.textContent = vix ? ((vix.source || "Market feed") + " • " + (Number(vix.chgPct || 0) > 0 ? "+" : "") + Number(vix.chgPct || 0).toFixed(2) + "%") : "VIX feed belum tersedia";
