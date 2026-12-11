@@ -139,9 +139,11 @@ function recentFvg(bars, direction, lookback = 12) {
 
 function analyze(rows) {
   const now = Date.now();
-  const last = rows[rows.length - 1];
-  const ageMinutes = (now / 1000 - last.time) / 60;
-  const t5 = resample(rows, 5);
+  const completedRows = rows.filter(x => x.time + 300 <= Math.floor(now / 1000));
+  const last = completedRows[completedRows.length - 1];
+  if (!last) throw new Error("Belum ada candle M5 yang selesai.");
+  const ageMinutes = (now / 1000 - (last.time + 300)) / 60;
+  const t5 = resample(completedRows, 5);
   const t15 = resample(rows, 15);
   const t60 = resample(rows, 60);
   const t240 = resample(rows, 240);
