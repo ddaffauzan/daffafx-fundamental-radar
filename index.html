@@ -145,6 +145,10 @@
       margin-right: 6px;
       vertical-align: middle;
     }
+    .live-dot.red {
+      background: #f87171;
+      box-shadow: 0 0 8px #f87171;
+    }
 
     @keyframes flashRelease {
       0% { background: rgba(250, 204, 21, 0.35); }
@@ -164,6 +168,10 @@
       transition: 0.12s;
       white-space: nowrap;
       flex-shrink: 0;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
     }
     .btn:hover { border-color: #4a4a4a; background: #1f1f1f; }
     .btn.btn-active {
@@ -325,6 +333,37 @@
       color: var(--text);
       display: none;
       z-index: 100;
+    }
+
+    /* Live Broadcast Stream Frame */
+    .stream-stage {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      background: #050505;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      overflow: hidden;
+      margin-bottom: 10px;
+    }
+    .stream-stage iframe {
+      width: 100%;
+      height: 100%;
+      border: 0;
+      display: block;
+      background: #000000;
+    }
+    .stream-link-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 8px 10px;
+      font-size: 11.5px;
     }
 
     table { width: 100%; border-collapse: collapse; font-size: 12px; }
@@ -582,11 +621,11 @@
               <div class="kpi-sub" id="ovLabSub">Menunggu data NFP, Pengangguran & Claims...</div>
               <div class="kpi-meta"><span id="ovLabSrc">BLS / BEA / DOL</span><span id="ovLabTime">-</span></div>
             </div>
-            <div class="kpi kpi-compact">
-              <div class="kpi-top"><span>Geopolitik & News</span><span class="badge b-neut" id="ovGeoBadge">LIVE FEED</span></div>
-              <div class="kpi-val" id="ovGeoStatus">-</div>
-              <div class="kpi-sub" id="ovGeoSub">Menunggu headline berita terbaru...</div>
-              <div class="kpi-meta"><span>Tipe: Live News</span><span id="ovGeoTime">-</span></div>
+            <div class="kpi kpi-compact" style="cursor:pointer;" onclick="jumpToPage('pg-calendar')" title="Klik untuk buka Economic Calendar">
+              <div class="kpi-top"><span>Next High-Impact Event</span><span class="badge b-bear" id="ovNextImpactBadge">CALENDAR</span></div>
+              <div class="kpi-val" id="ovNextEventTitle">Mengecek Jadwal...</div>
+              <div class="kpi-sub" id="ovNextEventSub">Fcst: - • Prev: -</div>
+              <div class="kpi-meta"><span id="ovNextEventCd" style="color:var(--warn-txt);font-weight:700;">Countdown: -</span><span id="ovNextEventTime">-</span></div>
             </div>
           </div>
 
@@ -606,7 +645,7 @@
           <div class="grid-3">
             <div class="box-note">
               <div class="kpi-top"><span>Kesimpulan Fundamental Harian</span><span class="badge b-neut">DAILY BRIEF</span></div>
-              <p style="margin-top:6px;" id="ovDailyBriefTxt">Fokus utama tertuju pada kejutan rilis data AS terhadap Forecast, revisi Previous, serta reaksi DXY dan US10Y/Real Yield. Skor fundamental otomatis aktif membaca seluruh indikator makro yang tersedia di terminal.</p>
+              <p style="margin-top:6px;" id="ovDailyBriefTxt">Fokus utama tertuju pada kejutan rilis data AS terhadap Forecast, revisi Previous, serta reaksi DXY dan US10Y/Real Yield. Pantau kartu Next High-Impact Event sebelum entry.</p>
             </div>
             <div class="box-note">
               <div class="kpi-top"><span>Reaksi Awal Fundamental</span><span class="badge b-neut">INITIAL REACTION</span></div>
@@ -1007,6 +1046,57 @@
         </section>
 
         <section class="page-view" id="pg-news">
+          <!-- OFFICIAL LIVE SPEECH / BROADCAST MONITOR (THE FED & WHITE HOUSE) -->
+          <div class="card">
+            <div class="card-head">
+              <span class="card-title"><span class="live-dot red"></span>Official Live Broadcasts (Pidato Presiden AS & The Fed / FOMC)</span>
+              <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
+                <span class="badge b-neut" id="liveSpeechDetectBadge">STANDBY • OFFICIAL STREAM</span>
+                <button class="btn btn-active" id="btnStreamFed" onclick="switchOfficialStream('FED')">The Fed (FOMC / Chair)</button>
+                <button class="btn" id="btnStreamWh" onclick="switchOfficialStream('WH')">White House (Presiden AS)</button>
+              </div>
+            </div>
+
+            <div class="grid-2">
+              <div>
+                <div class="stream-stage">
+                  <iframe
+                    id="officialStreamFrame"
+                    src="https://www.federalreserve.gov/newsevents/live-broadcast.htm"
+                    title="Official Live Stream"
+                    allow="autoplay; fullscreen; picture-in-picture"
+                    referrerpolicy="no-referrer-when-downgrade"
+                  ></iframe>
+                </div>
+                <div class="stream-link-bar">
+                  <span id="streamCaptionTxt" style="color:var(--muted);">Feed Resmi Federal Reserve (Siaran aktif otomatis saat FOMC Press Conference / Pidato Ketua Fed berlangsung).</span>
+                  <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                    <a id="streamDirectLink" href="https://www.federalreserve.gov/newsevents/live-broadcast.htm" target="_blank" rel="noopener noreferrer" class="btn btn-ai">Buka Portal Resmi ↗</a>
+                    <a id="streamYtLink" href="https://www.youtube.com/@federalreserve/live" target="_blank" rel="noopener noreferrer" class="btn">YouTube Live ↗</a>
+                  </div>
+                </div>
+              </div>
+
+              <div style="display:flex;flex-direction:column;gap:8px;justify-content:space-between;">
+                <div class="box-note">
+                  <div class="kpi-top"><span>Radar Pidato & Konferensi Pers Live</span><span class="badge b-bull" id="speechAlertStatus">MONITORING</span></div>
+                  <div id="speechHeadlineBox" style="margin-top:6px;font-size:12px;line-height:1.55;">
+                    Belum terdeteksi pidato darurat di headline menit ini. Gunakan tombol di atas untuk memantau langsung kanal resmi <strong>Federal Reserve</strong> maupun <strong>The White House</strong> saat FOMC Presser atau pengumuman Presiden AS.
+                  </div>
+                </div>
+
+                <div class="box-note">
+                  <div class="kpi-top"><span>SOP Trading Saat Pidato Live (Fed / Presiden AS)</span><span class="badge b-neut">VOLATILITY GUARD</span></div>
+                  <p style="margin-top:6px;font-size:12px;color:var(--muted);">
+                    1. <strong style="color:var(--text);">Tunggu Kalimat Kunci:</strong> Pidato The Fed (suku bunga/inflasi) & Presiden AS (tarif/sanksi/geopolitik) sering memicu spike dua arah.<br/>
+                    2. <strong style="color:var(--text);">Validasi DXY & US10Y:</strong> Jangan entry hanya karena satu kalimat; pastikan DXY dan US10Y bergerak searah mengonfirmasi arah XAUUSD.<br/>
+                    3. <strong style="color:var(--text);">Tunggu Close Candle M15:</strong> Biarkan likuiditas awal mereda sebelum eksekusi.
+                  </p>
+                </div>
+              </div>
+            </div>
+          </div>
+
           <div class="grid-2">
             <div class="card">
               <div class="card-head">
@@ -1095,6 +1185,21 @@
         { date: "2026-09", value: 3.88 },
         { date: "2026-12", value: 4.25 }
       ]
+    };
+
+    const OFFICIAL_STREAMS = {
+      FED: {
+        embedUrl: "https://www.federalreserve.gov/newsevents/live-broadcast.htm",
+        directUrl: "https://www.federalreserve.gov/newsevents/live-broadcast.htm",
+        ytUrl: "https://www.youtube.com/@federalreserve/live",
+        caption: "Feed Resmi Federal Reserve (Siaran aktif otomatis saat FOMC Press Conference / Pidato Ketua Fed berlangsung)."
+      },
+      WH: {
+        embedUrl: "https://www.whitehouse.gov/live/",
+        directUrl: "https://www.whitehouse.gov/live/",
+        ytUrl: "https://www.youtube.com/@WhiteHouse/live",
+        caption: "Feed Resmi The White House (Siaran langsung pidato Presiden AS, Press Briefing & pengumuman kebijakan)."
+      }
     };
 
     const earlyLiveFetch = fetch(`/api/live?_=${Date.now()}`, { cache: "no-store" })
@@ -1293,9 +1398,86 @@
       geminiPendingId: null,
       selectedImSym: "TVC:DXY",
       imGeminiCache: {},
-      imPendingSym: null
+      imPendingSym: null,
+      activeStreamKey: "FED"
     };
     let chatHistory = [];
+
+    function jumpToPage(pageId) {
+      const targetBtn = document.querySelector(`.nav-item[data-page="${pageId}"]`);
+      if (targetBtn) targetBtn.click();
+    }
+
+    function switchOfficialStream(key) {
+      const cfg = OFFICIAL_STREAMS[key] || OFFICIAL_STREAMS.FED;
+      state.activeStreamKey = key;
+      document.getElementById("btnStreamFed")?.classList.toggle("btn-active", key === "FED");
+      document.getElementById("btnStreamWh")?.classList.toggle("btn-active", key === "WH");
+
+      const frame = document.getElementById("officialStreamFrame");
+      if (frame && frame.src !== cfg.embedUrl) frame.src = cfg.embedUrl;
+
+      const cap = document.getElementById("streamCaptionTxt");
+      if (cap) cap.textContent = cfg.caption;
+
+      const dLink = document.getElementById("streamDirectLink");
+      if (dLink) dLink.href = cfg.directUrl;
+
+      const yLink = document.getElementById("streamYtLink");
+      if (yLink) yLink.href = cfg.ytUrl;
+    }
+
+    function updateOfficialSpeechRadar() {
+      const badgeEl = document.getElementById("liveSpeechDetectBadge");
+      const statusEl = document.getElementById("speechAlertStatus");
+      const boxEl = document.getElementById("speechHeadlineBox");
+      if (!badgeEl || !boxEl) return;
+
+      const speechRegex = /\b(fomc|powell|warsh|fed chair|federal reserve|press conference|white house|president|trump|biden|remarks|address|speech|live)\b/i;
+      const nowMs = Date.now();
+
+      // Cek event kalender yang sedang/baru saja mulai dalam rentang -30m s/d +60m
+      const activeCalSpeech = (state.calendar || []).find((ev) => {
+        if (!speechRegex.test(String(ev.title || ""))) return false;
+        const ts = new Date(ev.date).getTime();
+        if (Number.isNaN(ts)) return false;
+        return Math.abs(ts - nowMs) <= 60 * 60 * 1000;
+      });
+
+      const relevantNews = (state.news || []).filter((n) => speechRegex.test(String(n.title || ""))).slice(0, 3);
+
+      if (activeCalSpeech) {
+        const isWh = /white house|president|trump|biden/i.test(activeCalSpeech.title);
+        badgeEl.textContent = "LIVE / IMMINENT SPEECH";
+        badgeEl.className = "badge b-bear";
+        if (statusEl) {
+          statusEl.textContent = "ACTIVE EVENT";
+          statusEl.className = "badge b-bear";
+        }
+        boxEl.innerHTML = `<strong style="color:var(--warn-txt);">⚡ Jadwal Pidato Aktif:</strong> ${escapeHtml(activeCalSpeech.title)} (${formatWIB(activeCalSpeech.date, activeCalSpeech.timeMode)}).<br/>Klik tab <strong>${isWh ? "White House (Presiden AS)" : "The Fed (FOMC / Chair)"}</strong> untuk memantau siaran langsung.`;
+        return;
+      }
+
+      if (relevantNews.length > 0) {
+        badgeEl.textContent = "SPEECH HEADLINES DETECTED";
+        badgeEl.className = "badge b-bull";
+        if (statusEl) {
+          statusEl.textContent = `${relevantNews.length} HEADLINE`;
+          statusEl.className = "badge b-bull";
+        }
+        boxEl.innerHTML = relevantNews.map((n) => {
+          const href = sanitizeExternalUrl(n.link);
+          return `<div style="margin-bottom:5px;">• <span style="color:var(--muted);font-size:10.5px;">[${escapeHtml(n.source)} • ${formatWIB(n.pubDate)}]</span> <a href="${href}" target="_blank" rel="noopener noreferrer" style="color:var(--text);text-decoration:none;font-weight:600;">${escapeHtml(n.title)} ↗</a></div>`;
+        }).join("");
+      } else {
+        badgeEl.textContent = "STANDBY • OFFICIAL STREAM";
+        badgeEl.className = "badge b-neut";
+        if (statusEl) {
+          statusEl.textContent = "MONITORING";
+          statusEl.className = "badge b-bull";
+        }
+      }
+    }
 
     function getLatestReleasedCalMatch(regex) {
       if (!Array.isArray(state.calendar)) return null;
@@ -1468,6 +1650,8 @@
         if (target === "pg-overview") {
           updateOverviewKpis();
           syncLiveEndpoint(true);
+        } else if (target === "pg-news") {
+          updateOfficialSpeechRadar();
         }
       });
     });
@@ -1544,7 +1728,6 @@
       const cleaned = rawStr.replace(/jobs?/gi, "").replace(/,/g, "").trim();
       const num = Number(cleaned);
       if (!Number.isFinite(num)) return rawStr;
-      // Jika angkanya dalam ribuan penuh (misal 165000 atau -6000), konversi ke k
       const inK = Math.abs(num) >= 1000 ? num / 1000 : num;
       const formatted = Number.isInteger(inK) ? String(inK) : Number(inK.toFixed(1)).toString();
       return `${formatted}k`;
@@ -1679,25 +1862,74 @@
       }
     }
 
-    function updateCalendarCountdown(upcomingList) {
+    // Sinkronisasi real-time untuk Header Countdown dan Kartu Overview Next High-Impact Event
+    function updateNextHighImpactWidgets() {
       const nowMs = Date.now();
-      const nextItem = upcomingList.find(({ ev }) => ev.timeMode === "exact" && new Date(ev.date).getTime() > nowMs);
+      const allFuture = (state.calendar || [])
+        .map((ev) => ({ ev, ts: new Date(ev.date).getTime() }))
+        .filter(({ ts }) => !Number.isNaN(ts) && ts > nowMs)
+        .sort((a, b) => a.ts - b.ts);
+
+      const highFuture = allFuture.filter(({ ev }) => String(ev.impact || "").toLowerCase() === "high");
+      const nextTarget = highFuture[0] || allFuture[0] || null;
+
       const badge = document.getElementById("nextCountdownBadge");
-      if (!badge) return;
-      if (nextItem) {
-        const diffSec = Math.max(0, Math.floor((new Date(nextItem.ev.date).getTime() - nowMs) / 1000));
-        const h = Math.floor(diffSec / 3600);
+      const ovBadge = document.getElementById("ovNextImpactBadge");
+      const ovTitle = document.getElementById("ovNextEventTitle");
+      const ovSub = document.getElementById("ovNextEventSub");
+      const ovCd = document.getElementById("ovNextEventCd");
+      const ovTime = document.getElementById("ovNextEventTime");
+
+      if (nextTarget) {
+        const ev = nextTarget.ev;
+        const diffSec = Math.max(0, Math.floor((nextTarget.ts - nowMs) / 1000));
+        const d = Math.floor(diffSec / 86400);
+        const h = Math.floor((diffSec % 86400) / 3600);
         const m = Math.floor((diffSec % 3600) / 60);
         const s = diffSec % 60;
-        const cdTxt = h > 0 ? `${h}j ${m}m ${s}d` : `${m}m ${s}d`;
-        badge.textContent = `Next: ${nextItem.ev.title} (${cdTxt})`;
-      } else {
-        badge.textContent = `${upcomingList.length} Event Aktif`;
+        const cdTxt = d > 0 ? `${d}h ${h}j ${m}m` : (h > 0 ? `${h}j ${m}m ${s}d` : `${m}m ${s}d`);
+
+        if (badge) badge.textContent = `Next: ${ev.title} (${cdTxt})`;
+        if (ovBadge) {
+          const isHigh = String(ev.impact || "").toLowerCase() === "high";
+          ovBadge.textContent = isHigh ? "HIGH IMPACT" : String(ev.impact || "UPCOMING").toUpperCase();
+          ovBadge.className = isHigh ? "badge b-bear" : "badge b-neut";
+        }
+        if (ovTitle) ovTitle.textContent = ev.title;
+        if (ovSub) {
+          const fcstTxt = formatCalendarValue(ev, ev.forecast);
+          const prevTxt = formatCalendarValue(ev, ev.previous);
+          ovSub.textContent = `Fcst: ${fcstTxt} • Prev: ${prevTxt}`;
+        }
+        if (ovCd) ovCd.textContent = `Rilis dalam: ${cdTxt}`;
+        if (ovTime) ovTime.textContent = formatWIB(ev.date, ev.timeMode);
+        return;
+      }
+
+      // Fallback jika tidak ada event future di list, tampilkan event High-Impact terakhir yang baru rilis
+      const latestReleasedHigh = (state.calendar || [])
+        .filter((ev) => String(ev.impact || "").toLowerCase() === "high" && extractCleanActual(ev.actual) !== null)
+        .sort((a, b) => new Date(b.date || 0) - new Date(a.date || 0))[0];
+
+      if (badge) badge.textContent = `${(state.calendar || []).length} Event Aktif`;
+      if (latestReleasedHigh && ovTitle) {
+        if (ovBadge) { ovBadge.textContent = "LATEST HIGH RELEASE"; ovBadge.className = "badge b-bull"; }
+        ovTitle.textContent = latestReleasedHigh.title;
+        const actTxt = formatCalendarValue(latestReleasedHigh, extractCleanActual(latestReleasedHigh.actual));
+        const fcstTxt = formatCalendarValue(latestReleasedHigh, latestReleasedHigh.forecast);
+        if (ovSub) ovSub.textContent = `Actual: ${actTxt} • Fcst: ${fcstTxt}`;
+        if (ovCd) ovCd.textContent = "Status: Sudah Rilis";
+        if (ovTime) ovTime.textContent = formatWIB(latestReleasedHigh.date, latestReleasedHigh.timeMode);
+      } else if (ovTitle) {
+        ovTitle.textContent = "Tidak Ada Jadwal Dekat";
+        if (ovSub) ovSub.textContent = "Cek tab 02. Economic Calendar";
+        if (ovCd) ovCd.textContent = "Menunggu Jadwal Baru";
       }
     }
 
     function renderCalendarTable(forceRebuild = false) {
       updateCalendarSourceBadges();
+      updateNextHighImpactWidgets();
 
       const q = (document.getElementById("calSearch").value || "").toLowerCase();
       const imp = document.getElementById("calImpactFilter").value;
@@ -1723,8 +1955,6 @@
 
       const activeOrUpcoming = filtered.filter(({ ts }) => Number.isNaN(ts) || ts >= startTodayMs).sort((a, b) => (a.ts || 0) - (b.ts || 0));
       const pastArchive = filtered.filter(({ ts }) => !Number.isNaN(ts) && ts < startTodayMs).sort((a, b) => b.ts - a.ts);
-
-      updateCalendarCountdown(activeOrUpcoming.filter(({ ts }) => !Number.isNaN(ts) && ts > nowMs));
 
       const tbody = document.getElementById("calTableBody");
       if (activeOrUpcoming.length === 0 && pastArchive.length === 0) {
@@ -2211,13 +2441,11 @@
       return Math.max(-100, Math.min(100, Math.round(v)));
     }
 
-    // Menghitung otomatis skor tiap faktor fundamental dari semua data Overview
     function autoComputeFundamentalFactors() {
       const q = state.quotes || {};
       const f = state.fred || {};
       const computed = {};
 
-      // 1. USD / DXY (korelasi negatif dengan Gold: DXY naik -> Gold bearish)
       if (q.dxy && typeof q.dxy.price === "number") {
         const chg = Number(q.dxy.chgPct || 0);
         let s = -chg * 45;
@@ -2226,7 +2454,6 @@
         computed.dxy = clampScore(s);
       }
 
-      // 2. Treasury Yield (US10Y & US02Y: yield turun -> Gold bullish)
       const y10 = q.us10y && typeof q.us10y.price === "number" ? q.us10y : null;
       const y02 = q.us02y && typeof q.us02y.price === "number" ? q.us02y : null;
       if (y10 || y02) {
@@ -2236,7 +2463,6 @@
         computed.ty = clampScore(-chgAvg * 35);
       }
 
-      // 3. Real Yield DFII10 (turun dibanding previous -> Gold bullish)
       if (f.DFII10 && hasCleanValue(f.DFII10.actual)) {
         const act = Number(f.DFII10.actual);
         const prev = hasCleanValue(f.DFII10.previous) ? Number(f.DFII10.previous) : act;
@@ -2246,15 +2472,13 @@
         computed.ry = clampScore(s);
       }
 
-      // 4. Fed Policy (Fed Funds Rate vs Effective Rate)
       const fedInfo = resolveLatestFedFundsRate();
       if (fedInfo && typeof fedInfo.numeric === "number") {
         const eff = f.DFF && hasCleanValue(f.DFF.actual) ? Number(f.DFF.actual) : Number(LATEST_FED_POLICY.effectiveRate);
-        const spread = eff - fedInfo.numeric; // Eff di bawah target = dovish / easing bias
+        const spread = eff - fedInfo.numeric;
         computed.fed = clampScore(spread < -0.15 ? 30 : (fedInfo.numeric >= 4.5 ? -30 : -15));
       }
 
-      // 5. Economic Data (CPI, NFP, Unemployment Rate dari Kalender & FRED)
       const econSignals = [];
       const calNfp = getLatestReleasedCalMatch(/non-?farm\s*payrolls|\bnfp\b/i);
       if (calNfp) {
@@ -2263,7 +2487,6 @@
         const pr = parseVal(calNfp.previous);
         const ref = !Number.isNaN(fc) ? fc : pr;
         if (!Number.isNaN(a) && !Number.isNaN(ref)) {
-          // NFP lebih rendah dari forecast/prev -> melemahkan USD -> Bullish Gold
           econSignals.push(a < ref ? 65 : (a > ref ? -65 : 0));
         } else if (!Number.isNaN(a)) {
           econSignals.push(a < 100000 ? 55 : -40);
@@ -2284,7 +2507,6 @@
         const pr = parseVal(calCpi.previous);
         const ref = !Number.isNaN(fc) ? fc : pr;
         if (!Number.isNaN(a) && !Number.isNaN(ref)) {
-          // CPI lebih dingin -> Dovish Fed -> Bullish Gold; CPI lebih panas -> Bearish Gold
           econSignals.push(a < ref ? 55 : (a > ref ? -45 : 0));
         }
       }
@@ -2293,14 +2515,12 @@
         computed.ec = clampScore(avgEcon);
       }
 
-      // 6. Gold Spot Momentum & WTI Oil Intermarket
       if (q.xau && typeof q.xau.price === "number") {
         const xauChg = Number(q.xau.chgPct || 0);
         const oilChg = q.wti && typeof q.wti.chgPct === "number" ? Number(q.wti.chgPct) : 0;
         computed.fl = clampScore(xauChg * 22 + oilChg * 12);
       }
 
-      // 7. Geopolitik & Live News Sentiment
       if (Array.isArray(state.news) && state.news.length > 0) {
         const topTitles = state.news.slice(0, 8).map((n) => n.title || "").join(" ");
         const safeHavenHits = (topTitles.match(/war|conflict|attack|sanction|tariff|iran|israel|ukraine|russia|crisis|cut/gi) || []).length;
@@ -2446,7 +2666,8 @@
           realYield10Y: document.getElementById("ovRealYieldVal")?.textContent || "-",
           fedFundsRate: fedInfo.display,
           inflasiAS: document.getElementById("ovInfVal")?.textContent || "-",
-          tenagaKerjaAS: document.getElementById("ovLabVal")?.textContent || "-"
+          tenagaKerjaAS: document.getElementById("ovLabVal")?.textContent || "-",
+          nextHighImpactEvent: document.getElementById("ovNextEventTitle")?.textContent || "-"
         },
         nextEventCountdown: document.getElementById("nextCountdownBadge")?.textContent || "-",
         economicCalendarUS: calendarEvents,
@@ -2540,6 +2761,7 @@
       if (!state.news || state.news.length === 0) {
         box.innerHTML = `<div class="box-note">Feed berita belum tersedia. Periksa FMP_API_KEY atau fallback RSS.</div>`;
         renderGeopoliticalMonitor();
+        updateOfficialSpeechRadar();
         return;
       }
       const providerLine = `<div class="box-note" style="font-size:10px;color:var(--muted);margin-bottom:8px;">NEWS SOURCE: ${escapeHtml(state.newsProvider || "FMP")} ${state.newsStale ? "• CACHED / STALE" : ""}</div>`;
@@ -2553,6 +2775,7 @@
         </div>`;
       }).join("");
       renderGeopoliticalMonitor();
+      updateOfficialSpeechRadar();
     }
 
     let tvWidgetsInitialized = false;
@@ -2689,7 +2912,6 @@
       if (!force && now - lastPublicFallbackMs < 15000) return;
       lastPublicFallbackMs = now;
 
-      // 1. Spot Gold (XAUUSD)
       fetch(`https://data-asg.goldprice.org/dbXRates/USD?_=${now}`, { cache: "no-store" })
         .then((r) => (r.ok ? r.json() : null))
         .then((spotRes) => {
@@ -2699,7 +2921,6 @@
         })
         .catch(() => {});
 
-      // 2. ICE DXY Basket jika quotes.dxy belum ada dari server
       if (!state.quotes?.dxy || typeof state.quotes.dxy.price !== "number") {
         fetch("https://open.er-api.com/v6/latest/USD", { cache: "no-store" })
           .then((r) => (r.ok ? r.json() : null))
@@ -2721,7 +2942,6 @@
           .catch(() => {});
       }
 
-      // 3. US Treasury Yields & Real Yield (FRED CSV publik) jika quotes/fred masih kosong
       const yieldMap = [
         { series: "DGS2", quoteKey: "us02y" },
         { series: "DGS10", quoteKey: "us10y" },
@@ -2736,11 +2956,7 @@
               if (parsed) {
                 const prevNum = typeof parsed.previous === "number" ? parsed.previous : parsed.actual;
                 const chgPct = prevNum ? ((parsed.actual - prevNum) / Math.abs(prevNum)) * 100 : 0;
-                state.quotes[quoteKey] = {
-                  price: parsed.actual,
-                  chgPct,
-                  spark: parsed.history
-                };
+                state.quotes[quoteKey] = { price: parsed.actual, chgPct, spark: parsed.history };
                 updateOverviewKpis();
                 renderIntermarketMatrix();
                 recalcFundamentalScore();
@@ -2756,12 +2972,7 @@
           .then((csv) => {
             const parsed = parseLatestFredCsv(csv);
             if (parsed) {
-              state.fred.DFII10 = {
-                actual: parsed.actual,
-                previous: parsed.previous,
-                date: parsed.date,
-                history: parsed.history
-              };
+              state.fred.DFII10 = { actual: parsed.actual, previous: parsed.previous, date: parsed.date, history: parsed.history };
               updateOverviewKpis();
               renderDataCenter();
               renderIntermarketMatrix();
@@ -2985,7 +3196,7 @@
         document.getElementById("ovInfTime").textContent = fredCpiDate || timeStr;
       }
 
-      // --- KARTU 3: TENAGA KERJA & GDP (NFP selalu pakai satuan k, misal -6k & Prev: 165k) ---
+      // --- KARTU 3: TENAGA KERJA & GDP ---
       const calNfp = getLatestReleasedCalMatch(/non-?farm\s*payrolls|\bnfp\b/i);
       const calUnrate = getLatestReleasedCalMatch(/unemployment\s*rate/i);
       const calClaims = getLatestReleasedCalMatch(/initial\s*jobless\s*claims/i);
@@ -3032,11 +3243,8 @@
         document.getElementById("ovLabTime").textContent = fredLabDate || timeStr;
       }
 
-      if (Array.isArray(state.news) && state.news.length > 0 && state.news[0]?.title) {
-        document.getElementById("ovGeoStatus").textContent = state.news[0].source || "Live News";
-        document.getElementById("ovGeoSub").textContent = state.news[0].title;
-        document.getElementById("ovGeoTime").textContent = formatWIB(state.news[0].pubDate);
-      }
+      // --- KARTU 4: NEXT HIGH-IMPACT EVENT & COUNTDOWN ---
+      updateNextHighImpactWidgets();
 
       recalcFundamentalScore();
     }
