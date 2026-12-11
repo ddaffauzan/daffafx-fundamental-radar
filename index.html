@@ -3211,7 +3211,12 @@
       const metaEl = document.getElementById("newsFeedMeta");
       if (countEl) countEl.textContent = String(filtered.length);
       if (sourceEl) sourceEl.textContent = String(sourceCount);
-      if (updateEl) updateEl.textContent = new Date().toLocaleTimeString("id-ID", {timeZone:"Asia/Jakarta",hour:"2-digit",minute:"2-digit",hour12:false});
+      if (updateEl) {
+        const updatedAt = state.newsUpdatedAt ? new Date(state.newsUpdatedAt) : null;
+        updateEl.textContent = updatedAt && !Number.isNaN(updatedAt.getTime())
+          ? updatedAt.toLocaleTimeString("id-ID", {timeZone:"Asia/Jakarta",hour:"2-digit",minute:"2-digit",hour12:false})
+          : "-";
+      }
       if (statusEl) {
         statusEl.textContent = state.newsStale ? "CACHED / STALE" : (unique.length ? "FEED RECEIVED" : "NO NEWS DATA");
         statusEl.className = state.newsStale ? "badge b-neut" : (unique.length ? "badge b-bull" : "badge b-bear");
@@ -3768,6 +3773,7 @@
           state.news = payload.news;
         }
         state.newsProvider = payload.apiStatus?.fmpNewsProvider || state.newsProvider;
+        state.newsUpdatedAt = payload.apiStatus?.newsUpdatedAt || state.newsUpdatedAt || null;
         state.newsStale = Boolean(payload.apiStatus?.newsStale);
         state.calendarFeedError = payload.apiStatus?.calendarError || null;
         state.calendarUpdatedAt = payload.apiStatus?.calendarUpdatedAt || state.calendarUpdatedAt;
