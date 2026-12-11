@@ -146,11 +146,7 @@ export default async function handler(req, res) {
     return res.status(200).json({
       success: true,
       mode: "greeting",
-      reply:
-        "Halo! Selamat datang di DaffaFx Fundamental Assistant. " +
-        "Saya siap membantu menganalisis kalender ekonomi Amerika, " +
-        "berita fundamental, pergerakan USD, dan dampaknya terhadap " +
-        "XAUUSD. Silakan tanyakan apa yang ingin kamu analisis.",
+      reply: "Halo juga! Ada yang ingin kamu bahas hari ini?",
       contextAvailable: false
     });
   }
