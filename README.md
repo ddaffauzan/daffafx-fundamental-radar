@@ -53,6 +53,25 @@ BiQuote menyediakan angka kalender tetapi tidak menerbitkan jaminan SLA bahwa se
 - Tanpa key, endpoint memberikan jawaban fallback berbasis aturan dan memberi tahu bahwa Gemini belum aktif.
 - Model default: `gemini-2.5-flash`; dapat diubah dengan `GEMINI_MODEL`.
 
+### CFTC Gold COT (gratis, resmi)
+
+- Sumber: CFTC Socrata API, dataset Legacy Futures Only (`6dca-aqww`), kontrak Gold COMEX `088691`.
+- Mengambil 3 laporan terakhir; menghitung Managed Money net (non-commercial long minus short), perubahan mingguan, net/open interest, dan commercial net.
+- Tidak memerlukan API key. Cache server 6 jam agar tidak membebani layanan publik.
+- **Frekuensi bukan real-time:** posisi berdasarkan Selasa dan laporan umumnya diterbitkan Jumat. Gunakan sebagai konteks positioning mingguan, bukan order flow intraday.
+- Jika provider gagal, data terakhir ditandai stale; jika belum pernah berhasil, tampilkan unavailable. Tidak ada angka pengganti buatan.
+
+### VIX dan Treasury curve
+
+- Batch quote FMP diperluas untuk VIX, US 5Y dan S&P 500 bila entitlement paket FMP mengizinkan simbol tersebut.
+- FRED ditambah DGS5, T5YIE, T10YIE dan VIXCLS. FRED adalah data observasi berkala/harian, bukan feed tick.
+- VIX atau instrumen yang tidak dikembalikan provider tetap unavailable; tidak diganti dengan estimasi.
+
+### Batas sumber yang sengaja dipertahankan
+
+- ETF gold flows dan pembelian bank sentral tidak ditampilkan sebagai data live karena belum ada endpoint gratis, stabil, dan terverifikasi yang terhubung pada versi ini. Data World Gold Council bersifat publikasi periodik; perlu integrasi dataset resmi yang sesuai sebelum membuat kartu angka.
+- Historical Reaction tetap menunggu pasangan timestamp rilis ekonomi dengan candle XAUUSD historis yang sah. Jangan memakai angka pip contoh.
+- Macro Surprise memerlukan forecast/actual/revision yang konsisten per event; kalender publik bukan jaminan SLA rilis detik-ke-detik.
 ## Environment Variables
 
 Di Vercel: **Project → Settings → Environment Variables**. Tambahkan sesuai provider yang kamu punya:
