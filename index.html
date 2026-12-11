@@ -805,6 +805,21 @@
             </div>
           </div>
 
+          <div class="card" id="ovPositioningCard">
+            <div class="card-head">
+              <span class="card-title">Institutional Positioning &amp; Global Risk</span>
+              <span class="badge b-neut" id="cotStatusBadge">CFTC SYNCING</span>
+            </div>
+            <div class="grid-4">
+              <div class="box-note"><div class="kpi-top"><span>Managed Money Net — Gold</span></div><div class="kpi-val" id="cotNetVal">-</div><div class="kpi-sub" id="cotNetSub">Menunggu laporan CFTC</div></div>
+              <div class="box-note"><div class="kpi-top"><span>Perubahan Net Mingguan</span></div><div class="kpi-val" id="cotChangeVal">-</div><div class="kpi-sub" id="cotChangeSub">Dibanding laporan sebelumnya</div></div>
+              <div class="box-note"><div class="kpi-top"><span>Net / Open Interest</span></div><div class="kpi-val" id="cotOiVal">-</div><div class="kpi-sub" id="cotOiSub">Posisi spekulan relatif terhadap OI</div></div>
+              <div class="box-note"><div class="kpi-top"><span>VIX — Risk Sentiment</span></div><div class="kpi-val" id="ovVixVal">-</div><div class="kpi-sub" id="ovVixSub">Menunggu market feed</div></div>
+            </div>
+            <div class="kpi-meta" style="margin-top:10px;white-space:normal;"><span id="cotSourceMeta">Sumber: CFTC Legacy Futures Only • Gold COMEX (088691)</span><span id="cotUpdatedMeta">Report date: -</span></div>
+            <p style="margin-top:8px;color:var(--muted);font-size:11px;">COT adalah positioning mingguan (posisi per Selasa, umumnya dipublikasikan Jumat), bukan order flow real-time. ETF flow dan pembelian bank sentral tidak ditampilkan sampai tersedia feed resmi yang dapat diverifikasi.</p>
+          </div>
+
           <div class="card">
             <div class="card-head">
               <span class="card-title">XAUUSD Live Institutional Chart</span>
@@ -1627,6 +1642,7 @@
     let state = {
       quotes: cachedSnap?.quotes || {},
       fred: cachedSnap?.fred || {},
+      cot: cachedSnap?.cot || null,
       calendar: initialCal,
       calFromCacheOnly: initialCal.length > 0,
       justReleasedKeys: new Set(),
@@ -3906,6 +3922,24 @@
       recalcFundamentalScore();
     }
 
+    function renderPositioningPanel() {
+      const cot = state.cot || {};
+      const badge = document.getElementById("cotStatusBadge");
+      const fmt = (v) => Number.isFinite(Number(v)) ? Number(v).toLocaleString("en-US", { maximumFractionDigits: 0 }) : "-";
+      if (badge) { badge.textContent = cot.available === false ? "CFTC UNAVAILABLE" : (cot.stale ? "CFTC STALE" : "CFTC DATA"); badge.className = "badge " + (cot.available === false || cot.stale ? "b-neut" : "b-bull"); }
+      const net = document.getElementById("cotNetVal"); if (net) net.textContent = cot.managedNet == null ? "-" : fmt(cot.managedNet);
+      const netSub = document.getElementById("cotNetSub"); if (netSub) netSub.textContent = cot.managedNet == null ? (cot.error || "Data belum tersedia") : ("Long " + fmt(cot.managedLong) + " • Short " + fmt(cot.managedShort));
+      const change = document.getElementById("cotChangeVal");
+      if (change) { const v = cot.weeklyNetChange; change.textContent = v == null ? "-" : ((v > 0 ? "+" : "") + fmt(v)); change.style.color = v == null ? "var(--muted)" : (v > 0 ? "var(--bull-txt)" : v < 0 ? "var(--bear-txt)" : "var(--text)"); }
+      const changeSub = document.getElementById("cotChangeSub"); if (changeSub) changeSub.textContent = cot.previousReportDate ? ("vs " + cot.previousReportDate) : "Belum ada pembanding";
+      const oi = document.getElementById("cotOiVal"); if (oi) oi.textContent = cot.netPctOpenInterest == null ? "-" : (Number(cot.netPctOpenInterest).toFixed(2) + "%");
+      const oiSub = document.getElementById("cotOiSub"); if (oiSub) oiSub.textContent = cot.openInterest == null ? "Open interest tidak tersedia" : ("Open interest " + fmt(cot.openInterest));
+      const report = document.getElementById("cotUpdatedMeta"); if (report) report.textContent = "Report date: " + (cot.reportDate || "-") + (cot.stale ? " • cached" : "");
+      const source = document.getElementById("cotSourceMeta"); if (source) source.textContent = cot.sourceUrl ? "Sumber: CFTC Legacy Futures Only • Gold COMEX (088691)" : "Sumber CFTC belum tersedia";
+      const vix = state.quotes && state.quotes.vix;
+      const vixEl = document.getElementById("ovVixVal"); if (vixEl) vixEl.textContent = vix && vix.price != null ? Number(vix.price).toFixed(2) : "-";
+      const vixSub = document.getElementById("ovVixSub"); if (vixSub) vixSub.textContent = vix ? ((vix.source || "Market feed") + " • " + (Number(vix.chgPct || 0) > 0 ? "+" : "") + Number(vix.chgPct || 0).toFixed(2) + "%") : "VIX feed belum tersedia";
+    }
     async function loadTerminalData(silent = false, prefetchedPayload = null) {
       if (isSyncingFullData && !prefetchedPayload) return;
       isSyncingFullData = true;
@@ -3937,6 +3971,7 @@
         if (payload.fred && Object.keys(payload.fred).length > 0) {
           state.fred = { ...state.fred, ...payload.fred };
         }
+        if (payload.cot) state.cot = payload.cot;
         if (Array.isArray(payload.news)) {
           state.news = payload.news;
         }
@@ -3966,6 +4001,7 @@
           "Update: " + new Date().toLocaleTimeString("en-GB", { timeZone: "Asia/Jakarta" }) + " WIB";
 
         updateOverviewKpis();
+        renderPositioningPanel();
         if (!calChanged) renderCalendarTable(!silent);
         renderDataCenter();
         renderIntermarketMatrix();
