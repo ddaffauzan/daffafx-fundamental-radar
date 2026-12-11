@@ -2134,12 +2134,10 @@
     }
 
     function buildFundamentalNewsPrompt(userText) {
-      return [
-        "Kamu adalah asisten riset fundamental AS & arah market XAUUSD pada terminal DAFFAFX.",
-        "Gunakan data langsung dari konteks terminal yang dikirim (termasuk daftar Economic Calendar US, Live News terbaru, harga live XAUUSD/DXY/Yield/Oil, serta indikator ekonomi AS).",
-        "Fokus menjawab pertanyaan fundamental AS (CPI, Core CPI, PCE, NFP, Unemployment, Jobless Claims, GDP, FOMC/Fed) dan arah market XAUUSD saat rilis news (jelaskan Actual vs Forecast sebagai kejutan utama, Forecast vs Previous sebagai ekspektasi awal, revisi Previous, reaksi DXY/US10Y/Real Yield, serta konfirmasi H1 -> M15 -> M5 / NO TRADE jika tidak searah).",
-        "Pertanyaan user: " + userText
-      ].join("\n");
+      // Kirim teks asli pengguna. Instruksi analisis dan data terminal
+      // sudah disediakan server; membungkus pesan membuat sapaan sederhana
+      // gagal dikenali dan memicu jawaban laporan pasar yang tidak diminta.
+      return String(userText || "").trim();
     }
 
     async function sendToPopupGemini(userText) {
