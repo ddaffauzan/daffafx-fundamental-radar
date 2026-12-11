@@ -1,6 +1,20 @@
 import { getSnapshot, callGemini } from "../lib/server.js";
 function parseBody(req){if(req.body&&typeof req.body==="object")return req.body;if(typeof req.body==="string"){try{return JSON.parse(req.body)}catch{}}return{};}
 function compact(s){return{timestamp:s.timestamp,apiStatus:s.apiStatus,quotes:s.quotes||{},fred:s.fred||{},calendar:(s.calendar||[]).slice(0,45),news:(s.news||[]).slice(0,35)}}
+
+function extractBias(mode, analysis) {
+  const value = String(analysis || "");
+  if (mode === "geopolitical") {
+    const match = value.match(/GEOPOLITICAL\\s+BIAS\\s*:\\s*(BULLISH GOLD|BEARISH GOLD|MIXED-WAIT)/i);
+    const token = match?.[1]?.toUpperCase() || "";
+    return { bias: token.startsWith("BULLISH") ? "BULLISH" : token.startsWith("BEARISH") ? "BEARISH" : "NEUTRAL", conviction: null };
+  }
+  const biasMatch = value.match(/BIAS\\s+XAUUSD\\s*:\\s*(BULLISH|BEARISH|NEUTRAL(?:[- /]WAIT)?)/i);
+  const convictionMatch = value.match(/CONVICTION\\s*:\\s*(LOW|MEDIUM|HIGH)/i);
+  const token = biasMatch?.[1]?.toUpperCase() || "";
+  return { bias: token.startsWith("BULLISH") ? "BULLISH" : token.startsWith("BEARISH") ? "BEARISH" : token ? "NEUTRAL" : null, conviction: convictionMatch?.[1]?.toUpperCase() || null };
+}
+
 const SYSTEM="Kamu adalah DAFFAFX Institutional Macro & Geopolitical Intelligence. Jawab Bahasa Indonesia, profesional dan berbasis data input. Pisahkan fakta, interpretasi, dan skenario. Jangan mengarang angka, harga, kejadian, sumber, atau status live. FRED umumnya periodik/tertinggal; jangan sebut tick real-time. Actual null berarti belum rilis. Analisis transmisi ke XAUUSD melalui inflasi, tenaga kerja, pertumbuhan, The Fed, DXY, nominal/real yield, energi dan geopolitik. Jika data kurang atau sinyal silang, simpulkan WAIT / NO TRADE. Sebutkan data yang tidak tersedia."; 
 export default async function handler(req,res){
  res.setHeader("Cache-Control","no-store, max-age=0, must-revalidate");
@@ -10,6 +24,7 @@ export default async function handler(req,res){
  try{const s=compact(await getSnapshot(false));
  const task=mode==="geopolitical"?"Awali jawaban dengan baris persis: GEOPOLITICAL BIAS: BULLISH GOLD / BEARISH GOLD / MIXED-WAIT. Lalu buat monitor risiko geopolitik XAUUSD. Kelompokkan konflik/aktor/wilayah, sanksi/tarif, jalur perdagangan, energi/minyak, eskalasi/de-eskalasi. Tiap isu: headline, sumber, tanggal, status verifikasi (headline saja/data tak cukup/didukung), tahap, risiko LOW/MEDIUM/HIGH hanya bila didukung, transmisi ke emas/DXY/US10Y/minyak, horizon, indikator pantauan, invalidasi. Jangan menyatakan kejadian aktif dari judul lama. Bedakan fakta berita dari interpretasi pasar.":"Awali jawaban dengan dua baris persis: BIAS XAUUSD: BULLISH / BEARISH / NEUTRAL-WAIT dan CONVICTION: LOW / MEDIUM / HIGH. Lakukan analisis fundamental multi-faktor XAUUSD: kondisi makro AS, CPI/PCE/PPI, tenaga kerja, pertumbuhan, The Fed hawkish/dovish, DXY, US02Y/US10Y/US30Y, real yield, energi, berita dan geopolitik, intermarket confirmation/divergence. Sebutkan angka dan tanggal yang benar-benar tersedia, arah dampak, keterbatasan data. Jelaskan faktor pendukung, penentang, katalis, invalidasi dan checklist konfirmasi. Jika FRED tidak tersedia, nyatakan indikator FRED tidak tersedia dan jangan mengarang nilainya. Jika sinyal silang/data kurang, gunakan NEUTRAL-WAIT. Jangan pastikan BUY/SELL.";
  const analysis=await callGemini(SYSTEM,task+"\n\nSNAPSHOT:\n"+JSON.stringify(s),2200);
- return res.status(200).json({ok:true,mode,engine:"gemini",analysis,dataTimestamp:s.timestamp,generatedAt:Date.now(),dataQuality:{newsCount:s.news.length,calendarCount:s.calendar.length,quoteKeys:Object.keys(s.quotes),fredKeys:Object.keys(s.fred)}});
+ const parsed = extractBias(mode, analysis);
+ return res.status(200).json({ok:true,mode,engine:"gemini",analysis,...parsed,dataTimestamp:s.timestamp,generatedAt:Date.now(),dataQuality:{fredConfigured:!!s.apiStatus?.fredConfigured,fmpConfigured:!!s.apiStatus?.fmpConfigured,newsProvider:s.apiStatus?.fmpNewsProvider,newsCount:s.news.length,calendarCount:s.calendar.length,quoteKeys:Object.keys(s.quotes),fredKeys:Object.keys(s.fred)}});
  }catch(e){return res.status(200).json({ok:false,mode,error:String(e&&e.message||e),analysis:"AI tidak tersedia. Periksa GEMINI_API_KEY dan log deployment. Tidak ada bias yang dibuat.",generatedAt:Date.now()});}
 }
