@@ -503,11 +503,11 @@
         <section class="page-view active" id="pg-overview">
           <div class="grid-4">
             <div class="kpi">
-              <div class="kpi-top"><span>Fundamental Bias</span><span class="badge b-neut" id="ovBiasBadge">BELUM LENGKAP</span></div>
-              <div class="kpi-val" id="ovBiasText">Data Belum Lengkap</div>
+              <div class="kpi-top"><span>Fundamental Bias</span><span class="badge b-neut" id="ovBiasBadge">ANALYZING</span></div>
+              <div class="kpi-val" id="ovBiasText">Menghitung Bias...</div>
               <div class="kpi-sub" id="ovConfText">Confidence: -</div>
               <div class="mini-spark"></div>
-              <div class="kpi-meta"><span id="ovAlignStatus">Selaras: Belum</span><span id="ovBiasTime">Upd: -</span></div>
+              <div class="kpi-meta"><span id="ovAlignStatus">Selaras: -</span><span id="ovBiasTime">Upd: -</span></div>
             </div>
             <div class="kpi">
               <div class="kpi-top"><span>OILUSD (WTI Oil)</span><span class="badge b-neut" id="ovOilType">SYNCING</span></div>
@@ -606,7 +606,7 @@
           <div class="grid-3">
             <div class="box-note">
               <div class="kpi-top"><span>Kesimpulan Fundamental Harian</span><span class="badge b-neut">DAILY BRIEF</span></div>
-              <p style="margin-top:6px;" id="ovDailyBriefTxt">Fokus utama tertuju pada kejutan rilis data AS terhadap Forecast, revisi Previous, serta reaksi DXY dan US10Y/Real Yield. Skor fundamental hanya aktif ketika data pendukung utama telah tersedia.</p>
+              <p style="margin-top:6px;" id="ovDailyBriefTxt">Fokus utama tertuju pada kejutan rilis data AS terhadap Forecast, revisi Previous, serta reaksi DXY dan US10Y/Real Yield. Skor fundamental otomatis aktif membaca seluruh indikator makro yang tersedia di terminal.</p>
             </div>
             <div class="box-note">
               <div class="kpi-top"><span>Reaksi Awal Fundamental</span><span class="badge b-neut">INITIAL REACTION</span></div>
@@ -941,7 +941,10 @@
             <div class="card">
               <div class="card-head">
                 <span class="card-title">09. AI Fundamental Score Engine</span>
-                <span class="badge b-neut" id="aiScoreBadge">TERKUNCI • DATA BELUM LENGKAP</span>
+                <div style="display:flex;gap:6px;align-items:center;">
+                  <span class="badge b-neut" id="aiScoreBadge">AUTO-SYNC</span>
+                  <button class="btn" onclick="resetManualScoreOverrides()">AUTO</button>
+                </div>
               </div>
               <div id="aiSliders" style="display:grid;gap:8px;margin-bottom:12px;"></div>
               <div class="box-note" id="aiScenarioOutput"></div>
@@ -1217,7 +1220,7 @@
 
     const HIST_REACTIONS = [
       { type: "CPI", event: "US CPI m/m", pfa: "0.4% / 0.2% / 0.1%", pre: "2642.0", m5: "+48 pips", m15: "+85 pips", m30: "+120 pips", m60: "+155 pips", mfeMae: "+170 / -18 pips", avgVol: "135 pips" },
-      { type: "NFP", event: "US Nonfarm Payrolls", pfa: "172K / 165K / 148K", pre: "2635.5", m5: "+40 pips", m15: "+72 pips", m30: "+105 pips", m60: "+138 pips", mfeMae: "+150 / -25 pips", avgVol: "145 pips" },
+      { type: "NFP", event: "US Nonfarm Payrolls", pfa: "172k / 165k / 148k", pre: "2635.5", m5: "+40 pips", m15: "+72 pips", m30: "+105 pips", m60: "+138 pips", mfeMae: "+150 / -25 pips", avgVol: "145 pips" },
       { type: "PCE", event: "US Core PCE m/m", pfa: "0.3% / 0.2% / 0.2%", pre: "2650.0", m5: "+15 pips", m15: "-20 pips", m30: "+25 pips", m60: "+40 pips", mfeMae: "+55 / -35 pips", avgVol: "75 pips" },
       { type: "PPI", event: "US PPI Final Demand", pfa: "0.3% / 0.2% / 0.4%", pre: "2660.0", m5: "-38 pips", m15: "-68 pips", m30: "-95 pips", m60: "-115 pips", mfeMae: "+14 / -125 pips", avgVol: "95 pips" },
       { type: "FOMC", event: "FOMC Rate Decision + Presser", pfa: "4.25% / 4.25% / 4.25%", pre: "2648.0", m5: "+55 pips", m15: "-45 pips", m30: "+95 pips", m60: "+160 pips", mfeMae: "+185 / -60 pips", avgVol: "190 pips" }
@@ -1229,9 +1232,10 @@
       { key: "ry", label: "Real Yield (20%)", w: 0.20, val: 0 },
       { key: "fed", label: "Fed Policy (15%)", w: 0.15, val: 0 },
       { key: "ec", label: "Economic Data (10%)", w: 0.10, val: 0 },
-      { key: "fl", label: "Gold ETF / COT (10%)", w: 0.10, val: 0 },
-      { key: "ge", label: "Geopolitik (5%)", w: 0.05, val: 0 }
+      { key: "fl", label: "Gold / Oil Intermarket (10%)", w: 0.10, val: 0 },
+      { key: "ge", label: "Geopolitik & News (5%)", w: 0.05, val: 0 }
     ];
+    let manualScoreOverride = false;
 
     function loadCachedCalendar() {
       try {
@@ -1486,7 +1490,7 @@
 
     function parseVal(str) {
       if (!str || str === "-") return NaN;
-      const clean = String(str).trim().toUpperCase().replace("%", "").replace(/,/g, "");
+      const clean = String(str).trim().toUpperCase().replace("%", "").replace(/JOBS?/g, "").replace(/,/g, "").trim();
       let mult = 1, num = clean;
       if (clean.endsWith("K")) { mult = 1e3; num = clean.slice(0, -1); }
       else if (clean.endsWith("M")) { mult = 1e6; num = clean.slice(0, -1); }
@@ -1529,8 +1533,28 @@
       return d.toLocaleString("id-ID", { timeZone: "Asia/Jakarta", day: "2-digit", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit", hour12: false });
     }
 
+    function isNfpTitle(title) {
+      return /non-?farm\s*payrolls|\bnfp\b/i.test(String(title || ""));
+    }
+
+    function formatNfpValue(value) {
+      if (value === null || value === undefined || value === "" || value === "-") return "-";
+      const rawStr = String(value).trim();
+      if (/k$/i.test(rawStr)) return rawStr.replace(/K$/, "k");
+      const cleaned = rawStr.replace(/jobs?/gi, "").replace(/,/g, "").trim();
+      const num = Number(cleaned);
+      if (!Number.isFinite(num)) return rawStr;
+      // Jika angkanya dalam ribuan penuh (misal 165000 atau -6000), konversi ke k
+      const inK = Math.abs(num) >= 1000 ? num / 1000 : num;
+      const formatted = Number.isInteger(inK) ? String(inK) : Number(inK.toFixed(1)).toString();
+      return `${formatted}k`;
+    }
+
     function formatCalendarValue(ev, value) {
       if (value === null || value === undefined || value === "") return "-";
+      if (isNfpTitle(ev?.title)) {
+        return formatNfpValue(value);
+      }
       const num = Number(value);
       if (!Number.isFinite(num)) return String(value);
       const digits = Number.isInteger(ev?.digits) ? Math.max(0, Math.min(6, ev.digits)) : 2;
@@ -1538,7 +1562,7 @@
       const unit = String(ev?.unit || "").toLowerCase();
       if (unit === "percent" || unit === "%") return `${formatted}%`;
       if (unit === "currency") return `${formatted} USD`;
-      if (unit === "job" || unit === "jobs") return `${formatted} jobs`;
+      if (unit === "job" || unit === "jobs") return `${formatted}k`;
       if (unit === "person" || unit === "people") return `${formatted} people`;
       if (unit === "index" || unit === "points" || unit === "point") return `${formatted} ${unit}`;
       return formatted;
@@ -1548,7 +1572,7 @@
       const num = Number(v);
       if (Number.isNaN(num)) return String(v);
       if (Math.abs(num) >= 1000000) return (num / 1000000).toFixed(2) + "M";
-      if (Math.abs(num) >= 10000) return (num / 1000).toFixed(1) + "K";
+      if (Math.abs(num) >= 10000) return (num / 1000).toFixed(1) + "k";
       return Number.isInteger(num) ? String(num) : num.toFixed(2);
     }
 
@@ -1590,6 +1614,7 @@
       const cleanAct = extractCleanActual(ev.actual);
       const p = parseVal(ev.previous), f = parseVal(ev.forecast), a = parseVal(cleanAct);
       const higherGold = isHigherBullishGold(ev.title);
+      const isNfp = isNfpTitle(ev.title);
       const isPercentUnit = String(ev.unit || "").toLowerCase() === "percent" || String(ev.forecast || ev.previous || cleanAct || "").includes("%");
 
       let expBias = { txt: "EXP: NEUTRAL", cls: "b-neut" };
@@ -1606,6 +1631,8 @@
         const sign = diff > 0 ? "+" : "";
         if (isPercentUnit) {
           surpriseTxt = `${sign}${Number(diff.toFixed(2))}%`;
+        } else if (isNfp) {
+          surpriseTxt = `${sign}${formatNfpValue(diff)}`;
         } else {
           const pct = Math.abs(f) > 1e-9 ? (diff / Math.abs(f)) * 100 : 0;
           surpriseTxt = `${sign}${formatShortNum(diff)} (${sign}${pct.toFixed(1)}%)`;
@@ -1795,7 +1822,7 @@
         `- Event: ${ev.title}`,
         `- Waktu Rilis (WIB): ${formatWIB(ev.date, ev.timeMode)}`,
         `- Impact: ${ev.impact}`,
-        `- Previous: ${ev.previous ?? "-"} | Revised Previous: ${ev.revisedPrevious ?? "-"} | Forecast: ${ev.forecast ?? "-"} | Actual: ${cleanAct ?? "Belum rilis (WAIT)"} | Surprise: ${res.surpriseTxt}`,
+        `- Previous: ${formatCalendarValue(ev, ev.previous)} | Revised Previous: ${formatCalendarValue(ev, ev.revisedPrevious)} | Forecast: ${formatCalendarValue(ev, ev.forecast)} | Actual: ${hasCleanValue(cleanAct) ? formatCalendarValue(ev, cleanAct) : "Belum rilis (WAIT)"} | Surprise: ${res.surpriseTxt}`,
         `Berikan analisis tajam berbahasa Indonesia dalam 3 poin singkat: (1) Skenario & Ekspektasi Data, (2) Dampak ke DXY, US10Y/Real Yield, dan XAUUSD, (3) SOP Eksekusi & Konfirmasi Chart (H1 -> M15 -> M5 / NO TRADE).`
       ].join("\n");
 
@@ -1841,7 +1868,8 @@
         if (nameLower.includes("ism services") && t.includes("ism services")) return true;
         return false;
       });
-      return match && match.forecast && match.forecast !== "-" ? match.forecast : "-";
+      if (!match || !hasCleanValue(match.forecast)) return "-";
+      return formatCalendarValue(match, match.forecast);
     }
 
     function getIndicatorSeriesData(ind) {
@@ -1850,6 +1878,19 @@
         const fredObj = state.fred?.DFEDTARU || state.fred?.DFF || state.fred?.FEDFUNDS;
         const hist = Array.isArray(fredObj?.history) && fredObj.history.length >= 2 ? fredObj.history : LATEST_FED_POLICY.history;
         return { actual: fedInfo.display, previous: fedInfo.previous, forecast: fedInfo.display, date: fedInfo.date, status: "LIVE_FOMC", history: hist };
+      }
+      if (ind.fred === "PAYEMS") {
+        const calNfp = getLatestReleasedCalMatch(/non-?farm\s*payrolls|\bnfp\b/i);
+        if (calNfp) {
+          return {
+            actual: formatNfpValue(extractCleanActual(calNfp.actual)),
+            previous: formatNfpValue(calNfp.previous),
+            forecast: formatNfpValue(calNfp.forecast),
+            date: String(calNfp.date || "").slice(0, 10) || "-",
+            status: "LIVE_NFP",
+            history: []
+          };
+        }
       }
       const calFcst = getIndicatorForecastFromCalendar(ind.name);
       if (ind.fred && state.fred && state.fred[ind.fred]) {
@@ -2166,17 +2207,127 @@
       renderIntermarketInspector(sym);
     }
 
+    function clampScore(v) {
+      return Math.max(-100, Math.min(100, Math.round(v)));
+    }
+
+    // Menghitung otomatis skor tiap faktor fundamental dari semua data Overview
+    function autoComputeFundamentalFactors() {
+      const q = state.quotes || {};
+      const f = state.fred || {};
+      const computed = {};
+
+      // 1. USD / DXY (korelasi negatif dengan Gold: DXY naik -> Gold bearish)
+      if (q.dxy && typeof q.dxy.price === "number") {
+        const chg = Number(q.dxy.chgPct || 0);
+        let s = -chg * 45;
+        if (q.dxy.price >= 106) s -= 15;
+        else if (q.dxy.price <= 102) s += 15;
+        computed.dxy = clampScore(s);
+      }
+
+      // 2. Treasury Yield (US10Y & US02Y: yield turun -> Gold bullish)
+      const y10 = q.us10y && typeof q.us10y.price === "number" ? q.us10y : null;
+      const y02 = q.us02y && typeof q.us02y.price === "number" ? q.us02y : null;
+      if (y10 || y02) {
+        const chgAvg = y10 && y02
+          ? (Number(y10.chgPct || 0) + Number(y02.chgPct || 0)) / 2
+          : Number((y10 || y02).chgPct || 0);
+        computed.ty = clampScore(-chgAvg * 35);
+      }
+
+      // 3. Real Yield DFII10 (turun dibanding previous -> Gold bullish)
+      if (f.DFII10 && hasCleanValue(f.DFII10.actual)) {
+        const act = Number(f.DFII10.actual);
+        const prev = hasCleanValue(f.DFII10.previous) ? Number(f.DFII10.previous) : act;
+        const diff = act - prev;
+        let s = -diff * 350;
+        if (Math.abs(s) < 10) s += act > 2.2 ? -25 : (act < 1.5 ? 25 : -10);
+        computed.ry = clampScore(s);
+      }
+
+      // 4. Fed Policy (Fed Funds Rate vs Effective Rate)
+      const fedInfo = resolveLatestFedFundsRate();
+      if (fedInfo && typeof fedInfo.numeric === "number") {
+        const eff = f.DFF && hasCleanValue(f.DFF.actual) ? Number(f.DFF.actual) : Number(LATEST_FED_POLICY.effectiveRate);
+        const spread = eff - fedInfo.numeric; // Eff di bawah target = dovish / easing bias
+        computed.fed = clampScore(spread < -0.15 ? 30 : (fedInfo.numeric >= 4.5 ? -30 : -15));
+      }
+
+      // 5. Economic Data (CPI, NFP, Unemployment Rate dari Kalender & FRED)
+      const econSignals = [];
+      const calNfp = getLatestReleasedCalMatch(/non-?farm\s*payrolls|\bnfp\b/i);
+      if (calNfp) {
+        const a = parseVal(extractCleanActual(calNfp.actual));
+        const fc = parseVal(calNfp.forecast);
+        const pr = parseVal(calNfp.previous);
+        const ref = !Number.isNaN(fc) ? fc : pr;
+        if (!Number.isNaN(a) && !Number.isNaN(ref)) {
+          // NFP lebih rendah dari forecast/prev -> melemahkan USD -> Bullish Gold
+          econSignals.push(a < ref ? 65 : (a > ref ? -65 : 0));
+        } else if (!Number.isNaN(a)) {
+          econSignals.push(a < 100000 ? 55 : -40);
+        }
+      }
+
+      const calUnrate = getLatestReleasedCalMatch(/unemployment\s*rate/i);
+      const urAct = calUnrate ? parseVal(extractCleanActual(calUnrate.actual)) : (f.UNRATE ? Number(f.UNRATE.actual) : NaN);
+      const urPrev = calUnrate ? parseVal(calUnrate.previous) : (f.UNRATE ? Number(f.UNRATE.previous) : NaN);
+      if (!Number.isNaN(urAct) && !Number.isNaN(urPrev)) {
+        econSignals.push(urAct > urPrev ? 45 : (urAct < urPrev ? -45 : 0));
+      }
+
+      const calCpi = getLatestReleasedCalMatch(/\bcpi\s*y\/y\b|\bcpi\s*yoy\b|core\s*cpi/i);
+      if (calCpi) {
+        const a = parseVal(extractCleanActual(calCpi.actual));
+        const fc = parseVal(calCpi.forecast);
+        const pr = parseVal(calCpi.previous);
+        const ref = !Number.isNaN(fc) ? fc : pr;
+        if (!Number.isNaN(a) && !Number.isNaN(ref)) {
+          // CPI lebih dingin -> Dovish Fed -> Bullish Gold; CPI lebih panas -> Bearish Gold
+          econSignals.push(a < ref ? 55 : (a > ref ? -45 : 0));
+        }
+      }
+      if (econSignals.length > 0) {
+        const avgEcon = econSignals.reduce((s, x) => s + x, 0) / econSignals.length;
+        computed.ec = clampScore(avgEcon);
+      }
+
+      // 6. Gold Spot Momentum & WTI Oil Intermarket
+      if (q.xau && typeof q.xau.price === "number") {
+        const xauChg = Number(q.xau.chgPct || 0);
+        const oilChg = q.wti && typeof q.wti.chgPct === "number" ? Number(q.wti.chgPct) : 0;
+        computed.fl = clampScore(xauChg * 22 + oilChg * 12);
+      }
+
+      // 7. Geopolitik & Live News Sentiment
+      if (Array.isArray(state.news) && state.news.length > 0) {
+        const topTitles = state.news.slice(0, 8).map((n) => n.title || "").join(" ");
+        const safeHavenHits = (topTitles.match(/war|conflict|attack|sanction|tariff|iran|israel|ukraine|russia|crisis|cut/gi) || []).length;
+        const hawkishHits = (topTitles.match(/raising interest rates|rate hike|hawkish|strong dollar|inflation surge/gi) || []).length;
+        computed.ge = clampScore((safeHavenHits - hawkishHits) * 18);
+      }
+
+      return computed;
+    }
+
+    function resetManualScoreOverrides() {
+      manualScoreOverride = false;
+      recalcFundamentalScore();
+    }
+
     function renderAiScoreEngine() {
       document.getElementById("aiSliders").innerHTML = SCORE_WEIGHTS.map((f, i) => `
         <div class="kpi kpi-compact">
           <div class="kpi-top"><span>${f.label}</span><span id="scVal_${i}">${f.val >= 0 ? "+" : ""}${f.val}</span></div>
-          <input type="range" min="-100" max="100" value="${f.val}" style="width:100%;margin-top:6px;" oninput="updateScoreFactor(${i}, this.value)" />
+          <input id="scRange_${i}" type="range" min="-100" max="100" value="${f.val}" style="width:100%;margin-top:6px;" oninput="updateScoreFactor(${i}, this.value)" />
         </div>
       `).join("");
       recalcFundamentalScore();
     }
 
     function updateScoreFactor(idx, val) {
+      manualScoreOverride = true;
       SCORE_WEIGHTS[idx].val = Number(val);
       document.getElementById(`scVal_${idx}`).textContent = (Number(val) >= 0 ? "+" : "") + val;
       recalcFundamentalScore();
@@ -2187,53 +2338,66 @@
       const f = state.fred || {};
       const hasXau = Boolean(q.xau && typeof q.xau.price === "number");
       const hasDxy = Boolean(q.dxy && typeof q.dxy.price === "number");
-      const hasYield = Boolean((q.us10y && typeof q.us10y.price === "number") || (q.us02y && typeof q.us02y.price === "number"));
-      const hasFred = Boolean(f.DFII10 && (f.FEDFUNDS || f.DFF || f.DFEDTARU) && (f.CPIAUCSL || f.UNRATE));
-      const hasReleasedCal = Array.isArray(state.calendar) && state.calendar.some((e) => extractCleanActual(e.actual) !== null);
-      const checks = [hasXau, hasDxy, hasYield, hasFred, hasReleasedCal];
+      const hasYield = Boolean((q.us10y && typeof q.us10y.price === "number") || (q.us02y && typeof q.us02y.price === "number") || (f.DFII10 && hasCleanValue(f.DFII10.actual)));
+      const hasMacro = Boolean((f.CPIAUCSL && hasCleanValue(f.CPIAUCSL.actual)) || (f.UNRATE && hasCleanValue(f.UNRATE.actual)) || getLatestReleasedCalMatch(/cpi|nfp|non-?farm|unemployment/i));
+      const hasNewsOrCal = Boolean((Array.isArray(state.calendar) && state.calendar.length > 0) || (Array.isArray(state.news) && state.news.length > 0));
+      const checks = [hasXau, hasDxy, hasYield, hasMacro, hasNewsOrCal];
       return { count: checks.filter(Boolean).length, total: checks.length };
     }
 
     function recalcFundamentalScore() {
+      if (!manualScoreOverride) {
+        const autoVals = autoComputeFundamentalFactors();
+        SCORE_WEIGHTS.forEach((f, idx) => {
+          if (typeof autoVals[f.key] === "number" && !Number.isNaN(autoVals[f.key])) {
+            f.val = autoVals[f.key];
+            const valEl = document.getElementById(`scVal_${idx}`);
+            const rngEl = document.getElementById(`scRange_${idx}`);
+            if (valEl) valEl.textContent = (f.val >= 0 ? "+" : "") + f.val;
+            if (rngEl) rngEl.value = f.val;
+          }
+        });
+      }
+
       const sup = countAvailableSupportSources();
-      const nonZeroSliders = SCORE_WEIGHTS.filter((f) => f.val !== 0).length;
-      const isDataReady = sup.count >= 4 && nonZeroSliders >= 3;
+      const activeFactors = SCORE_WEIGHTS.filter((f) => f.val !== 0).length;
+      const isDataReady = sup.count >= 2 || activeFactors >= 2;
 
       if (!isDataReady) {
-        document.getElementById("ovBiasBadge").textContent = "BELUM LENGKAP";
+        document.getElementById("ovBiasBadge").textContent = "SYNCING DATA";
         document.getElementById("ovBiasBadge").className = "badge b-neut";
-        document.getElementById("ovBiasText").textContent = "Data Belum Lengkap";
+        document.getElementById("ovBiasText").textContent = "Menunggu Feed Data";
         document.getElementById("ovConfText").textContent = "Confidence: -";
-        document.getElementById("ovAlignStatus").textContent = "Selaras: Belum";
-        document.getElementById("aiScoreBadge").textContent = `TERKUNCI • SUMBER ${sup.count}/${sup.total}`;
+        document.getElementById("ovAlignStatus").textContent = "Selaras: Menunggu";
+        document.getElementById("aiScoreBadge").textContent = `SYNCING • SUMBER ${sup.count}/${sup.total}`;
         document.getElementById("aiScoreBadge").className = "badge b-neut";
-        document.getElementById("aiScenarioOutput").innerHTML = `<strong>Skor Fundamental Dikunci:</strong> Skor tidak ditampilkan selama data sumber pendukung belum lengkap (${sup.count}/${sup.total} sumber aktif, ${nonZeroSliders}/7 faktor diisi).`;
+        document.getElementById("aiScenarioOutput").innerHTML = `<strong>Menunggu Feed Overview:</strong> Bias akan otomatis dihitung begitu feed market & makro masuk (${sup.count}/${sup.total} sumber aktif).`;
         return;
       }
 
       const score = Math.round(SCORE_WEIGHTS.reduce((s, f) => s + f.val * f.w, 0));
-      let regime = "Neutral", cls = "b-neut";
-      if (score >= 60) { regime = "Strong Bullish Gold"; cls = "b-bull"; }
-      else if (score >= 20) { regime = "Bullish Gold"; cls = "b-bull"; }
-      else if (score <= -60) { regime = "Strong Bearish Gold"; cls = "b-bear"; }
-      else if (score <= -20) { regime = "Bearish Gold"; cls = "b-bear"; }
+      let regime = "Neutral / Mixed", cls = "b-neut", shortBadge = "NEUTRAL";
+      if (score >= 45) { regime = "Strong Bullish Gold"; cls = "b-bull"; shortBadge = "STRONG BULLISH"; }
+      else if (score >= 12) { regime = "Bullish Gold"; cls = "b-bull"; shortBadge = "BULLISH GOLD"; }
+      else if (score <= -45) { regime = "Strong Bearish Gold"; cls = "b-bear"; shortBadge = "STRONG BEARISH"; }
+      else if (score <= -12) { regime = "Bearish Gold"; cls = "b-bear"; shortBadge = "BEARISH GOLD"; }
 
       const alignedCount = SCORE_WEIGHTS.filter((f) => (score >= 0 ? f.val > 0 : f.val < 0)).length;
-      const alignLabel = alignedCount >= 5 ? "Kuat (5+ Searah)" : alignedCount >= 3 ? "Sedang (3-4 Searah)" : "Campuran";
-      const conf = Math.min(95, 50 + Math.round(Math.abs(score) * 0.45));
+      const alignLabel = alignedCount >= 5 ? `Kuat (${alignedCount}/7 Searah)` : alignedCount >= 3 ? `Sedang (${alignedCount}/7 Searah)` : `Campuran (${alignedCount}/7)`;
+      const conf = Math.min(95, 52 + Math.round(Math.abs(score) * 0.55));
       const sTxt = `${score > 0 ? "+" : ""}${score}`;
       const nowStr = new Date().toLocaleTimeString("en-GB", { timeZone: "Asia/Jakarta" });
 
-      document.getElementById("ovBiasBadge").textContent = regime.toUpperCase();
+      document.getElementById("ovBiasBadge").textContent = shortBadge;
       document.getElementById("ovBiasBadge").className = `badge ${cls}`;
       document.getElementById("ovBiasText").textContent = regime;
-      document.getElementById("ovConfText").textContent = `Confidence: ${conf}%`;
+      document.getElementById("ovConfText").textContent = `Confidence: ${conf}% (Skor ${sTxt})`;
       document.getElementById("ovAlignStatus").textContent = `Selaras: ${alignLabel}`;
       document.getElementById("ovBiasTime").textContent = nowStr;
 
-      document.getElementById("aiScoreBadge").textContent = `${sTxt} • ${regime.toUpperCase()}`;
+      document.getElementById("aiScoreBadge").textContent = `${sTxt} • ${shortBadge}`;
       document.getElementById("aiScoreBadge").className = `badge ${cls}`;
-      document.getElementById("aiScenarioOutput").innerHTML = `<strong>Output Fundamental Score:</strong> ${sTxt} (${regime}) | <strong>Confidence:</strong> ${conf}% | <strong>Keselarasan:</strong> ${alignLabel}`;
+      document.getElementById("aiScenarioOutput").innerHTML = `<strong>Output Fundamental Score (${manualScoreOverride ? "Manual" : "Auto-Overview"}):</strong> ${sTxt} (${regime}) | <strong>Confidence:</strong> ${conf}% | <strong>Keselarasan:</strong> ${alignLabel}`;
     }
 
     function formatAiText(text) {
@@ -2258,9 +2422,9 @@
             waktuWIB: formatWIB(ev.date),
             impact: ev.impact,
             event: ev.title,
-            previous: ev.previous || "-",
-            forecast: ev.forecast || "-",
-            actual: extractCleanActual(ev.actual) || "WAIT"
+            previous: formatCalendarValue(ev, ev.previous),
+            forecast: formatCalendarValue(ev, ev.forecast),
+            actual: extractCleanActual(ev.actual) !== null ? formatCalendarValue(ev, extractCleanActual(ev.actual)) : "WAIT"
           }))
         : [];
       const latestNews = Array.isArray(state.news)
@@ -2271,6 +2435,7 @@
       return {
         waktuWIBSekarang: new Date().toLocaleString("id-ID", { timeZone: "Asia/Jakarta" }),
         bias: document.getElementById("ovBiasText")?.textContent || "-",
+        confidence: document.getElementById("ovConfText")?.textContent || "-",
         livePrices: {
           xauusd: document.getElementById("ovXauVal")?.textContent || "-",
           dxy: document.getElementById("ovDxyVal")?.textContent || "-",
@@ -2279,7 +2444,9 @@
           us10y: document.getElementById("ovUs10yVal")?.textContent || "-",
           us30y: document.getElementById("ovUs30yVal")?.textContent || "-",
           realYield10Y: document.getElementById("ovRealYieldVal")?.textContent || "-",
-          fedFundsRate: fedInfo.display
+          fedFundsRate: fedInfo.display,
+          inflasiAS: document.getElementById("ovInfVal")?.textContent || "-",
+          tenagaKerjaAS: document.getElementById("ovLabVal")?.textContent || "-"
         },
         nextEventCountdown: document.getElementById("nextCountdownBadge")?.textContent || "-",
         economicCalendarUS: calendarEvents,
@@ -2492,6 +2659,7 @@
         if (gmEl) gmEl.textContent = "$" + lp.toFixed(2);
       }
       renderIntermarketMatrix();
+      recalcFundamentalScore();
     }
 
     function parseLatestFredCsv(csvText) {
@@ -2531,7 +2699,7 @@
         })
         .catch(() => {});
 
-      // 2. FX / DXY Proxy jika quotes.dxy belum ada dari server
+      // 2. ICE DXY Basket jika quotes.dxy belum ada dari server
       if (!state.quotes?.dxy || typeof state.quotes.dxy.price !== "number") {
         fetch("https://open.er-api.com/v6/latest/USD", { cache: "no-store" })
           .then((r) => (r.ok ? r.json() : null))
@@ -2539,14 +2707,14 @@
             const rates = fx?.rates;
             if (rates && rates.EUR && rates.JPY && rates.GBP && rates.CAD && rates.SEK && rates.CHF) {
               const dxyApprox = 50.14348112 *
-                Math.pow(rates.EUR, -0.576) *
+                Math.pow(1 / rates.EUR, -0.576) *
                 Math.pow(rates.JPY, 0.136) *
-                Math.pow(rates.GBP, -0.119) *
+                Math.pow(1 / rates.GBP, -0.119) *
                 Math.pow(rates.CAD, 0.091) *
                 Math.pow(rates.SEK, 0.042) *
                 Math.pow(rates.CHF, 0.036);
-              if (Number.isFinite(dxyApprox) && dxyApprox > 50 && dxyApprox < 160) {
-                applyRealtimeQuoteTick("dxy", Number(dxyApprox.toFixed(2)), 0, "FX Index Est.");
+              if (Number.isFinite(dxyApprox) && dxyApprox > 70 && dxyApprox < 140) {
+                applyRealtimeQuoteTick("dxy", Number(dxyApprox.toFixed(2)), 0, "ICE DXY Basket");
               }
             }
           })
@@ -2575,6 +2743,7 @@
                 };
                 updateOverviewKpis();
                 renderIntermarketMatrix();
+                recalcFundamentalScore();
               }
             })
             .catch(() => {});
@@ -2596,6 +2765,7 @@
               updateOverviewKpis();
               renderDataCenter();
               renderIntermarketMatrix();
+              recalcFundamentalScore();
             }
           })
           .catch(() => {});
@@ -2646,6 +2816,7 @@
       if (changed) {
         renderCalendarTable(true);
         updateOverviewKpis();
+        recalcFundamentalScore();
       }
       if (newlyReleasedIdx !== -1) {
         const targetKey = makeCalEventKey(updated[newlyReleasedIdx]);
@@ -2695,12 +2866,12 @@
         state.calFromCacheOnly = Boolean(liveRes.apiStatus?.calendarStale);
         if (calChanged) {
           renderDataCenter();
-          recalcFundamentalScore();
         } else {
           updateCalendarSourceBadges();
         }
       }
       updateOverviewKpis();
+      recalcFundamentalScore();
       saveCachedSnapshot();
       return true;
     }
@@ -2785,7 +2956,7 @@
         document.getElementById("fedWalclVal").textContent = `$${formatShortNum(f.WALCL.actual)}M`;
       }
 
-      // --- KARTU 2: KONDISI INFLASI AS (Prioritas Rilis Aktual Kalender -> Fallback FRED) ---
+      // --- KARTU 2: KONDISI INFLASI AS ---
       const calCpiYoy = getLatestReleasedCalMatch(/\bcpi\s*y\/y\b|\bcpi\s*yoy\b/i);
       const calCpiMom = getLatestReleasedCalMatch(/\bcpi\s*m\/m\b|\bcpi\s*mom\b/i);
       const calCoreCpi = getLatestReleasedCalMatch(/core\s*cpi/i);
@@ -2814,7 +2985,7 @@
         document.getElementById("ovInfTime").textContent = fredCpiDate || timeStr;
       }
 
-      // --- KARTU 3: TENAGA KERJA & GDP (Prioritas Rilis Aktual NFP / UNRATE / Claims Kalender -> Fallback FRED) ---
+      // --- KARTU 3: TENAGA KERJA & GDP (NFP selalu pakai satuan k, misal -6k & Prev: 165k) ---
       const calNfp = getLatestReleasedCalMatch(/non-?farm\s*payrolls|\bnfp\b/i);
       const calUnrate = getLatestReleasedCalMatch(/unemployment\s*rate/i);
       const calClaims = getLatestReleasedCalMatch(/initial\s*jobless\s*claims/i);
@@ -2825,8 +2996,8 @@
 
       if (latestCalLab && (!fredLabDate || calLabDate >= fredLabDate)) {
         if (calNfp) {
-          const nfpAct = formatCalendarValue(calNfp, extractCleanActual(calNfp.actual));
-          const nfpPrev = formatCalendarValue(calNfp, calNfp.previous);
+          const nfpAct = formatNfpValue(extractCleanActual(calNfp.actual));
+          const nfpPrev = formatNfpValue(calNfp.previous);
           const unrateTxt = calUnrate
             ? ` • Unrate ${formatCalendarValue(calUnrate, extractCleanActual(calUnrate.actual))}`
             : (f.UNRATE && hasCleanValue(f.UNRATE.actual) ? ` • Unrate ${f.UNRATE.actual}%` : "");
@@ -2866,6 +3037,8 @@
         document.getElementById("ovGeoSub").textContent = state.news[0].title;
         document.getElementById("ovGeoTime").textContent = formatWIB(state.news[0].pubDate);
       }
+
+      recalcFundamentalScore();
     }
 
     async function loadTerminalData(silent = false, prefetchedPayload = null) {
