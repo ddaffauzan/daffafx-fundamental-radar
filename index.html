@@ -4293,7 +4293,7 @@
       if (el) el.textContent = value == null || value === "" ? "-" : String(value);
     }
     function signalPrice(value) {
-      return Number.isFinite(Number(value)) ? Number(value).toFixed(2) : "-";
+      return value !== null && value !== undefined && value !== "" && Number.isFinite(Number(value)) ? Number(value).toFixed(2) : "-";
     }
     function renderIntradaySignal(p) {
       const validated = p && p.ok && p.status === "VALIDATED";
