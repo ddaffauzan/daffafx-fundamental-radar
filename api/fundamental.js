@@ -1,0 +1,15 @@
+import { getSnapshot, callGemini } from "../lib/server.js";
+function parseBody(req){if(req.body&&typeof req.body==="object")return req.body;if(typeof req.body==="string"){try{return JSON.parse(req.body)}catch{}}return{};}
+function compact(s){return{timestamp:s.timestamp,apiStatus:s.apiStatus,quotes:s.quotes||{},fred:s.fred||{},calendar:(s.calendar||[]).slice(0,45),news:(s.news||[]).slice(0,35)}}
+const SYSTEM="Kamu adalah DAFFAFX Institutional Macro & Geopolitical Intelligence. Jawab Bahasa Indonesia, profesional dan berbasis data input. Pisahkan fakta, interpretasi, dan skenario. Jangan mengarang angka, harga, kejadian, sumber, atau status live. FRED umumnya periodik/tertinggal; jangan sebut tick real-time. Actual null berarti belum rilis. Analisis transmisi ke XAUUSD melalui inflasi, tenaga kerja, pertumbuhan, The Fed, DXY, nominal/real yield, energi dan geopolitik. Jika data kurang atau sinyal silang, simpulkan WAIT / NO TRADE. Sebutkan data yang tidak tersedia."; 
+export default async function handler(req,res){
+ res.setHeader("Cache-Control","no-store, max-age=0, must-revalidate");
+ if(req.method!=="POST")return res.status(405).json({ok:false,error:"Use POST"});
+ const mode=String(parseBody(req).mode||"fundamental");
+ if(mode!=="fundamental"&&mode!=="geopolitical")return res.status(400).json({ok:false,error:"Unknown mode"});
+ try{const s=compact(await getSnapshot(false));
+ const task=mode==="geopolitical"?"Buat monitor risiko geopolitik XAUUSD. Kelompokkan konflik/aktor/wilayah, sanksi/tarif, jalur perdagangan, energi/minyak, eskalasi/de-eskalasi. Tiap isu: headline/sumber/tanggal, status verifikasi (headline saja/data tak cukup/didukung), tahap, risiko LOW/MEDIUM/HIGH hanya bila didukung, transmisi ke emas/DXY/US10Y/minyak, horizon, indikator pantauan, invalidasi. Jangan menyatakan kejadian aktif dari judul lama. Simpulkan geopolitical bias dan confidence proporsional.":"Lakukan analisis fundamental multi-faktor XAUUSD: kondisi makro AS, CPI/PCE/PPI, tenaga kerja, pertumbuhan, The Fed hawkish/dovish, DXY, US02Y/US10Y/US30Y, real yield, energi, berita dan geopolitik, intermarket confirmation/divergence. Sebutkan angka/tanggal, arah dampak, keterbatasan data. Simpulkan bias BULLISH/BEARISH/NEUTRAL-WAIT, conviction LOW/MEDIUM/HIGH, pendukung, penentang, katalis, invalidasi dan checklist konfirmasi. Jangan pastikan BUY/SELL.";
+ const analysis=await callGemini(SYSTEM,task+"\n\nSNAPSHOT:\n"+JSON.stringify(s),2200);
+ return res.status(200).json({ok:true,mode,engine:"gemini",analysis,dataTimestamp:s.timestamp,generatedAt:Date.now(),dataQuality:{newsCount:s.news.length,calendarCount:s.calendar.length,quoteKeys:Object.keys(s.quotes),fredKeys:Object.keys(s.fred)}});
+ }catch(e){return res.status(200).json({ok:false,mode,error:String(e&&e.message||e),analysis:"AI tidak tersedia. Periksa GEMINI_API_KEY dan log deployment. Tidak ada bias yang dibuat.",generatedAt:Date.now()});}
+}
