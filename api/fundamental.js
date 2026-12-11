@@ -5,12 +5,12 @@ function compact(s){return{timestamp:s.timestamp,apiStatus:s.apiStatus,quotes:s.
 function extractBias(mode, analysis) {
   const value = String(analysis || "");
   if (mode === "geopolitical") {
-    const match = value.match(/GEOPOLITICAL\\s+BIAS\\s*:\\s*(BULLISH GOLD|BEARISH GOLD|MIXED-WAIT)/i);
+    const match = value.match(/GEOPOLITICAL\s+BIAS\s*:\s*(BULLISH GOLD|BEARISH GOLD|MIXED-WAIT)/i);
     const token = match?.[1]?.toUpperCase() || "";
     return { bias: token.startsWith("BULLISH") ? "BULLISH" : token.startsWith("BEARISH") ? "BEARISH" : "NEUTRAL", conviction: null };
   }
-  const biasMatch = value.match(/BIAS\\s+XAUUSD\\s*:\\s*(BULLISH|BEARISH|NEUTRAL(?:[- /]WAIT)?)/i);
-  const convictionMatch = value.match(/CONVICTION\\s*:\\s*(LOW|MEDIUM|HIGH)/i);
+  const biasMatch = value.match(/BIAS\s+XAUUSD\s*:\s*(BULLISH|BEARISH|NEUTRAL(?:[- /]WAIT)?)/i);
+  const convictionMatch = value.match(/CONVICTION\s*:\s*(LOW|MEDIUM|HIGH)/i);
   const token = biasMatch?.[1]?.toUpperCase() || "";
   return { bias: token.startsWith("BULLISH") ? "BULLISH" : token.startsWith("BEARISH") ? "BEARISH" : token ? "NEUTRAL" : null, conviction: convictionMatch?.[1]?.toUpperCase() || null };
 }
