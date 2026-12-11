@@ -3890,6 +3890,7 @@
       const old=btn?btn.textContent:"ANALYZE";
       if(btn){btn.disabled=true;btn.textContent="AI ANALYZING...";}
       if(target)target.textContent="Gemini sedang membaca data kalender, harga pasar, FRED, dan berita...";
+      let analysisSucceeded = false;
       try{
         const r=await fetch("/api/fundamental",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({mode}),cache:"no-store"});
         const p=await r.json();
@@ -3916,13 +3917,14 @@
         } else if(!geo&&!p.bias&&target){
           target.innerHTML='<div class="box-note" style="margin-bottom:10px;border-color:var(--warn-txt);">⚠️ AI memberi analisis tetapi format bias tidak terbaca. Overview tidak diubah agar tidak menampilkan bias yang keliru.</div>'+target.innerHTML;
         }
+        analysisSucceeded = !geo && Boolean(p.bias);
       }catch(e){
         if(target)target.textContent="Gagal menghubungi AI: "+String(e&&e.message||e)+". Periksa deployment log dan GEMINI_API_KEY.";
         return false;
       }finally{
         if(btn){btn.disabled=false;btn.textContent=old;}
       }
-      return !geo && Boolean(p && p.ok && p.bias);
+      return analysisSucceeded;
     }
     async function maybeRunAutoFundamentalAnalysis(force = false) {
       const now = Date.now();
