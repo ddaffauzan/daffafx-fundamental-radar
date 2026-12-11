@@ -10,6 +10,7 @@ export default async function handler(req, res) {
       economicCalendar: { name: "BiQuote", configured: true, apiKeyRequired: false },
       fmpNews: { name: "Financial Modeling Prep", configured: Boolean(process.env.FMP_API_KEY) },
       fred: { name: "Federal Reserve Economic Data", configured: Boolean(process.env.FRED_API_KEY) },
+      goldCot: { name: "CFTC Legacy Futures Only — Gold COMEX", configured: true, apiKeyRequired: false, updateFrequency: "weekly; positions as of Tuesday, normally published Friday" },
       gemini: { name: "Google Gemini", configured: Boolean(process.env.GEMINI_API_KEY || process.env.GOOGLE_API_KEY) }
     }
   });
