@@ -1469,6 +1469,7 @@
       { key: "ge", label: "Geopolitik & News (5%)", w: 0.05, val: 0 }
     ];
     let manualScoreOverride = false;
+    let institutionalAiBias = null;
 
     function loadCachedCalendar() {
       try {
@@ -1731,7 +1732,7 @@
       }
 
       const nextEmbedSrc = chosen?.videoId
-        ? `https://www.youtube.com/embed/${encodeURIComponent(chosen.videoId)}?autoplay=${state.isSpeechLiveActive ? "1" : "0"}&rel=0`
+        ? `https://www.youtube.com/embed/${encodeURIComponent(chosen.videoId)}?autoplay=0&rel=0`
         : "";
 
       // Hanya perbarui iframe jika URL embed berubah agar tidak berkedip
@@ -1811,13 +1812,13 @@
 
       if (activeCalSpeech) {
         const isWh = /white house|president|trump|biden/i.test(activeCalSpeech.title);
-        badgeEl.textContent = "YT LIVE AUTO";
+        badgeEl.textContent = "SCHEDULE WINDOW";
         badgeEl.className = "badge b-bear";
         if (statusEl) {
-          statusEl.textContent = "LIVE SPEECH";
+          statusEl.textContent = "SCHEDULE WINDOW";
           statusEl.className = "badge b-bear";
         }
-        boxEl.innerHTML = `<strong style="color:var(--warn-txt);">⚡ Pidato / Jadwal Aktif:</strong> ${escapeHtml(activeCalSpeech.title)} (${formatWIB(activeCalSpeech.date, activeCalSpeech.timeMode)}).<br/>Kanal YouTube: <strong>${isWh ? "White House (@WhiteHouse)" : "The Fed (@federalreserve)"}</strong>. Video otomatis aktif di kotak kiri.`;
+        boxEl.innerHTML = `<strong style="color:var(--warn-txt);">⚡ Jadwal / Topik Pidato:</strong> ${escapeHtml(activeCalSpeech.title)} (${formatWIB(activeCalSpeech.date, activeCalSpeech.timeMode)}).<br/>Kanal YouTube: <strong>${isWh ? "White House (@WhiteHouse)" : "The Fed (@federalreserve)"}</strong>. Video tersedia di player; klik Play untuk memulai.`;
       } else {
         badgeEl.textContent = "YOUTUBE • AUTO PLAY";
         badgeEl.className = "badge b-bull";
@@ -3002,6 +3003,18 @@
     }
 
     function recalcFundamentalScore() {
+      if (institutionalAiBias) {
+        const b = institutionalAiBias;
+        const badge = document.getElementById("ovBiasBadge");
+        const label = document.getElementById("ovBiasText");
+        if (badge) { badge.textContent = b.label; badge.className = "badge " + b.cls; }
+        if (label) label.textContent = b.label;
+        const confidence = document.getElementById("ovConfText");
+        if (confidence) confidence.textContent = "AI Fundamental • " + b.confidence + " • " + b.time;
+        const updated = document.getElementById("ovBiasTime");
+        if (updated) updated.textContent = "AI update";
+        return;
+      }
       if (!manualScoreOverride) {
         const autoVals = autoComputeFundamentalFactors();
         SCORE_WEIGHTS.forEach((f, idx) => {
@@ -3942,7 +3955,7 @@
         if(!p.ok||!p.analysis){if(target)target.textContent=p.error||"Analisis tidak tersedia.";return;}
         if(target)target.innerHTML=formatAiText(p.analysis);
         if(!geo){
-          const m=p.analysis.match(/bias(?:\\s+fundamental)?(?:\\s+xauusd)?\\s*[:：-]?\\s*(bullish|bearish|neutral|netral|wait|no trade)/i);
+          const m=p.analysis.match(/(?:bias(?:\\s+fundamental)?(?:\\s+xauusd)?|kesimpulan(?:\\s+bias)?)\\s*[:：-]?\\s*(bullish|bearish|neutral|netral|wait|no trade)/i);
           if(m){const v=m[1].toLowerCase();const label=v==="bullish"?"BULLISH GOLD":v==="bearish"?"BEARISH GOLD":"NEUTRAL / WAIT";
             const badge=document.getElementById("ovBiasBadge"),txt=document.getElementById("ovBiasText"),conf=document.getElementById("ovConfText");
             if(badge){badge.textContent=label;badge.className="badge "+(v==="bullish"?"b-bull":v==="bearish"?"b-bear":"b-neut");}
