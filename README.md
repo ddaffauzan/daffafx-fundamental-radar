@@ -56,7 +56,7 @@ BiQuote menyediakan angka kalender tetapi tidak menerbitkan jaminan SLA bahwa se
 ### CFTC Gold COT (gratis, resmi)
 
 - Sumber: CFTC Socrata API, dataset Legacy Futures Only (`6dca-aqww`), kontrak Gold COMEX `088691`.
-- Mengambil 3 laporan terakhir; menghitung Managed Money net (non-commercial long minus short), perubahan mingguan, net/open interest, dan commercial net.
+- Mengambil 3 laporan terakhir; menghitung Non-commercial net (non-commercial long minus short; Legacy COT is not the Managed Money category), perubahan mingguan, net/open interest, dan commercial net.
 - Tidak memerlukan API key. Cache server 6 jam agar tidak membebani layanan publik.
 - **Frekuensi bukan real-time:** posisi berdasarkan Selasa dan laporan umumnya diterbitkan Jumat. Gunakan sebagai konteks positioning mingguan, bukan order flow intraday.
 - Jika provider gagal, data terakhir ditandai stale; jika belum pernah berhasil, tampilkan unavailable. Tidak ada angka pengganti buatan.
