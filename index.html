@@ -3201,7 +3201,7 @@
       }
       box.innerHTML = relevant.map(n => {
         const href = sanitizeExternalUrl(n.link);
-        return `<div class="box-note" style="margin-bottom:7px;"><div style="font-size:10px;color:var(--muted);">${escapeHtml(n.source)} • ${formatWIB(n.pubDate)}</div><div style="font-weight:700;margin:3px 0;">${escapeHtml(n.title)}</div><a href="${href}" target="_blank" rel="noopener noreferrer" style="color:var(--bull-txt);">Buka sumber asli →</a></div>`;
+        return `<div class="box-note" style="margin-bottom:7px;"><div style="font-size:10px;color:var(--muted);">${escapeHtml(n.source)} • ${formatWIB(n.pubDate)}</div><div style="font-weight:700;margin:3px 0;">${escapeHtml(n.title)}</div></div>`;
       }).join("");
     }
 
@@ -3294,7 +3294,7 @@
         const ageLabel = ageMinutes === null ? "" : (ageMinutes < 60 ? `${ageMinutes} menit lalu` : `${Math.floor(ageMinutes/60)} jam lalu`);
         const cat = classifyNewsItem(n);
         const catLabel = ({US:"US ECONOMY / FED",GEO:"GEOPOLITICAL",GOLD:"GOLD / METALS",USD:"USD / YIELDS",OTHER:"GLOBAL MARKETS"})[cat];
-        const linkHtml = href !== "#" ? `<a href="${href}" target="_blank" rel="noopener noreferrer">BACA SUMBER ASLI ↗</a>` : `<span class="news-meta">Tautan sumber tidak tersedia dari provider.</span>`;
+        // URL sumber tetap disimpan untuk deduplikasi/internal AI, tetapi tidak ditampilkan sebagai tautan di Live News.
         return `<article class="news-item">
           <div class="news-item-top">
             <span class="badge b-neut">${catLabel}</span>
@@ -3302,7 +3302,6 @@
           </div>
           <div class="news-title">${safeTitle}</div>
           ${desc ? `<div class="news-desc">${desc}${n.description.length > 360 ? "…" : ""}</div>` : ""}
-          ${linkHtml}
         </article>`;
       }).join("");
 
