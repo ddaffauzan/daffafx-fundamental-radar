@@ -529,8 +529,9 @@
     .news-meta { color:var(--muted); font-size:10.5px; overflow-wrap:anywhere; }
     .news-title { font-size:13px; font-weight:700; line-height:1.5; margin:6px 0; overflow-wrap:anywhere; }
     .news-desc { color:#b8b8b8; font-size:11.5px; line-height:1.55; margin:4px 0 8px; overflow-wrap:anywhere; }
-    .news-item a { color:var(--bull-txt); font-size:11.5px; font-weight:700; text-decoration:none; }
-    .news-item a:hover { text-decoration:underline; }
+    .news-actions { display:flex; justify-content:flex-end; margin-top:9px; }
+    .news-item .news-source-btn { color:var(--bull-txt); font-size:10.5px; font-weight:700; text-decoration:none; border-color:rgba(74,222,128,.35); }
+    .news-item .news-source-btn:hover { color:#fff; border-color:var(--bull-txt); text-decoration:none; }
     .news-empty { border:1px dashed #383838; border-radius:8px; padding:18px; text-align:center; color:var(--muted); line-height:1.6; }
     @media(max-width:600px) {
       .news-stats { grid-template-columns:repeat(3,minmax(0,1fr)); }
@@ -3301,6 +3302,7 @@
           </div>
           <div class="news-title">${safeTitle}</div>
           ${desc ? `<div class="news-desc">${desc}${n.description.length > 360 ? "…" : ""}</div>` : ""}
+          ${href ? `<div class="news-actions"><a class="btn news-source-btn" href="${escapeHtml(href)}" target="_blank" rel="noopener noreferrer nofollow" aria-label="Buka berita asli dari ${safeSource}">↗ BUKA BERITA ASLI</a></div>` : ""}
         </article>`;
       }).join("");
 
