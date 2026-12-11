@@ -1198,36 +1198,30 @@
 
         <section class="page-view" id="pg-history">
           <div class="card">
-            <div class="card-head">
-              <span class="card-title">10. Historical News Reaction (5m, 15m, 30m, 60m, MFE &amp; MAE)</span>
-              <span class="badge b-neut">REAKSI HISTORIS XAUUSD</span>
+            <div class="card-head"><span class="card-title">10. Historical Event Impact — XAUUSD</span><span class="badge b-neut">EVENT STUDY</span></div>
+            <p style="color:var(--muted);margin:4px 0 14px;">Ukur seberapa besar, seberapa cepat, dan ke arah mana XAUUSD bereaksi setelah rilis ekonomi AS. Hasil historis wajib dihitung dari timestamp rilis dan candle XAUUSD yang valid.</p>
+            <div class="grid-2">
+              <div class="box-note"><div class="kpi-top"><span>Status data historis</span><span class="badge b-bear">BELUM TERVERIFIKASI</span></div><strong style="display:block;margin:8px 0 4px;">Dataset event + candle belum tersedia</strong><p style="color:var(--muted);font-size:12px;">Backend saat ini belum menyediakan pasangan timestamp rilis ekonomi dan OHLC XAUUSD historis yang tervalidasi. Karena itu, angka reaksi tidak akan direkayasa.</p></div>
+              <div class="box-note"><div class="kpi-top"><span>Tujuan analisis</span><span class="badge b-neut">XAUUSD</span></div><strong style="display:block;margin:8px 0 4px;">Ukur reaksi, bukan tebak arah</strong><p style="color:var(--muted);font-size:12px;">Bandingkan kejutan data, pergerakan harga setelah rilis, volatilitas, dan konfirmasi USD/yield untuk menemukan pola yang berulang.</p></div>
             </div>
-            <div class="toolbar-row">
-              <select class="sel" id="histEventFilter">
-                <option value="ALL">Semua Event Utama (CPI, NFP, PCE, PPI, FOMC)</option>
-                <option value="CPI">CPI</option>
-                <option value="NFP">NFP</option>
-                <option value="PCE">Core PCE</option>
-                <option value="PPI">PPI</option>
-                <option value="FOMC">FOMC</option>
-              </select>
+            <div class="toolbar-row" style="margin-top:12px;"><select class="sel" id="histEventFilter"><option value="ALL">Semua Event Utama</option><option value="CPI">CPI</option><option value="NFP">NFP</option><option value="PCE">Core PCE</option><option value="PPI">PPI</option><option value="FOMC">FOMC</option></select><span style="font-size:11px;color:var(--muted);">Filter berlaku saat dataset historis terverifikasi tersedia.</span></div>
+            <table class="resp-table"><thead><tr><th>EVENT / WAKTU RILIS</th><th>PREV / FCST / ACT</th><th>SURPRISE</th><th>HARGA SEBELUM</th><th>REAKSI 5 / 15 / 30 / 60M</th><th>MFE / MAE</th><th>KONFIRMASI</th></tr></thead><tbody id="histBody"></tbody></table>
+          </div>
+          <div class="card">
+            <div class="card-head"><span class="card-title">Cara membaca hasil Historical Reaction</span><span class="badge b-neut">METODOLOGI</span></div>
+            <div class="grid-2">
+              <div class="box-note"><strong>1. Data surprise</strong><p style="margin-top:6px;color:var(--muted);font-size:12px;">Actual dibanding Forecast mengukur kejutan terhadap ekspektasi. Previous dan Revised Previous membantu melihat perubahan momentum ekonomi.</p></div>
+              <div class="box-note"><strong>2. Reaksi bertahap</strong><p style="margin-top:6px;color:var(--muted);font-size:12px;">Ukur perubahan dari harga tepat sebelum rilis ke 5, 15, 30, dan 60 menit sesudahnya. Ini membedakan lonjakan awal dari pergerakan yang bertahan.</p></div>
+              <div class="box-note"><strong>3. MFE dan MAE</strong><p style="margin-top:6px;color:var(--muted);font-size:12px;">MFE adalah gerak maksimum yang menguntungkan dari titik acuan; MAE adalah gerak maksimum yang berlawanan. Keduanya mengukur peluang dan risiko, bukan profit terjamin.</p></div>
+              <div class="box-note"><strong>4. Konfirmasi lintas pasar</strong><p style="margin-top:6px;color:var(--muted);font-size:12px;">Periksa apakah DXY dan US10Y/real yield mendukung reaksi emas. Jika bergerak berlawanan, tandai sebagai reaksi menyimpang yang perlu diteliti.</p></div>
             </div>
-            <table class="resp-table">
-              <thead>
-                <tr>
-                  <th>EVENT</th>
-                  <th>PREV / FCST / ACT</th>
-                  <th>PRE-PRICE</th>
-                  <th>+5M</th>
-                  <th>+15M</th>
-                  <th>+30M</th>
-                  <th>+60M</th>
-                  <th>MFE / MAE</th>
-                  <th>VOLATILITAS RATA2</th>
-                </tr>
-              </thead>
-              <tbody id="histBody"></tbody>
-            </table>
+          </div>
+          <div class="card">
+            <div class="card-head"><span class="card-title">Pola yang perlu diuji per jenis rilis</span><span class="badge b-neut">PANDUAN ANALISIS</span></div>
+            <div class="box-note" style="margin-bottom:8px;"><strong>CPI / Core CPI / PCE</strong><p style="margin-top:4px;color:var(--muted);font-size:12px;">Uji apakah inflasi di atas konsensus diikuti kenaikan yield dan tekanan pada XAUUSD. Pisahkan headline, core, serta komponen jasa dan shelter.</p></div>
+            <div class="box-note" style="margin-bottom:8px;"><strong>NFP / Unemployment / Average Hourly Earnings</strong><p style="margin-top:4px;color:var(--muted);font-size:12px;">Jangan menilai NFP sendirian. Uji payroll, pengangguran, upah, revisi bulan sebelumnya, serta reaksi DXY dan yield.</p></div>
+            <div class="box-note" style="margin-bottom:8px;"><strong>FOMC / Powell</strong><p style="margin-top:4px;color:var(--muted);font-size:12px;">Pisahkan keputusan suku bunga dari dot plot, pernyataan, dan konferensi pers. Reaksi awal bisa berbalik setelah pesan kebijakan dipahami pasar.</p></div>
+            <div class="box-note"><strong>PPI / ISM / Retail Sales / GDP</strong><p style="margin-top:4px;color:var(--muted);font-size:12px;">Nilai dampaknya melalui inflasi, pertumbuhan, dan ekspektasi kebijakan The Fed; jangan menganggap semua rilis memiliki bobot yang sama.</p></div>
           </div>
         </section>
 
@@ -1555,13 +1549,8 @@
       }
     };
 
-    const HIST_REACTIONS = [
-      { type: "CPI", event: "US CPI m/m", pfa: "0.4% / 0.2% / 0.1%", pre: "2642.0", m5: "+48 pips", m15: "+85 pips", m30: "+120 pips", m60: "+155 pips", mfeMae: "+170 / -18 pips", avgVol: "135 pips" },
-      { type: "NFP", event: "US Nonfarm Payrolls", pfa: "172k / 165k / 148k", pre: "2635.5", m5: "+40 pips", m15: "+72 pips", m30: "+105 pips", m60: "+138 pips", mfeMae: "+150 / -25 pips", avgVol: "145 pips" },
-      { type: "PCE", event: "US Core PCE m/m", pfa: "0.3% / 0.2% / 0.2%", pre: "2650.0", m5: "+15 pips", m15: "-20 pips", m30: "+25 pips", m60: "+40 pips", mfeMae: "+55 / -35 pips", avgVol: "75 pips" },
-      { type: "PPI", event: "US PPI Final Demand", pfa: "0.3% / 0.2% / 0.4%", pre: "2660.0", m5: "-38 pips", m15: "-68 pips", m30: "-95 pips", m60: "-115 pips", mfeMae: "+14 / -125 pips", avgVol: "95 pips" },
-      { type: "FOMC", event: "FOMC Rate Decision + Presser", pfa: "4.25% / 4.25% / 4.25%", pre: "2648.0", m5: "+55 pips", m15: "-45 pips", m30: "+95 pips", m60: "+160 pips", mfeMae: "+185 / -60 pips", avgVol: "190 pips" }
-    ];
+    // Historical rows remain empty until verified event timestamps and XAUUSD candles are connected.
+    const HIST_REACTIONS = [];
 
     const SCORE_WEIGHTS = [
       { key: "dxy", label: "USD / DXY (20%)", w: 0.20, val: 0 },
@@ -3283,21 +3272,15 @@
     });
 
     function renderHistReactions() {
-      const f = document.getElementById("histEventFilter").value;
-      const rows = HIST_REACTIONS.filter((r) => f === "ALL" || r.type === f);
-      document.getElementById("histBody").innerHTML = rows.map((r) => `
-        <tr>
-          <td data-label="Event"><strong>${r.event}</strong></td>
-          <td data-label="Prev/Fcst/Act">${r.pfa}</td>
-          <td data-label="Pre-Price">${r.pre}</td>
-          <td data-label="+5m">${r.m5}</td>
-          <td data-label="+15m">${r.m15}</td>
-          <td data-label="+30m">${r.m30}</td>
-          <td data-label="+60m">${r.m60}</td>
-          <td data-label="MFE / MAE">${r.mfeMae}</td>
-          <td data-label="Volatilitas">${r.avgVol}</td>
-        </tr>
-      `).join("");
+      const body = document.getElementById("histBody");
+      if (!body) return;
+      const filter = document.getElementById("histEventFilter")?.value || "ALL";
+      const rows = HIST_REACTIONS.filter((r) => filter === "ALL" || r.type === filter);
+      if (!rows.length) {
+        body.innerHTML = '<tr><td colspan="7" style="padding:18px;text-align:center;color:var(--muted);">Belum ada rekaman historis terverifikasi. Angka contoh statis telah dihapus agar tidak disalahartikan sebagai hasil market nyata.</td></tr>';
+        return;
+      }
+      body.innerHTML = rows.map((r) => `<tr><td data-label="Event / Waktu"><strong>${r.event}</strong><br><small>${r.time || "Waktu rilis tidak tersedia"}</small></td><td data-label="Prev / Fcst / Act">${r.pfa}</td><td data-label="Surprise">${r.surprise}</td><td data-label="Harga sebelum">${r.pre}</td><td data-label="Reaksi 5/15/30/60m">${r.reaction}</td><td data-label="MFE / MAE">${r.mfeMae}</td><td data-label="Konfirmasi">${r.confirmation}</td></tr>`).join("");
     }
 
     function renderGeopoliticalMonitor() {
