@@ -335,7 +335,7 @@
       z-index: 100;
     }
 
-    /* YouTube Auto Player Stage */
+    /* YouTube Player Stage (Anti-Flicker) */
     .stream-stage {
       position: relative;
       width: 100%;
@@ -352,6 +352,18 @@
       border: 0;
       display: block;
       background: #000000;
+    }
+    .yt-placeholder-card {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 20px;
+      gap: 10px;
+      background: radial-gradient(circle at top, rgba(22, 163, 74, 0.08), #050505 70%);
     }
     .stream-link-bar {
       display: flex;
@@ -1080,10 +1092,10 @@
         </section>
 
         <section class="page-view" id="pg-news">
-          <!-- YOUTUBE AUTO PLAYER (THE FED & WHITE HOUSE) -->
+          <!-- YOUTUBE PLAYER (THE FED & WHITE HOUSE) -->
           <div class="card">
             <div class="card-head">
-              <span class="card-title"><span class="live-dot red"></span>YouTube Auto-Player Pidato &amp; Video Terbaru (The Fed &amp; White House)</span>
+              <span class="card-title"><span class="live-dot red"></span>YouTube Player Pidato &amp; Video Terbaru (The Fed &amp; White House)</span>
               <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
                 <span class="badge b-bull" id="liveSpeechDetectBadge">YOUTUBE • AUTO PLAY</span>
                 <button class="btn btn-active" id="btnStreamFed" onclick="switchOfficialStream('FED')">The Fed (@federalreserve)</button>
@@ -1097,7 +1109,7 @@
                 <div class="stream-stage" id="ytPlayerStage"></div>
 
                 <div class="stream-link-bar">
-                  <span id="streamCaptionTxt" style="color:var(--muted);">Video YouTube otomatis dimuat &amp; siap diputar langsung di kotak ini.</span>
+                  <span id="streamCaptionTxt" style="color:var(--muted);">Memuat video YouTube kanal resmi...</span>
                   <div style="display:flex;gap:6px;flex-wrap:wrap;">
                     <a id="streamYtLink" href="https://www.youtube.com/@federalreserve/live" target="_blank" rel="noopener noreferrer" class="btn btn-ai">Buka di YouTube ↗</a>
                     <a id="streamYtVideosLink" href="https://www.youtube.com/@federalreserve/videos" target="_blank" rel="noopener noreferrer" class="btn">Daftar Video YT ↗</a>
@@ -1123,7 +1135,7 @@
                     <span class="badge b-bull" id="speechAlertStatus">AUTO YT</span>
                   </div>
                   <div id="speechHeadlineBox" style="margin-top:6px;font-size:12px;line-height:1.55;">
-                    Player otomatis memuat video YouTube dari kanal terpilih dan siap diputar langsung di kotak kiri.
+                    Player otomatis memuat video YouTube dari kanal terpilih dan menjaga iframe tetap stabil tanpa kedip saat data diperbarui.
                   </div>
                 </div>
 
@@ -1230,7 +1242,6 @@
       ]
     };
 
-    // Konfigurasi kanal YouTube otomatis (mendukung RSS XML + Channel Uploads Playlist embed langsung di web)
     const OFFICIAL_YT_CHANNELS = {
       FED: {
         label: "The Fed (@federalreserve)",
@@ -1238,17 +1249,9 @@
         channelId: "UCBi2mrIMaayYg48RWn9r_gA",
         ytLiveUrl: "https://www.youtube.com/@federalreserve/live",
         ytVideosUrl: "https://www.youtube.com/@federalreserve/videos",
-        fallbackVideos: [
-          {
-            videoId: "0fO1g2B2b2Q",
-            title: "FOMC Press Conference & Monetary Policy Remarks (Federal Reserve)",
-            source: "Federal Reserve YouTube",
-            pubDate: new Date().toISOString(),
-            url: "https://www.youtube.com/@federalreserve/videos"
-          }
-        ],
+        fallbackVideos: [],
         captionLive: "Siaran YouTube Federal Reserve aktif — langsung diputar di kotak ini.",
-        captionLatest: "Video YouTube Federal Reserve otomatis dimuat & siap diputar langsung di web."
+        captionLatest: "Video YouTube Federal Reserve otomatis dimuat dari feed kanal."
       },
       WH: {
         label: "White House (@WhiteHouse)",
@@ -1256,17 +1259,9 @@
         channelId: "UCYxRl48zKC4Tyxg6gpq6bcQ",
         ytLiveUrl: "https://www.youtube.com/@WhiteHouse/live",
         ytVideosUrl: "https://www.youtube.com/@WhiteHouse/videos",
-        fallbackVideos: [
-          {
-            videoId: "4v8_2W6c5l0",
-            title: "White House Briefing & Economic Policy Remarks",
-            source: "The White House YouTube",
-            pubDate: new Date().toISOString(),
-            url: "https://www.youtube.com/@WhiteHouse/videos"
-          }
-        ],
+        fallbackVideos: [],
         captionLive: "Siaran YouTube White House aktif — langsung diputar di kotak ini.",
-        captionLatest: "Video YouTube White House otomatis dimuat & siap diputar langsung di web."
+        captionLatest: "Video YouTube White House otomatis dimuat dari feed kanal."
       }
     };
 
@@ -1470,6 +1465,7 @@
       activeStreamKey: "FED",
       isSpeechLiveActive: false,
       selectedYtVideoId: null,
+      activeEmbedSrc: "",
       latestYtItem: null,
       speechAiSummary: null,
       speechAiLoading: false,
@@ -1488,17 +1484,13 @@
       return m ? m[1] : null;
     }
 
-    function channelIdToUploadsPlaylist(channelId) {
-      if (!channelId || !/^UC[A-Za-z0-9_-]{10,}$/.test(channelId.trim())) return null;
-      return "UU" + channelId.trim().slice(2);
-    }
-
     async function fetchChannelLatestYouTubeRss(streamKey) {
       const cfg = OFFICIAL_YT_CHANNELS[streamKey];
       if (!cfg || !cfg.channelId || !/^UC[A-Za-z0-9_-]{10,}$/.test(cfg.channelId.trim())) return;
 
       const feedUrl = `https://www.youtube.com/feeds/videos.xml?channel_id=${cfg.channelId.trim()}`;
       const endpoints = [
+        `/api/yt-feed?channelId=${encodeURIComponent(cfg.channelId.trim())}`,
         `https://api.rss2json.com/v1/api.json?rss_url=${encodeURIComponent(feedUrl)}`,
         `https://api.allorigins.win/raw?url=${encodeURIComponent(feedUrl)}`
       ];
@@ -1508,7 +1500,27 @@
           const res = await fetch(ep, { cache: "no-store" });
           if (!res.ok) continue;
 
-          if (ep.includes("rss2json")) {
+          if (ep.startsWith("/api/yt-feed")) {
+            const payload = await res.json();
+            const items = Array.isArray(payload?.videos) ? payload.videos : (Array.isArray(payload?.items) ? payload.items : []);
+            const mapped = items.slice(0, 5).map((item) => {
+              const vid = item.videoId || extractYouTubeId(item.url || item.link || "");
+              if (!vid) return null;
+              return {
+                videoId: vid,
+                title: item.title || "Video YouTube Terbaru",
+                source: item.source || cfg.channelName,
+                pubDate: item.pubDate || new Date().toISOString(),
+                url: item.url || item.link || `https://www.youtube.com/watch?v=${vid}`,
+                isChannelMatch: true
+              };
+            }).filter(Boolean);
+            if (mapped.length > 0) {
+              state.rssYtVideos[streamKey] = mapped;
+              if (state.activeStreamKey === streamKey) renderStreamOrLatestYt();
+              return;
+            }
+          } else if (ep.includes("rss2json")) {
             const data = await res.json();
             if (Array.isArray(data.items) && data.items.length > 0) {
               const mapped = data.items.slice(0, 5).map((item) => {
@@ -1587,6 +1599,7 @@
       const combined = [
         ...rssList,
         ...parsed.filter((x) => x.isChannelMatch),
+        ...parsed.filter((x) => !x.isChannelMatch),
         ...(Array.isArray(cfg.fallbackVideos) ? cfg.fallbackVideos : [])
       ];
 
@@ -1600,6 +1613,7 @@
 
     function selectYtVideoToPlay(videoId) {
       state.selectedYtVideoId = videoId;
+      state.activeEmbedSrc = "";
       renderStreamOrLatestYt();
     }
 
@@ -1622,49 +1636,87 @@
       state.latestYtItem = chosen;
 
       if (pickerEl) {
-        pickerEl.innerHTML = ytList.slice(0, 4).map((v) => {
-          const activeCls = chosen && chosen.videoId === v.videoId ? "active" : "";
-          return `<button type="button" class="yt-pick-btn ${activeCls}" onclick="selectYtVideoToPlay('${escapeHtml(v.videoId)}')">
-            <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">▶ ${escapeHtml(v.title)}</span>
-            <span class="badge b-bull">PLAY</span>
-          </button>`;
-        }).join("");
+        if (ytList.length > 0) {
+          pickerEl.innerHTML = ytList.slice(0, 4).map((v) => {
+            const activeCls = chosen && chosen.videoId === v.videoId ? "active" : "";
+            return `<button type="button" class="yt-pick-btn ${activeCls}" onclick="selectYtVideoToPlay('${escapeHtml(v.videoId)}')">
+              <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">▶ ${escapeHtml(v.title)}</span>
+              <span class="badge b-bull">PLAY</span>
+            </button>`;
+          }).join("");
+        } else {
+          pickerEl.innerHTML = "";
+        }
       }
 
-      const uploadsPlaylist = channelIdToUploadsPlaylist(cfg.channelId);
-      let embedSrc = "";
-      if (chosen?.videoId) {
-        embedSrc = `https://www.youtube.com/embed/${encodeURIComponent(chosen.videoId)}?autoplay=${state.isSpeechLiveActive ? "1" : "0"}&rel=0`;
-      } else if (uploadsPlaylist) {
-        embedSrc = `https://www.youtube.com/embed/videoseries?list=${encodeURIComponent(uploadsPlaylist)}&rel=0`;
+      if (cap) {
+        cap.textContent = chosen
+          ? (state.isSpeechLiveActive ? cfg.captionLive : cfg.captionLatest)
+          : `Belum ada video embed langsung dari ${cfg.label} saat ini — gunakan tombol buka YouTube di kanan.`;
       }
 
-      if (cap) cap.textContent = state.isSpeechLiveActive ? cfg.captionLive : cfg.captionLatest;
       if (ytBadge) {
-        ytBadge.textContent = state.isSpeechLiveActive ? "LIVE PLAY" : "AUTO PLAY READY";
-        ytBadge.className = state.isSpeechLiveActive ? "badge b-bear" : "badge b-bull";
+        if (chosen) {
+          ytBadge.textContent = state.isSpeechLiveActive ? "LIVE PLAY" : "AUTO PLAY READY";
+          ytBadge.className = state.isSpeechLiveActive ? "badge b-bear" : "badge b-bull";
+        } else {
+          ytBadge.textContent = "EXTERNAL YT";
+          ytBadge.className = "badge b-neut";
+        }
       }
 
-      if (stage && embedSrc) {
-        stage.innerHTML = `<iframe id="officialStreamFrame" src="${embedSrc}" title="${escapeHtml(chosen?.title || cfg.label)}" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe>`;
+      const nextEmbedSrc = chosen?.videoId
+        ? `https://www.youtube.com/embed/${encodeURIComponent(chosen.videoId)}?autoplay=${state.isSpeechLiveActive ? "1" : "0"}&rel=0`
+        : "";
+
+      // Hanya perbarui iframe jika URL embed berubah agar tidak berkedip
+      if (stage && nextEmbedSrc !== state.activeEmbedSrc) {
+        state.activeEmbedSrc = nextEmbedSrc;
+        if (nextEmbedSrc) {
+          stage.innerHTML = `<iframe id="officialStreamFrame" src="${nextEmbedSrc}" title="${escapeHtml(chosen?.title || cfg.label)}" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe>`;
+        } else {
+          stage.innerHTML = `
+            <div class="yt-placeholder-card">
+              <div class="badge b-neut">${escapeHtml(cfg.label)}</div>
+              <div style="font-size:13.5px;font-weight:700;color:var(--text);">Menunggu Video ID Valid dari Feed Kanal</div>
+              <div style="font-size:11.5px;color:var(--muted);max-width:340px;">
+                Jika feed RSS kanal diblokir jaringan/CORS, buka siaran atau daftar video resmi langsung di YouTube.
+              </div>
+              <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:4px;">
+                <a href="${sanitizeExternalUrl(cfg.ytLiveUrl)}" target="_blank" rel="noopener noreferrer" class="btn btn-ai">Buka Live YT ↗</a>
+                <a href="${sanitizeExternalUrl(cfg.ytVideosUrl)}" target="_blank" rel="noopener noreferrer" class="btn">Buka Video YT ↗</a>
+              </div>
+            </div>
+          `;
+        }
       }
 
-      if (ytBox && chosen) {
-        const safeUrl = sanitizeExternalUrl(chosen.url);
-        ytBox.innerHTML = `
-          <div><strong>Sedang Dimuat di Player:</strong> ${escapeHtml(chosen.title)}</div>
-          <div style="margin-top:3px;">
-            <span style="color:var(--muted);">${escapeHtml(chosen.source)} • ${formatWIB(chosen.pubDate)}</span>
-            &nbsp;•&nbsp;
-            <a href="${safeUrl}" target="_blank" rel="noopener noreferrer" style="color:var(--bull-txt);font-weight:700;">Buka di YouTube ↗</a>
-          </div>
-        `;
+      if (ytBox) {
+        if (chosen) {
+          const safeUrl = sanitizeExternalUrl(chosen.url);
+          ytBox.innerHTML = `
+            <div><strong>Sedang Dimuat di Player:</strong> ${escapeHtml(chosen.title)}</div>
+            <div style="margin-top:3px;">
+              <span style="color:var(--muted);">${escapeHtml(chosen.source)} • ${formatWIB(chosen.pubDate)}</span>
+              &nbsp;•&nbsp;
+              <a href="${safeUrl}" target="_blank" rel="noopener noreferrer" style="color:var(--bull-txt);font-weight:700;">Buka di YouTube ↗</a>
+            </div>
+          `;
+        } else {
+          ytBox.innerHTML = `
+            <div><strong>Kanal:</strong> ${escapeHtml(cfg.channelName)}</div>
+            <div style="margin-top:3px;color:var(--muted);">
+              Belum ada video terbaru dari RSS kanal saat ini. Klik <strong>Buka di YouTube</strong> untuk menonton langsung.
+            </div>
+          `;
+        }
       }
     }
 
     function switchOfficialStream(key) {
       state.activeStreamKey = key;
       state.selectedYtVideoId = null;
+      state.activeEmbedSrc = "";
       document.getElementById("btnStreamFed")?.classList.toggle("btn-active", key === "FED");
       document.getElementById("btnStreamWh")?.classList.toggle("btn-active", key === "WH");
       renderStreamOrLatestYt();
@@ -1688,9 +1740,11 @@
       });
 
       const relevantNews = (state.news || []).filter((n) => speechRegex.test(String(n.title || ""))).slice(0, 3);
+      const nextLiveFlag = Boolean(activeCalSpeech);
+      const liveFlagChanged = nextLiveFlag !== state.isSpeechLiveActive;
+      state.isSpeechLiveActive = nextLiveFlag;
 
       if (activeCalSpeech) {
-        state.isSpeechLiveActive = true;
         const isWh = /white house|president|trump|biden/i.test(activeCalSpeech.title);
         badgeEl.textContent = "YT LIVE AUTO";
         badgeEl.className = "badge b-bear";
@@ -1700,7 +1754,6 @@
         }
         boxEl.innerHTML = `<strong style="color:var(--warn-txt);">⚡ Pidato / Jadwal Aktif:</strong> ${escapeHtml(activeCalSpeech.title)} (${formatWIB(activeCalSpeech.date, activeCalSpeech.timeMode)}).<br/>Kanal YouTube: <strong>${isWh ? "White House (@WhiteHouse)" : "The Fed (@federalreserve)"}</strong>. Video otomatis aktif di kotak kiri.`;
       } else {
-        state.isSpeechLiveActive = false;
         badgeEl.textContent = "YOUTUBE • AUTO PLAY";
         badgeEl.className = "badge b-bull";
         if (statusEl) {
@@ -1713,10 +1766,13 @@
             return `<div style="margin-bottom:5px;">• <span style="color:var(--muted);font-size:10.5px;">[${escapeHtml(n.source)} • ${formatWIB(n.pubDate)}]</span> <a href="${href}" target="_blank" rel="noopener noreferrer" style="color:var(--text);text-decoration:none;font-weight:600;">${escapeHtml(n.title)} ↗</a></div>`;
           }).join("");
         } else {
-          boxEl.innerHTML = `Video YouTube dari kanal terpilih otomatis dimuat ke kotak pemutar di kiri agar langsung bisa di-play di web.`;
+          boxEl.innerHTML = `Player otomatis memuat video YouTube dari kanal terpilih dan menjaga iframe tetap stabil tanpa kedip saat data diperbarui.`;
         }
       }
 
+      if (liveFlagChanged) {
+        state.activeEmbedSrc = "";
+      }
       renderStreamOrLatestYt();
     }
 
