@@ -720,7 +720,7 @@
             <div class="kpi">
               <div class="kpi-top"><span>Fundamental Bias</span><span class="badge b-neut" id="ovBiasBadge">ANALYZING</span></div>
               <div class="kpi-val" id="ovBiasText">Menghitung Bias...</div>
-              <div class="kpi-sub" id="ovConfText">Confidence: -</div>
+              <div class="kpi-sub" id="ovConfText">Confidence: -</div><div class="kpi-sub" id="ovBiasDetail" style="white-space:normal;line-height:1.45;margin-top:5px;">AI menunggu data pasar dan makro.</div>
               <div class="mini-spark"></div>
               <div class="kpi-meta"><span id="ovAlignStatus">Selaras: -</span><span id="ovBiasTime">Upd: -</span></div>
             </div>
@@ -3499,6 +3499,8 @@
     let tickSecondTimer = null;
     let isAutoFundamentalRunning = false;
     let lastAutoFundamentalRunMs = 0;
+    let isQuickBiasRunning = false;
+    let lastQuickBiasRunMs = 0;
     let isSyncingLive = false;
     let isSyncingFullData = false;
     let lastLiveSyncMs = 0;
@@ -4141,6 +4143,53 @@
       }
       return analysisSucceeded;
     }
+    async function maybeRunQuickOverviewBias(force = false) {
+      const now = Date.now();
+      if (isQuickBiasRunning || (!force && now - lastQuickBiasRunMs < 2 * 60 * 1000)) return;
+      const q = state.quotes || {};
+      const hasCore = Number.isFinite(Number(q.xau?.price)) && Number.isFinite(Number(q.dxy?.price));
+      const hasContext = Boolean((state.calendar || []).length || (state.news || []).length || Object.keys(state.fred || {}).length || q.us10y || q.us02y);
+      if (!hasCore || !hasContext) return;
+      isQuickBiasRunning = true;
+      lastQuickBiasRunMs = now;
+      const badge = document.getElementById("ovBiasBadge");
+      const detail = document.getElementById("ovBiasDetail");
+      if (badge && !institutionalAiBias) { badge.textContent = "AI QUICK ANALYZING"; badge.className = "badge b-neut"; }
+      try {
+        const response = await fetch("/api/fundamental", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ mode: "quick" }),
+          cache: "no-store"
+        });
+        const p = await response.json();
+        if (!response.ok || !p.ok || !p.bias) throw new Error(p.error || "Quick AI belum menghasilkan bias");
+        const v = String(p.bias).toUpperCase();
+        const label = v === "BULLISH" ? "BULLISH GOLD" : v === "BEARISH" ? "BEARISH GOLD" : "NEUTRAL / WAIT";
+        const cls = v === "BULLISH" ? "b-bull" : v === "BEARISH" ? "b-bear" : "b-neut";
+        institutionalAiBias = { label, cls, confidence: p.conviction || "LOW", time: new Date(p.generatedAt || Date.now()).toLocaleTimeString("id-ID", { timeZone: "Asia/Jakarta" }) };
+        if (badge) { badge.textContent = label; badge.className = "badge " + cls; }
+        const txt = document.getElementById("ovBiasText");
+        const conf = document.getElementById("ovConfText");
+        const time = document.getElementById("ovBiasTime");
+        const align = document.getElementById("ovAlignStatus");
+        if (txt) txt.textContent = label;
+        if (conf) conf.textContent = "AI Quick • Conviction " + (p.conviction || "LOW");
+        if (time) time.textContent = "AI: " + institutionalAiBias.time + " WIB";
+        if (align) align.textContent = "Berdasarkan data terminal";
+        if (detail) {
+          const lines = String(p.analysis || "").split("\n").map(x => x.trim()).filter(x => x && !/^BIAS XAUUSD:|^CONVICTION:/i.test(x));
+          detail.textContent = lines.join(" ").slice(0, 360) || "Bias diperbarui dari data terminal. Buka AI Analyzer untuk analisis lengkap.";
+        }
+        recalcFundamentalScore();
+      } catch (error) {
+        if (detail && !institutionalAiBias) detail.textContent = "Quick AI belum tersedia: " + String(error.message || error);
+        if (badge && !institutionalAiBias) { badge.textContent = "AI WAITING"; badge.className = "badge b-neut"; }
+      } finally {
+        isQuickBiasRunning = false;
+      }
+    }
+
     async function maybeRunAutoFundamentalAnalysis(force = false) {
       const now = Date.now();
       if (isAutoFundamentalRunning || (!force && now - lastAutoFundamentalRunMs < 5 * 60 * 1000)) return;
