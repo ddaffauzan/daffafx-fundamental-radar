@@ -1723,8 +1723,8 @@
 
       if (ytBadge) {
         if (chosen) {
-          ytBadge.textContent = state.isSpeechLiveActive ? "LIVE PLAY" : "AUTO PLAY READY";
-          ytBadge.className = state.isSpeechLiveActive ? "badge b-bear" : "badge b-bull";
+          ytBadge.textContent = state.isSpeechLiveActive ? "SCHEDULE WINDOW" : "VIDEO READY";
+          ytBadge.className = state.isSpeechLiveActive ? "badge b-neut" : "badge b-bull";
         } else {
           ytBadge.textContent = "EXTERNAL YT";
           ytBadge.className = "badge b-neut";
@@ -3955,8 +3955,8 @@
         if(!p.ok||!p.analysis){if(target)target.textContent=p.error||"Analisis tidak tersedia.";return;}
         if(target)target.innerHTML=formatAiText(p.analysis);
         if(!geo){
-          const m=p.analysis.match(/(?:bias(?:\\s+fundamental)?(?:\\s+xauusd)?|kesimpulan(?:\\s+bias)?)\\s*[:：-]?\\s*(bullish|bearish|neutral|netral|wait|no trade)/i);
-          if(m){const v=m[1].toLowerCase();const label=v==="bullish"?"BULLISH GOLD":v==="bearish"?"BEARISH GOLD":"NEUTRAL / WAIT";
+          const m=p.analysis.match(/(?:bias(?:\s+fundamental)?(?:\s+xauusd)?|kesimpulan(?:\s+bias)?)\s*[:：-]?\s*(bullish|bearish|neutral|netral|wait|no trade)/i);
+          if(m){const v=m[1].toLowerCase();const label=v==="bullish"?"BULLISH GOLD":v==="bearish"?"BEARISH GOLD":"NEUTRAL / WAIT"; institutionalAiBias={label,cls:v==="bullish"?"b-bull":v==="bearish"?"b-bear":"b-neut",confidence:(p.analysis.match(/confidence\s*[:：-]?\s*(low|medium|high|rendah|sedang|tinggi)/i)||[])[1]||"lihat analisis",time:new Date(p.generatedAt||Date.now()).toLocaleTimeString("id-ID",{timeZone:"Asia/Jakarta"})};
             const badge=document.getElementById("ovBiasBadge"),txt=document.getElementById("ovBiasText"),conf=document.getElementById("ovConfText");
             if(badge){badge.textContent=label;badge.className="badge "+(v==="bullish"?"b-bull":v==="bearish"?"b-bear":"b-neut");}
             if(txt)txt.textContent=label;if(conf)conf.textContent="AI Fundamental • "+new Date(p.generatedAt||Date.now()).toLocaleTimeString("id-ID",{timeZone:"Asia/Jakarta"});
