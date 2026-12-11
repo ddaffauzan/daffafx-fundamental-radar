@@ -974,39 +974,60 @@
           <div class="card">
             <div class="card-head">
               <span class="card-title">04. Fed Policy Tracker</span>
-              <span class="badge b-neut">FEDERAL RESERVE • CME FEDWATCH</span>
+              <span class="badge b-neut">MONETARY POLICY INTELLIGENCE</span>
             </div>
+            <p style="color:var(--muted);margin:4px 0 14px;">Pantau keputusan, ekspektasi pasar, komunikasi, dan likuiditas Federal Reserve. Fokus analisisnya bukan hanya angka suku bunga, tetapi apakah arah kebijakan berubah lebih hawkish atau dovish dan bagaimana perubahan itu diteruskan ke USD, yield, serta XAUUSD.</p>
             <div class="grid-3" style="margin-bottom:14px;">
               <div class="kpi kpi-compact">
-                <div class="kpi-top"><span>Federal Funds Rate</span><span class="badge b-bull">FOMC TARGET</span></div>
-                <div class="kpi-val" id="fedFundsVal">4.25%</div>
-                <div class="kpi-sub" id="fedFundsSub">Keputusan FOMC Terbaru • Eff. 3.89%</div>
+                <div class="kpi-top"><span>Federal Funds Rate</span><span class="badge b-neut">FRED / FED</span></div>
+                <div class="kpi-val" id="fedFundsVal">-</div>
+                <div class="kpi-sub" id="fedFundsSub">Menunggu data FRED terbaru</div>
               </div>
               <div class="kpi kpi-compact">
-                <div class="kpi-top"><span>CME FedWatch &amp; Dot Plot</span><span class="badge b-neut">PROYEKSI 2027</span></div>
-                <div class="kpi-val">Median 4.6% (2027)</div>
-                <div class="kpi-sub">FOMC memproyeksikan 2x kenaikan lanjutan di 2027</div>
+                <div class="kpi-top"><span>Dot Plot / SEP</span><span class="badge b-neut">QUARTERLY</span></div>
+                <div class="kpi-val">Belum terhubung</div>
+                <div class="kpi-sub">Median proyeksi suku bunga belum tersedia dari feed terminal. Jangan gunakan angka proyeksi lama sebagai data terkini.</div>
               </div>
               <div class="kpi kpi-compact">
                 <div class="kpi-top"><span>Fed Balance Sheet</span><span class="badge b-neut">WEEKLY</span></div>
                 <div class="kpi-val" id="fedWalclVal">-</div>
-                <div class="kpi-sub">Total aset neraca Federal Reserve (Mingguan)</div>
+                <div class="kpi-sub">Total aset Fed (WALCL); perubahan mingguan membantu membaca arah likuiditas.</div>
               </div>
             </div>
+            <div class="box-note" style="margin-bottom:14px;">
+              <strong>Catatan integritas data</strong>
+              <p style="margin-top:5px;color:var(--muted);font-size:12px;">Rate di atas diisi dari data FRED yang diterima terminal. Effective Federal Funds Rate (EFFR), target range FOMC, probabilitas CME FedWatch, dan proyeksi Dot Plot adalah seri/ukuran yang berbeda. Jika feed khusus belum tersambung, nilainya ditandai belum tersedia—bukan diisi dengan angka perkiraan.</p>
+            </div>
+            <div class="card-head"><span class="card-title">Komponen kebijakan dan cara membacanya</span><span class="badge b-neut">7 SUMBER UTAMA</span></div>
             <table class="resp-table">
-              <thead>
-                <tr><th>KOMPONEN KEBIJAKAN</th><th>FREKUENSI</th><th>SUMBER RESMI</th><th>FUNGSI &amp; ANALISIS HAWKISH / DOVISH</th></tr>
-              </thead>
+              <thead><tr><th>KOMPONEN</th><th>FREKUENSI</th><th>SUMBER</th><th>APA YANG DIUKUR &amp; SINYAL</th></tr></thead>
               <tbody>
-                <tr><td data-label="Komponen"><strong>Federal Funds Rate Target Range</strong></td><td data-label="Frekuensi">FOMC / Daily</td><td data-label="Sumber">Federal Reserve / FRED</td><td data-label="Analisis">Target terkini 4.25% (FOMC 9 Desember 2026); Effective Rate 3.89%.</td></tr>
-                <tr><td data-label="Komponen"><strong>CME FedWatch Probability</strong></td><td data-label="Frekuensi">Live / Daily</td><td data-label="Sumber">CME Group</td><td data-label="Analisis">Mengukur probabilitas pasar untuk Rate Cut vs Rate Hike pada rapat FOMC mendatang.</td></tr>
-                <tr><td data-label="Komponen"><strong>FOMC Meeting Schedule &amp; Statement</strong></td><td data-label="Frekuensi">8x per tahun</td><td data-label="Sumber">Federal Reserve</td><td data-label="Analisis">Perubahan kalimat pada statement menandakan pergeseran bias Hawkish atau Dovish.</td></tr>
-                <tr><td data-label="Komponen"><strong>FOMC Minutes</strong></td><td data-label="Frekuensi">3 minggu pasca FOMC</td><td data-label="Sumber">Federal Reserve</td><td data-label="Analisis">Detail perdebatan internal anggota FOMC mengenai inflasi, tenaga kerja, dan jalur suku bunga.</td></tr>
-                <tr><td data-label="Komponen"><strong>Federal Reserve Dot Plot (SEP)</strong></td><td data-label="Frekuensi">Quarterly</td><td data-label="Sumber">Federal Reserve</td><td data-label="Analisis">Proyeksi median suku bunga anggota Fed: 4.1% akhir 2026 dan 4.6% akhir 2027.</td></tr>
-                <tr><td data-label="Komponen"><strong>Jerome Powell / Fed Chair Speech</strong></td><td data-label="Frekuensi">Event-driven</td><td data-label="Sumber">Federal Reserve</td><td data-label="Analisis">Konferensi pers &amp; pidato Ketua Fed sering memicu volatilitas dua arah pada DXY dan XAUUSD.</td></tr>
-                <tr><td data-label="Komponen"><strong>Beige Book</strong></td><td data-label="Frekuensi">8x per tahun</td><td data-label="Sumber">Federal Reserve</td><td data-label="Analisis">Laporan kualitatif kondisi ekonomi di 12 distrik Federal Reserve menjelang rapat FOMC.</td></tr>
+                <tr><td data-label="Komponen"><strong>Target Range &amp; Effective Fed Funds Rate</strong></td><td data-label="Frekuensi">FOMC / harian</td><td data-label="Sumber"><a href="https://www.federalreserve.gov/monetarypolicy/openmarket.htm" target="_blank" rel="noopener">Federal Reserve</a> · <a href="https://fred.stlouisfed.org/series/EFFR" target="_blank" rel="noopener">FRED EFFR</a></td><td data-label="Analisis"><strong>Fungsi:</strong> target range adalah rentang suku bunga kebijakan; EFFR adalah suku bunga transaksi overnight aktual. <strong>Hawkish:</strong> kenaikan/penahanan lebih lama dari ekspektasi. <strong>Dovish:</strong> pemangkasan atau sinyal pelonggaran. Bandingkan keputusan dengan ekspektasi sebelum rapat, bukan angka saja.</td></tr>
+                <tr><td data-label="Komponen"><strong>CME FedWatch Probability</strong></td><td data-label="Frekuensi">Berubah mengikuti harga futures</td><td data-label="Sumber"><a href="https://www.cmegroup.com/markets/interest-rates/cme-fedwatch-tool.html" target="_blank" rel="noopener">CME Group</a></td><td data-label="Analisis"><strong>Fungsi:</strong> mengestimasi probabilitas rentang suku bunga pada rapat mendatang dari Fed Funds futures. Kenaikan peluang cut = ekspektasi lebih dovish; kenaikan peluang hike = lebih hawkish. Ini probabilitas pasar, bukan janji atau keputusan Fed. Catat perubahan probabilitas sebelum dan sesudah data penting.</td></tr>
+                <tr><td data-label="Komponen"><strong>FOMC Meeting, Statement &amp; SEP</strong></td><td data-label="Frekuensi">Umumnya 8 rapat per tahun; SEP 4 kali per tahun</td><td data-label="Sumber"><a href="https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm" target="_blank" rel="noopener">Jadwal FOMC</a> · <a href="https://www.federalreserve.gov/monetarypolicy/fomc.htm" target="_blank" rel="noopener">Pernyataan &amp; SEP</a></td><td data-label="Analisis"><strong>Fungsi:</strong> statement menunjukkan penilaian resmi atas inflasi, tenaga kerja, dan risiko; SEP berisi proyeksi ekonomi serta dot plot. Perhatikan perubahan frasa, distribusi dot, median, dan revisi proyeksi. Dot plot adalah pandangan individual peserta, bukan komitmen suku bunga.</td></tr>
+                <tr><td data-label="Komponen"><strong>FOMC Minutes</strong></td><td data-label="Frekuensi">Biasanya sekitar 3 minggu setelah rapat</td><td data-label="Sumber"><a href="https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm" target="_blank" rel="noopener">Federal Reserve</a></td><td data-label="Analisis"><strong>Fungsi:</strong> memberi detail perbedaan pandangan, risiko, dan alasan di balik keputusan. Cari kata/tema seperti upside inflation risks, labor-market cooling, restrictive, confidence, dan timing. Minutes dapat mengubah interpretasi pasar meski keputusan suku bunga tidak berubah.</td></tr>
+                <tr><td data-label="Komponen"><strong>Ketua Fed: Powell / Pidato Pejabat FOMC</strong></td><td data-label="Frekuensi">Sesuai agenda / event-driven</td><td data-label="Sumber"><a href="https://www.federalreserve.gov/newsevents.htm" target="_blank" rel="noopener">Fed News &amp; Events</a></td><td data-label="Analisis"><strong>Fungsi:</strong> memberi konteks atas reaksi kebijakan dan prospek ekonomi. Bedakan pesan resmi, jawaban Q&amp;A, dan opini pribadi pejabat. Nada lebih tegas terhadap inflasi cenderung hawkish; penekanan pada risiko tenaga kerja atau ruang pelonggaran cenderung dovish. Waspadai volatilitas dan perubahan nada di tengah pidato.</td></tr>
+                <tr><td data-label="Komponen"><strong>Beige Book</strong></td><td data-label="Frekuensi">8 kali per tahun</td><td data-label="Sumber"><a href="https://www.federalreserve.gov/monetarypolicy/beigebookdefault.htm" target="_blank" rel="noopener">Federal Reserve</a></td><td data-label="Analisis"><strong>Fungsi:</strong> ringkasan anekdotal dari 12 distrik tentang aktivitas, harga, upah, dan tenaga kerja. Pelemahan permintaan/tenaga kerja dan tekanan harga mereda dapat dibaca dovish; permintaan kuat dan tekanan upah/harga persisten dapat dibaca hawkish. Ini data kualitatif, bukan pengganti statistik resmi.</td></tr>
+                <tr><td data-label="Komponen"><strong>Neraca Fed: WALCL / QT</strong></td><td data-label="Frekuensi">Mingguan</td><td data-label="Sumber"><a href="https://fred.stlouisfed.org/series/WALCL" target="_blank" rel="noopener">FRED WALCL</a> · <a href="https://www.federalreserve.gov/monetarypolicy/policy-normalization.htm" target="_blank" rel="noopener">Policy Normalization</a></td><td data-label="Analisis"><strong>Fungsi:</strong> memantau total aset dan proses pengurangan/penambahan neraca. Penyusutan neraca (QT) dapat mengurangi likuiditas, tetapi dampaknya pada yield dan emas harus dikonfirmasi dengan kondisi pasar uang. Kenaikan aset tidak otomatis berarti kebijakan dovish.</td></tr>
               </tbody>
             </table>
+          </div>
+
+          <div class="card">
+            <div class="card-head"><span class="card-title">Policy Transmission: dari keputusan Fed ke XAUUSD</span><span class="badge b-neut">KERANGKA ANALISIS</span></div>
+            <div class="grid-2">
+              <div class="box-note"><strong>Jalur cenderung hawkish</strong><p style="margin-top:6px;color:var(--muted);font-size:12px;">Ekspektasi suku bunga naik / higher for longer → yield riil dan/atau DXY menguat → biaya peluang memegang emas meningkat → XAUUSD cenderung tertekan. Validasi dengan US 2Y/10Y, real yield, DXY, dan respons harga emas.</p></div>
+              <div class="box-note"><strong>Jalur cenderung dovish</strong><p style="margin-top:6px;color:var(--muted);font-size:12px;">Ekspektasi pemangkasan meningkat → yield riil dan/atau DXY melemah → biaya peluang memegang emas turun → XAUUSD berpeluang didukung. Validasi apakah pasar sudah mengantisipasi kabar tersebut dan apakah risk sentiment mengubah aliran safe haven.</p></div>
+            </div>
+            <div class="box-note" style="margin-top:10px;"><strong>Penting: hawkish tidak selalu berarti emas pasti turun, dan dovish tidak selalu berarti emas pasti naik.</strong><p style="margin-top:5px;color:var(--muted);font-size:12px;">Reaksi bergantung pada selisih antara hasil aktual dan ekspektasi, posisi pasar, yield riil, USD, kebutuhan safe haven, serta likuiditas. Pisahkan reaksi awal (menit pertama) dari arah lanjutan (15–60 menit dan sesi berikutnya).</p></div>
+          </div>
+
+          <div class="card">
+            <div class="card-head"><span class="card-title">Checklist membaca rapat FOMC</span><span class="badge b-neut">PRE / POST EVENT</span></div>
+            <div class="grid-2">
+              <div class="box-note"><strong>Sebelum rilis</strong><ul style="margin:7px 0 0 18px;color:var(--muted);font-size:12px;"><li>Catat target range saat ini dan konsensus pasar.</li><li>Periksa probabilitas FedWatch dan perubahan sejak rilis data terakhir.</li><li>Bandingkan CPI/PCE, payroll, pengangguran, dan upah terbaru.</li><li>Catat posisi awal DXY, US 2Y/10Y, real yield, dan XAUUSD.</li></ul></div>
+              <div class="box-note"><strong>Sesudah rilis</strong><ul style="margin:7px 0 0 18px;color:var(--muted);font-size:12px;"><li>Bandingkan keputusan dengan ekspektasi, bukan hanya rapat sebelumnya.</li><li>Baca statement dan perubahan dot plot jika SEP diterbitkan.</li><li>Perhatikan konferensi pers dan klarifikasi Ketua Fed.</li><li>Konfirmasi arah DXY/yield dan tunggu reaksi XAUUSD; hindari menyimpulkan dari lonjakan sesaat.</li></ul></div>
+            </div>
           </div>
         </section>
 
