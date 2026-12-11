@@ -1060,10 +1060,10 @@
                 <span class="card-title">09. AI Fundamental Score Engine</span>
                 <div style="display:flex;gap:6px;align-items:center;">
                   <span class="badge b-neut" id="aiScoreBadge">AUTO-SYNC</span>
-                  <button class="btn" onclick="resetManualScoreOverrides()">AUTO</button>
+                  
                 </div>
               </div>
-              <div id="aiSliders" style="display:grid;gap:8px;margin-bottom:12px;"></div>
+              <div class="box-note" id="aiAutoStatus" style="margin-bottom:10px;">AI otomatis menunggu data pasar, kalender, dan berita untuk dianalisis.</div>
               <div class="box-note" id="aiScenarioOutput"></div>
             </div>
 
@@ -1087,7 +1087,7 @@
             </div>
           </div>
           <div class="card">
-            <div class="card-head"><span class="card-title">Institutional Fundamental Intelligence — XAUUSD</span><button class="btn btn-ai" id="btnFundamentalAnalyze">JALANKAN ANALISIS FUNDAMENTAL</button></div>
+            <div class="card-head"><span class="card-title">AI Fundamental Intelligence — XAUUSD</span><span class="badge b-neut" id="fundamentalAutoStatus">AUTO ANALYSIS</span></div>
             <div class="box-note" style="margin-bottom:8px;">Analisis multi-faktor kalender, FRED, DXY, US Treasury Yield, real yield, energi, berita, dan geopolitik. Perhatikan tanggal serta kualitas setiap sumber.</div>
             <div id="fundamentalAiResult" class="box-note">Menunggu analisis fundamental menyeluruh. Hasil bias akan diteruskan ke Overview jika kesimpulannya dapat dikenali.</div>
           </div>
@@ -1195,7 +1195,7 @@
                 <span class="card-title"><span class="live-dot"></span>11. Live Economic &amp; Geopolitical News</span>
                 <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
                   <span class="badge b-neut" id="newsFeedStatus">CHECKING FEED</span>
-                  <button class="btn" id="btnRefreshNews" type="button">↻ REFRESH NEWS</button>
+                  
                 </div>
               </div>
               <div class="news-stats">
@@ -2974,12 +2974,7 @@
     }
 
     function renderAiScoreEngine() {
-      document.getElementById("aiSliders").innerHTML = SCORE_WEIGHTS.map((f, i) => `
-        <div class="kpi kpi-compact">
-          <div class="kpi-top"><span>${f.label}</span><span id="scVal_${i}">${f.val >= 0 ? "+" : ""}${f.val}</span></div>
-          <input id="scRange_${i}" type="range" min="-100" max="100" value="${f.val}" style="width:100%;margin-top:6px;" oninput="updateScoreFactor(${i}, this.value)" />
-        </div>
-      `).join("");
+      // Score engine sepenuhnya dikendalikan hasil analisis AI; tidak ada slider/manual override.
       recalcFundamentalScore();
     }
 
@@ -3003,72 +2998,25 @@
     }
 
     function recalcFundamentalScore() {
+      const badge = document.getElementById("aiScoreBadge");
+      const output = document.getElementById("aiScenarioOutput");
+      const autoStatus = document.getElementById("aiAutoStatus");
       if (institutionalAiBias) {
-        const b = institutionalAiBias;
-        const badge = document.getElementById("ovBiasBadge");
-        const label = document.getElementById("ovBiasText");
-        if (badge) { badge.textContent = b.label; badge.className = "badge " + b.cls; }
-        if (label) label.textContent = b.label;
-        const confidence = document.getElementById("ovConfText");
-        if (confidence) confidence.textContent = "AI Fundamental • " + b.confidence + " • " + b.time;
-        const updated = document.getElementById("ovBiasTime");
-        if (updated) updated.textContent = "AI update";
+        if (badge) { badge.textContent = institutionalAiBias.label; badge.className = "badge " + institutionalAiBias.cls; }
+        if (output) output.textContent = "Kesimpulan AI: " + institutionalAiBias.label + " • Conviction: " + (institutionalAiBias.confidence || "N/A") + " • Update: " + (institutionalAiBias.time || "-") + " WIB";
+        if (autoStatus) autoStatus.textContent = "AI aktif • Bias dihitung otomatis dari data aktual terminal. Tidak ada input manual."; 
         return;
       }
-      if (!manualScoreOverride) {
-        const autoVals = autoComputeFundamentalFactors();
-        SCORE_WEIGHTS.forEach((f, idx) => {
-          if (typeof autoVals[f.key] === "number" && !Number.isNaN(autoVals[f.key])) {
-            f.val = autoVals[f.key];
-            const valEl = document.getElementById(`scVal_${idx}`);
-            const rngEl = document.getElementById(`scRange_${idx}`);
-            if (valEl) valEl.textContent = (f.val >= 0 ? "+" : "") + f.val;
-            if (rngEl) rngEl.value = f.val;
-          }
-        });
-      }
-
-      const sup = countAvailableSupportSources();
-      const activeFactors = SCORE_WEIGHTS.filter((f) => f.val !== 0).length;
-      const isDataReady = sup.count >= 2 || activeFactors >= 2;
-
-      if (!isDataReady) {
-        document.getElementById("ovBiasBadge").textContent = "SYNCING DATA";
-        document.getElementById("ovBiasBadge").className = "badge b-neut";
-        document.getElementById("ovBiasText").textContent = "Menunggu Feed Data";
-        document.getElementById("ovConfText").textContent = "Confidence: -";
-        document.getElementById("ovAlignStatus").textContent = "Selaras: Menunggu";
-        document.getElementById("aiScoreBadge").textContent = `SYNCING • SUMBER ${sup.count}/${sup.total}`;
-        document.getElementById("aiScoreBadge").className = "badge b-neut";
-        document.getElementById("aiScenarioOutput").innerHTML = `<strong>Menunggu Feed Overview:</strong> Bias akan otomatis dihitung begitu feed market &amp; makro masuk (${sup.count}/${sup.total} sumber aktif).`;
-        return;
-      }
-
-      const score = Math.round(SCORE_WEIGHTS.reduce((s, f) => s + f.val * f.w, 0));
-      let regime = "Neutral / Mixed", cls = "b-neut", shortBadge = "NEUTRAL";
-      if (score >= 45) { regime = "Strong Bullish Gold"; cls = "b-bull"; shortBadge = "STRONG BULLISH"; }
-      else if (score >= 12) { regime = "Bullish Gold"; cls = "b-bull"; shortBadge = "BULLISH GOLD"; }
-      else if (score <= -45) { regime = "Strong Bearish Gold"; cls = "b-bear"; shortBadge = "STRONG BEARISH"; }
-      else if (score <= -12) { regime = "Bearish Gold"; cls = "b-bear"; shortBadge = "BEARISH GOLD"; }
-
-      const alignedCount = SCORE_WEIGHTS.filter((f) => (score >= 0 ? f.val > 0 : f.val < 0)).length;
-      const alignLabel = alignedCount >= 5 ? `Kuat (${alignedCount}/7 Searah)` : alignedCount >= 3 ? `Sedang (${alignedCount}/7 Searah)` : `Campuran (${alignedCount}/7)`;
-      const conf = Math.min(95, 52 + Math.round(Math.abs(score) * 0.55));
-      const sTxt = `${score > 0 ? "+" : ""}${score}`;
-      const nowStr = new Date().toLocaleTimeString("en-GB", { timeZone: "Asia/Jakarta" });
-
-      document.getElementById("ovBiasBadge").textContent = shortBadge;
-      document.getElementById("ovBiasBadge").className = `badge ${cls}`;
-      document.getElementById("ovBiasText").textContent = regime;
-      document.getElementById("ovConfText").textContent = `Confidence: ${conf}% (Skor ${sTxt})`;
-      document.getElementById("ovAlignStatus").textContent = `Selaras: ${alignLabel}`;
-      document.getElementById("ovBiasTime").textContent = nowStr;
-
-      document.getElementById("aiScoreBadge").textContent = `${sTxt} • ${shortBadge}`;
-      document.getElementById("aiScoreBadge").className = `badge ${cls}`;
-      document.getElementById("aiScenarioOutput").innerHTML = `<strong>Output Fundamental Score (${manualScoreOverride ? "Manual" : "Auto-Overview"}):</strong> ${sTxt} (${regime}) | <strong>Confidence:</strong> ${conf}% | <strong>Keselarasan:</strong> ${alignLabel}`;
+      if (badge) { badge.textContent = "MENUNGGU AI"; badge.className = "badge b-neut"; }
+      if (output) output.textContent = "Belum ada hasil AI. Sistem akan menjalankan analisis otomatis setelah feed market, kalender, dan Live News tersedia.";
+      if (autoStatus) autoStatus.textContent = "AI otomatis menunggu data yang cukup. Bias tidak dibuat dari angka perkiraan.";
+      const overviewBadge = document.getElementById("ovBiasBadge");
+      const overviewText = document.getElementById("ovBiasText");
+      const overviewConf = document.getElementById("ovConfText");
+      if (overviewBadge) { overviewBadge.textContent = "AI SYNCING"; overviewBadge.className = "badge b-neut"; }
+      if (overviewText) overviewText.textContent = "Menunggu analisis AI fundamental";
+      if (overviewConf) overviewConf.textContent = "AI belum menyelesaikan analisis";
     }
-
     function formatAiText(text) {
       return String(text || "")
         .replace(/&/g, "&amp;")
@@ -3233,7 +3181,7 @@
         ...n,
         title: String(n.title || n.headline || "").trim(),
         source: String(n.source || n.site || n.publisher || "Sumber tidak dicantumkan"),
-        description: String(n.description || n.summary || n.text || ""),
+        description: String(n.description || n.summary || n.text || "").replace(/https?:\/\/[^\s<>" ]+/gi, "").replace(/<[^>]*>/g, " ").trim(),
         link: n.link || n.url || n.articleUrl || "",
         pubDate: n.pubDate || n.publishedAt || n.published_at || n.date || n.datetime || ""
       }));
@@ -3286,7 +3234,7 @@
       box.innerHTML = filtered.slice(0, 60).map(n => {
         const href = sanitizeExternalUrl(n.link);
         const safeTitle = escapeHtml(n.title);
-        const safeSource = escapeHtml(n.source);
+        const safeSource = escapeHtml(String(n.source || "").replace(/https?:\/\/[^\s<>" ]+/gi, "").trim());
         const desc = n.description ? escapeHtml(n.description.slice(0, 360)) : "";
         const ts = getNewsTimestamp(n);
         const published = ts ? formatWIB(new Date(ts).toISOString()) + " WIB" : "Waktu publikasi tidak tersedia";
@@ -3360,6 +3308,8 @@
     }
 
     let tickSecondTimer = null;
+    let isAutoFundamentalRunning = false;
+    let lastAutoFundamentalRunMs = 0;
     let isSyncingLive = false;
     let isSyncingFullData = false;
     let lastLiveSyncMs = 0;
@@ -3848,6 +3798,7 @@
         renderIntermarketInspector(state.selectedImSym);
         renderNewsFeed();
         recalcFundamentalScore();
+        maybeRunAutoFundamentalAnalysis();
       } catch (err) {
         lastFullDataSyncMs = 0;
         apiBadge.textContent = "API: RETRYING...";
@@ -3866,6 +3817,7 @@
 
         const now = Date.now();
         syncLiveEndpoint(false);
+        maybeRunAutoFundamentalAnalysis();
 
         const needsInitialData = Object.keys(state.fred || {}).length === 0 || isOverviewEmpty();
         const fullInterval = document.hidden
@@ -3921,17 +3873,6 @@
         el.addEventListener("change", renderNewsFeed);
       }
     });
-    document.getElementById("btnRefreshNews")?.addEventListener("click", async () => {
-      const btn = document.getElementById("btnRefreshNews");
-      if (btn) { btn.disabled = true; btn.textContent = "MEMUAT..."; }
-      lastFullDataSyncMs = 0;
-      lastLiveSyncMs = 0;
-      try {
-        await Promise.all([loadTerminalData(false), syncLiveEndpoint(true)]);
-      } finally {
-        if (btn) { btn.disabled = false; btn.textContent = "↻ REFRESH NEWS"; }
-      }
-    });
     document.getElementById("btnRefreshAll").addEventListener("click", () => {
       lastLiveSyncMs = 0;
       lastFullDataSyncMs = 0;
@@ -3980,7 +3921,25 @@
         if(btn){btn.disabled=false;btn.textContent=old;}
       }
     }
-    document.getElementById("btnFundamentalAnalyze")?.addEventListener("click",()=>runInstitutionalAnalysis("fundamental"));
+    async function maybeRunAutoFundamentalAnalysis(force = false) {
+      const now = Date.now();
+      if (isAutoFundamentalRunning || (!force && now - lastAutoFundamentalRunMs < 5 * 60 * 1000)) return;
+      const hasCoreData = Boolean(state.quotes?.xau?.price && state.quotes?.dxy?.price);
+      const hasContext = Boolean((Array.isArray(state.news) && state.news.length) || (Array.isArray(state.calendar) && state.calendar.length));
+      if (!hasCoreData || !hasContext) return;
+      isAutoFundamentalRunning = true;
+      lastAutoFundamentalRunMs = now;
+      const status = document.getElementById("fundamentalAutoStatus");
+      const autoStatus = document.getElementById("aiAutoStatus");
+      if (status) { status.textContent = "AI SEDANG MENGANALISIS"; status.className = "badge b-neut"; }
+      if (autoStatus) autoStatus.textContent = "Gemini sedang membaca data terbaru. Bias Overview akan diperbarui setelah analisis berhasil.";
+      try {
+        await runInstitutionalAnalysis("fundamental");
+        if (status && institutionalAiBias) { status.textContent = "AUTO • UPDATED"; status.className = "badge b-bull"; }
+      } finally {
+        isAutoFundamentalRunning = false;
+      }
+    }
     document.getElementById("btnGeoAnalyze")?.addEventListener("click",()=>runInstitutionalAnalysis("geopolitical"));
     function bootstrapApp() {
       syncFullscreenButtonLabel();
