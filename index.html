@@ -3179,7 +3179,7 @@
 
       const normalized = allNews.filter(n => n && (n.title || n.headline)).map(n => ({
         ...n,
-        title: String(n.title || n.headline || "").trim(),
+        title: String(n.title || n.headline || "").replace(/https?:\/\/[^\s<>" ]+/gi, "").trim(),
         source: String(n.source || n.site || n.publisher || "Sumber tidak dicantumkan"),
         description: String(n.description || n.summary || n.text || "").replace(/https?:\/\/[^\s<>" ]+/gi, "").replace(/<[^>]*>/g, " ").trim(),
         link: n.link || n.url || n.articleUrl || "",
@@ -3895,7 +3895,7 @@
         const p=await r.json();
         if(!r.ok||!p.ok||!p.analysis){
           if(target)target.textContent="AI belum dapat menganalisis: "+(p.error||("HTTP "+r.status))+". Periksa GEMINI_API_KEY pada Environment Variables Preview.";
-          return;
+          return false;
         }
         let quality="";
         if(p.dataQuality&&!p.dataQuality.fredConfigured) quality='<div class="box-note" style="margin-bottom:10px;border-color:var(--warn-txt);">⚠️ FRED_API_KEY belum dikonfigurasi. Yield riil, CPI/PCE historis, Fed Funds dan sebagian indikator makro mungkin tidak tersedia. AI dilarang mengisi angka yang kosong.</div>';
@@ -3912,14 +3912,17 @@
           if(conf)conf.textContent="AI Fundamental • "+(p.conviction||"UNSPECIFIED");
           const t=document.getElementById("ovBiasTime");if(t)t.textContent="AI update";
           const align=document.getElementById("ovAlignStatus");if(align)align.textContent="Bias dari AI Fundamental";
+          recalcFundamentalScore();
         } else if(!geo&&!p.bias&&target){
           target.innerHTML='<div class="box-note" style="margin-bottom:10px;border-color:var(--warn-txt);">⚠️ AI memberi analisis tetapi format bias tidak terbaca. Overview tidak diubah agar tidak menampilkan bias yang keliru.</div>'+target.innerHTML;
         }
       }catch(e){
         if(target)target.textContent="Gagal menghubungi AI: "+String(e&&e.message||e)+". Periksa deployment log dan GEMINI_API_KEY.";
+        return false;
       }finally{
         if(btn){btn.disabled=false;btn.textContent=old;}
       }
+      return !geo && Boolean(p && p.ok && p.bias);
     }
     async function maybeRunAutoFundamentalAnalysis(force = false) {
       const now = Date.now();
@@ -3934,8 +3937,9 @@
       if (status) { status.textContent = "AI SEDANG MENGANALISIS"; status.className = "badge b-neut"; }
       if (autoStatus) autoStatus.textContent = "Gemini sedang membaca data terbaru. Bias Overview akan diperbarui setelah analisis berhasil.";
       try {
-        await runInstitutionalAnalysis("fundamental");
-        if (status && institutionalAiBias) { status.textContent = "AUTO • UPDATED"; status.className = "badge b-bull"; }
+        const success = await runInstitutionalAnalysis("fundamental");
+        if (status && success) { status.textContent = "AUTO • UPDATED"; status.className = "badge b-bull"; }
+        else if (status) { status.textContent = "AI DATA / KEY CHECK"; status.className = "badge b-bear"; }
       } finally {
         isAutoFundamentalRunning = false;
       }
