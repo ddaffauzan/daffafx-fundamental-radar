@@ -686,6 +686,7 @@
         <button class="nav-item" data-page="pg-ai"><span><span class="nav-num">09</span>AI Analyzer &amp; Chat</span></button>
         <button class="nav-item" data-page="pg-history"><span><span class="nav-num">10</span>Historical Reaction</span></button>
         <button class="nav-item" data-page="pg-news"><span><span class="nav-num">11</span>Live News &amp; Sources</span></button>
+        <button class="nav-item" data-page="pg-signals"><span><span class="nav-num">12</span>Sinyal Trading Intraday</span><span class="badge b-neut">BETA</span></button>
       </div>
 
       <div class="box-note" style="margin-top:auto;font-size:11px;color:var(--muted);">
@@ -1380,6 +1381,65 @@
               </table>
             </div>
           </div>
+
+        <section class="page-view" id="pg-signals">
+          <div class="card">
+            <div class="card-head">
+              <span class="card-title">DAFFAFX • INTRADAY GOLD SIGNAL</span>
+              <div style="display:flex;gap:7px;align-items:center;flex-wrap:wrap;">
+                <span class="badge b-neut" id="signalStatusBadge">WAIT • BETA</span>
+                <button class="btn btn-ai" id="btnRefreshSignal">ANALISIS ULANG</button>
+              </div>
+            </div>
+            <div class="grid-4">
+              <div class="kpi kpi-compact"><div class="kpi-top">XAUUSD Reference</div><div class="kpi-val" id="signalPrice">-</div><div class="kpi-sub" id="signalPriceTime">Menunggu data candle</div></div>
+              <div class="kpi kpi-compact"><div class="kpi-top">Keputusan</div><div class="kpi-val" id="signalDecision">WAIT</div><div class="kpi-sub" id="signalDirection">Tidak ada entry</div></div>
+              <div class="kpi kpi-compact"><div class="kpi-top">Stop Loss Tetap</div><div class="kpi-val">30 PIPS</div><div class="kpi-sub">Jarak harga 3.00</div></div>
+              <div class="kpi kpi-compact"><div class="kpi-top">Kualitas Feed</div><div class="kpi-val" id="signalFeedAge">-</div><div class="kpi-sub" id="signalFeedSource">Yahoo Finance • public chart</div></div>
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <div class="card">
+              <div class="card-head"><span class="card-title">PETA ENTRY</span><span class="badge b-neut" id="signalSetupBadge">BELUM ADA SETUP</span></div>
+              <div class="grid-2">
+                <div class="box-note"><div style="color:var(--muted);font-size:11px;">ENTRY ZONE</div><strong id="signalEntry" style="font:700 19px Consolas,monospace;">-</strong></div>
+                <div class="box-note"><div style="color:var(--muted);font-size:11px;">STOP LOSS • 30 PIPS</div><strong id="signalSL" style="font:700 19px Consolas,monospace;">-</strong></div>
+                <div class="box-note"><div style="color:var(--muted);font-size:11px;">TAKE PROFIT 1 • 1R</div><strong id="signalTP1" style="font:700 17px Consolas,monospace;">-</strong></div>
+                <div class="box-note"><div style="color:var(--muted);font-size:11px;">TAKE PROFIT 2 • 2R</div><strong id="signalTP2" style="font:700 17px Consolas,monospace;">-</strong></div>
+                <div class="box-note"><div style="color:var(--muted);font-size:11px;">TAKE PROFIT 3 • 3R</div><strong id="signalTP3" style="font:700 17px Consolas,monospace;">-</strong></div>
+                <div class="box-note"><div style="color:var(--muted);font-size:11px;">LIQUIDITY SWEEP</div><strong id="signalSweep" style="font:700 15px Consolas,monospace;">-</strong></div>
+              </div>
+            </div>
+            <div class="card">
+              <div class="card-head"><span class="card-title">KONFIRMASI MULTI-TIMEFRAME</span><span class="badge b-neut">EMA 20 / 50</span></div>
+              <table>
+                <thead><tr><th>TF</th><th>Tren</th><th>RSI</th><th>Close</th></tr></thead>
+                <tbody id="signalFrames">
+                  <tr><td>M5</td><td colspan="3">Menunggu candle...</td></tr>
+                  <tr><td>M15</td><td colspan="3">Menunggu candle...</td></tr>
+                  <tr><td>H1</td><td colspan="3">Menunggu candle...</td></tr>
+                  <tr><td>H4</td><td colspan="3">Menunggu candle...</td></tr>
+                </tbody>
+              </table>
+              <div class="box-note" style="margin-top:10px;font-size:11px;color:var(--muted);">
+                Setup hanya lolos jika tren M15/H1/H4 searah, sweep dan FVG M5 terdeteksi, retest terkonfirmasi, serta SL 30 pips berada di luar titik sweep.
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-head"><span class="card-title">ALASAN / VALIDASI</span><span class="badge b-neut" id="signalReasonCount">0 CHECK</span></div>
+            <ul id="signalReasons" style="padding-left:19px;display:grid;gap:7px;color:var(--muted);font-size:12px;">
+              <li>Memuat data candle intraday...</li>
+            </ul>
+          </div>
+          <div class="box-note" style="font-size:11px;color:var(--muted);line-height:1.6;">
+            <strong style="color:var(--text);">CATATAN DATA & RISIKO</strong><br>
+            Sumber candle: Yahoo Finance public chart untuk XAUUSD=X; dapat tertunda, dibatasi, atau berbeda dari harga broker Exness. Modul ini adalah filter teknikal beta, bukan jaminan profit. Periksa Economic Calendar dan spread broker sebelum entry. Jika data stale, tidak lengkap, atau syarat tidak terpenuhi, sistem wajib menampilkan WAIT / NO TRADE.
+          </div>
+        </section>
+
         </section>
       </main>
     </div>
@@ -2212,6 +2272,8 @@
         if (target === "pg-overview") {
           updateOverviewKpis();
           syncLiveEndpoint(true);
+        } else if (target === "pg-signals") {
+          loadIntradaySignal(true);
         } else if (target === "pg-news") {
           renderStreamOrLatestYt();
           fetchChannelLatestYouTubeRss(state.activeStreamKey || "FED");
@@ -4222,6 +4284,76 @@
       }
     }
     document.getElementById("btnGeoAnalyze")?.addEventListener("click",()=>runInstitutionalAnalysis("geopolitical"));
+
+    let intradaySignalLoading = false;
+    let lastIntradaySignalLoad = 0;
+
+    function signalText(id, value) {
+      const el = document.getElementById(id);
+      if (el) el.textContent = value == null || value === "" ? "-" : String(value);
+    }
+    function signalPrice(value) {
+      return Number.isFinite(Number(value)) ? Number(value).toFixed(2) : "-";
+    }
+    function renderIntradaySignal(p) {
+      const validated = p && p.ok && p.status === "VALIDATED";
+      const badge = document.getElementById("signalStatusBadge");
+      if (badge) {
+        badge.textContent = validated ? "VALIDATED • " + p.direction : "WAIT • NO TRADE";
+        badge.className = "badge " + (validated ? (p.direction === "BUY" ? "b-bull" : "b-bear") : "b-neut");
+      }
+      signalText("signalPrice", signalPrice(p?.lastPrice));
+      signalText("signalPriceTime", p?.lastCandleAt ? "Candle: " + new Date(p.lastCandleAt).toLocaleString("id-ID", {timeZone:"Asia/Jakarta"}) + " WIB" : "Harga referensi tidak tersedia");
+      signalText("signalDecision", validated ? p.direction : "WAIT");
+      signalText("signalDirection", validated ? "Setup lolos filter teknikal" : "Tidak ada entry yang lolos");
+      signalText("signalFeedAge", Number.isFinite(Number(p?.ageMinutes)) ? Number(p.ageMinutes).toFixed(1) + " menit" : "UNKNOWN");
+      signalText("signalFeedSource", p?.source || "Feed belum tersedia");
+      signalText("signalSetupBadge", validated ? "SETUP TERKONFIRMASI" : "BELUM ADA SETUP");
+      signalText("signalEntry", validated ? signalPrice(p.entryLow) + " – " + signalPrice(p.entryHigh) : "-");
+      signalText("signalSL", validated ? signalPrice(p.stopLoss) : "-");
+      signalText("signalTP1", validated ? signalPrice(p.takeProfit1) : "-");
+      signalText("signalTP2", validated ? signalPrice(p.takeProfit2) : "-");
+      signalText("signalTP3", validated ? signalPrice(p.takeProfit3) : "-");
+      signalText("signalSweep", validated ? signalPrice(p.sweep?.level) : "-");
+
+      const frameBody = document.getElementById("signalFrames");
+      if (frameBody) {
+        const labels = ["M5","M15","H1","H4"];
+        frameBody.innerHTML = labels.map(tf => {
+          const f = p?.frames?.[tf];
+          const trend = f?.direction || "UNAVAILABLE";
+          const cls = trend === "BULLISH" ? "b-bull" : trend === "BEARISH" ? "b-bear" : "b-neut";
+          return "<tr><td>" + tf + "</td><td><span class='badge " + cls + "'>" + trend + "</span></td><td>" + (f?.rsi ?? "-") + "</td><td>" + signalPrice(f?.close) + "</td></tr>";
+        }).join("");
+      }
+      const reasons = Array.isArray(p?.reasons) && p.reasons.length ? p.reasons : [p?.error || "Belum ada alasan yang tersedia."];
+      const list = document.getElementById("signalReasons");
+      if (list) list.innerHTML = reasons.map(x => "<li>" + String(x).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c])) + "</li>").join("");
+      signalText("signalReasonCount", reasons.length + " CHECK");
+    }
+
+    async function loadIntradaySignal(force = false) {
+      if (intradaySignalLoading || (!force && Date.now() - lastIntradaySignalLoad < 55000)) return;
+      intradaySignalLoading = true;
+      lastIntradaySignalLoad = Date.now();
+      const btn = document.getElementById("btnRefreshSignal");
+      if (btn) { btn.disabled = true; btn.textContent = "MENGANALISIS..."; }
+      try {
+        const response = await fetch("/api/signals", { cache: "no-store" });
+        const payload = await response.json();
+        renderIntradaySignal(payload);
+      } catch (error) {
+        renderIntradaySignal({ ok:false, status:"WAIT", error:"Gagal mengambil feed: " + String(error?.message || error), reasons:["Tidak ada sinyal diterbitkan karena feed belum dapat diverifikasi."] });
+      } finally {
+        intradaySignalLoading = false;
+        if (btn) { btn.disabled = false; btn.textContent = "ANALISIS ULANG"; }
+      }
+    }
+    document.getElementById("btnRefreshSignal")?.addEventListener("click", () => loadIntradaySignal(true));
+    setInterval(() => {
+      if (document.getElementById("pg-signals")?.classList.contains("active")) loadIntradaySignal(false);
+    }, 15000);
+
     function bootstrapApp() {
       syncFullscreenButtonLabel();
       updateClocks();
