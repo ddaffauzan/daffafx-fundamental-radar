@@ -3931,7 +3931,7 @@
       const fmt = (v) => Number.isFinite(Number(v)) ? Number(v).toLocaleString("en-US", { maximumFractionDigits: 0 }) : "-";
       if (badge) { badge.textContent = cot.available === false ? "CFTC UNAVAILABLE" : (cot.stale ? "CFTC STALE" : "CFTC DATA"); badge.className = "badge " + (cot.available === false || cot.stale ? "b-neut" : "b-bull"); }
       const net = document.getElementById("cotNetVal"); if (net) net.textContent = cot.nonCommercialNet == null ? "-" : fmt(cot.nonCommercialNet);
-      const netSub = document.getElementById("cotNetSub"); if (netSub) netSub.textContent = cot.managedNet == null ? (cot.error || "Data belum tersedia") : ("Long " + fmt(cot.nonCommercialLong) + " • Short " + fmt(cot.nonCommercialShort));
+      const netSub = document.getElementById("cotNetSub"); if (netSub) netSub.textContent = cot.nonCommercialNet == null ? (cot.error || "Data belum tersedia") : ("Long " + fmt(cot.nonCommercialLong) + " • Short " + fmt(cot.nonCommercialShort));
       const change = document.getElementById("cotChangeVal");
       if (change) { const v = cot.weeklyNetChange; change.textContent = v == null ? "-" : ((v > 0 ? "+" : "") + fmt(v)); change.style.color = v == null ? "var(--muted)" : (v > 0 ? "var(--bull-txt)" : v < 0 ? "var(--bear-txt)" : "var(--text)"); }
       const changeSub = document.getElementById("cotChangeSub"); if (changeSub) changeSub.textContent = cot.previousReportDate ? ("vs " + cot.previousReportDate) : "Belum ada pembanding";
