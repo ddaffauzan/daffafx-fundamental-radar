@@ -1828,8 +1828,7 @@
         }
         if (relevantNews.length > 0) {
           boxEl.innerHTML = relevantNews.map((n) => {
-            const href = sanitizeExternalUrl(n.link);
-            return `<div style="margin-bottom:5px;">• <span style="color:var(--muted);font-size:10.5px;">[${escapeHtml(n.source)} • ${formatWIB(n.pubDate)}]</span> <a href="${href}" target="_blank" rel="noopener noreferrer" style="color:var(--text);text-decoration:none;font-weight:600;">${escapeHtml(n.title)} ↗</a></div>`;
+            return `<div style="margin-bottom:5px;">• <span style="color:var(--muted);font-size:10.5px;">[${escapeHtml(n.source)} • ${formatWIB(n.pubDate)}]</span> <span style="font-weight:600;">${escapeHtml(n.title)}</span></div>`;
           }).join("");
         } else {
           boxEl.innerHTML = `Player otomatis memuat video YouTube dari kanal terpilih dan menjaga iframe tetap stabil tanpa kedip saat data diperbarui.`;
