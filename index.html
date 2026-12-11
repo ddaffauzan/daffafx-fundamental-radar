@@ -1133,7 +1133,7 @@
             <div class="card-head">
               <span class="card-title"><span class="live-dot red"></span>YouTube Player Pidato &amp; Video Terbaru (The Fed &amp; White House)</span>
               <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
-                <span class="badge b-bull" id="liveSpeechDetectBadge">YOUTUBE • AUTO PLAY</span>
+                <span class="badge b-bull" id="liveSpeechDetectBadge">YOUTUBE • VIDEO PLAYER</span>
                 <button class="btn btn-active" id="btnStreamFed" onclick="switchOfficialStream('FED')">The Fed (@federalreserve)</button>
                 <button class="btn" id="btnStreamWh" onclick="switchOfficialStream('WH')">White House (@WhiteHouse)</button>
                 <button class="btn btn-ai" id="btnSummarizeSpeechAi" onclick="summarizeSpeechOrYtWithAi(true)">Rangkum / Jelaskan Isi AI</button>
@@ -1315,7 +1315,7 @@
         ytLiveUrl: "https://www.youtube.com/@federalreserve/live",
         ytVideosUrl: "https://www.youtube.com/@federalreserve/videos",
         fallbackVideos: [],
-        captionLive: "Siaran YouTube Federal Reserve aktif — langsung diputar di kotak ini.",
+        captionLive: "Siaran YouTube Federal Reserve tersedia di player; tekan Play untuk memulai.",
         captionLatest: "Video YouTube Federal Reserve otomatis dimuat dari feed kanal."
       },
       WH: {
@@ -1325,7 +1325,7 @@
         ytLiveUrl: "https://www.youtube.com/@WhiteHouse/live",
         ytVideosUrl: "https://www.youtube.com/@WhiteHouse/videos",
         fallbackVideos: [],
-        captionLive: "Siaran YouTube White House aktif — langsung diputar di kotak ini.",
+        captionLive: "Siaran YouTube White House tersedia di player; tekan Play untuk memulai.",
         captionLatest: "Video YouTube White House otomatis dimuat dari feed kanal."
       }
     };
@@ -1723,7 +1723,7 @@
 
       if (ytBadge) {
         if (chosen) {
-          ytBadge.textContent = state.isSpeechLiveActive ? "SCHEDULE WINDOW" : "VIDEO READY";
+          ytBadge.textContent = state.isSpeechLiveActive ? "JADWAL PIDATO" : "VIDEO SIAP DIPUTAR";
           ytBadge.className = state.isSpeechLiveActive ? "badge b-neut" : "badge b-bull";
         } else {
           ytBadge.textContent = "EXTERNAL YT";
@@ -1828,8 +1828,7 @@
         }
         if (relevantNews.length > 0) {
           boxEl.innerHTML = relevantNews.map((n) => {
-            const href = sanitizeExternalUrl(n.link);
-            return `<div style="margin-bottom:5px;">• <span style="color:var(--muted);font-size:10.5px;">[${escapeHtml(n.source)} • ${formatWIB(n.pubDate)}]</span> <a href="${href}" target="_blank" rel="noopener noreferrer" style="color:var(--text);text-decoration:none;font-weight:600;">${escapeHtml(n.title)} ↗</a></div>`;
+            return `<div style="margin-bottom:5px;">• <span style="color:var(--muted);font-size:10.5px;">[${escapeHtml(n.source)} • ${formatWIB(n.pubDate)}]</span> <span style="font-weight:600;">${escapeHtml(n.title)}</span></div>`;
           }).join("");
         } else {
           boxEl.innerHTML = `Player otomatis memuat video YouTube dari kanal terpilih dan menjaga iframe tetap stabil tanpa kedip saat data diperbarui.`;
@@ -3201,7 +3200,7 @@
       }
       box.innerHTML = relevant.map(n => {
         const href = sanitizeExternalUrl(n.link);
-        return `<div class="box-note" style="margin-bottom:7px;"><div style="font-size:10px;color:var(--muted);">${escapeHtml(n.source)} • ${formatWIB(n.pubDate)}</div><div style="font-weight:700;margin:3px 0;">${escapeHtml(n.title)}</div><a href="${href}" target="_blank" rel="noopener noreferrer" style="color:var(--bull-txt);">Buka sumber asli →</a></div>`;
+        return `<div class="box-note" style="margin-bottom:7px;"><div style="font-size:10px;color:var(--muted);">${escapeHtml(n.source)} • ${formatWIB(n.pubDate)}</div><div style="font-weight:700;margin:3px 0;">${escapeHtml(n.title)}</div></div>`;
       }).join("");
     }
 
@@ -3294,7 +3293,7 @@
         const ageLabel = ageMinutes === null ? "" : (ageMinutes < 60 ? `${ageMinutes} menit lalu` : `${Math.floor(ageMinutes/60)} jam lalu`);
         const cat = classifyNewsItem(n);
         const catLabel = ({US:"US ECONOMY / FED",GEO:"GEOPOLITICAL",GOLD:"GOLD / METALS",USD:"USD / YIELDS",OTHER:"GLOBAL MARKETS"})[cat];
-        const linkHtml = href !== "#" ? `<a href="${href}" target="_blank" rel="noopener noreferrer">BACA SUMBER ASLI ↗</a>` : `<span class="news-meta">Tautan sumber tidak tersedia dari provider.</span>`;
+        // URL sumber tetap disimpan untuk deduplikasi/internal AI, tetapi tidak ditampilkan sebagai tautan di Live News.
         return `<article class="news-item">
           <div class="news-item-top">
             <span class="badge b-neut">${catLabel}</span>
@@ -3302,7 +3301,6 @@
           </div>
           <div class="news-title">${safeTitle}</div>
           ${desc ? `<div class="news-desc">${desc}${n.description.length > 360 ? "…" : ""}</div>` : ""}
-          ${linkHtml}
         </article>`;
       }).join("");
 
@@ -3948,23 +3946,37 @@
       const target=document.getElementById(geo?"geoAiResult":"fundamentalAiResult");
       const old=btn?btn.textContent:"ANALYZE";
       if(btn){btn.disabled=true;btn.textContent="AI ANALYZING...";}
-      if(target)target.textContent="Gemini sedang membaca snapshot data dan menyusun analisis...";
+      if(target)target.textContent="Gemini sedang membaca data kalender, harga pasar, FRED, dan berita...";
       try{
         const r=await fetch("/api/fundamental",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({mode}),cache:"no-store"});
         const p=await r.json();
-        if(!p.ok||!p.analysis){if(target)target.textContent=p.error||"Analisis tidak tersedia.";return;}
-        if(target)target.innerHTML=formatAiText(p.analysis);
-        if(!geo){
-          const m=p.analysis.match(/(?:bias(?:\s+fundamental)?(?:\s+xauusd)?|kesimpulan(?:\s+bias)?)\s*[:：-]?\s*(bullish|bearish|neutral|netral|wait|no trade)/i);
-          if(m){const v=m[1].toLowerCase();const label=v==="bullish"?"BULLISH GOLD":v==="bearish"?"BEARISH GOLD":"NEUTRAL / WAIT"; institutionalAiBias={label,cls:v==="bullish"?"b-bull":v==="bearish"?"b-bear":"b-neut",confidence:(p.analysis.match(/confidence\s*[:：-]?\s*(low|medium|high|rendah|sedang|tinggi)/i)||[])[1]||"lihat analisis",time:new Date(p.generatedAt||Date.now()).toLocaleTimeString("id-ID",{timeZone:"Asia/Jakarta"})};
-            const badge=document.getElementById("ovBiasBadge"),txt=document.getElementById("ovBiasText"),conf=document.getElementById("ovConfText");
-            if(badge){badge.textContent=label;badge.className="badge "+(v==="bullish"?"b-bull":v==="bearish"?"b-bear":"b-neut");}
-            if(txt)txt.textContent=label;if(conf)conf.textContent="AI Fundamental • "+new Date(p.generatedAt||Date.now()).toLocaleTimeString("id-ID",{timeZone:"Asia/Jakarta"});
-            const t=document.getElementById("ovBiasTime");if(t)t.textContent="AI update";
-          }
+        if(!r.ok||!p.ok||!p.analysis){
+          if(target)target.textContent="AI belum dapat menganalisis: "+(p.error||("HTTP "+r.status))+". Periksa GEMINI_API_KEY pada Environment Variables Preview.";
+          return;
         }
-      }catch(e){if(target)target.textContent="Gagal menghubungi AI: "+String(e&&e.message||e);}
-      finally{if(btn){btn.disabled=false;btn.textContent=old;}}
+        let quality="";
+        if(p.dataQuality&&!p.dataQuality.fredConfigured) quality='<div class="box-note" style="margin-bottom:10px;border-color:var(--warn-txt);">⚠️ FRED_API_KEY belum dikonfigurasi. Yield riil, CPI/PCE historis, Fed Funds dan sebagian indikator makro mungkin tidak tersedia. AI dilarang mengisi angka yang kosong.</div>';
+        if(p.dataQuality&&!p.dataQuality.fmpConfigured) quality+='<div class="box-note" style="margin-bottom:10px;">ℹ️ FMP belum dikonfigurasi; berita menggunakan Google News RSS fallback.</div>';
+        if(target)target.innerHTML=quality+formatAiText(p.analysis);
+        if(!geo&&p.bias){
+          const v=String(p.bias).toUpperCase();
+          const label=v==="BULLISH"?"BULLISH GOLD":v==="BEARISH"?"BEARISH GOLD":"NEUTRAL / WAIT";
+          const cls=v==="BULLISH"?"b-bull":v==="BEARISH"?"b-bear":"b-neut";
+          institutionalAiBias={label,cls,confidence:p.conviction||"UNSPECIFIED",time:new Date(p.generatedAt||Date.now()).toLocaleTimeString("id-ID",{timeZone:"Asia/Jakarta"})};
+          const badge=document.getElementById("ovBiasBadge"),txt=document.getElementById("ovBiasText"),conf=document.getElementById("ovConfText");
+          if(badge){badge.textContent=label;badge.className="badge "+cls;}
+          if(txt)txt.textContent=label;
+          if(conf)conf.textContent="AI Fundamental • "+(p.conviction||"UNSPECIFIED");
+          const t=document.getElementById("ovBiasTime");if(t)t.textContent="AI update";
+          const align=document.getElementById("ovAlignStatus");if(align)align.textContent="Bias dari AI Fundamental";
+        } else if(!geo&&!p.bias&&target){
+          target.innerHTML='<div class="box-note" style="margin-bottom:10px;border-color:var(--warn-txt);">⚠️ AI memberi analisis tetapi format bias tidak terbaca. Overview tidak diubah agar tidak menampilkan bias yang keliru.</div>'+target.innerHTML;
+        }
+      }catch(e){
+        if(target)target.textContent="Gagal menghubungi AI: "+String(e&&e.message||e)+". Periksa deployment log dan GEMINI_API_KEY.";
+      }finally{
+        if(btn){btn.disabled=false;btn.textContent=old;}
+      }
     }
     document.getElementById("btnFundamentalAnalyze")?.addEventListener("click",()=>runInstitutionalAnalysis("fundamental"));
     document.getElementById("btnGeoAnalyze")?.addEventListener("click",()=>runInstitutionalAnalysis("geopolitical"));
