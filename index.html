@@ -2632,16 +2632,15 @@
         `WAKTU WIB: ${formatWIB(ev.date, ev.timeMode)} | IMPACT KALENDER: ${ev.impact}`,
         `PREVIOUS: ${formatCalendarValue(ev, ev.previous)} | REVISED PREVIOUS: ${formatCalendarValue(ev, ev.revisedPrevious)} | FORECAST: ${formatCalendarValue(ev, ev.forecast)} | ACTUAL: ${actualIsReleased ? formatCalendarValue(ev, cleanAct) : "BELUM RILIS"} | SURPRISE: ${actualIsReleased ? res.surpriseTxt : "BELUM DAPAT DIHITUNG"}`,
         `STATUS DATA: ${actualIsReleased ? "ACTUAL SUDAH TERSEDIA" : "PRE-RELEASE / WAIT ACTUAL"}.`,
-        `ATURAN WAJIB: Jika Actual belum tersedia, jangan mengarang Actual, surprise, hasil rilis, atau menyebut data sudah keluar. Forecast hanya ekspektasi pasar dan bukan hasil aktual. Jangan menyatakan EXP sebagai post-release bias. Jelaskan arah yang mungkin HANYA sebagai skenario bersyarat. Untuk data Federal Budget Balance, jelaskan bahwa dampak langsung biasanya lebih rendah daripada CPI, NFP, PCE, atau FOMC; jangan berlebihan mengklaim pengaruh ke Treasury yield. Nilai negatif berarti defisit, nilai positif berarti surplus; perbandingan bulan-ke-bulan perlu hati-hati karena faktor musiman/penerimaan pajak. Jangan menambahkan angka makro yang tidak ada di input. Jangan menampilkan kode error, HTTP status, debug, atau teks teknis sistem.`,
+        `ATURAN WAJIB: Tentukan SATU bias arah utama GOLD dari kombinasi Previous dan Forecast saat PRE-RELEASE, dengan menilai apakah Forecast lebih hawkish/dovish atau lebih kuat/lemah dibanding Previous sesuai karakter indikator (jangan memakai aturan angka naik/turun secara universal). Untuk indikator inflasi seperti PPI/CPI, forecast lebih tinggi dari previous biasanya hawkish dan cenderung BEARISH GOLD; forecast lebih rendah biasanya dovish dan cenderung BULLISH GOLD. Untuk tenaga kerja, klaim pengangguran, pengangguran, pertumbuhan, fiskal, dan indikator lain gunakan hubungan ekonominya yang benar. Pertimbangkan revisi Previous, bobot/impact event, serta apakah perubahan cukup bermakna. Jika Forecast/Previous kosong, sama, tidak sebanding, atau dampaknya ambigu/konflik, pilih NEUTRAL-WAIT dan jelaskan keterbatasannya; jangan memaksakan arah. Jika Actual belum tersedia, jangan mengarang Actual/surprise dan tetap sebut bias sebagai BIAS AWAL PRE-RELEASE, bukan kepastian. Jika Actual tersedia, prioritaskan Actual vs Forecast, revisi Previous, lalu konfirmasi DXY dan yield. Jangan tampilkan dua skenario berlawanan, jangan pernah menampilkan label GOLD BULLISH dan GOLD BEARISH bersamaan. Hanya satu label bias: 🟢⬆️ GOLD BULLISH, 🔴⬇️ GOLD BEARISH, atau ⚪ GOLD NEUTRAL. Untuk Federal Budget Balance, dampak langsung biasanya lebih rendah daripada CPI, NFP, PCE, atau FOMC; jangan berlebihan mengklaim pengaruh ke Treasury yield. Nilai negatif berarti defisit, positif berarti surplus; perbandingan bulanan perlu hati-hati karena faktor musiman/penerimaan pajak. Jangan menambah angka yang tidak ada di input atau menampilkan kode error/HTTP/debug.`,
         `Gunakan format PERSIS berikut, tiap bagian maksimal 1-2 kalimat:`,
         `🧭 STATUS: [PRE-RELEASE / ACTUAL RELEASED]`,
-        `📊 INTI DATA: [jelaskan Previous, Forecast, Actual, dan surprise; jika belum rilis tulis "Actual belum tersedia — surprise belum dihitung"]`,
-        `🟡 EKSPEKTASI: [apa arti forecast, dengan bahasa bersyarat]`,
-        `🟢⬆️ GOLD BULLISH: [kondisi data/reaksi pasar yang dapat mendukung emas]`,
-        `🔴⬇️ GOLD BEARISH: [kondisi data/reaksi pasar yang dapat menekan emas]`,
-        `⚪ KEPUTUSAN: [WAIT ACTUAL / WAIT MARKET CONFIRMATION / NO TRADE]`,
-        `🔎 KONFIRMASI: [pantau DXY, US10Y/real yield dan reaksi XAUUSD; H1 -> M15 -> M5].`,
-        `PENTING: Jangan memberi satu arah bullish/bearish sebagai kepastian saat Actual belum rilis. Gunakan ikon panah hanya untuk skenario, bukan sinyal entry.`
+        `📊 INTI DATA: [Previous, Forecast, Actual, revisi Previous; jika belum rilis tulis "Actual belum tersedia — surprise belum dihitung"]`,
+        `🎯 BIAS GOLD: [pilih SATU saja: 🟢⬆️ GOLD BULLISH / 🔴⬇️ GOLD BEARISH / ⚪ GOLD NEUTRAL]`,
+        `🧠 ALASAN: [jelaskan perbandingan Previous dan Forecast serta jalur dampaknya ke ekspektasi The Fed, DXY, yield, dan Gold; bedakan bias awal dari konfirmasi]`,
+        `⚪ KEPUTUSAN: [PRE-RELEASE: WAIT ACTUAL; ACTUAL RELEASED: WAIT MARKET CONFIRMATION / NO TRADE]`,
+        `🔎 KONFIRMASI: [pantau DXY, US10Y/real yield dan reaksi XAUUSD; H1 -> M15 -> M5]`,
+        `PENTING: Jangan membuat bagian bullish dan bearish terpisah. Satu event menghasilkan satu bias utama atau NEUTRAL-WAIT. Bias bukan sinyal entry dan tidak menjamin arah harga.`
       ].join("\n");
 
       let replyText = "";
@@ -2660,7 +2659,7 @@
       if (!replyText) {
         replyText = actualIsReleased
           ? "🧭 STATUS: ACTUAL RELEASED\n📊 INTI DATA: Actual tersedia; bandingkan dengan Forecast dan periksa revisi Previous.\n⚪ KEPUTUSAN: WAIT MARKET CONFIRMATION.\n🔎 KONFIRMASI: Pantau DXY, US10Y/real yield, lalu reaksi XAUUSD pada H1 → M15 → M5.\n\nGemini belum berhasil merespons. Ini panduan fallback, bukan analisis AI."
-          : "🧭 STATUS: PRE-RELEASE / WAIT ACTUAL\n📊 INTI DATA: Actual belum tersedia — surprise belum dihitung. Forecast bukan hasil rilis.\n🟡 EKSPEKTASI: Gunakan Forecast hanya sebagai skenario, bukan konfirmasi arah.\n🟢⬆️ GOLD BULLISH: Emas dapat terbantu jika data aktual/reaksi pasar melemahkan USD dan yield.\n🔴⬇️ GOLD BEARISH: Emas dapat tertekan jika data aktual/reaksi pasar menguatkan USD dan yield.\n⚪ KEPUTUSAN: WAIT ACTUAL — NO TRADE berdasarkan event ini saja.\n🔎 KONFIRMASI: Pantau DXY, US10Y/real yield, dan XAUUSD H1 → M15 → M5.\n\nGemini belum berhasil merespons. Ini panduan fallback, bukan analisis AI.";
+          : "🧭 STATUS: PRE-RELEASE / WAIT ACTUAL\n📊 INTI DATA: Actual belum tersedia — surprise belum dihitung. Forecast bukan hasil rilis.\n🎯 BIAS GOLD: ⚪ GOLD NEUTRAL\n🧠 ALASAN: Analisis AI tidak tersedia sehingga arah tidak boleh ditebak hanya dari Previous dan Forecast.\n⚪ KEPUTUSAN: WAIT ACTUAL — NO TRADE berdasarkan event ini saja.\n🔎 KONFIRMASI: Pantau DXY, US10Y/real yield, dan XAUUSD H1 → M15 → M5.\n\nGemini belum berhasil merespons. Ini panduan fallback, bukan analisis AI.";
       }
 
       bodyEl.innerHTML = `${summaryHtml}<div class="dc-detail-row"><strong style="color:var(--bull-txt);">✦ Analisa Gemini — Dampak ke XAUUSD, DXY &amp; Yield</strong><div style="margin-top:9px;color:var(--text);line-height:1.75;">${formatAiText(replyText)}</div></div>`;
