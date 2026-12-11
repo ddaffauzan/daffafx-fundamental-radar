@@ -1044,6 +1044,11 @@
               <div class="box-note" style="margin-bottom:8px;">Headline adalah bahan pemantauan, bukan konfirmasi kejadian atau bukti dampak pasar. Verifikasi sumber dan waktu publikasi sebelum mengambil keputusan.</div>
               <div id="geoLiveNewsContainer"><div class="box-note">Menunggu feed berita.</div></div>
             </div>
+              <div class="card" style="margin-top:12px;">
+                <div class="card-head"><span class="card-title">Geopolitical Risk Intelligence</span><button class="btn btn-ai" id="btnGeoAnalyze">ANALISIS RISIKO</button></div>
+                <div class="box-note" style="margin-bottom:8px;">AI menilai headline, sumber, tanggal, eskalasi, jalur energi/perdagangan, dan transmisi ke pasar. Headline bukan konfirmasi independen.</div>
+                <div id="geoAiResult" class="box-note">Tekan ANALISIS RISIKO untuk menjalankan pemantauan geopolitik berbasis data feed.</div>
+              </div>
           </div>
         </section>
 
@@ -1079,6 +1084,11 @@
                 <button class="btn" type="submit">KIRIM</button>
               </form>
             </div>
+          </div>
+          <div class="card">
+            <div class="card-head"><span class="card-title">Institutional Fundamental Intelligence — XAUUSD</span><button class="btn btn-ai" id="btnFundamentalAnalyze">JALANKAN ANALISIS FUNDAMENTAL</button></div>
+            <div class="box-note" style="margin-bottom:8px;">Analisis multi-faktor kalender, FRED, DXY, US Treasury Yield, real yield, energi, berita, dan geopolitik. Perhatikan tanggal serta kualitas setiap sumber.</div>
+            <div id="fundamentalAiResult" class="box-note">Menunggu analisis fundamental menyeluruh. Hasil bias akan diteruskan ke Overview jika kesimpulannya dapat dikenali.</div>
           </div>
         </section>
 
@@ -3919,6 +3929,32 @@
       syncLiveEndpoint(true);
     });
 
+    async function runInstitutionalAnalysis(mode){
+      const geo=mode==="geopolitical";
+      const btn=document.getElementById(geo?"btnGeoAnalyze":"btnFundamentalAnalyze");
+      const target=document.getElementById(geo?"geoAiResult":"fundamentalAiResult");
+      const old=btn?btn.textContent:"ANALYZE";
+      if(btn){btn.disabled=true;btn.textContent="AI ANALYZING...";}
+      if(target)target.textContent="Gemini sedang membaca snapshot data dan menyusun analisis...";
+      try{
+        const r=await fetch("/api/fundamental",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({mode}),cache:"no-store"});
+        const p=await r.json();
+        if(!p.ok||!p.analysis){if(target)target.textContent=p.error||"Analisis tidak tersedia.";return;}
+        if(target)target.innerHTML=formatAiText(p.analysis);
+        if(!geo){
+          const m=p.analysis.match(/bias(?:\\s+fundamental)?(?:\\s+xauusd)?\\s*[:：-]?\\s*(bullish|bearish|neutral|netral|wait|no trade)/i);
+          if(m){const v=m[1].toLowerCase();const label=v==="bullish"?"BULLISH GOLD":v==="bearish"?"BEARISH GOLD":"NEUTRAL / WAIT";
+            const badge=document.getElementById("ovBiasBadge"),txt=document.getElementById("ovBiasText"),conf=document.getElementById("ovConfText");
+            if(badge){badge.textContent=label;badge.className="badge "+(v==="bullish"?"b-bull":v==="bearish"?"b-bear":"b-neut");}
+            if(txt)txt.textContent=label;if(conf)conf.textContent="AI Fundamental • "+new Date(p.generatedAt||Date.now()).toLocaleTimeString("id-ID",{timeZone:"Asia/Jakarta"});
+            const t=document.getElementById("ovBiasTime");if(t)t.textContent="AI update";
+          }
+        }
+      }catch(e){if(target)target.textContent="Gagal menghubungi AI: "+String(e&&e.message||e);}
+      finally{if(btn){btn.disabled=false;btn.textContent=old;}}
+    }
+    document.getElementById("btnFundamentalAnalyze")?.addEventListener("click",()=>runInstitutionalAnalysis("fundamental"));
+    document.getElementById("btnGeoAnalyze")?.addEventListener("click",()=>runInstitutionalAnalysis("geopolitical"));
     function bootstrapApp() {
       syncFullscreenButtonLabel();
       updateClocks();
