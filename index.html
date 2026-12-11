@@ -1130,6 +1130,10 @@
                     Memuat daftar video YouTube terbaru...
                   </div>
                   <div class="yt-pick-list" id="ytVideoPickerList"></div>
+                  <div style="display:flex;gap:6px;margin-top:8px;flex-wrap:wrap;">
+                    <input class="inp" id="manualYtInput" placeholder="Tempel link atau ID YouTube untuk di-play di sini..." style="flex:1;min-width:180px;" />
+                    <button type="button" class="btn btn-ai" onclick="playManualYtInput()">Play di Web</button>
+                  </div>
                 </div>
               </div>
 
@@ -1247,27 +1251,27 @@
       ]
     };
 
-    // Konfigurasi 100% berbasis YouTube untuk The Fed dan White House
-    // Catatan: jika feed/RSS/API mengembalikan videoId atau URL YouTube terbaru, sistem otomatis memutarnya di <iframe>.
-    // Jika belum ada videoId dari feed, fallback tetap mengarah ke halaman /videos & /live kanal resmi tanpa mengarang video ID palsu.
+    // Ganti channelId dengan ID channel resmi YouTube (diawali UC...) untuk mengambil RSS video terbaru otomatis
     const OFFICIAL_YT_CHANNELS = {
       FED: {
         label: "The Fed (@federalreserve)",
         channelName: "Federal Reserve YouTube",
+        channelId: "", // Isi Channel ID asli @federalreserve (diawali UC...)
         ytLiveUrl: "https://www.youtube.com/@federalreserve/live",
         ytVideosUrl: "https://www.youtube.com/@federalreserve/videos",
         defaultVideoId: "",
         captionLive: "Siaran langsung YouTube Federal Reserve aktif — diputar langsung di kotak ini.",
-        captionLatest: "Tidak ada siaran live di YouTube — memutar video YouTube terbaru Federal Reserve langsung di kotak ini."
+        captionLatest: "Memutar video YouTube terbaru Federal Reserve langsung di dalam web."
       },
       WH: {
         label: "White House (@WhiteHouse)",
         channelName: "The White House YouTube",
+        channelId: "UCYxRl48zKC4Tyxg6gpq6bcQ",
         ytLiveUrl: "https://www.youtube.com/@WhiteHouse/live",
         ytVideosUrl: "https://www.youtube.com/@WhiteHouse/videos",
         defaultVideoId: "",
         captionLive: "Siaran langsung YouTube The White House aktif — diputar langsung di kotak ini.",
-        captionLatest: "Tidak ada siaran live di YouTube — memutar video YouTube terbaru White House langsung di kotak ini."
+        captionLatest: "Memutar video YouTube terbaru White House langsung di dalam web."
       }
     };
 
@@ -1473,7 +1477,8 @@
       selectedYtVideoId: null,
       latestYtItem: null,
       speechAiSummary: null,
-      speechAiLoading: false
+      speechAiLoading: false,
+      rssYtVideos: { FED: [], WH: [] }
     };
     let chatHistory = [];
 
@@ -1488,7 +1493,43 @@
       return m ? m[1] : null;
     }
 
+    async function fetchChannelLatestYouTubeRss(streamKey) {
+      const cfg = OFFICIAL_YT_CHANNELS[streamKey];
+      if (!cfg || !cfg.channelId || !/^UC[A-Za-z0-9_-]{10,}$/.test(cfg.channelId.trim())) return;
+
+      const rssUrl = encodeURIComponent(`https://www.youtube.com/feeds/videos.xml?channel_id=${cfg.channelId.trim()}`);
+      try {
+        const res = await fetch(`https://api.rss2json.com/v1/api.json?rss_url=${rssUrl}`, { cache: "no-store" });
+        if (!res.ok) return;
+        const data = await res.json();
+        if (!Array.isArray(data.items) || data.items.length === 0) return;
+
+        const mapped = data.items.slice(0, 5).map((item) => {
+          const vid = extractYouTubeId(item.link || item.guid || "");
+          if (!vid) return null;
+          return {
+            videoId: vid,
+            title: item.title || "Video YouTube Terbaru",
+            source: cfg.channelName,
+            pubDate: item.pubDate || new Date().toISOString(),
+            url: item.link || `https://www.youtube.com/watch?v=${vid}`,
+            isChannelMatch: true
+          };
+        }).filter(Boolean);
+
+        if (mapped.length > 0) {
+          state.rssYtVideos[streamKey] = mapped;
+          if (state.activeStreamKey === streamKey) {
+            renderStreamOrLatestYt();
+          }
+        }
+      } catch (e) {
+        // Diamkan jika proxy RSS gagal; tetap fallback ke feed/manual
+      }
+    }
+
     function collectYouTubeVideosFromFeed(streamKey) {
+      const rssList = Array.isArray(state.rssYtVideos?.[streamKey]) ? state.rssYtVideos[streamKey] : [];
       const list = Array.isArray(state.news) ? state.news : [];
       const channelHint = streamKey === "WH"
         ? /white house|trump|biden|president|oval office|press briefing/i
@@ -1509,9 +1550,10 @@
         })
         .filter(Boolean);
 
+      const combined = [...rssList, ...parsed];
       const seen = new Set();
-      const unique = parsed.filter((item) => {
-        if (seen.has(item.videoId)) return false;
+      const unique = combined.filter((item) => {
+        if (!item?.videoId || seen.has(item.videoId)) return false;
         seen.add(item.videoId);
         return true;
       });
@@ -1535,6 +1577,27 @@
         }];
       }
       return [];
+    }
+
+    function playManualYtInput() {
+      const raw = document.getElementById("manualYtInput")?.value?.trim() || "";
+      if (!raw) return;
+      const vid = extractYouTubeId(raw) || (/^[A-Za-z0-9_-]{10,12}$/.test(raw) ? raw : null);
+      if (!vid) return;
+
+      const key = state.activeStreamKey || "FED";
+      const cfg = OFFICIAL_YT_CHANNELS[key] || OFFICIAL_YT_CHANNELS.FED;
+      const customItem = {
+        videoId: vid,
+        title: `Custom YouTube Video (${vid})`,
+        source: cfg.channelName,
+        pubDate: new Date().toISOString(),
+        url: `https://www.youtube.com/watch?v=${vid}`,
+        isChannelMatch: true
+      };
+      state.rssYtVideos[key] = [customItem, ...(state.rssYtVideos[key] || [])];
+      state.selectedYtVideoId = vid;
+      renderStreamOrLatestYt();
     }
 
     function selectYtVideoToPlay(videoId) {
@@ -1570,7 +1633,7 @@
             </button>`;
           }).join("");
         } else {
-          pickerEl.innerHTML = `<div style="color:var(--muted);font-size:11px;">Belum ada video YouTube dari feed saat ini. Saat feed atau YouTube Data API / RSS menyertakan video terbaru kanal <strong>${escapeHtml(cfg.label)}</strong>, video akan otomatis muncul dan bisa langsung diputar di kotak kiri.</div>`;
+          pickerEl.innerHTML = `<div style="color:var(--muted);font-size:11px;">Belum ada video YouTube dari feed saat ini. Saat feed atau RSS kanal <strong>${escapeHtml(cfg.label)}</strong> menyertakan video terbaru—atau Anda menempelkan link/ID di bawah—video akan langsung bisa diputar di kotak kiri.</div>`;
         }
       }
 
@@ -1601,7 +1664,6 @@
         return;
       }
 
-      // Mode standar tanpa redirect: putar video YouTube terbaru langsung di kotak player
       if (cap) cap.textContent = cfg.captionLatest;
       if (ytBadge) {
         ytBadge.textContent = chosen ? "PLAYING LATEST YT" : "YT STANDBY";
@@ -1644,6 +1706,7 @@
       state.selectedYtVideoId = null;
       document.getElementById("btnStreamFed")?.classList.toggle("btn-active", key === "FED");
       document.getElementById("btnStreamWh")?.classList.toggle("btn-active", key === "WH");
+      fetchChannelLatestYouTubeRss(key);
       renderStreamOrLatestYt();
     }
 
@@ -1948,6 +2011,7 @@
           updateOverviewKpis();
           syncLiveEndpoint(true);
         } else if (target === "pg-news") {
+          fetchChannelLatestYouTubeRss(state.activeStreamKey || "FED");
           updateOfficialSpeechRadar();
         }
       });
@@ -2818,7 +2882,7 @@
 
       if (Array.isArray(state.news) && state.news.length > 0) {
         const topTitles = state.news.slice(0, 8).map((n) => n.title || "").join(" ");
-        const safeHavenHits = (topTitles.match(/war|conflict|attack|sanction|tariff|iran|israel|ukraine|russia|crisis|cut/gi) || []).length;
+        const safeHavenHits = (topTitles.match(/war|conflict|attack|sanction|tariff|iran|israel|ukraine|russia|china|oil|crude|opec|red sea|shipping|geopolit/gi) || []).length;
         const hawkishHits = (topTitles.match(/raising interest rates|rate hike|hawkish|strong dollar|inflation surge/gi) || []).length;
         computed.ge = clampScore((safeHavenHits - hawkishHits) * 18);
       }
@@ -3675,6 +3739,8 @@
       lastLiveSyncMs = 0;
       lastFullDataSyncMs = 0;
       lastPublicFallbackMs = 0;
+      fetchChannelLatestYouTubeRss("FED");
+      fetchChannelLatestYouTubeRss("WH");
       loadTerminalData(false);
       syncLiveEndpoint(true);
     });
@@ -3694,6 +3760,8 @@
       renderStreamOrLatestYt();
       if (state.calendar.length > 0) renderCalendarTable(true);
 
+      fetchChannelLatestYouTubeRss("FED");
+      fetchChannelLatestYouTubeRss("WH");
       syncPublicBrowserFeeds(true);
       earlyLiveFetch.then((liveRes) => { if (liveRes) syncLiveEndpoint(true, liveRes); });
       earlyDataFetch.then((dataRes) => { if (dataRes) loadTerminalData(false, dataRes); });
