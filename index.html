@@ -2797,13 +2797,19 @@
         `Analisis indikator ekonomi AS "${ind.name}" (Kategori: ${ind.cat}, Frekuensi: ${ind.freq}, Sumber: ${ind.src}) untuk memahami dampak fundamental terhadap USD dan XAUUSD.`,
         `DATA INDIKATOR: Actual=${sData.actual || "BELUM TERSEDIA"}, Forecast=${sData.forecast || "TIDAK TERSEDIA"}, Previous=${sData.previous || "TIDAK TERSEDIA"}, Tanggal Rilis=${sData.date || "TIDAK TERSEDIA"}.`,
         `KONTEKS TERMINAL: gunakan data DXY, US02Y/US10Y, real yield, harga XAUUSD, kalender, dan berita yang tersedia pada snapshot. Bedakan data yang tersedia, tertunda, dan tidak tersedia.`,
-        `ATURAN ANALISIS: pahami dulu karakter indikator ini; jangan memakai aturan angka naik/turun secara universal. Jika Actual tersedia, bandingkan Actual dengan Forecast sebagai kejutan utama, lalu nilai revisi Previous dan besarnya deviasi. Jika Actual belum tersedia, jelaskan bias awal dari Forecast dibanding Previous dan tandai sebagai PRE-RELEASE, bukan hasil aktual. Untuk indikator inflasi, tenaga kerja, pertumbuhan, klaim pengangguran, survei, fiskal, dan suku bunga, gunakan hubungan ekonominya masing-masing. Jelaskan rantai sebab-akibat dari data ke ekspektasi kebijakan The Fed, USD/yield, lalu XAUUSD. Jangan mengarang data, jangan memaksakan bias jika data kosong/bertentangan, dan jangan memberi sinyal BUY/SELL hanya dari satu indikator.`,
-        `TULIS DALAM BAHASA INDONESIA. Format wajib, rapi, dan mudah dipindai. Setiap bagian 2-3 kalimat maksimal; berikan alasan yang cukup spesifik tetapi jangan bertele-tele. Hindari pengulangan dan kalimat umum.`,
-        `BIAS: tulis tepat satu: USD BULLISH, USD BEARISH, atau NETRAL / BELUM CUKUP DATA. Sertakan label status PRE-RELEASE atau ACTUAL RELEASED pada bagian pertama.`,
-        `DATA_READ: status rilis dan pembacaan angka Actual, Forecast, Previous, termasuk surprise/revisi bila memang dapat dihitung. Jangan hitung surprise sebelum Actual tersedia.`,
-        `REASONING: jelaskan mengapa data ini penting, bagaimana perbandingannya dengan periode/ekspektasi, dan apakah kekuatannya cukup material untuk memengaruhi ekspektasi The Fed. Sebutkan keterbatasan bila ada.`,
-        `MARKET_IMPACT: jelaskan jalur dampak yang masuk akal ke USD, DXY, US Treasury yield/real yield, lalu XAUUSD. Bedakan dampak langsung dari konfirmasi pasar; jangan menganggap semua variabel pasti bergerak searah.`,
-        `OUTLOOK: simpulkan bias sementara, faktor yang perlu dipantau berikutnya, serta kondisi yang dapat membatalkan bias. Ingatkan konfirmasi reaksi DXY/yield dan struktur XAUUSD H1-M15-M5; jika belum selaras, sebut WAIT / NO TRADE.`
+        `KERANGKA ANALISIS WAJIB: identifikasi apa yang diukur indikator, satuan, frekuensi, dan apakah angka lebih tinggi berarti ekonomi lebih kuat atau lebih lemah. Jangan memakai aturan naik=baik atau turun=buruk secara universal. Inflasi (CPI/PCE/PPI): lebih tinggi dari ekspektasi umumnya hawkish; tenaga kerja: payroll/upah kuat umumnya hawkish, klaim pengangguran dan tingkat pengangguran perlu dibaca dengan arah terbalik serta konteks partisipasi; GDP/retail sales/ISM mengukur aktivitas; suku bunga/FOMC dinilai dari keputusan dan guidance yang benar-benar tersedia; fiskal dibaca dengan konteks defisit/surplus dan musiman.`,
+        `VALIDASI ANGKA: gunakan hanya data yang diberikan. Jika Actual tersedia, hitung surprise = Actual - Forecast hanya bila satuan dan basis perbandingan sama; jelaskan makna surprise sesuai karakter indikator. Tampilkan revisi Previous hanya jika Revised Previous tersedia. Jika Actual belum tersedia, status PRE-RELEASE, jangan menghitung surprise dan jangan menyebut Forecast sebagai hasil aktual. Jika nilai kosong, tidak sebanding, atau feed meragukan, tulis TIDAK TERSEDIA dan turunkan keyakinan. Jangan membandingkan persen, indeks, ribuan pekerjaan, dan mata uang lintas satuan.`,
+        `PENALARAN MAKRO: jelaskan materialitas event dan apakah berpotensi mengubah ekspektasi jalur suku bunga The Fed. Susun rantai sebab-akibat: data -> ekspektasi Fed -> DXY/USD dan US Treasury yield/real yield -> opportunity cost emas -> XAUUSD. Terangkan bila jalur tidak langsung atau faktor lain dapat mengalahkannya. Jangan mengarang angka DXY, yield, atau harga emas yang tidak ada di snapshot.`,
+        `BIAS KONSISTEN: berikan satu BIAS_USD (USD BULLISH / USD BEARISH / NETRAL) dan satu BIAS_GOLD (GOLD BULLISH / GOLD BEARISH / NEUTRAL). Bias Gold umumnya berlawanan dengan USD/yield riil, tetapi jangan otomatis membalik jika pasar risk-off, data konflik, atau konfirmasi tidak tersedia. PRE-RELEASE hanya bias awal berbasis Forecast vs Previous dengan keyakinan rendah; ACTUAL RELEASED utamakan Actual vs Forecast. Jika data campuran/tidak material, pilih NETRAL.`,
+        `FORMAT OUTPUT PERSIS, Bahasa Indonesia, tiap bagian 2-3 kalimat, spesifik dan tidak berulang:`,
+        `STATUS: [PRE-RELEASE atau ACTUAL RELEASED] | KEYAKINAN: [RENDAH/SEDANG/TINGGI]`,
+        `DATA_READ: [Previous, Revised Previous bila ada, Forecast, Actual; surprise hanya jika valid; sebut satuan dan keterbatasan feed]`,
+        `BIAS_USD: [USD BULLISH / USD BEARISH / NETRAL] — [alasan inti]`,
+        `BIAS_GOLD: [GOLD BULLISH / GOLD BEARISH / NEUTRAL] — [alasan inti, bukan sinyal entry]`,
+        `REASONING: [mengapa indikator penting, arah kejutan sesuai karakter indikator, materialitas terhadap ekspektasi Fed]`,
+        `MARKET_IMPACT: [rantai Fed -> USD/DXY -> US yield/real yield -> XAUUSD; tandai mana implikasi dan mana yang benar-benar teramati]`,
+        `OUTLOOK: [apa yang perlu dikonfirmasi, faktor pembatal, dan kesimpulan WAIT / NO TRADE bila DXY, yield, serta struktur XAUUSD H1-M15-M5 belum searah]`,
+        `LARANGAN: jangan mengarang data, target harga, atau probabilitas tanpa dasar; jangan memberi BUY/SELL hanya dari satu rilis; jangan memaksakan bias saat data kosong/konflik.`
       ].join("\n");
 
       try {
@@ -2821,25 +2827,29 @@
         const raw = String(data.reply || data.message).trim();
         const extract = (key, nextKeys) => {
           const next = nextKeys.join("|");
-          const lookahead = next ? "(?=(?:" + next + "):|$)" : "(?=$)";
-          const match = raw.match(new RegExp(key + ":\\s*([\\s\\S]*?)" + lookahead, "i"));
-          return match ? match[1].trim() : "";
+          const lookahead = next ? "(?=\\s*(?:(?:" + next + "):|$))" : "(?=\\s*$)";
+          const match = raw.match(new RegExp("(?:^|\\n)\\s*(?:[-*#]+\\s*)?" + key + ":\\s*([\\s\\S]*?)" + lookahead, "i"));
+          return match ? match[1].trim().replace(/^[-*#]+\s*/, "") : "";
         };
-        const biasMatch = raw.match(/BIAS:\s*(USD BULLISH|USD BEARISH|NETRAL\s*\/\s*BELUM CUKUP DATA|NETRAL)/i);
-        const dataRead = extract("DATA_READ", ["REASONING","MARKET_IMPACT","OUTLOOK"]);
+        const dataRead = extract("DATA_READ", ["BIAS_USD","BIAS_GOLD","REASONING","MARKET_IMPACT","OUTLOOK"]);
+        const biasUsdText = extract("BIAS_USD", ["BIAS_GOLD","REASONING","MARKET_IMPACT","OUTLOOK"]);
+        const biasGoldText = extract("BIAS_GOLD", ["REASONING","MARKET_IMPACT","OUTLOOK"]);
         const reasoning = extract("REASONING", ["MARKET_IMPACT","OUTLOOK"]);
         const marketImpact = extract("MARKET_IMPACT", ["OUTLOOK"]);
         const outlook = extract("OUTLOOK", []);
-        const hasStructured = dataRead || reasoning || marketImpact || outlook;
-        const bias = biasMatch ? biasMatch[1].toUpperCase().replace(/\s+/g, " ") : "";
-        const outlookLabel = bias || "AI ANALYSIS READY";
-        const outlookCls = bias === "USD BULLISH" ? "b-bull" : bias === "USD BEARISH" ? "b-bear" : "b-neut";
+        const statusText = extract("STATUS", ["DATA_READ","BIAS_USD","BIAS_GOLD","REASONING","MARKET_IMPACT","OUTLOOK"]);
+        const hasStructured = dataRead || biasUsdText || biasGoldText || reasoning || marketImpact || outlook;
+        const usdBias = (biasUsdText.match(/USD BULLISH|USD BEARISH|NETRAL/i) || [])[0] || "";
+        const goldBias = (biasGoldText.match(/GOLD BULLISH|GOLD BEARISH|NEUTRAL/i) || [])[0] || "";
+        const confidence = (statusText.match(/KEYAKINAN\s*:\s*(RENDAH|SEDANG|TINGGI)/i) || [])[1] || "";
+        const outlookLabel = goldBias || usdBias || "AI ANALYSIS READY";
+        const outlookCls = /BULLISH/i.test(goldBias) ? "b-bull" : /BEARISH/i.test(goldBias) ? "b-bear" : "b-neut";
         state.geminiIndCache[ind.id] = {
-          dataRead: dataRead || (hasStructured ? "" : raw),
-          reasoning,
-          marketImpact,
+          dataRead: dataRead || (hasStructured ? "Pembacaan data tidak lengkap dari respons AI." : raw),
+          reasoning: [biasUsdText ? "Bias USD: " + biasUsdText : "", biasGoldText ? "Bias Gold: " + biasGoldText : "", reasoning].filter(Boolean).join("\n\n"),
+          marketImpact: marketImpact || "Transmisi pasar belum dijelaskan secara memadai.",
           goldImpact: marketImpact,
-          outlook: outlook || "Pantau reaksi DXY, US10Y/real yield, serta struktur XAUUSD sebelum mengambil keputusan.",
+          outlook: [confidence ? "Keyakinan: " + confidence : "", outlook].filter(Boolean).join("\n\n") || "Pantau reaksi DXY, US10Y/real yield, serta struktur XAUUSD sebelum mengambil keputusan.",
           sopCheck: outlook,
           outlookLabel,
           outlookCls
@@ -2875,27 +2885,39 @@
       const padLeft = 64, padRight = 616, topY = 36, botY = 198;
 
       if (state.dcChartMode === "COMPARE") {
-        document.getElementById("dcChartTitle").textContent = `Actual vs Forecast vs Previous — ${ind.name}`;
+        const actualReleased = hasCleanValue(sData.actual);
+        document.getElementById("dcChartTitle").textContent = `${actualReleased ? "Rilis Aktual" : "Pra-Rilis"} — ${ind.name} (Previous / Forecast / Actual)`;
         const bars = [
           { label: "PREVIOUS", val: parseVal(sData.previous), raw: sData.previous || "-", color: "#8e8e93" },
           { label: "FORECAST", val: parseVal(sData.forecast), raw: sData.forecast || "-", color: "#d4d4d4" },
-          { label: "ACTUAL", val: parseVal(sData.actual), raw: sData.actual || "-", color: "#facc15" }
-        ].filter((b) => !Number.isNaN(b.val));
-
+          ...(actualReleased ? [{ label: "ACTUAL", val: parseVal(sData.actual), raw: sData.actual || "-", color: "#facc15" }] : [])
+        ].filter((item) => Number.isFinite(item.val));
         if (bars.length === 0) {
-          svg.innerHTML = `<text x="50%" y="50%" fill="#8e8e93" font-size="13" text-anchor="middle">Data numerik perbandingan belum tersedia dari feed resmi</text>`;
+          svg.innerHTML = `<text x="320" y="112" fill="#8e8e93" font-size="13" text-anchor="middle">Belum ada data numerik yang valid dari feed.</text><text x="320" y="134" fill="#777" font-size="10" text-anchor="middle">Nilai kosong tidak dibuat atau diperkirakan.</text>`;
           return;
         }
-        const maxBar = Math.max(...bars.map((b) => Math.abs(b.val))) || 1;
+        const minBar = Math.min(0, ...bars.map((item) => item.val));
+        const maxBar = Math.max(0, ...bars.map((item) => item.val));
+        const spanBar = maxBar - minBar || Math.max(Math.abs(maxBar), 1);
+        const plotTop = 42, plotBottom = 194, plotHeight = plotBottom - plotTop;
+        const yFor = (value) => plotTop + ((maxBar - value) / spanBar) * plotHeight;
+        const zeroY = yFor(0);
         const barW = 92, gap = 88;
         const startX = (640 - (bars.length * barW + (bars.length - 1) * gap)) / 2;
-        const barHtml = bars.map((b, i) => {
-          const h = Math.max(12, (Math.abs(b.val) / maxBar) * (botY - topY - 16));
-          const x = startX + i * (barW + gap);
-          const y = botY - h;
-          return `<rect x="${x}" y="${y}" width="${barW}" height="${h}" rx="4" fill="${b.color}" opacity="0.88" /><text x="${x + barW / 2}" y="${y - 8}" fill="#f2f2f2" font-family="Consolas, monospace" font-size="11.5" font-weight="700" text-anchor="middle">${escapeHtml(b.raw)}</text><text x="${x + barW / 2}" y="222" fill="#8e8e93" font-family="Consolas, monospace" font-size="11" text-anchor="middle">${b.label}</text>`;
+        const grid = [0, 0.5, 1].map((t) => {
+          const value = maxBar - spanBar * t, y = yFor(value);
+          return `<line x1="64" y1="${y}" x2="616" y2="${y}" stroke="#242424" stroke-dasharray="3,3"/><text x="57" y="${y+3}" fill="#777" font-size="9" text-anchor="end">${escapeHtml(formatShortNum(value))}</text>`;
         }).join("");
-        svg.innerHTML = `<line x1="${padLeft}" y1="${botY}" x2="${padRight}" y2="${botY}" stroke="#242424" stroke-width="1.2" />${barHtml}`;
+        const barHtml = bars.map((item, i) => {
+          const x = startX + i * (barW + gap);
+          const valueY = yFor(item.val);
+          const y = Math.min(valueY, zeroY);
+          const h = Math.max(2, Math.abs(zeroY - valueY));
+          const labelY = item.val >= 0 ? Math.max(30, y - 7) : Math.min(207, y + h + 13);
+          return `<rect x="${x}" y="${y}" width="${barW}" height="${h}" rx="4" fill="${item.color}" opacity="0.9"><title>${item.label}: ${escapeHtml(item.raw)}</title></rect><text x="${x+barW/2}" y="${labelY}" fill="#f2f2f2" font-family="Consolas,monospace" font-size="11" font-weight="700" text-anchor="middle">${escapeHtml(item.raw)}</text><text x="${x+barW/2}" y="229" fill="#999" font-size="10" text-anchor="middle">${item.label}</text>`;
+        }).join("");
+        const status = actualReleased ? "ACTUAL TERSEDIA — bandingkan dengan Forecast." : "PRE-RELEASE — Actual belum tersedia; tidak ditampilkan sebagai nilai nol.";
+        svg.innerHTML = `${grid}<line x1="64" y1="${zeroY}" x2="616" y2="${zeroY}" stroke="#555" stroke-width="1.3"/>${barHtml}<text x="320" y="15" fill="#8e8e93" font-size="10" text-anchor="middle">${escapeHtml(status)}</text>`;
         return;
       }
 
