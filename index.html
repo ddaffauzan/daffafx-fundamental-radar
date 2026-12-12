@@ -2829,7 +2829,7 @@
           const next = nextKeys.join("|");
           const lookahead = next ? "(?=\\s*(?:(?:" + next + "):|$))" : "(?=\\s*$)";
           const match = raw.match(new RegExp("(?:^|\\n)\\s*(?:[-*#]+\\s*)?" + key + ":\\s*([\\s\\S]*?)" + lookahead, "i"));
-          return match ? match[1].trim().replace(/^[-*#]+\\s*/, "") : "";
+          return match ? match[1].trim().replace(/^[-*#]+\s*/, "") : "";
         };
         const dataRead = extract("DATA_READ", ["BIAS_USD","BIAS_GOLD","REASONING","MARKET_IMPACT","OUTLOOK"]);
         const biasUsdText = extract("BIAS_USD", ["BIAS_GOLD","REASONING","MARKET_IMPACT","OUTLOOK"]);
@@ -2841,12 +2841,12 @@
         const hasStructured = dataRead || biasUsdText || biasGoldText || reasoning || marketImpact || outlook;
         const usdBias = (biasUsdText.match(/USD BULLISH|USD BEARISH|NETRAL/i) || [])[0] || "";
         const goldBias = (biasGoldText.match(/GOLD BULLISH|GOLD BEARISH|NEUTRAL/i) || [])[0] || "";
-        const confidence = (statusText.match(/KEYAKINAN\\s*:\\s*(RENDAH|SEDANG|TINGGI)/i) || [])[1] || "";
+        const confidence = (statusText.match(/KEYAKINAN\s*:\s*(RENDAH|SEDANG|TINGGI)/i) || [])[1] || "";
         const outlookLabel = goldBias || usdBias || "AI ANALYSIS READY";
         const outlookCls = /BULLISH/i.test(goldBias) ? "b-bull" : /BEARISH/i.test(goldBias) ? "b-bear" : "b-neut";
         state.geminiIndCache[ind.id] = {
           dataRead: dataRead || (hasStructured ? "Pembacaan data tidak lengkap dari respons AI." : raw),
-          reasoning: [biasUsdText ? "Bias USD: " + biasUsdText : "", biasGoldText ? "Bias Gold: " + biasGoldText : "", reasoning].filter(Boolean).join("\\n\\n"),
+          reasoning: [biasUsdText ? "Bias USD: " + biasUsdText : "", biasGoldText ? "Bias Gold: " + biasGoldText : "", reasoning].filter(Boolean).join("\n\n"),
           marketImpact: marketImpact || "Transmisi pasar belum dijelaskan secara memadai.",
           goldImpact: marketImpact,
           outlook: [confidence ? "Keyakinan: " + confidence : "", outlook].filter(Boolean).join("\\n\\n") || "Pantau reaksi DXY, US10Y/real yield, serta struktur XAUUSD sebelum mengambil keputusan.",
