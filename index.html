@@ -2726,7 +2726,15 @@
         // clearly labelled fallback when target-range history is unavailable.
         const effectiveHistory = state.fred?.FEDFUNDS?.history || [];
         const useTargetRange = targetRangeHistory.length >= 2;
-        const history = useTargetRange ? targetRangeHistory : effectiveHistory;
+        const fullHistory = useTargetRange ? targetRangeHistory : effectiveHistory;
+        // Show only the latest 12 calendar months, including the current month.
+        const now = new Date();
+        const cutoff = new Date(now.getFullYear(), now.getMonth() - 11, 1);
+        const cutoffKey = `${cutoff.getFullYear()}-${String(cutoff.getMonth() + 1).padStart(2, "0")}`;
+        const history = fullHistory
+          .filter(point => String(point.date || "").slice(0, 7) >= cutoffKey)
+          .sort((a, b) => String(a.date).localeCompare(String(b.date)))
+          .slice(-12);
         return {
           actual: fedInfo.display,
           previous: fedInfo.previous,
