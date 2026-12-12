@@ -2849,7 +2849,7 @@
           reasoning: [biasUsdText ? "Bias USD: " + biasUsdText : "", biasGoldText ? "Bias Gold: " + biasGoldText : "", reasoning].filter(Boolean).join("\n\n"),
           marketImpact: marketImpact || "Transmisi pasar belum dijelaskan secara memadai.",
           goldImpact: marketImpact,
-          outlook: [confidence ? "Keyakinan: " + confidence : "", outlook].filter(Boolean).join("\\n\\n") || "Pantau reaksi DXY, US10Y/real yield, serta struktur XAUUSD sebelum mengambil keputusan.",
+          outlook: [confidence ? "Keyakinan: " + confidence : "", outlook].filter(Boolean).join("\n\n") || "Pantau reaksi DXY, US10Y/real yield, serta struktur XAUUSD sebelum mengambil keputusan.",
           sopCheck: outlook,
           outlookLabel,
           outlookCls
