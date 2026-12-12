@@ -2694,9 +2694,32 @@
     function getIndicatorSeriesData(ind) {
       if (ind.fred === "FEDFUNDS") {
         const fedInfo = resolveLatestFedFundsRate();
-        const fredObj = state.fred?.DFEDTARU || state.fred?.DFF || state.fred?.FEDFUNDS;
-        const hist = Array.isArray(fredObj?.history) && fredObj.history.length >= 2 ? fredObj.history : LATEST_FED_POLICY.history;
-        return { actual: fedInfo.display, previous: fedInfo.previous, forecast: fedInfo.display, date: fedInfo.date, status: "LIVE_FOMC", history: hist };
+        const upper = state.fred?.DFEDTARU?.history || [];
+        const lower = state.fred?.DFEDTARL?.history || [];
+        const lowerByDate = new Map(lower.map(point => [String(point.date).slice(0, 7), Number(point.value)]));
+        const targetRangeHistory = upper
+          .map(point => {
+            const month = String(point.date).slice(0, 7);
+            const upperValue = Number(point.value);
+            const lowerValue = lowerByDate.get(month);
+            if (!Number.isFinite(upperValue) || !Number.isFinite(lowerValue)) return null;
+            return { date: month, value: Number(((upperValue + lowerValue) / 2).toFixed(3)) };
+          })
+          .filter(Boolean);
+        // Target midpoint is the correct historical policy-rate view. FEDFUNDS
+        // is a separate monthly average effective market rate, used only as a
+        // clearly labelled fallback when target-range history is unavailable.
+        const effectiveHistory = state.fred?.FEDFUNDS?.history || [];
+        const useTargetRange = targetRangeHistory.length >= 2;
+        const history = useTargetRange ? targetRangeHistory : effectiveHistory;
+        return {
+          actual: fedInfo.display,
+          previous: fedInfo.previous,
+          forecast: fedInfo.display,
+          date: fedInfo.date,
+          status: useTargetRange ? "LIVE_FOMC_TARGET_MIDPOINT" : "LIVE_FRED_EFFECTIVE_MONTHLY",
+          history
+        };
       }
       if (ind.fred === "PAYEMS") {
         const calNfp = getLatestReleasedCalMatch(/non-?farm\s*payrolls|\bnfp\b/i);
@@ -2921,7 +2944,12 @@
         return;
       }
 
-      document.getElementById("dcChartTitle").textContent = `Grafik Historis — ${ind.name}`;
+      const historicalTitle = ind.fred === "FEDFUNDS"
+        ? (sData.status === "LIVE_FOMC_TARGET_MIDPOINT"
+          ? "Grafik Historis — FOMC Target Range (Midpoint)"
+          : "Grafik Historis — Effective Federal Funds Rate (Rata-rata Bulanan)")
+        : `Grafik Historis — ${ind.name}`;
+      document.getElementById("dcChartTitle").textContent = historicalTitle;
       const pts = sData.history || [];
       if (pts.length < 2) {
         svg.innerHTML = `<text x="50%" y="50%" fill="#8e8e93" font-size="13" text-anchor="middle">Seri historis belum tersedia untuk indikator ini</text>`;
