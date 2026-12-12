@@ -954,9 +954,9 @@
                 <div class="kpi-top">
                   <span>Detail, Dampak Gold &amp; Proyeksi Bulan Ini</span>
                   <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
-                    <span class="badge b-neut" id="dcOutlookBadge">MENUNGGU GEMINI</span>
+                    <span class="badge b-neut" id="dcOutlookBadge">MENUNGGU AI</span>
                     <span class="badge b-neut" id="dcFreqBadge">MONTHLY</span>
-                    <button class="btn btn-ai" id="btnRefreshGeminiInd" onclick="requestGeminiIndicatorAnalysis(state.selectedDcId, true)">Analisa Gemini</button>
+                    <button class="btn btn-ai" id="btnRefreshGeminiInd" onclick="requestGeminiIndicatorAnalysis(state.selectedDcId, true)">Analisa AI</button>
                   </div>
                 </div>
                 <h4 style="margin:6px 0 2px;font-size:14px;" id="dcIndName">Pilih indikator dari tabel di bawah</h4>
@@ -2662,7 +2662,7 @@
           : "🧭 STATUS: PRE-RELEASE / WAIT ACTUAL\n📊 INTI DATA: Actual belum tersedia — surprise belum dihitung. Forecast bukan hasil rilis.\n🎯 BIAS GOLD: ⚪ GOLD NEUTRAL\n🧠 ALASAN: Analisis AI tidak tersedia sehingga arah tidak boleh ditebak hanya dari Previous dan Forecast.\n⚪ KEPUTUSAN: WAIT ACTUAL — NO TRADE berdasarkan event ini saja.\n🔎 KONFIRMASI: Pantau DXY, US10Y/real yield, dan XAUUSD H1 → M15 → M5.\n\nGemini belum berhasil merespons. Ini panduan fallback, bukan analisis AI.";
       }
 
-      bodyEl.innerHTML = `${summaryHtml}<div class="dc-detail-row"><strong style="color:var(--bull-txt);">✦ Analisa Gemini — Dampak ke XAUUSD, DXY &amp; Yield</strong><div style="margin-top:9px;color:var(--text);line-height:1.75;">${formatAiText(replyText)}</div></div>`;
+      bodyEl.innerHTML = `${summaryHtml}<div class="dc-detail-row"><strong style="color:var(--bull-txt);">✦ Analisa AI — Dampak ke XAUUSD, DXY &amp; Yield</strong><div style="margin-top:9px;color:var(--text);line-height:1.75;">${formatAiText(replyText)}</div></div>`;
     }
 
     function getIndicatorForecastFromCalendar(indName) {
@@ -2759,74 +2759,101 @@
       const cached = state.geminiIndCache[ind.id];
       const badgeEl = document.getElementById("dcOutlookBadge");
       const boxEl = document.getElementById("dcIndAnalysisBox");
+      if (!badgeEl || !boxEl) return;
 
       if (cached) {
-        badgeEl.textContent = cached.outlookLabel || "GEMINI READY";
+        badgeEl.textContent = cached.outlookLabel || "AI ANALYSIS READY";
         badgeEl.className = `badge ${cached.outlookCls || "b-neut"}`;
         boxEl.innerHTML = `
-          <div class="dc-detail-row"><strong style="color:var(--text);">1. Detail &amp; Dampak ke Gold (XAUUSD):</strong><br/><span style="color:var(--muted);">${formatAiText(cached.goldImpact)}</span></div>
-          <div class="dc-detail-row"><strong style="color:var(--bull-txt);">2. Proyeksi Bulan Ini &amp; Faktor Pemicu (Gemini):</strong><br/><span style="color:var(--text);">${formatAiText(cached.monthOutlook)}</span></div>
-          <div class="dc-detail-row"><strong style="color:var(--neut-txt);">3. SOP &amp; Konfirmasi Chart:</strong><br/><span style="color:var(--muted);">${formatAiText(cached.sopCheck)}</span></div>
+          <div class="dc-detail-row"><strong style="color:var(--text);">1. Pembacaan Data &amp; Surprise</strong><div style="margin-top:6px;color:var(--muted);line-height:1.7;">${formatAiText(cached.dataRead || "Belum ada rincian pembacaan data.")}</div></div>
+          <div class="dc-detail-row"><strong style="color:var(--text);">2. Alasan Fundamental</strong><div style="margin-top:6px;color:var(--muted);line-height:1.7;">${formatAiText(cached.reasoning || "Belum ada rincian alasan fundamental.")}</div></div>
+          <div class="dc-detail-row"><strong style="color:var(--bull-txt);">3. Transmisi ke USD &amp; XAUUSD</strong><div style="margin-top:6px;color:var(--text);line-height:1.7;">${formatAiText(cached.marketImpact || cached.goldImpact || "Dampak pasar belum dapat dipastikan.")}</div></div>
+          <div class="dc-detail-row"><strong style="color:var(--neut-txt);">4. Outlook &amp; Konfirmasi</strong><div style="margin-top:6px;color:var(--muted);line-height:1.7;">${formatAiText(cached.outlook || cached.sopCheck || "Pantau DXY, US10Y/real yield, dan konfirmasi struktur XAUUSD.")}</div></div>
         `;
         return;
       }
 
       const isLoading = state.geminiPendingId === ind.id;
-      badgeEl.textContent = isLoading ? "GEMINI ANALYZING..." : "SIAP DIANALISA";
+      badgeEl.textContent = isLoading ? "AI SEDANG MENGANALISA..." : "SIAP DIANALISA";
       badgeEl.className = "badge b-neut";
       boxEl.innerHTML = `
-        <div class="dc-detail-row"><strong style="color:var(--text);">1. Interpretasi Dasar ke Gold (XAUUSD):</strong><br/><span style="color:var(--muted);">${ind.higherGold ? "Rilis lebih tinggi dari Forecast cenderung mendukung kenaikan awal Gold (jika USD & Yield melemah)." : "Rilis lebih rendah dari Forecast cenderung mendukung kenaikan awal Gold (jika USD & Yield melemah)."}</span></div>
-        <div class="dc-detail-row"><strong style="color:var(--bull-txt);">2. Data Rilis Real:</strong><br/><span style="color:var(--muted);">Actual = ${escapeHtml(sData.actual || "-")} | Forecast = ${escapeHtml(sData.forecast || "-")} | Previous = ${escapeHtml(sData.previous || "-")}. Klik <em>Analisa Gemini</em> untuk proyeksi mendalam.</span></div>
+        <div class="dc-detail-row"><strong style="color:var(--text);">1. Data Indikator</strong><div style="margin-top:6px;color:var(--muted);">Actual: ${escapeHtml(sData.actual || "Belum tersedia")} · Forecast: ${escapeHtml(sData.forecast || "-")} · Previous: ${escapeHtml(sData.previous || "-")}</div></div>
+        <div class="dc-detail-row"><strong style="color:var(--text);">2. Interpretasi Awal</strong><div style="margin-top:6px;color:var(--muted);line-height:1.7;">Tekan <strong>Analisa AI</strong> untuk menilai kejutan data, karakter indikator, serta jalur dampaknya terhadap USD dan XAUUSD. Arah tidak ditentukan hanya dari angka naik atau turun.</div></div>
       `;
     }
 
     async function requestGeminiIndicatorAnalysis(id, forceRefresh = false) {
       const ind = US_INDICATORS.find((x) => x.id === id) || US_INDICATORS[0];
       const sData = getIndicatorSeriesData(ind);
-      if (!forceRefresh && state.geminiIndCache[ind.id]) { renderDcInspectorContent(ind, sData); return; }
+      if (!forceRefresh && state.geminiIndCache[ind.id]) {
+        renderDcInspectorContent(ind, sData);
+        return;
+      }
 
       state.geminiPendingId = ind.id;
       if (state.selectedDcId === ind.id) renderDcInspectorContent(ind, sData);
 
       const prompt = [
-        `Analisis indikator ekonomi AS "${ind.name}" (Kategori: ${ind.cat}, Frekuensi: ${ind.freq}, Sumber: ${ind.src}) untuk trading XAUUSD.`,
-        `Data saat ini: Actual=${sData.actual || "-"}, Forecast=${sData.forecast || "-"}, Previous=${sData.previous || "-"}, Tanggal Rilis=${sData.date || "-"}.`,
-        `Jawab ringkas dan terstruktur dalam Bahasa Indonesia dengan 3 bagian berawalan tepat:`,
-        `DAMPAK_GOLD: jelaskan reaksi awal fundamental ke Gold jika Actual > Forecast vs < Forecast serta jalur DXY/Yield.`,
-        `PROYEKSI_BULAN_INI: jelaskan kemungkinan arah data bulan ini dan faktor pemicu utamanya.`,
-        `SOP_EKSEKUSI: ingatkan cek revisi Previous, komponen terkait, dan konfirmasi chart H1->M15->M5.`
+        `Analisis indikator ekonomi AS "${ind.name}" (Kategori: ${ind.cat}, Frekuensi: ${ind.freq}, Sumber: ${ind.src}) untuk memahami dampak fundamental terhadap USD dan XAUUSD.`,
+        `DATA INDIKATOR: Actual=${sData.actual || "BELUM TERSEDIA"}, Forecast=${sData.forecast || "TIDAK TERSEDIA"}, Previous=${sData.previous || "TIDAK TERSEDIA"}, Tanggal Rilis=${sData.date || "TIDAK TERSEDIA"}.`,
+        `KONTEKS TERMINAL: gunakan data DXY, US02Y/US10Y, real yield, harga XAUUSD, kalender, dan berita yang tersedia pada snapshot. Bedakan data yang tersedia, tertunda, dan tidak tersedia.`,
+        `ATURAN ANALISIS: pahami dulu karakter indikator ini; jangan memakai aturan angka naik/turun secara universal. Jika Actual tersedia, bandingkan Actual dengan Forecast sebagai kejutan utama, lalu nilai revisi Previous dan besarnya deviasi. Jika Actual belum tersedia, jelaskan bias awal dari Forecast dibanding Previous dan tandai sebagai PRE-RELEASE, bukan hasil aktual. Untuk indikator inflasi, tenaga kerja, pertumbuhan, klaim pengangguran, survei, fiskal, dan suku bunga, gunakan hubungan ekonominya masing-masing. Jelaskan rantai sebab-akibat dari data ke ekspektasi kebijakan The Fed, USD/yield, lalu XAUUSD. Jangan mengarang data, jangan memaksakan bias jika data kosong/bertentangan, dan jangan memberi sinyal BUY/SELL hanya dari satu indikator.`,
+        `TULIS DALAM BAHASA INDONESIA. Format wajib, rapi, dan mudah dipindai. Setiap bagian 2-3 kalimat maksimal; berikan alasan yang cukup spesifik tetapi jangan bertele-tele. Hindari pengulangan dan kalimat umum.`,
+        `BIAS: tulis tepat satu: USD BULLISH, USD BEARISH, atau NETRAL / BELUM CUKUP DATA. Sertakan label status PRE-RELEASE atau ACTUAL RELEASED pada bagian pertama.`,
+        `DATA_READ: status rilis dan pembacaan angka Actual, Forecast, Previous, termasuk surprise/revisi bila memang dapat dihitung. Jangan hitung surprise sebelum Actual tersedia.`,
+        `REASONING: jelaskan mengapa data ini penting, bagaimana perbandingannya dengan periode/ekspektasi, dan apakah kekuatannya cukup material untuk memengaruhi ekspektasi The Fed. Sebutkan keterbatasan bila ada.`,
+        `MARKET_IMPACT: jelaskan jalur dampak yang masuk akal ke USD, DXY, US Treasury yield/real yield, lalu XAUUSD. Bedakan dampak langsung dari konfirmasi pasar; jangan menganggap semua variabel pasti bergerak searah.`,
+        `OUTLOOK: simpulkan bias sementara, faktor yang perlu dipantau berikutnya, serta kondisi yang dapat membatalkan bias. Ingatkan konfirmasi reaksi DXY/yield dan struktur XAUUSD H1-M15-M5; jika belum selaras, sebut WAIT / NO TRADE.`
       ].join("\n");
 
       try {
         const res = await fetch("/api/chat", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ message: prompt, history: [], context: getTerminalSnapshot() })
+          body: JSON.stringify({ message: prompt, history: [], context: getTerminalSnapshot() }),
+          cache: "no-store"
         });
         const data = await res.json();
-        if (res.ok && (data?.success || data?.ok) && (data?.reply || data?.message)) {
-          const raw = String(data.reply || data.message);
-          const dMatch = raw.match(/DAMPAK_GOLD:\s*([\s\S]*?)(?=PROYEKSI_BULAN_INI:|$)/i);
-          const pMatch = raw.match(/PROYEKSI_BULAN_INI:\s*([\s\S]*?)(?=SOP_EKSEKUSI:|$)/i);
-          const sMatch = raw.match(/SOP_EKSEKUSI:\s*([\s\S]*?)$/i);
-          const monthOutlook = pMatch ? pMatch[1].trim() : raw;
-          let outlookLabel = "PROYEKSI GEMINI", outlookCls = "b-neut";
-          if (/turun|melandai|melemah|lebih rendah/i.test(monthOutlook)) {
-            outlookLabel = "CENDERUNG TURUN / MELANDAI";
-            outlookCls = ind.higherGold ? "b-bear" : "b-bull";
-          } else if (/naik|menguat|lebih tinggi|meningkat/i.test(monthOutlook)) {
-            outlookLabel = "CENDERUNG NAIK";
-            outlookCls = ind.higherGold ? "b-bull" : "b-bear";
-          }
-          state.geminiIndCache[ind.id] = {
-            goldImpact: dMatch ? dMatch[1].trim() : raw,
-            monthOutlook,
-            sopCheck: sMatch ? sMatch[1].trim() : "Cek revisi Previous, reaksi USD/Yield, dan konfirmasi chart H1 -> M15 -> M5.",
-            outlookLabel,
-            outlookCls
-          };
+        if (!res.ok || !(data?.success || data?.ok) || !(data?.reply || data?.message)) {
+          throw new Error(data?.error || `HTTP ${res.status}`);
         }
-      } catch (e) {} finally {
+
+        const raw = String(data.reply || data.message).trim();
+        const extract = (key, nextKeys) => {
+          const next = nextKeys.join("|");
+          const lookahead = next ? "(?=(?:" + next + "):|$)" : "(?=$)";
+          const match = raw.match(new RegExp(key + ":\\s*([\\s\\S]*?)" + lookahead, "i"));
+          return match ? match[1].trim() : "";
+        };
+        const biasMatch = raw.match(/BIAS:\s*(USD BULLISH|USD BEARISH|NETRAL\s*\/\s*BELUM CUKUP DATA|NETRAL)/i);
+        const dataRead = extract("DATA_READ", ["REASONING","MARKET_IMPACT","OUTLOOK"]);
+        const reasoning = extract("REASONING", ["MARKET_IMPACT","OUTLOOK"]);
+        const marketImpact = extract("MARKET_IMPACT", ["OUTLOOK"]);
+        const outlook = extract("OUTLOOK", []);
+        const hasStructured = dataRead || reasoning || marketImpact || outlook;
+        const bias = biasMatch ? biasMatch[1].toUpperCase().replace(/\s+/g, " ") : "";
+        const outlookLabel = bias || "AI ANALYSIS READY";
+        const outlookCls = bias === "USD BULLISH" ? "b-bull" : bias === "USD BEARISH" ? "b-bear" : "b-neut";
+        state.geminiIndCache[ind.id] = {
+          dataRead: dataRead || (hasStructured ? "" : raw),
+          reasoning,
+          marketImpact,
+          goldImpact: marketImpact,
+          outlook: outlook || "Pantau reaksi DXY, US10Y/real yield, serta struktur XAUUSD sebelum mengambil keputusan.",
+          sopCheck: outlook,
+          outlookLabel,
+          outlookCls
+        };
+      } catch (error) {
+        state.geminiIndCache[ind.id] = {
+          dataRead: "Analisis AI belum berhasil dimuat.",
+          reasoning: String(error?.message || "Koneksi AI bermasalah."),
+          marketImpact: "Dampak USD dan XAUUSD belum dapat disimpulkan.",
+          outlook: "Coba jalankan Analisa AI kembali. Jangan membuat keputusan dari interpretasi otomatis yang belum tersedia.",
+          outlookLabel: "AI TIDAK TERSEDIA",
+          outlookCls: "b-neut"
+        };
+      } finally {
         if (state.geminiPendingId === ind.id) state.geminiPendingId = null;
         if (state.selectedDcId === ind.id) renderDcInspectorContent(ind, getIndicatorSeriesData(ind));
       }
@@ -2926,7 +2953,7 @@
 
       let aiExtraHtml = "";
       if (state.imPendingSym === sym) {
-        badgeEl.textContent = "GEMINI ANALYZING...";
+        badgeEl.textContent = "AI SEDANG MENGANALISA...";
         badgeEl.className = "badge b-neut";
         aiExtraHtml = `<div class="dc-detail-row"><strong style="color:var(--bull-txt);">Analisa Live Gemini AI:</strong><br/><span style="color:var(--muted);"><em>Sedang menganalisis kondisi terkini XAUUSD vs ${escapeHtml(sym)}...</em></span></div>`;
       } else if (aiCached) {
