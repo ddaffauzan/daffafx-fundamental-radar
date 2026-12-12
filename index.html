@@ -2706,6 +2706,21 @@
             return { date: month, value: Number(((upperValue + lowerValue) / 2).toFixed(3)) };
           })
           .filter(Boolean);
+        const latestUpper = state.fred?.DFEDTARU_DAILY?.history?.slice(-1)[0];
+        const latestLower = state.fred?.DFEDTARL_DAILY?.history?.slice(-1)[0];
+        if (latestUpper && latestLower) {
+          const latestDate = String(latestUpper.date || "");
+          const latestMonth = latestDate.slice(0, 7);
+          const upperValue = Number(latestUpper.value);
+          const lowerValue = Number(latestLower.value);
+          if (latestMonth && latestMonth === String(latestLower.date || "").slice(0, 7)
+              && Number.isFinite(upperValue) && Number.isFinite(lowerValue)) {
+            const latestPoint = { date: latestMonth, value: Number(((upperValue + lowerValue) / 2).toFixed(3)) };
+            const existingIndex = targetRangeHistory.findIndex(point => point.date === latestMonth);
+            if (existingIndex >= 0) targetRangeHistory[existingIndex] = latestPoint;
+            else targetRangeHistory.push(latestPoint);
+          }
+        }
         // Target midpoint is the correct historical policy-rate view. FEDFUNDS
         // is a separate monthly average effective market rate, used only as a
         // clearly labelled fallback when target-range history is unavailable.
