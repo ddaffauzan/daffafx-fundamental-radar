@@ -4,7 +4,7 @@ export default async function handler(req, res) {
   if (!key) return res.status(503).json({ error: "GEMINI_API_KEY belum dipasang pada Environment Variables Vercel." });
   try {
     const { type, symbol, timeframe, currentPrice, context } = req.body || {};
-    if (!["technical", "fundamental"].includes(type) || !symbol || (!String(context || "").trim() && !currentPrice)) return res.status(400).json({ error: "Pilih jenis analisis, simbol, dan isi harga atau konteks data." });
+    if (!["technical", "fundamental"].includes(type) || !symbol) return res.status(400).json({ error: "Pilih jenis analisis, simbol, dan isi harga atau konteks data." });
     const mode = type === "technical" ? "analisis teknikal" : "analisis fundamental";
     const prompt = [
       "Anda adalah analis pasar profesional yang disiplin, kritis, dan berbasis bukti.",
