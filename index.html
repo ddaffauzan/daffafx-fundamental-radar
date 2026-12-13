@@ -2759,8 +2759,8 @@
             "🧭 STATUS: PRE-RELEASE / POST-RELEASE dan sebutkan apakah bias masih perkiraan atau sudah berdasarkan actual.",
             "📊 INTI DATA: nama event utama, Previous, Forecast, Actual (BELUM RILIS bila kosong), tanggal dan jam WIB.",
             "🎯 BIAS GOLD: pilih GOLD BULLISH atau GOLD BEARISH; hanya gunakan NEUTRAL bila benar-benar tidak ada arah. Tambahkan confidence RENDAH/SEDANG/TINGGI.",
-            "🧠 ALASAN: WAJIB jelaskan rantai sebab-akibat secara spesifik dan nyambung dengan event. Untuk CPI/Core CPI/PCE/PPI: bandingkan Actual vs Forecast dan Previous, jelaskan apakah inflasi menguat atau melandai, dampaknya pada peluang Fed menahan/menaikkan/menurunkan suku bunga, lalu transmisi ke DXY, US Treasury yield, real yield bila tersedia, dan XAUUSD. Untuk FOMC: bedah keputusan suku bunga vs ekspektasi, perubahan statement/dot plot/guidance bila tersedia, nada hawkish atau dovish, dampak ke USD/yield, lalu emas. Untuk NFP/jobs, GDP, ISM: jelaskan kekuatan ekonomi dan bagaimana itu mengubah ekspektasi Fed. Jangan hanya menulis teori umum; sebut angka event yang benar-benar tersedia dan jelaskan mengapa data itu bullish/bearish gold. Jika pre-release, tandai sebagai bias awal dari Forecast vs Previous, bukan fakta rilis.",
-            "JANGAN BUAT BAGIAN SKENARIO. Fokus pada hubungan sebab-akibat data makro terhadap ekspektasi kebijakan Fed dan emas.",
+            "🧠 ALASAN: Jadikan ini bagian paling penting dan paling jelas. Mulai dengan menyebut event pemicu dan angka yang tersedia. Untuk CPI/Core CPI/PCE/PPI, jelaskan apakah inflasi lebih panas atau lebih dingin dari Forecast dan Previous; lanjutkan secara runtut: tekanan inflasi → kemungkinan sikap Fed (hawkish/dovish, tahan/naik/turun suku bunga) → arah USD/DXY dan US Treasury yield → dampak pada daya tarik emas/XAUUSD. Untuk FOMC, jelaskan keputusan suku bunga dibanding ekspektasi, perubahan dot plot/statement/guidance jika memang tersedia, lalu mengapa nada Fed lebih hawkish atau dovish dan bagaimana jalurnya memengaruhi USD, yield, serta emas. Untuk NFP, unemployment, GDP, dan ISM, hubungkan kekuatan/pelemahan ekonomi dengan ekspektasi kebijakan Fed sebelum menyimpulkan dampaknya ke emas. Sebut nama event dan angka aktual/forecast/previous yang benar-benar tersedia; jangan sekadar memberi teori makro. Pisahkan fakta data dari interpretasi. Jika PRE-RELEASE, jelaskan bahwa kesimpulan hanya bias awal dari Forecast vs Previous, bukan hasil rilis. Jika data pendukung seperti DXY/yield belum tersedia, nyatakan belum tersedia dan jangan mengarang reaksinya.",
+            "JANGAN BUAT BAGIAN SKENARIO. Fokus pada alasan utama yang langsung menghubungkan data event dengan ekspektasi kebijakan Fed dan XAUUSD.",
             "⚪ KEPUTUSAN: langkah yang masuk akal; pre-release jangan menganggap bias sebagai sinyal entry, post-release tunggu reaksi dan konfirmasi.",
             "🔎 KONFIRMASI: cek DXY, US10Y dan struktur XAUUSD H1 → M15 → M5. Jangan klaim sudah mengamati data yang tidak ada.",
             "TANGGAL LAPORAN: " + reportDateLabel + " (WIB)",
@@ -2863,7 +2863,7 @@
           const titleH=measure(title,LEFT-100,"bold 26px "+FONT,32);
           const source=String(ev.source||(Array.isArray(ev.sources)?ev.sources.join(" + "):"Calendar"));
           const sourceH=measure(source,LEFT-100,"14px "+FONT,19);
-          const h=190+titleH+sourceH;
+          const h=142+titleH+sourceH;
           return {ev,title,source,h};
         });
         const calendarContentH=116+eventLayouts.reduce((sum,e)=>sum+e.h+14,0)+34;
@@ -2872,8 +2872,8 @@
           return Number.isNaN(d.getTime())?"Waktu tidak tersedia":d.toLocaleString("id-ID",{timeZone:"Asia/Jakarta",weekday:"short",day:"2-digit",month:"short",hour:"2-digit",minute:"2-digit",hour12:false})+" WIB";
         });
         const scheduleLabel=dateTimes.length===1?dateTimes[0]:dateTimes[0]+"  —  "+dateTimes[dateTimes.length-1];
-        const scheduleH=92;
-        const blockHeights=blocks.map(b=>Math.max(132,100+measure(b.body,RIGHT-112,"20px "+FONT,30)));
+        const scheduleH=78;
+        const blockHeights=blocks.map(b=>Math.max(112,82+measure(b.body,RIGHT-112,"19px "+FONT,27)));
         const analysisContentH=116+scheduleH+16+blockHeights.reduce((sum,h)=>sum+h+13,0)+34;
         const calendarPanelH=calendarContentH;
         const analysisPanelH=analysisContentH;
@@ -2922,8 +2922,8 @@
         });
 
         // Panels use independent heights: calendar hugs its content, no oversized blank area.
-        rr(LX,TOP,LEFT,calendarPanelH,16,"rgba(10,10,10,.99)","rgba(203,169,99,.68)",2.5);
-        rr(RX,TOP,RIGHT,analysisPanelH,16,"rgba(10,10,10,.99)","rgba(203,169,99,.68)",2.5);
+        rr(LX,TOP,LEFT,calendarPanelH,14,"#050505","rgba(203,169,99,.68)",2.2);
+        rr(RX,TOP,RIGHT,analysisPanelH,14,"#050505","rgba(203,169,99,.68)",2.2);
         txt("01  /  ECONOMIC CALENDAR",LX+34,TOP+48,"bold 24px "+FONT,"#d9b96f");
         txt("EVENT PADA "+reportDateLabel.toUpperCase(),LX+34,TOP+81,"16px "+FONT,"#a6a6a6");
         txt("02  /  ANALISA FUNDAMENTAL",RX+34,TOP+48,"bold 24px "+FONT,"#d9b96f");
@@ -2932,39 +2932,39 @@
         let cy=TOP+104;
         eventLayouts.forEach(({ev,title,source,h})=>{
           const x=LX+20,w=LEFT-40;
-          rr(x,cy,w,h,11,"rgba(18,18,18,.99)","rgba(174,145,88,.32)",1.4);
+          rr(x,cy,w,h,9,"#080808","rgba(174,145,88,.32)",1.2);
           const impact=String(ev.impact||"—").toUpperCase();
-          const impactColor=impact==="HIGH"?"#ef8980":impact==="MEDIUM"?"#e6c477":"#a0adbd";
+          const impactColor=impact==="HIGH"?"#e8a09a":impact==="MEDIUM"?"#d9bd7b":"#b7b7b7";
           rr(x+17,cy+15,88,27,6,"rgba(190,151,78,.12)","rgba(190,151,78,.25)",1);
           txt(impact,x+61,cy+34,"bold 13px "+FONT,impactColor,"center");
           const dt=new Date(ev.date);
           const time=Number.isNaN(dt.getTime())?"Waktu tidak tersedia":dt.toLocaleString("id-ID",{timeZone:"Asia/Jakarta",day:"2-digit",month:"short",hour:"2-digit",minute:"2-digit",hour12:false})+" WIB";
           txt(time,x+126,cy+34,"bold 16px "+FONT,"#c8c8c8");
           const titleBottom=wrap(title,x+18,cy+77,w-36,"bold 25px "+FONT,"#f2f0e9",31);
-          const rowY=Math.max(cy+105,titleBottom+13);
+          const rowY=Math.max(cy+91,titleBottom+9);
           const innerW=w-44,col=(innerW-32)/3;
           const values=[["PREVIOUS",asText(ev.previous)],["FORECAST",asText(ev.forecast)],["ACTUAL",ev.actual===null||ev.actual===undefined||ev.actual===""?"BELUM RILIS":asText(ev.actual)]];
           values.forEach((m,k)=>{
             const mx=x+22+k*(col+16);
-            txt(m[0],mx,rowY,"bold 11px "+FONT,"#a18f65");
-            wrap(m[1],mx,rowY+25,col,"bold 17px "+FONT,k===2&&m[1]==="BELUM RILIS"?"#e8c77e":"#e3e3e3",21);
+            txt(m[0],mx,rowY,"bold 10px "+FONT,"#a18f65");
+            wrap(m[1],mx,rowY+21,col,"bold 15px "+FONT,k===2&&m[1]==="BELUM RILIS"?"#e8c77e":"#e3e3e3",18);
           });
-          wrap("SOURCE  •  "+source,x+22,cy+h-17,w-44,"14px "+FONT,"#969696",18);
+          wrap("SOURCE  •  "+source,x+22,cy+h-12,w-44,"12px "+FONT,"#969696",16);
           cy+=h+14;
         });
 
         // A distinct schedule box sits directly above the AI analysis.
         let ay=TOP+104;
-        rr(RX+20,ay,RIGHT-40,scheduleH,11,"rgba(18,18,18,.99)","rgba(203,169,99,.62)",1.5);
-        txt("JADWAL RILIS NEWS  /  WIB",RX+42,ay+31,"bold 14px "+FONT,"#c9a45c");
-        wrap(scheduleLabel,RX+42,ay+66,RIGHT-90,"bold 20px "+FONT,"#f1e9d7",25);
+        rr(RX+20,ay,RIGHT-40,scheduleH,9,"#0b0b0b","rgba(203,169,99,.62)",1.3);
+        txt("JADWAL RILIS NEWS  /  WIB",RX+34,ay+27,"bold 13px "+FONT,"#c9a45c");
+        wrap(scheduleLabel,RX+34,ay+57,RIGHT-76,"bold 18px "+FONT,"#f1e9d7",22);
         ay+=scheduleH+16;
         blocks.forEach((block,i)=>{
           const x=RX+20,w=RIGHT-40,h=blockHeights[i];
-          rr(x,ay,w,h,11,"rgba(18,18,18,.99)","rgba(174,145,88,.32)",1.4);
-          rr(x+18,ay+18,4,29,2,"#c9a45c");
-          txt(block.label,x+36,ay+39,"bold 18px "+FONT,"#e1c27b");
-          wrap(block.body,x+24,ay+79,w-48,"20px "+FONT,"#e3e3e3",30);
+          rr(x,ay,w,h,9,"#080808","rgba(174,145,88,.32)",1.2);
+          rr(x+16,ay+15,4,27,2,"#c9a45c");
+          txt(block.label,x+32,ay+35,"bold 16px "+FONT,"#e1c27b");
+          wrap(block.body,x+24,ay+70,w-48,"19px "+FONT,"#e3e3e3",27);
           ay+=h+13;
         });
 
