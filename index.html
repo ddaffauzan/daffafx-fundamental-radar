@@ -2672,6 +2672,21 @@
       const original = btn.textContent;
       btn.disabled = true;
       btn.textContent = "MENYIAPKAN OUTLOOK...";
+      // Helper lokal untuk format tanggal dan nilai kalender pada PNG Outlook.
+      const outlookText = (value) => {
+        if (value === null || value === undefined || value === "") return "—";
+        if (typeof value === "object") {
+          if (value.value !== undefined) return String(value.value);
+          if (value.actual !== undefined) return String(value.actual);
+          return JSON.stringify(value);
+        }
+        return String(value);
+      };
+      const outlookFormatDate = (value) => {
+        const date = new Date(value);
+        if (Number.isNaN(date.getTime())) return "Waktu tidak tersedia";
+        return date.toLocaleString("id-ID", { timeZone: "Asia/Jakarta", weekday: "short", day: "2-digit", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit", hour12: false }) + " WIB";
+      };
       try {
         const now = Date.now();
         const upcoming = (state.calendar || [])
