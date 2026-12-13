@@ -2672,8 +2672,8 @@
       const original = btn.textContent;
       btn.disabled = true;
       btn.textContent = "MENYIAPKAN OUTLOOK...";
-      // Helper lokal untuk format tanggal dan nilai kalender pada PNG Outlook.
-      const outlookText = (value) => {
+
+      const asText = (value) => {
         if (value === null || value === undefined || value === "") return "—";
         if (typeof value === "object") {
           if (value.value !== undefined) return String(value.value);
@@ -2682,23 +2682,35 @@
         }
         return String(value);
       };
-      const outlookFormatDate = (value) => {
+      const dateWib = (value, options = {}) => {
         const date = new Date(value);
         if (Number.isNaN(date.getTime())) return "Waktu tidak tersedia";
-        return date.toLocaleString("id-ID", { timeZone: "Asia/Jakarta", weekday: "short", day: "2-digit", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit", hour12: false }) + " WIB";
+        return date.toLocaleString("id-ID", {
+          timeZone: "Asia/Jakarta", day: "2-digit", month: "short",
+          year: "numeric", hour: "2-digit", minute: "2-digit",
+          hour12: false, ...options
+        });
       };
+      const marketValue = (value) => {
+        if (value && typeof value === "object") {
+          const price = value.price ?? value.value ?? value.last ?? value.rate;
+          return price === undefined || price === null ? "—" : String(price);
+        }
+        return asText(value);
+      };
+
       try {
         const now = Date.now();
         const upcoming = (state.calendar || [])
           .filter(ev => {
             const ts = new Date(ev.date).getTime();
-            const title = String(ev.title || "").toLowerCase();
-            const isInflation = /\\b(core\\s+)?(ppi|cpi|pce)\\b/.test(title);
+            const title = String(ev.title || ev.name || "").toLowerCase();
+            const inflation = /\b(core\s+)?(ppi|cpi|pce)\b/.test(title);
             return Number.isFinite(ts) && ts >= now && ts <= now + 21 * 86400000 &&
-              (String(ev.impact).toLowerCase() === "high" || isInflation);
+              (String(ev.impact || "").toLowerCase() === "high" || inflation);
           })
-          .sort((a,b) => new Date(a.date) - new Date(b.date))
-          .slice(0, 12);
+          .sort((a, b) => new Date(a.date) - new Date(b.date))
+          .slice(0, 10);
 
         if (!upcoming.length) {
           alert("Belum ada event High Impact atau inflasi dalam 21 hari ke depan pada feed kalender.");
@@ -2707,34 +2719,35 @@
 
         const eventPayload = upcoming.map((ev, i) => ({
           id: i + 1,
-          event: ev.title,
-          dateWIB: outlookFormatDate(ev.date),
-          impact: ev.impact,
-          previous: outlookText(ev.previous),
-          revisedPrevious: outlookText(ev.revisedPrevious),
-          forecast: outlookText(ev.forecast),
-          actual: ev.actual === null || ev.actual === undefined ? "BELUM RILIS" : outlookText(ev.actual),
-          unit: ev.unit || "",
-          source: ev.source || (Array.isArray(ev.sources) ? ev.sources.join(" + ") : "Kalender")
+          event: ev.title || ev.name || "Economic Event",
+          dateWIB: dateWib(ev.date),
+          impact: ev.impact || "—",
+          previous: asText(ev.previous),
+          revisedPrevious: asText(ev.revisedPrevious),
+          forecast: asText(ev.forecast),
+          actual: ev.actual === null || ev.actual === undefined || ev.actual === "" ? "BELUM RILIS" : asText(ev.actual),
+          source: ev.source || (Array.isArray(ev.sources) ? ev.sources.join(" + ") : "Sumber kalender tidak tersedia"),
+          actualStatus: ev.actualStatus || ""
         }));
 
         let aiOutlook = "";
-        let aiStatus = "AI belum berhasil memberi analisis. Outlook ini hanya menampilkan data kalender.";
+        let aiStatus = "Analisa AI tidak tersedia. Data kalender tetap ditampilkan tanpa membuat kesimpulan palsu.";
         try {
           const prompt = [
-            "Buat DaffaFx Gold Macro Outlook dalam Bahasa Indonesia.",
-            "Analisa setiap event untuk dampak potensial ke XAUUSD melalui inflasi, tenaga kerja, Fed, USD dan yield. Beri label BULLISH, BEARISH, atau NEUTRAL-WAIT dan alasan ringkas.",
-            "Jangan mengarang angka. Actual BELUM RILIS berarti pre-release outlook, bukan hasil. Forecast dan Previous bukan data aktual. Jika data tidak cukup, pilih NEUTRAL-WAIT.",
-            "Jangan menyamakan semua indikator. Jelaskan ketidakpastian dan bahwa bias bukan sinyal entry. Konfirmasi dengan DXY, US10Y/real yield dan reaksi harga XAUUSD.",
-            "Gunakan heading ANALISA. Jawab padat, terstruktur, mudah dibaca, maksimal sekitar 550 kata.",
-            "DATA EVENT:\\n" + JSON.stringify(eventPayload, null, 2),
-            "KONTEKS PASAR:\\n" + JSON.stringify({
-              xau: state.quotes?.xau || null,
-              dxy: state.quotes?.dxy || null,
-              us10y: state.quotes?.us10y || null,
-              realYield: state.quotes?.realYield || state.quotes?.dfii10 || null
-            })
-          ].join("\\n\\n");
+            "Anda adalah analis makro senior untuk DaffaFx Fundamental Radar. Tulis GOLD MACRO OUTLOOK dalam Bahasa Indonesia yang tajam, spesifik, dan mudah dipahami trader XAUUSD.",
+            "Mulai dengan satu baris BIAS MAKRO: BULLISH GOLD / BEARISH GOLD / MIXED-NEUTRAL / WAIT FOR DATA, lalu tingkat keyakinan LOW/MEDIUM/HIGH beserta alasan kualitas datanya.",
+            "Jelaskan 2-4 katalis terpenting dari event yang benar-benar ada di data. Bedakan event yang belum rilis dengan data aktual. Jika actual sudah tersedia, bandingkan actual vs forecast dan previous; jelaskan implikasinya hanya jika masuk akal. Jangan mengarang nilai, tanggal, berita, atau kondisi pasar.",
+            "Hubungkan transmisi makro secara hati-hati: inflasi dan tenaga kerja -> ekspektasi Fed -> USD dan yield -> emas. Jika data pasar XAU, DXY, US10Y atau real yield kosong/tidak valid, nyatakan keterbatasannya dan jangan berpura-pura telah mengonfirmasi.",
+            "Berikan skenario bullish dan bearish, risiko yang dapat membatalkan bias, serta daftar konfirmasi yang perlu dipantau. Tegaskan bahwa ini analisis fundamental, bukan sinyal entry atau kepastian arah harga.",
+            "Gunakan heading singkat dan bullet yang rapi. Jangan mengulang seluruh tabel kalender. Maksimal 420 kata.",
+            "DATA EVENT KALENDER (WIB):\n" + JSON.stringify(eventPayload, null, 2),
+            "KONTEKS PASAR YANG TERSEDIA:\n" + JSON.stringify({
+              xau: state.quotes?.xau ?? null,
+              dxy: state.quotes?.dxy ?? null,
+              us10y: state.quotes?.us10y ?? null,
+              realYield: state.quotes?.realYield ?? state.quotes?.dfii10 ?? null
+            }, null, 2)
+          ].join("\n\n");
           const response = await fetch("/api/chat", {
             method: "POST",
             headers: { "Content-Type": "application/json" },
@@ -2743,236 +2756,191 @@
           });
           const payload = await response.json();
           if (response.ok && (payload?.success || payload?.ok) && (payload?.reply || payload?.message)) {
-            aiOutlook = payload.reply || payload.message;
-            aiStatus = "Analisa AI dibuat: " + new Date().toLocaleString("id-ID", { timeZone: "Asia/Jakarta" }) + " WIB";
+            aiOutlook = String(payload.reply || payload.message);
+            aiStatus = "Dibuat " + dateWib(Date.now());
           } else {
-            aiStatus = "AI tidak tersedia pada saat ekspor. Analisa tidak dibuat-buat.";
+            aiStatus = "Analisa AI gagal dibuat pada sesi ini. Tidak ada analisa pengganti yang dikarang.";
           }
         } catch (error) {
-          aiStatus = "AI tidak tersedia pada saat ekspor. Analisa tidak dibuat-buat.";
+          aiStatus = "Analisa AI tidak dapat dihubungi. Tidak ada analisa pengganti yang dikarang.";
         }
 
-        const width = 1920;
-        const pad = 64;
-        const headerH = 250;
-        const contentTop = 292;
-        const gap = 28;
-        const leftW = 1110;
-        const rightX = pad + leftW + gap;
-        const rightW = width - pad - rightX;
-        const rowH = 78;
-        const tableTop = contentTop + 104;
-        const leftBottom = tableTop + upcoming.length * rowH + 90;
-        const height = Math.max(1180, leftBottom + 55, contentTop + 760);
+        const W = 2400, PAD = 76, GAP = 34;
+        const LEFT = 1110, RIGHT = W - PAD * 2 - GAP - LEFT;
+        const LX = PAD, RX = PAD + LEFT + GAP;
+        const HEADER = 280, TOP = 330;
         const canvas = document.createElement("canvas");
-        canvas.width = width;
-        canvas.height = height;
         const ctx = canvas.getContext("2d");
         if (!ctx) throw new Error("Canvas tidak tersedia pada browser ini.");
 
-        const bg = ctx.createLinearGradient(0, 0, width, height);
-        bg.addColorStop(0, "#05070b");
-        bg.addColorStop(.55, "#0b111a");
-        bg.addColorStop(1, "#07090e");
-        ctx.fillStyle = bg;
-        ctx.fillRect(0, 0, width, height);
-
-        ctx.strokeStyle = "rgba(94,125,160,.12)";
-        ctx.lineWidth = 1;
-        for (let x = 0; x < width; x += 48) {
-          ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, height); ctx.stroke();
-        }
-        for (let y = 0; y < height; y += 48) {
-          ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(width, y); ctx.stroke();
-        }
-
-        function roundedPanel(x, y, w, h, fill, stroke = "rgba(212,168,79,.30)") {
-          ctx.fillStyle = fill;
-          ctx.strokeStyle = stroke;
-          ctx.lineWidth = 2;
+        const roundRect = (x, y, w, h, r, fill, stroke = null) => {
           ctx.beginPath();
-          ctx.roundRect(x, y, w, h, 18);
-          ctx.fill(); ctx.stroke();
-        }
-        function wrapped(text, x, y, maxWidth, lineHeight, font, color, maxLines = 5) {
-          ctx.font = font;
-          ctx.fillStyle = color;
-          const words = String(text || "").replace(/\\s+/g, " ").split(" ");
-          let line = "";
-          let lines = 0;
-          for (const word of words) {
-            const test = line ? line + " " + word : word;
-            if (ctx.measureText(test).width > maxWidth && line) {
-              if (lines < maxLines) ctx.fillText(line, x, y + lines * lineHeight);
-              lines++;
-              line = word;
-              if (lines >= maxLines) break;
-            } else line = test;
+          ctx.roundRect(x, y, w, h, r);
+          ctx.fillStyle = fill;
+          ctx.fill();
+          if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = 1.5; ctx.stroke(); }
+        };
+        const text = (value, x, y, font, color, align = "left") => {
+          ctx.font = font; ctx.fillStyle = color; ctx.textAlign = align;
+          ctx.fillText(String(value), x, y); ctx.textAlign = "left";
+        };
+        const wrap = (value, x, y, maxWidth, font, color, lineHeight = 27) => {
+          ctx.font = font; ctx.fillStyle = color;
+          const paragraphs = String(value || "").replace(/\r/g, "").split("\n");
+          let yy = y;
+          for (const paragraph of paragraphs) {
+            if (!paragraph.trim()) { yy += lineHeight * .55; continue; }
+            const words = paragraph.split(/\s+/);
+            let line = "";
+            for (const word of words) {
+              const test = line ? line + " " + word : word;
+              if (ctx.measureText(test).width > maxWidth && line) {
+                ctx.fillText(line, x, yy); yy += lineHeight; line = word;
+              } else line = test;
+            }
+            if (line) { ctx.fillText(line, x, yy); yy += lineHeight; }
           }
-          if (line && lines < maxLines) {
-            ctx.fillText(line, x, y + lines * lineHeight);
-            lines++;
-          }
-          return Math.min(lines, maxLines);
-        }
+          return yy;
+        };
 
-        // Header / DaffaFx identity
-        ctx.fillStyle = "#101a28";
-        ctx.fillRect(0, 0, width, headerH);
-        ctx.fillStyle = "#d4a84f";
-        ctx.fillRect(pad, headerH - 5, 260, 5);
-        const logo = new Image();
-        logo.crossOrigin = "anonymous";
+        // Measure analysis first so the export canvas grows with the full report.
+        const lines = String(aiOutlook || aiStatus).replace(/\r/g, "").split("\n");
+        let analysisHeight = 170;
+        ctx.font = "20px Arial";
+        for (const raw of lines) {
+          const line = raw.trim();
+          if (!line) { analysisHeight += 16; continue; }
+          const clean = line.replace(/^#{1,6}\s*/, "").replace(/^[-*]\s*/, "• ");
+          const heading = /^#{1,6}\s/.test(line) || /^(BIAS|BULLISH|BEARISH|MIXED|WAIT|SKENARIO|RISIKO|KONFIRMASI|KESIMPULAN)/i.test(line);
+          ctx.font = heading ? "bold 23px Arial" : "20px Arial";
+          const words = clean.split(/\s+/);
+          let row = "";
+          let count = 0;
+          for (const word of words) {
+            const next = row ? row + " " + word : word;
+            if (ctx.measureText(next).width > RIGHT - 100 && row) { count++; row = word; }
+            else row = next;
+          }
+          if (row) count++;
+          analysisHeight += Math.max(1, count) * 31 + (heading ? 13 : 6);
+        }
+        const eventCardH = 158;
+        const calendarHeight = 150 + upcoming.length * eventCardH + 95;
+        const panelHeight = Math.max(calendarHeight, analysisHeight + 110, 900);
+        const H = TOP + panelHeight + 90;
+        canvas.width = W; canvas.height = H;
+
+        // Deep charcoal background with restrained gold glow and subtle grid.
+        const bg = ctx.createLinearGradient(0, 0, W, H);
+        bg.addColorStop(0, "#070b12"); bg.addColorStop(.52, "#0b111b"); bg.addColorStop(1, "#070a10");
+        ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
+        const glow = ctx.createRadialGradient(W * .52, 80, 20, W * .52, 80, 1000);
+        glow.addColorStop(0, "rgba(196,151,65,.13)"); glow.addColorStop(1, "rgba(196,151,65,0)");
+        ctx.fillStyle = glow; ctx.fillRect(0, 0, W, 500);
+        ctx.strokeStyle = "rgba(145,165,190,.045)"; ctx.lineWidth = 1;
+        for (let x = 0; x < W; x += 60) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, H); ctx.stroke(); }
+        for (let y = 0; y < H; y += 60) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke(); }
+
+        // Editorial masthead.
+        ctx.fillStyle = "#0d1521"; ctx.fillRect(0, 0, W, HEADER);
+        ctx.fillStyle = "#cda65a"; ctx.fillRect(PAD, HEADER - 4, 340, 4);
+        const logo = new Image(); logo.crossOrigin = "anonymous";
         const logoReady = await new Promise(resolve => {
-          logo.onload = () => resolve(true);
-          logo.onerror = () => resolve(false);
+          logo.onload = () => resolve(true); logo.onerror = () => resolve(false);
           logo.src = "/assets/daffafx-logo.png";
         });
         if (logoReady) {
-          const ratio = Math.min(142 / logo.width, 142 / logo.height);
-          ctx.drawImage(logo, pad, 42, logo.width * ratio, logo.height * ratio);
-        } else {
-          ctx.fillStyle = "#d4a84f";
-          ctx.font = "bold 43px Arial";
-          ctx.fillText("DAFFAFX", pad, 115);
-        }
-        ctx.fillStyle = "#f4f7fb";
-        ctx.font = "bold 46px Arial";
-        ctx.fillText("GOLD MACRO OUTLOOK", pad + 178, 94);
-        ctx.fillStyle = "#a9b6c7";
-        ctx.font = "21px Arial";
-        ctx.fillText("ECONOMIC CALENDAR  •  INFLATION WATCH  •  XAUUSD", pad + 181, 135);
-        ctx.font = "17px Arial";
-        ctx.fillText("Dibuat: " + new Date().toLocaleString("id-ID", { timeZone: "Asia/Jakarta" }) + " WIB", pad + 181, 177);
-        ctx.textAlign = "right";
-        ctx.fillStyle = "#d4a84f";
-        ctx.font = "bold 19px Arial";
-        ctx.fillText("DAFFAFX FUNDAMENTAL RADAR", width - pad, 78);
-        ctx.fillStyle = "#a9b6c7";
-        ctx.font = "16px Arial";
-        ctx.fillText("DATA KALENDER + ANALISA MAKRO", width - pad, 110);
-        ctx.textAlign = "left";
+          const scale = Math.min(150 / logo.width, 150 / logo.height);
+          ctx.drawImage(logo, PAD, 48, logo.width * scale, logo.height * scale);
+        } else text("DAFFAFX", PAD, 130, "bold 48px Arial", "#d6b46d");
+        text("GOLD MACRO OUTLOOK", PAD + 190, 104, "bold 54px Arial", "#f4f6fa");
+        text("FUNDAMENTAL BRIEFING  /  XAUUSD", PAD + 194, 148, "bold 19px Arial", "#aab8c9");
+        text("ECONOMIC CALENDAR  •  MACRO DRIVERS  •  RISK SCENARIOS", PAD + 194, 184, "16px Arial", "#73849a");
+        text("DAFFAFX FUNDAMENTAL RADAR", W - PAD, 88, "bold 19px Arial", "#d6b46d", "right");
+        text("RESEARCH NOTE  |  " + dateWib(Date.now()), W - PAD, 122, "16px Arial", "#9aa9bb", "right");
+        text("INTERNAL MARKET BRIEF  •  NOT A TRADE SIGNAL", W - PAD, 156, "14px Arial", "#718198", "right");
 
-        // Two-column report: calendar/data on the left, analysis on the right.
-        roundedPanel(pad, contentTop, leftW, height - contentTop - 48, "rgba(10,16,25,.96)");
-        roundedPanel(rightX, contentTop, rightW, height - contentTop - 48, "rgba(10,16,25,.96)");
-        ctx.fillStyle = "#d4a84f";
-        ctx.font = "bold 25px Arial";
-        ctx.fillText("KALENDER & DATA EKONOMI", pad + 28, contentTop + 48);
-        ctx.fillStyle = "#8292a8";
-        ctx.font = "15px Arial";
-        ctx.fillText("EVENT HIGH IMPACT / INFLASI • 21 HARI KE DEPAN", pad + 28, contentTop + 76);
-
-        // Context chips
+        // Live context strip.
+        const stripY = 302, stripH = 100, stripGap = 16, stripW = (W - PAD * 2 - stripGap * 3) / 4;
         const market = [
-          ["XAUUSD", state.quotes?.xau?.price ?? state.quotes?.xau ?? "—"],
-          ["DXY", state.quotes?.dxy?.price ?? state.quotes?.dxy ?? "—"],
-          ["US10Y", state.quotes?.us10y?.price ?? state.quotes?.us10y ?? "—"],
-          ["REAL YIELD", state.quotes?.realYield?.price ?? state.quotes?.realYield ?? state.quotes?.dfii10 ?? "—"]
+          ["GOLD / XAUUSD", marketValue(state.quotes?.xau)],
+          ["DOLLAR INDEX", marketValue(state.quotes?.dxy)],
+          ["US 10Y YIELD", marketValue(state.quotes?.us10y)],
+          ["REAL YIELD", marketValue(state.quotes?.realYield ?? state.quotes?.dfii10)]
         ];
-        const chipY = contentTop + 94;
-        const chipW = 245;
         market.forEach((item, i) => {
-          const x = pad + 26 + i * (chipW + 12);
-          roundedPanel(x, chipY, chipW, 62, "#111c2a", "rgba(125,145,170,.20)");
-          ctx.fillStyle = "#8192a8";
-          ctx.font = "bold 13px Arial";
-          ctx.fillText(item[0], x + 14, chipY + 22);
-          ctx.fillStyle = "#f4f7fb";
-          ctx.font = "bold 19px Arial";
-          ctx.fillText(String(item[1]), x + 14, chipY + 47);
+          const x = PAD + i * (stripW + stripGap);
+          roundRect(x, stripY, stripW, stripH, 15, "#101a28", "rgba(164,180,202,.16)");
+          text(item[0], x + 22, stripY + 34, "bold 15px Arial", "#8e9fb4");
+          text(item[1], x + 22, stripY + 72, "bold 27px Arial", "#f2f5f9");
+          roundRect(x + stripW - 16, stripY + 20, 4, 58, 2, "#c9a45c");
         });
 
-        const headerY = tableTop - 10;
-        ctx.fillStyle = "#182638";
-        ctx.fillRect(pad + 18, headerY, leftW - 36, 42);
-        const cols = [
-          { label: "WAKTU WIB", x: pad + 34, w: 180 },
-          { label: "EVENT / IMPACT", x: pad + 220, w: 390 },
-          { label: "PREVIOUS", x: pad + 625, w: 125 },
-          { label: "FORECAST", x: pad + 765, w: 125 },
-          { label: "ACTUAL", x: pad + 905, w: 160 }
-        ];
-        ctx.font = "bold 13px Arial";
-        ctx.fillStyle = "#d4a84f";
-        cols.forEach(col => ctx.fillText(col.label, col.x, headerY + 27));
+        // Main side-by-side editorial panels.
+        roundRect(LX, TOP, LEFT, panelHeight, "#0c1420", "rgba(190,157,91,.28)");
+        roundRect(RX, TOP, RIGHT, panelHeight, "#0c1420", "rgba(190,157,91,.28)");
+        text("01  /  ECONOMIC CALENDAR", LX + 34, TOP + 54, "bold 24px Arial", "#d6b46d");
+        text("HIGH IMPACT & INFLATION WATCH  •  NEXT 21 DAYS", LX + 34, TOP + 86, "15px Arial", "#7f91a7");
+        text("02  /  ANALISA", RX + 34, TOP + 54, "bold 25px Arial", "#d6b46d");
+        text("MACRO VIEW  •  GOLD TRANSMISSION  •  SCENARIOS", RX + 34, TOP + 86, "15px Arial", "#7f91a7");
 
+        // Calendar cards: each event has its own breathing room and source line.
+        let cy = TOP + 120;
         upcoming.forEach((ev, i) => {
-          const y = tableTop + 38 + i * rowH;
-          if (i % 2 === 0) {
-            ctx.fillStyle = "rgba(255,255,255,.025)";
-            ctx.fillRect(pad + 18, y - 22, leftW - 36, rowH);
-          }
-          ctx.strokeStyle = "rgba(125,145,170,.15)";
-          ctx.beginPath(); ctx.moveTo(pad + 18, y + rowH - 22); ctx.lineTo(pad + leftW - 18, y + rowH - 22); ctx.stroke();
-          ctx.fillStyle = "#c3cfdd";
-          ctx.font = "15px Arial";
-          const date = new Date(ev.date);
-          const dateText = Number.isNaN(date.getTime()) ? "—" : date.toLocaleString("id-ID", { timeZone: "Asia/Jakarta", day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit" });
-          ctx.fillText(dateText, cols[0].x, y + 8);
+          const x = LX + 24, w = LEFT - 48;
+          roundRect(x, cy, w, eventCardH - 12, 12, i % 2 ? "#101b2a" : "#111d2d", "rgba(132,153,179,.12)");
           const impact = String(ev.impact || "—").toUpperCase();
-          ctx.fillStyle = impact === "HIGH" ? "#f87171" : impact === "MEDIUM" ? "#facc15" : "#aab6c5";
-          ctx.font = "bold 12px Arial";
-          ctx.fillText(impact, cols[1].x, y - 12);
-          wrapped(ev.title || "Economic Event", cols[1].x, y + 13, 380, 18, "bold 17px Arial", "#f4f7fb", 2);
-          ctx.fillStyle = "#d5deea";
-          ctx.font = "bold 16px Arial";
-          ctx.fillText(String(ev.previous ?? "—"), cols[2].x, y + 9);
-          ctx.fillText(String(ev.forecast ?? "—"), cols[3].x, y + 9);
-          const actualReady = ev.actual !== null && ev.actual !== undefined && ev.actual !== "";
-          ctx.fillStyle = actualReady ? "#4ade80" : "#f2c66d";
-          ctx.fillText(actualReady ? String(ev.actual) : "BELUM RILIS", cols[4].x, y + 9);
+          const impactColor = impact === "HIGH" ? "#f07878" : impact === "MEDIUM" ? "#e7c16e" : "#91a4bb";
+          roundRect(x + 18, cy + 17, 88, 28, 7, impact === "HIGH" ? "rgba(190,75,75,.16)" : "rgba(195,160,85,.13)");
+          text(impact, x + 62, cy + 37, "bold 13px Arial", impactColor, "center");
+          text(dateWib(ev.date, { weekday: "short", year: undefined }), x + 124, cy + 37, "bold 16px Arial", "#aebdd0");
+          wrap(ev.title || ev.name || "Economic Event", x + 18, cy + 76, w - 36, "bold 21px Arial", "#f2f5f9", 26);
+          const metricsY = cy + 112;
+          const metricXs = [x + 20, x + 270, x + 520, x + 770];
+          const metrics = [
+            ["PREVIOUS", asText(ev.previous)],
+            ["FORECAST", asText(ev.forecast)],
+            ["ACTUAL", ev.actual === null || ev.actual === undefined || ev.actual === "" ? "BELUM RILIS" : asText(ev.actual)],
+            ["SOURCE", String(ev.source || (Array.isArray(ev.sources) ? ev.sources.join(" + ") : "Calendar"))]
+          ];
+          metrics.forEach((m, k) => {
+            text(m[0], metricXs[k], metricsY, "bold 11px Arial", "#71849b");
+            ctx.save(); ctx.beginPath(); ctx.rect(metricXs[k], metricsY + 7, k === 3 ? 260 : 220, 27); ctx.clip();
+            text(m[1], metricXs[k], metricsY + 29, k === 2 && m[1] === "BELUM RILIS" ? "bold 14px Arial" : "bold 15px Arial",
+              k === 2 && m[1] === "BELUM RILIS" ? "#e5bd6e" : "#dce4ee");
+            ctx.restore();
+          });
+          cy += eventCardH;
         });
 
-        ctx.fillStyle = "#7f91a8";
-        ctx.font = "13px Arial";
-        ctx.fillText("Sumber: BiQuote / Forex Factory sesuai ketersediaan pada event. Data belum rilis tidak ditafsirkan sebagai actual.", pad + 28, height - 75);
-
-        // Right-side analysis column
-        ctx.fillStyle = "#d4a84f";
-        ctx.font = "bold 27px Arial";
-        ctx.fillText("ANALISA", rightX + 28, contentTop + 50);
-        ctx.fillStyle = "#8292a8";
-        ctx.font = "15px Arial";
-        ctx.fillText("DAMPAK MAKRO TERHADAP XAUUSD", rightX + 28, contentTop + 78);
-        const report = String(aiOutlook || aiStatus).replace(/\\r/g, "").split("\\n");
-        let ay = contentTop + 125;
-        const maxTextWidth = rightW - 58;
-        for (const rawLine of report) {
-          const line = rawLine.trim();
-          if (!line) { ay += 12; continue; }
-          const clean = line.replace(/^#{1,6}\\s*/, "").replace(/^[-*]\\s*/, "• ");
-          const isHeading = /^#{1,6}\\s/.test(line) || /^(BULLISH|BEARISH|NEUTRAL|KESIMPULAN|RISIKO|KONFIRMASI)/i.test(line);
-          const font = isHeading ? "bold 17px Arial" : "15px Arial";
-          const color = isHeading ? "#e6bd69" : "#d5deea";
-          const used = wrapped(clean, rightX + 28, ay, maxTextWidth, 22, font, color, 4);
-          ay += Math.max(1, used) * 22 + (isHeading ? 8 : 3);
-          if (ay > height - 120) break;
+        // Full-height analysis column; no fixed-height clipping.
+        let ay = TOP + 132;
+        for (const raw of lines) {
+          const line = raw.trim();
+          if (!line) { ay += 14; continue; }
+          const heading = /^#{1,6}\s/.test(line) || /^(BIAS|BULLISH|BEARISH|MIXED|WAIT|SKENARIO|RISIKO|KONFIRMASI|KESIMPULAN)/i.test(line);
+          const clean = line.replace(/^#{1,6}\s*/, "").replace(/^[-*]\s*/, "• ");
+          if (heading) {
+            roundRect(RX + 28, ay - 23, RIGHT - 56, 39, 8, "rgba(197,158,83,.09)");
+            ay = wrap(clean, RX + 42, ay + 3, RIGHT - 92, "bold 22px Arial", "#e5c47e", 30) + 10;
+          } else {
+            ay = wrap(clean, RX + 38, ay, RIGHT - 82, "20px Arial", "#d2dbe7", 30) + 7;
+          }
         }
-        if (!aiOutlook) {
-          ctx.fillStyle = "#f2c66d";
-          ctx.font = "bold 14px Arial";
-          ctx.fillText("STATUS ANALISA", rightX + 28, Math.min(ay + 18, height - 85));
-        }
-        ctx.fillStyle = "#8192a8";
-        ctx.font = "13px Arial";
-        wrapped("Catatan: bias makro bukan sinyal entry. Tunggu konfirmasi DXY, yield dan price action XAUUSD.", rightX + 28, height - 88, rightW - 58, 18, "13px Arial", "#8192a8", 2);
 
-        ctx.textAlign = "right";
-        ctx.fillStyle = "#d4a84f";
-        ctx.font = "bold 15px Arial";
-        ctx.fillText("DAFFAFX • FUNDAMENTAL RADAR", width - pad, height - 22);
-        ctx.textAlign = "left";
+        // Footer / data integrity note.
+        const footY = H - 42;
+        text("DATA EVENT: " + [...new Set(eventPayload.map(e => e.source))].join("  •  "), PAD, footY, "14px Arial", "#8292a6");
+        text("DIBUAT " + dateWib(Date.now()) + "  |  DaffaFx", W - PAD, footY, "bold 14px Arial", "#c9a45c", "right");
+        text("Actual yang belum tersedia ditandai BELUM RILIS. Bias makro bukan instruksi transaksi.", PAD, H - 18, "13px Arial", "#64768d");
 
         const blob = await new Promise(resolve => canvas.toBlob(resolve, "image/png"));
         if (!blob) throw new Error("Gagal membuat gambar PNG.");
         const url = URL.createObjectURL(blob);
         const a = document.createElement("a");
         a.href = url;
-        a.download = "DaffaFx-Gold-Macro-Outlook-" + new Date().toISOString().slice(0,10) + ".png";
-        document.body.appendChild(a);
-        a.click();
-        a.remove();
+        a.download = "DaffaFx-Gold-Macro-Outlook-" + new Date().toISOString().slice(0, 10) + ".png";
+        document.body.appendChild(a); a.click(); a.remove();
         setTimeout(() => URL.revokeObjectURL(url), 1500);
       } catch (error) {
         alert("Gagal membuat Outlook: " + String(error?.message || error));
@@ -2981,7 +2949,6 @@
         btn.textContent = original;
       }
     }
-
 
     function getIndicatorForecastFromCalendar(indName) {
       const nameLower = indName.toLowerCase();
