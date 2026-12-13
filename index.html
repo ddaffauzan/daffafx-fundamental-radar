@@ -2701,16 +2701,28 @@
 
       try {
         const now = Date.now();
-        const upcoming = (state.calendar || [])
+        const dateFilter = document.getElementById("calDateFilter")?.value || "";
+        const eligible = (state.calendar || [])
           .filter(ev => {
             const ts = new Date(ev.date).getTime();
             const title = String(ev.title || ev.name || "").toLowerCase();
             const inflation = /\b(core\s+)?(ppi|cpi|pce)\b/.test(title);
-            return Number.isFinite(ts) && ts >= now && ts <= now + 21 * 86400000 &&
+            return Number.isFinite(ts) && ts >= now - 12 * 60 * 60 * 1000 &&
+              ts <= now + 21 * 86400000 &&
               (String(ev.impact || "").toLowerCase() === "high" || inflation);
           })
-          .sort((a, b) => new Date(a.date) - new Date(b.date))
-          .slice(0, 10);
+          .sort((a, b) => new Date(a.date) - new Date(b.date));
+        const selectedWibDate = dateFilter || (eligible[0]
+          ? new Date(eligible[0].date).toLocaleDateString("en-CA", { timeZone: "Asia/Jakarta" })
+          : "");
+        const upcoming = eligible.filter(ev =>
+          new Date(ev.date).toLocaleDateString("en-CA", { timeZone: "Asia/Jakarta" }) === selectedWibDate
+        ).slice(0, 8);
+        const reportDateLabel = selectedWibDate
+          ? new Date(selectedWibDate + "T12:00:00+07:00").toLocaleDateString("id-ID", {
+              timeZone: "Asia/Jakarta", weekday: "long", day: "2-digit", month: "long", year: "numeric"
+            })
+          : "Tanggal tidak tersedia";
 
         if (!upcoming.length) {
           alert("Belum ada event High Impact atau inflasi dalam 21 hari ke depan pada feed kalender.");
@@ -2734,13 +2746,20 @@
         let aiStatus = "Analisa AI tidak tersedia. Data kalender tetap ditampilkan tanpa membuat kesimpulan palsu.";
         try {
           const prompt = [
-            "Anda adalah analis makro senior untuk DaffaFx Fundamental Radar. Tulis GOLD MACRO OUTLOOK dalam Bahasa Indonesia yang tajam, spesifik, dan mudah dipahami trader XAUUSD.",
-            "Mulai dengan satu baris BIAS MAKRO: BULLISH GOLD / BEARISH GOLD / MIXED-NEUTRAL / WAIT FOR DATA, lalu tingkat keyakinan LOW/MEDIUM/HIGH beserta alasan kualitas datanya.",
-            "Jelaskan 2-4 katalis terpenting dari event yang benar-benar ada di data. Bedakan event yang belum rilis dengan data aktual. Jika actual sudah tersedia, bandingkan actual vs forecast dan previous; jelaskan implikasinya hanya jika masuk akal. Jangan mengarang nilai, tanggal, berita, atau kondisi pasar.",
-            "Hubungkan transmisi makro secara hati-hati: inflasi dan tenaga kerja -> ekspektasi Fed -> USD dan yield -> emas. Jika data pasar XAU, DXY, US10Y atau real yield kosong/tidak valid, nyatakan keterbatasannya dan jangan berpura-pura telah mengonfirmasi.",
-            "Berikan skenario bullish dan bearish, risiko yang dapat membatalkan bias, serta daftar konfirmasi yang perlu dipantau. Tegaskan bahwa ini analisis fundamental, bukan sinyal entry atau kepastian arah harga.",
-            "Gunakan heading singkat dan bullet yang rapi. Jangan mengulang seluruh tabel kalender. Maksimal 420 kata.",
-            "DATA EVENT KALENDER (WIB):\n" + JSON.stringify(eventPayload, null, 2),
+            "Bertindak sebagai analis fundamental XAUUSD profesional untuk DaffaFx.",
+            "Analisis HANYA event pada satu tanggal laporan ini. Jangan melebar ke tanggal lain dan jangan mengulang tabel kalender.",
+            "Format wajib dan urutan wajib, gunakan Bahasa Indonesia yang jelas:",
+            "🧭 STATUS: PRE-RELEASE jika Actual belum ada, POST-RELEASE jika Actual sudah ada.",
+            "📊 INTI DATA: sebutkan nama event, tanggal dan jam WIB, Previous, Forecast, Actual. Jika Actual kosong tulis BELUM TERSEDIA dan jangan hitung surprise.",
+            "🎯 BIAS GOLD: pilih GOLD BULLISH, GOLD BEARISH, atau NEUTRAL / WAIT. Sertakan confidence RENDAH/SEDANG/TINGGI sesuai kualitas bukti.",
+            "🧠 ALASAN: jelaskan transmisi event ke inflasi/tenaga kerja, ekspektasi Fed, DXY/yield, lalu XAUUSD. Bedakan forecast dari actual. Jangan menyebut forecast sebagai data yang sudah terjadi.",
+            "⚖️ SKENARIO: jelaskan kondisi yang mendukung bullish dan bearish, tanpa mengarang angka target harga.",
+            "⚪ KEPUTUSAN: PRE-RELEASE: WAIT ACTUAL atau POST-RELEASE: tunggu reaksi pasar / bias terkonfirmasi / bias melemah.",
+            "🔎 KONFIRMASI: pantau DXY, US10Y/real yield, serta reaksi XAUUSD pada H1 -> M15 -> M5 setelah rilis.",
+            "Tulis lengkap tetapi padat, maksimal 260 kata. Setiap label satu paragraf. Jangan gunakan markdown: tanpa tanda **, #, tabel, atau bullet asterisk. Simbol emoji di label boleh digunakan. Hindari simbol dekoratif lain.",
+            "Jika data pasar pendukung tidak tersedia, katakan tidak tersedia. Jangan berpura-pura telah memeriksa konfirmasi.",
+            "TANGGAL LAPORAN: " + reportDateLabel + " (WIB)",
+            "DATA EVENT PADA TANGGAL TERPILIH SAJA:\n" + JSON.stringify(eventPayload, null, 2),
             "KONTEKS PASAR YANG TERSEDIA:\n" + JSON.stringify({
               xau: state.quotes?.xau ?? null,
               dxy: state.quotes?.dxy ?? null,
@@ -2756,7 +2775,14 @@
           });
           const payload = await response.json();
           if (response.ok && (payload?.success || payload?.ok) && (payload?.reply || payload?.message)) {
-            aiOutlook = String(payload.reply || payload.message);
+            aiOutlook = String(payload.reply || payload.message)
+              .replace(/\*\*(.*?)\*\*/g, "$1")
+              .replace(/\*(.*?)\*/g, "$1")
+              .replace(/^#{1,6}\s*/gm, "")
+              .replace(/^s*[-*]s+/gm, "• ")
+              .replace(/`/g, "")
+              .replace(/[ \t]+$/gm, "")
+              .trim();
             aiStatus = "Dibuat " + dateWib(Date.now());
           } else {
             aiStatus = "Analisa AI gagal dibuat pada sesi ini. Tidak ada analisa pengganti yang dikarang.";
@@ -2880,7 +2906,7 @@
         roundRect(LX, TOP, LEFT, panelHeight, "#0c1420", "rgba(190,157,91,.28)");
         roundRect(RX, TOP, RIGHT, panelHeight, "#0c1420", "rgba(190,157,91,.28)");
         text("01  /  ECONOMIC CALENDAR", LX + 34, TOP + 54, "bold 24px Arial", "#d6b46d");
-        text("HIGH IMPACT & INFLATION WATCH  •  NEXT 21 DAYS", LX + 34, TOP + 86, "15px Arial", "#7f91a7");
+        text("EVENT PADA " + reportDateLabel.toUpperCase() + "  •  WAKTU WIB", LX + 34, TOP + 86, "15px Arial", "#7f91a7");
         text("02  /  ANALISA", RX + 34, TOP + 54, "bold 25px Arial", "#d6b46d");
         text("MACRO VIEW  •  GOLD TRANSMISSION  •  SCENARIOS", RX + 34, TOP + 86, "15px Arial", "#7f91a7");
 
@@ -2893,7 +2919,7 @@
           const impactColor = impact === "HIGH" ? "#f07878" : impact === "MEDIUM" ? "#e7c16e" : "#91a4bb";
           roundRect(x + 18, cy + 17, 88, 28, 7, impact === "HIGH" ? "rgba(190,75,75,.16)" : "rgba(195,160,85,.13)");
           text(impact, x + 62, cy + 37, "bold 13px Arial", impactColor, "center");
-          text(dateWib(ev.date, { weekday: "short", year: undefined }), x + 124, cy + 37, "bold 16px Arial", "#aebdd0");
+          text(new Date(ev.date).toLocaleString("id-ID", { timeZone: "Asia/Jakarta", day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit", hour12: false }) + " WIB", x + 124, cy + 37, "bold 16px Arial", "#aebdd0");
           wrap(ev.title || ev.name || "Economic Event", x + 18, cy + 76, w - 36, "bold 21px Arial", "#f2f5f9", 26);
           const metricsY = cy + 112;
           const metricXs = [x + 20, x + 270, x + 520, x + 770];
@@ -2930,7 +2956,7 @@
 
         // Footer / data integrity note.
         const footY = H - 42;
-        text("DATA EVENT: " + [...new Set(eventPayload.map(e => e.source))].join("  •  "), PAD, footY, "14px Arial", "#8292a6");
+        text("TANGGAL: " + reportDateLabel + "  •  SUMBER: " + [...new Set(eventPayload.map(e => e.source))].join(" / "), PAD, footY, "14px Arial", "#8292a6");
         text("DIBUAT " + dateWib(Date.now()) + "  |  DaffaFx", W - PAD, footY, "bold 14px Arial", "#c9a45c", "right");
         text("Actual yang belum tersedia ditandai BELUM RILIS. Bias makro bukan instruksi transaksi.", PAD, H - 18, "13px Arial", "#64768d");
 
