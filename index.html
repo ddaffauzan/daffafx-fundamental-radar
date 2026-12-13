@@ -2863,7 +2863,7 @@
           const titleH=measure(title,LEFT-100,"bold 26px "+FONT,32);
           const source=String(ev.source||(Array.isArray(ev.sources)?ev.sources.join(" + "):"Calendar"));
           const sourceH=measure(source,LEFT-100,"14px "+FONT,19);
-          const h=122+titleH+sourceH+30;
+          const h=190+titleH+sourceH;
           return {ev,title,source,h};
         });
         const calendarContentH=116+eventLayouts.reduce((sum,e)=>sum+e.h+14,0)+34;
@@ -2925,9 +2925,9 @@
         rr(LX,TOP,LEFT,calendarPanelH,16,"rgba(10,13,19,.97)","rgba(203,169,99,.68)",2.5);
         rr(RX,TOP,RIGHT,analysisPanelH,16,"rgba(10,13,19,.97)","rgba(203,169,99,.68)",2.5);
         txt("01  /  ECONOMIC CALENDAR",LX+34,TOP+48,"bold 24px "+FONT,"#d9b96f");
-        txt("EVENT PADA "+reportDateLabel.toUpperCase(),"LX+34,TOP+81,"16px "+FONT,"#9ca6b5");
+        txt("EVENT PADA "+reportDateLabel.toUpperCase(),LX+34,TOP+81,"16px "+FONT,"#9ca6b5");
         txt("02  /  ANALISA FUNDAMENTAL",RX+34,TOP+48,"bold 24px "+FONT,"#d9b96f");
-        txt("BIAS MAKRO  •  DAMPAK KE EMAS  •  SKENARIO","RX+34,TOP+81,"15px "+FONT,"#9ca6b5");
+        txt("BIAS MAKRO  •  DAMPAK KE EMAS  •  SKENARIO",RX+34,TOP+81,"15px "+FONT,"#9ca6b5");
 
         let cy=TOP+104;
         eventLayouts.forEach(({ev,title,source,h})=>{
