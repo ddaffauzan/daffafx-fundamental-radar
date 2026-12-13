@@ -2707,8 +2707,11 @@
             const ts = new Date(ev.date).getTime();
             const title = String(ev.title || ev.name || "").toLowerCase();
             const inflation = /\b(core\s+)?(ppi|cpi|pce)\b/.test(title);
-            return Number.isFinite(ts) && ts >= now - 12 * 60 * 60 * 1000 &&
-              ts <= now + 21 * 86400000 &&
+            const sameSelectedDate = dateFilter &&
+              new Date(ev.date).toLocaleDateString("en-CA", { timeZone: "Asia/Jakarta" }) === dateFilter;
+            const inUpcomingWindow = !dateFilter && ts >= now - 12 * 60 * 60 * 1000 &&
+              ts <= now + 21 * 86400000;
+            return Number.isFinite(ts) && (sameSelectedDate || inUpcomingWindow) &&
               (String(ev.impact || "").toLowerCase() === "high" || inflation);
           })
           .sort((a, b) => new Date(a.date) - new Date(b.date));
@@ -2779,7 +2782,7 @@
               .replace(/\*\*(.*?)\*\*/g, "$1")
               .replace(/\*(.*?)\*/g, "$1")
               .replace(/^#{1,6}\s*/gm, "")
-              .replace(/^s*[-*]s+/gm, "• ")
+              .replace(/^\\s*[-*]\\s+/gm, "• ")
               .replace(/`/g, "")
               .replace(/[ \t]+$/gm, "")
               .trim();
