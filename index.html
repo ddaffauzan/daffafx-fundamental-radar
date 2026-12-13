@@ -2749,25 +2749,26 @@
         let aiStatus = "Analisa AI tidak tersedia. Data kalender tetap ditampilkan tanpa membuat kesimpulan palsu.";
         try {
           const prompt = [
-            "Bertindak sebagai analis fundamental XAUUSD profesional untuk DaffaFx.",
-            "Analisis HANYA event pada satu tanggal laporan ini. Jangan melebar ke tanggal lain dan jangan mengulang tabel kalender.",
-            "Format wajib dan urutan wajib, gunakan Bahasa Indonesia yang jelas:",
-            "🧭 STATUS: PRE-RELEASE jika Actual belum ada, POST-RELEASE jika Actual sudah ada.",
-            "📊 INTI DATA: sebutkan nama event, tanggal dan jam WIB, Previous, Forecast, Actual. Jika Actual kosong tulis BELUM TERSEDIA dan jangan hitung surprise.",
-            "🎯 BIAS GOLD: pilih GOLD BULLISH, GOLD BEARISH, atau NEUTRAL / WAIT. Sertakan confidence RENDAH/SEDANG/TINGGI sesuai kualitas bukti.",
-            "🧠 ALASAN: jelaskan transmisi event ke inflasi/tenaga kerja, ekspektasi Fed, DXY/yield, lalu XAUUSD. Bedakan forecast dari actual. Jangan menyebut forecast sebagai data yang sudah terjadi.",
-            "⚖️ SKENARIO: jelaskan kondisi yang mendukung bullish dan bearish, tanpa mengarang angka target harga.",
-            "⚪ KEPUTUSAN: PRE-RELEASE: WAIT ACTUAL atau POST-RELEASE: tunggu reaksi pasar / bias terkonfirmasi / bias melemah.",
-            "🔎 KONFIRMASI: pantau DXY, US10Y/real yield, serta reaksi XAUUSD pada H1 -> M15 -> M5 setelah rilis.",
-            "Tulis lengkap tetapi padat, maksimal 260 kata. Setiap label satu paragraf. Jangan gunakan markdown: tanpa tanda **, #, tabel, atau bullet asterisk. Simbol emoji di label boleh digunakan. Hindari simbol dekoratif lain.",
-            "Jika data pasar pendukung tidak tersedia, katakan tidak tersedia. Jangan berpura-pura telah memeriksa konfirmasi.",
+            "Anda adalah analis makro dan fundamental XAUUSD senior. Buat outlook yang bernalar, spesifik pada data event, dan enak dibaca manusia—bukan template generik.",
+            "Tentukan arah bias secara tegas. DILARANG memilih NEUTRAL hanya karena Actual belum rilis. Untuk PRE-RELEASE, buat BIAS AWAL berdasarkan Forecast dibanding Previous dan sifat indikator; tandai sebagai provisional. Untuk POST-RELEASE, utamakan Actual dibanding Forecast, lalu bandingkan Previous/revisi.",
+            "Aturan transmisi: inflasi CPI/PCE/PPI lebih panas dari perkiraan atau naik dari previous biasanya hawkish untuk Fed, cenderung mendukung USD/yield dan menekan emas (BEARISH GOLD). Inflasi lebih rendah/mendingin biasanya dovish, cenderung melemahkan USD/yield dan mendukung emas (BULLISH GOLD). Payroll/pertumbuhan/aktivitas lebih kuat dari ekspektasi umumnya hawkish dan bearish gold; data melemah umumnya dovish dan bullish gold. Klaim pengangguran naik biasanya melemahkan USD dan mendukung gold. Untuk Fed rate decision, hawkish vs dovish ditentukan oleh keputusan, statement, dan guidance.",
+            "Jika beberapa event: beri bobot tertinggi pada HIGH impact, terutama keputusan Fed, CPI/Core CPI, PCE/Core PCE, NFP, PPI, unemployment, GDP, ISM. Jelaskan event mana yang paling dominan. Jangan menyamakan semua indikator. Jika sinyal berlawanan, simpulkan arah dari event HIGH paling relevan dan jelaskan konflik serta confidence. NEUTRAL hanya jika data benar-benar seimbang/tidak cukup untuk arah.",
+            "Jangan mengarang angka, actual, reaksi DXY/yield, harga XAUUSD, atau sumber. Forecast bukan actual. Jika data pendukung pasar tidak disediakan, sebut belum tersedia.",
+            "Tulis dalam Bahasa Indonesia natural, tegas, mengalir, analitis. Hindari kalimat kaku dan pengulangan. Maksimal 300 kata. Setiap label di baris baru, satu paragraf ringkas.",
+            "Format:",
+            "🧭 STATUS: PRE-RELEASE / POST-RELEASE dan sebutkan apakah bias masih perkiraan atau sudah berdasarkan actual.",
+            "📊 INTI DATA: nama event utama, Previous, Forecast, Actual (BELUM RILIS bila kosong), tanggal dan jam WIB.",
+            "🎯 BIAS GOLD: pilih GOLD BULLISH atau GOLD BEARISH; hanya gunakan NEUTRAL bila benar-benar tidak ada arah. Tambahkan confidence RENDAH/SEDANG/TINGGI.",
+            "🧠 ALASAN: bandingkan angka secara eksplisit, jelaskan dampak ke inflasi/ekonomi, ekspektasi Fed, USD dan yield, lalu implikasi ke emas. Jelaskan mengapa bias dipilih.",
+            "⚖️ SKENARIO: kondisi yang menguatkan atau membatalkan bias setelah rilis/reaksi pasar.",
+            "⚪ KEPUTUSAN: langkah yang masuk akal; pre-release jangan menganggap bias sebagai sinyal entry, post-release tunggu reaksi dan konfirmasi.",
+            "🔎 KONFIRMASI: cek DXY, US10Y dan struktur XAUUSD H1 → M15 → M5. Jangan klaim sudah mengamati data yang tidak ada.",
             "TANGGAL LAPORAN: " + reportDateLabel + " (WIB)",
             "DATA EVENT PADA TANGGAL TERPILIH SAJA:\n" + JSON.stringify(eventPayload, null, 2),
-            "KONTEKS PASAR YANG TERSEDIA:\n" + JSON.stringify({
-              xau: state.quotes?.xau ?? null,
+            "DATA PASAR YANG TERSEDIA (bukan harga XAUUSD untuk ditampilkan):\n" + JSON.stringify({
               dxy: state.quotes?.dxy ?? null,
               us10y: state.quotes?.us10y ?? null,
-              realYield: state.quotes?.realYield ?? state.quotes?.dfii10 ?? null
+              wti: state.quotes?.wti ?? null
             }, null, 2)
           ].join("\n\n");
           const response = await fetch("/api/chat", {
@@ -2794,208 +2795,187 @@
           aiStatus = "Analisa AI tidak dapat dihubungi. Tidak ada analisa pengganti yang dikarang.";
         }
 
-        const W = 2200, PAD = 72, GAP = 36;
-        const LEFT = 1010, RIGHT = W - PAD * 2 - GAP - LEFT;
-        const LX = PAD, RX = PAD + LEFT + GAP;
-        const HEADER = 250, STRIP_Y = 286, STRIP_H = 112, TOP = 432;
-        const FONT = "Arial, sans-serif";
-        const canvas = document.createElement("canvas");
-        const ctx = canvas.getContext("2d");
-        if (!ctx) throw new Error("Canvas tidak tersedia pada browser ini.");
-
-        const roundRect = (x,y,w,h,r,fill,stroke=null,lw=2) => {
-          ctx.beginPath(); ctx.roundRect(x,y,w,h,r); ctx.fillStyle=fill; ctx.fill();
+        const W=2200,PAD=76,GAP=42,LEFT=1010,RIGHT=W-PAD*2-GAP-LEFT;
+        const LX=PAD,RX=PAD+LEFT+GAP,HEADER=252,STRIP_Y=286,STRIP_H=112,TOP=430;
+        const FONT="Arial, sans-serif";
+        const canvas=document.createElement("canvas"),ctx=canvas.getContext("2d");
+        if(!ctx)throw new Error("Canvas tidak tersedia pada browser ini.");
+        const rr=(x,y,w,h,r,fill,stroke=null,lw=2)=>{
+          ctx.beginPath();ctx.roundRect(x,y,w,h,r);ctx.fillStyle=fill;ctx.fill();
           if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=lw;ctx.stroke();}
         };
-        const drawText = (v,x,y,font,color,align="left") => {
+        const txt=(v,x,y,font,color,align="left")=>{
           ctx.font=font;ctx.fillStyle=color;ctx.textAlign=align;ctx.fillText(String(v??""),x,y);ctx.textAlign="left";
         };
-        const wrap = (value,x,y,maxWidth,font,color,lineHeight=30,maxLines=100) => {
-          ctx.font=font;ctx.fillStyle=color;
-          let yy=y, used=0;
-          const paragraphs=String(value??"").replace(/\r/g,"").split("\n");
-          for(const p of paragraphs){
-            if(used>=maxLines) break;
-            if(!p.trim()){yy+=lineHeight*.55;continue;}
-            const words=p.split(/\s+/);let line="";
-            for(const word of words){
-              const candidate=line?line+" "+word:word;
-              if(ctx.measureText(candidate).width>maxWidth&&line){
-                ctx.fillText(line,x,yy);yy+=lineHeight;used++;line=word;
-                if(used>=maxLines)break;
-              }else line=candidate;
+        const wrap=(value,x,y,maxW,font,color,lineH=30)=>{
+          ctx.font=font;ctx.fillStyle=color;let yy=y;
+          for(const para of String(value??"").replace(/\r/g,"").split("\n")){
+            if(!para.trim()){yy+=lineH*.55;continue;}
+            let line="";
+            for(const word of para.split(/\s+/)){
+              const next=line?line+" "+word:word;
+              if(ctx.measureText(next).width>maxW&&line){ctx.fillText(line,x,yy);yy+=lineH;line=word;}
+              else line=next;
             }
-            if(line&&used<maxLines){ctx.fillText(line,x,yy);yy+=lineHeight;used++;}
+            if(line){ctx.fillText(line,x,yy);yy+=lineH;}
           }
           return yy;
         };
-        const measureWrap=(value,maxWidth,font,lineHeight=30)=>{
+        const measure=(value,maxW,font,lineH=30)=>{
           ctx.font=font;let rows=0;
-          for(const p of String(value??"").replace(/\r/g,"").split("\n")){
-            if(!p.trim()){rows+=.55;continue;}
+          for(const para of String(value??"").replace(/\r/g,"").split("\n")){
+            if(!para.trim()){rows+=.55;continue;}
             let line="";
-            for(const word of p.split(/\s+/)){
-              const candidate=line?line+" "+word:word;
-              if(ctx.measureText(candidate).width>maxWidth&&line){rows++;line=word;}else line=candidate;
+            for(const word of para.split(/\s+/)){
+              const next=line?line+" "+word:word;
+              if(ctx.measureText(next).width>maxW&&line){rows++;line=word;}else line=next;
             }
             if(line)rows++;
           }
-          return Math.max(1,rows)*lineHeight;
+          return Math.max(1,rows)*lineH;
         };
-        const marketValue=(v)=>{
+        const valueOf=v=>{
           if(v&&typeof v==="object"){
             const n=v.price??v.value??v.last??v.rate;
             if(n===undefined||n===null)return "DATA BELUM TERSEDIA";
-            const unit=v.currency||v.unit||"";
-            return String(n)+(unit?" "+unit:"");
+            return String(n)+(v.currency||v.unit?" "+(v.currency||v.unit):"");
           }
           return v===null||v===undefined||v===""?"DATA BELUM TERSEDIA":String(v);
         };
 
-        // Analisis dipisah menjadi blok agar setiap bagian memiliki ruang sendiri.
+        // Convert AI answer to clearly separated editorial sections.
         const analysisText=String(aiOutlook||aiStatus).replace(/\r/g,"").trim();
-        const analysisBlocks=[];
+        const blocks=[];let current=null;
         const labelRx=/^(🧭|📊|🎯|🧠|⚖️|⚪|🔎)?\s*(STATUS|INTI DATA|BIAS GOLD|ALASAN|SKENARIO|KEPUTUSAN|KONFIRMASI)\s*:\s*/i;
-        let current=null;
         for(const raw of analysisText.split("\n")){
-          const line=raw.trim();
-          if(!line)continue;
+          const line=raw.trim();if(!line)continue;
           const m=line.match(labelRx);
-          if(m){
-            if(current)analysisBlocks.push(current);
-            current={label:(m[1]?m[1]+" ":"")+m[2].toUpperCase(),body:line.slice(m[0].length).trim()};
-          }else if(current){current.body+=(current.body?" ":"")+line;}
-          else {current={label:"ANALISA FUNDAMENTAL",body:line};}
+          if(m){if(current)blocks.push(current);current={label:(m[1]?m[1]+" ":"")+m[2].toUpperCase(),body:line.slice(m[0].length).trim()};}
+          else if(current)current.body+=(current.body?" ":"")+line;
+          else current={label:"ANALISA FUNDAMENTAL",body:line};
         }
-        if(current)analysisBlocks.push(current);
-        if(!analysisBlocks.length)analysisBlocks.push({label:"ANALISA FUNDAMENTAL",body:analysisText||aiStatus});
+        if(current)blocks.push(current);
+        if(!blocks.length)blocks.push({label:"ANALISA FUNDAMENTAL",body:analysisText||aiStatus});
 
+        // Compact calendar cards; Previous / Forecast / Actual always share one row.
         const eventLayouts=upcoming.map(ev=>{
           const title=String(ev.title||ev.name||"Economic Event");
-          const titleH=measureWrap(title,LEFT-100,"bold 27px "+FONT,34);
+          const titleH=measure(title,LEFT-100,"bold 26px "+FONT,32);
           const source=String(ev.source||(Array.isArray(ev.sources)?ev.sources.join(" + "):"Calendar"));
-          const sourceH=measureWrap(source,LEFT-110,"17px "+FONT,23);
-          return {ev,title,titleH,source,sourceH,h:Math.max(250,160+titleH+sourceH)};
+          const sourceH=measure(source,LEFT-100,"14px "+FONT,19);
+          const h=122+titleH+sourceH+30;
+          return {ev,title,source,h};
         });
-        const calendarHeight=128+eventLayouts.reduce((n,e)=>n+e.h+18,0)+48;
-        const analysisHeights=analysisBlocks.map(b=>{
-          const bodyH=measureWrap(b.body,RIGHT-112,"21px "+FONT,32);
-          return Math.max(116,76+bodyH+30);
+        const calendarContentH=116+eventLayouts.reduce((sum,e)=>sum+e.h+14,0)+34;
+        const dateTimes=upcoming.map(ev=>{
+          const d=new Date(ev.date);
+          return Number.isNaN(d.getTime())?"Waktu tidak tersedia":d.toLocaleString("id-ID",{timeZone:"Asia/Jakarta",weekday:"short",day:"2-digit",month:"short",hour:"2-digit",minute:"2-digit",hour12:false})+" WIB";
         });
-        const analysisHeight=132+analysisHeights.reduce((a,b)=>a+b+14,0)+42;
-        const panelHeight=Math.max(calendarHeight,analysisHeight,780);
-        const H=TOP+panelHeight+100;
+        const scheduleLabel=dateTimes.length===1?dateTimes[0]:dateTimes[0]+"  —  "+dateTimes[dateTimes.length-1];
+        const scheduleH=92;
+        const blockHeights=blocks.map(b=>Math.max(132,100+measure(b.body,RIGHT-112,"20px "+FONT,30)));
+        const analysisContentH=116+scheduleH+16+blockHeights.reduce((sum,h)=>sum+h+13,0)+34;
+        const calendarPanelH=calendarContentH;
+        const analysisPanelH=analysisContentH;
+        const H=TOP+Math.max(calendarPanelH,analysisPanelH)+100;
         canvas.width=W;canvas.height=H;
 
-        // Background charcoal, gold frame and subtle candlestick watermark.
+        // Deep black background, restrained candle texture, double gold border.
         const bg=ctx.createLinearGradient(0,0,W,H);
-        bg.addColorStop(0,"#05070b");bg.addColorStop(.5,"#0b0d12");bg.addColorStop(1,"#05070a");
+        bg.addColorStop(0,"#050609");bg.addColorStop(.52,"#0b0d12");bg.addColorStop(1,"#050609");
         ctx.fillStyle=bg;ctx.fillRect(0,0,W,H);
-        const glow=ctx.createRadialGradient(W*.72,80,20,W*.72,80,1150);
-        glow.addColorStop(0,"rgba(196,158,82,.16)");glow.addColorStop(1,"rgba(196,158,82,0)");
+        const glow=ctx.createRadialGradient(W*.7,100,20,W*.7,100,1200);
+        glow.addColorStop(0,"rgba(194,155,78,.14)");glow.addColorStop(1,"rgba(194,155,78,0)");
         ctx.fillStyle=glow;ctx.fillRect(0,0,W,H);
-        ctx.save();ctx.globalAlpha=.11;ctx.strokeStyle="#9b865d";ctx.lineWidth=2;
-        for(let i=0;i<34;i++){
-          const x=PAD+i*62, base=650+(Math.sin(i*.75)*90)+(i*5);
-          const high=base-35-(i%4)*13,low=base+30+(i%3)*12;
-          ctx.beginPath();ctx.moveTo(x,high);ctx.lineTo(x,low);ctx.stroke();
-          ctx.fillStyle=i%2?"#6e9b84":"#bd7770";
-          ctx.fillRect(x-10,base-22,20,42+(i%3)*8);
+        ctx.save();ctx.globalAlpha=.075;ctx.strokeStyle="#b59a63";ctx.lineWidth=2;
+        for(let i=0;i<38;i++){
+          const x=PAD+i*54,base=620+Math.sin(i*.72)*100+i*4;
+          ctx.beginPath();ctx.moveTo(x,base-48);ctx.lineTo(x,base+52);ctx.stroke();
+          ctx.fillStyle=i%2?"#72a28a":"#b97870";ctx.fillRect(x-9,base-20,18,40+(i%4)*7);
         }
         ctx.restore();
-        ctx.strokeStyle="rgba(190,157,91,.13)";ctx.lineWidth=1;
-        for(let x=0;x<W;x+=80){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,H);ctx.stroke();}
-        for(let y=0;y<H;y+=80){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(W,y);ctx.stroke();}
+        rr(22,22,W-44,H-44,26,"rgba(0,0,0,.10)","rgba(203,169,99,.78)",3);
+        rr(32,32,W-64,H-64,21,"rgba(0,0,0,0)","rgba(203,169,99,.22)",1);
 
-        // Outer gold frame.
-        roundRect(22,22,W-44,H-44,26,"rgba(5,7,10,.18)","rgba(202,166,94,.72)",3);
-        roundRect(32,32,W-64,H-64,20,"rgba(0,0,0,0)","rgba(202,166,94,.20)",1);
-
-        // Masthead.
-        roundRect(PAD,52, W-PAD*2,HEADER-78,18,"rgba(10,14,20,.88)","rgba(197,160,91,.45)",2);
+        // Branded masthead.
+        rr(PAD,52,W-PAD*2,176,17,"rgba(12,15,21,.94)","rgba(203,169,99,.46)",2);
         const logo=new Image();logo.crossOrigin="anonymous";
         const logoReady=await new Promise(resolve=>{logo.onload=()=>resolve(true);logo.onerror=()=>resolve(false);logo.src="/assets/daffafx-logo.png";});
-        if(logoReady){const scale=Math.min(132/logo.width,132/logo.height);ctx.drawImage(logo,PAD+28,78,logo.width*scale,logo.height*scale);}
-        else drawText("DAFFAFX",PAD+30,145,"bold 43px "+FONT,"#d6b46d");
-        drawText("GOLD MACRO OUTLOOK",PAD+190,112,"bold 48px "+FONT,"#f4f1e9");
-        drawText("FUNDAMENTAL BRIEFING  /  XAUUSD",PAD+194,153,"bold 19px "+FONT,"#c4b99f");
-        drawText("ECONOMIC CALENDAR  •  MACRO DRIVERS  •  RISK SCENARIOS",PAD+194,190,"17px "+FONT,"#8290a2");
-        drawText("DAFFAFX FUNDAMENTAL RADAR",W-PAD-30,100,"bold 20px "+FONT,"#d6b46d","right");
-        drawText("RESEARCH NOTE  |  "+dateWib(Date.now()),W-PAD-30,137,"16px "+FONT,"#a6adba","right");
-        drawText("INTERNAL MARKET BRIEF  •  NOT A TRADE SIGNAL",W-PAD-30,174,"14px "+FONT,"#778395","right");
+        if(logoReady){const scale=Math.min(126/logo.width,126/logo.height);ctx.drawImage(logo,PAD+28,76,logo.width*scale,logo.height*scale);}
+        else txt("DAFFAFX",PAD+30,145,"bold 42px "+FONT,"#d6b46d");
+        txt("GOLD MACRO OUTLOOK",PAD+188,112,"bold 47px "+FONT,"#f4f1e9");
+        txt("FUNDAMENTAL BRIEFING  /  XAUUSD",PAD+192,153,"bold 18px "+FONT,"#c7b994");
+        txt("ECONOMIC CALENDAR  •  MACRO DRIVERS  •  RISK SCENARIOS",PAD+192,190,"16px "+FONT,"#8994a4");
+        txt("DAFFAFX FUNDAMENTAL RADAR",W-PAD-28,101,"bold 19px "+FONT,"#d6b46d","right");
+        txt("RESEARCH NOTE  |  "+dateWib(Date.now()),W-PAD-28,138,"15px "+FONT,"#a6adba","right");
+        txt("MACRO RESEARCH  •  WIB",W-PAD-28,174,"14px "+FONT,"#778395","right");
 
-        // Macro indicators only: no XAUUSD price card.
-        const stripGap=18,stripW=(W-PAD*2-stripGap*3)/4;
-        const market=[
-          ["CRUDE OIL / WTI",marketValue(state.quotes?.wti)],
-          ["DOLLAR INDEX / DXY",marketValue(state.quotes?.dxy)],
-          ["US 10Y YIELD",marketValue(state.quotes?.us10y)],
-          ["US REAL YIELD",marketValue(state.quotes?.realYield??state.quotes?.dfii10)]
-        ];
+        // Three supporting macro gauges only. Real yield is intentionally omitted.
+        const stripGap=22,stripW=(W-PAD*2-stripGap*2)/3;
+        const market=[["CRUDE OIL  /  WTI",valueOf(state.quotes?.wti)],["DOLLAR INDEX  /  DXY",valueOf(state.quotes?.dxy)],["US 10Y TREASURY YIELD",valueOf(state.quotes?.us10y)]];
         market.forEach((item,i)=>{
           const x=PAD+i*(stripW+stripGap);
-          roundRect(x,STRIP_Y,stripW,STRIP_H,13,"rgba(15,19,26,.94)","rgba(202,166,94,.48)",2);
-          roundRect(x+16,STRIP_Y+20,5,STRIP_H-40,2,"#c9a45c");
-          drawText(item[0],x+36,STRIP_Y+39,"bold 15px "+FONT,"#b3a27c");
-          wrap(item[1],x+36,STRIP_Y+78,stripW-62,"bold 25px "+FONT,"#f0eee8",30,2);
+          rr(x,STRIP_Y,stripW,STRIP_H,13,"rgba(15,18,25,.96)","rgba(203,169,99,.50)",2);
+          rr(x+18,STRIP_Y+21,4,STRIP_H-42,2,"#c9a45c");
+          txt(item[0],x+38,STRIP_Y+40,"bold 15px "+FONT,"#b6a57f");
+          wrap(item[1],x+38,STRIP_Y+79,stripW-66,"bold 24px "+FONT,"#f0eee8",29);
         });
 
-        // Two balanced, framed columns.
-        roundRect(LX,TOP,LEFT,panelHeight,17,"rgba(10,14,20,.96)","rgba(202,166,94,.62)",2.5);
-        roundRect(RX,TOP,RIGHT,panelHeight,17,"rgba(10,14,20,.96)","rgba(202,166,94,.62)",2.5);
-        drawText("01  /  ECONOMIC CALENDAR",LX+34,TOP+52,"bold 25px "+FONT,"#d9b96f");
-        drawText("EVENT PADA "+reportDateLabel.toUpperCase()+"  •  WAKTU WIB",LX+34,TOP+86,"16px "+FONT,"#9ca6b5");
-        drawText("02  /  ANALISA",RX+34,TOP+52,"bold 25px "+FONT,"#d9b96f");
-        drawText("MACRO VIEW  •  GOLD TRANSMISSION  •  SCENARIOS",RX+34,TOP+86,"16px "+FONT,"#9ca6b5");
+        // Panels use independent heights: calendar hugs its content, no oversized blank area.
+        rr(LX,TOP,LEFT,calendarPanelH,16,"rgba(10,13,19,.97)","rgba(203,169,99,.68)",2.5);
+        rr(RX,TOP,RIGHT,analysisPanelH,16,"rgba(10,13,19,.97)","rgba(203,169,99,.68)",2.5);
+        txt("01  /  ECONOMIC CALENDAR",LX+34,TOP+48,"bold 24px "+FONT,"#d9b96f");
+        txt("EVENT PADA "+reportDateLabel.toUpperCase(),"LX+34,TOP+81,"16px "+FONT,"#9ca6b5");
+        txt("02  /  ANALISA FUNDAMENTAL",RX+34,TOP+48,"bold 24px "+FONT,"#d9b96f");
+        txt("BIAS MAKRO  •  DAMPAK KE EMAS  •  SKENARIO","RX+34,TOP+81,"15px "+FONT,"#9ca6b5");
 
-        // Event cards: event name, metrics in a 2x2 grid, source on its own line.
-        let cy=TOP+116;
-        eventLayouts.forEach(({ev,title,titleH,source,sourceH,h},i)=>{
-          const x=LX+22,w=LEFT-44;
-          roundRect(x,cy,w,h,12,"rgba(17,22,30,.98)","rgba(174,145,88,.30)",1.5);
+        let cy=TOP+104;
+        eventLayouts.forEach(({ev,title,source,h})=>{
+          const x=LX+20,w=LEFT-40;
+          rr(x,cy,w,h,11,"rgba(18,22,30,.99)","rgba(174,145,88,.32)",1.4);
           const impact=String(ev.impact||"—").toUpperCase();
-          const impactColor=impact==="HIGH"?"#f08a82":impact==="MEDIUM"?"#e5c77e":"#9eacbd";
-          roundRect(x+18,cy+17,100,30,7,"rgba(191,153,80,.12)","rgba(191,153,80,.22)",1);
-          drawText(impact,x+68,cy+38,"bold 14px "+FONT,impactColor,"center");
+          const impactColor=impact==="HIGH"?"#ef8980":impact==="MEDIUM"?"#e6c477":"#a0adbd";
+          rr(x+17,cy+15,88,27,6,"rgba(190,151,78,.12)","rgba(190,151,78,.25)",1);
+          txt(impact,x+61,cy+34,"bold 13px "+FONT,impactColor,"center");
           const dt=new Date(ev.date);
-          const timeLabel=Number.isNaN(dt.getTime())?"Waktu tidak tersedia":dt.toLocaleString("id-ID",{timeZone:"Asia/Jakarta",day:"2-digit",month:"short",hour:"2-digit",minute:"2-digit",hour12:false})+" WIB";
-          drawText(timeLabel,x+140,cy+39,"bold 17px "+FONT,"#bdc6d2");
-          let ty=wrap(title,x+20,cy+86,w-40,"bold 27px "+FONT,"#f2f0e9",34,5);
-          const metricsY=Math.max(cy+125,ty+12);
-          const colW=(w-64)/2;
-          const metricItems=[
-            ["PREVIOUS",asText(ev.previous)],["FORECAST",asText(ev.forecast)],
-            ["ACTUAL",ev.actual===null||ev.actual===undefined||ev.actual===""?"BELUM RILIS":asText(ev.actual)]
-          ];
-          metricItems.forEach((m,k)=>{
-            const col=k%2,row=Math.floor(k/2),mx=x+22+col*(colW+18),my=metricsY+row*62;
-            drawText(m[0],mx,my,"bold 12px "+FONT,"#9d8c65");
-            wrap(m[1],mx,my+27,colW-18,"bold 18px "+FONT,k===2&&m[1]==="BELUM RILIS"?"#e8c77e":"#e0e4eb",23,2);
+          const time=Number.isNaN(dt.getTime())?"Waktu tidak tersedia":dt.toLocaleString("id-ID",{timeZone:"Asia/Jakarta",day:"2-digit",month:"short",hour:"2-digit",minute:"2-digit",hour12:false})+" WIB";
+          txt(time,x+126,cy+34,"bold 16px "+FONT,"#bdc6d2");
+          const titleBottom=wrap(title,x+18,cy+77,w-36,"bold 25px "+FONT,"#f2f0e9",31);
+          const rowY=Math.max(cy+105,titleBottom+13);
+          const innerW=w-44,col=(innerW-32)/3;
+          const values=[["PREVIOUS",asText(ev.previous)],["FORECAST",asText(ev.forecast)],["ACTUAL",ev.actual===null||ev.actual===undefined||ev.actual===""?"BELUM RILIS":asText(ev.actual)]];
+          values.forEach((m,k)=>{
+            const mx=x+22+k*(col+16);
+            txt(m[0],mx,rowY,"bold 11px "+FONT,"#a18f65");
+            wrap(m[1],mx,rowY+25,col,"bold 17px "+FONT,k===2&&m[1]==="BELUM RILIS"?"#e8c77e":"#e0e4eb",21);
           });
-          const sourceY=cy+h-20-sourceH;
-          wrap("SOURCE  •  "+source,x+22,sourceY,w-44,"16px "+FONT,"#8794a5",22,3);
-          cy+=h+18;
+          wrap("SOURCE  •  "+source,x+22,cy+h-17,w-44,"14px "+FONT,"#8794a5",18);
+          cy+=h+14;
         });
 
-        // Structured analysis blocks. Each card height is measured before drawing.
-        let ay=TOP+116;
-        analysisBlocks.forEach((block,i)=>{
-          const h=analysisHeights[i],x=RX+22,w=RIGHT-44;
-          roundRect(x,ay,w,h,12,"rgba(17,22,30,.98)","rgba(174,145,88,.30)",1.5);
-          roundRect(x+18,ay+17,5,31,2,"#c9a45c");
-          drawText(block.label,x+38,ay+40,"bold 20px "+FONT,"#e1c27b");
-          wrap(block.body,x+24,ay+82,w-48,"21px "+FONT,"#e0e4eb",32,100);
-          ay+=h+14;
+        // A distinct schedule box sits directly above the AI analysis.
+        let ay=TOP+104;
+        rr(RX+20,ay,RIGHT-40,scheduleH,11,"rgba(28,24,17,.98)","rgba(203,169,99,.62)",1.5);
+        txt("JADWAL RILIS NEWS  /  WIB",RX+42,ay+31,"bold 14px "+FONT,"#c9a45c");
+        wrap(scheduleLabel,RX+42,ay+66,RIGHT-90,"bold 20px "+FONT,"#f1e9d7",25);
+        ay+=scheduleH+16;
+        blocks.forEach((block,i)=>{
+          const x=RX+20,w=RIGHT-40,h=blockHeights[i];
+          rr(x,ay,w,h,11,"rgba(18,22,30,.99)","rgba(174,145,88,.32)",1.4);
+          rr(x+18,ay+18,4,29,2,"#c9a45c");
+          txt(block.label,x+36,ay+39,"bold 18px "+FONT,"#e1c27b");
+          wrap(block.body,x+24,ay+79,w-48,"20px "+FONT,"#e0e4eb",30);
+          ay+=h+13;
         });
 
-        // Footer.
-        const footY=H-64;
-        ctx.strokeStyle="rgba(202,166,94,.45)";ctx.lineWidth=1.5;
-        ctx.beginPath();ctx.moveTo(PAD,footY-26);ctx.lineTo(W-PAD,footY-26);ctx.stroke();
+        // Clean footer, safely inset from the gold frame.
+        const footY=H-58;
+        ctx.strokeStyle="rgba(202,166,94,.42)";ctx.lineWidth=1.2;
+        ctx.beginPath();ctx.moveTo(PAD+12,footY-22);ctx.lineTo(W-PAD-12,footY-22);ctx.stroke();
         const sourceList=[...new Set(eventPayload.map(e=>e.source).filter(Boolean))].join(" / ");
-        wrap("TANGGAL: "+reportDateLabel+"  •  SUMBER KALENDER: "+(sourceList||"Tidak tercantum"),PAD,footY+4,W-2*PAD-440,"14px "+FONT,"#98a2b1",19,2);
-        drawText("DIBUAT "+dateWib(Date.now())+"  |  DAFFAFX",W-PAD,footY+4,"bold 14px "+FONT,"#d0ae68","right");
-        drawText("Actual yang belum tersedia ditandai BELUM RILIS. Bias makro bukan instruksi transaksi.",PAD,H-30,"14px "+FONT,"#778395");
+        wrap("TANGGAL: "+reportDateLabel+"  •  SUMBER: "+(sourceList||"Tidak tercantum"),PAD+12,footY+3,W-2*PAD-470,"13px "+FONT,"#98a2b1",18);
+        txt("DIBUAT "+dateWib(Date.now())+"  |  DAFFAFX",W-PAD-12,footY+3,"bold 13px "+FONT,"#d0ae68","right");
+        txt("Analisis makro berbasis data kalender yang tersedia; bukan instruksi transaksi.",PAD+12,H-29,"13px "+FONT,"#778395");
 
         const blob = await new Promise(resolve => canvas.toBlob(resolve, "image/png"));
         if (!blob) throw new Error("Gagal membuat gambar PNG.");
