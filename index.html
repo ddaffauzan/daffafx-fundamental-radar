@@ -2846,7 +2846,7 @@
         // Convert AI answer to clearly separated editorial sections.
         const analysisText=String(aiOutlook||aiStatus).replace(/\r/g,"").trim();
         const blocks=[];let current=null;
-        const labelRx=/^(🧭|📊|🎯|🧠|⚪|🔎)?\s*(STATUS|INTI DATA|BIAS GOLD|ALASAN|SKENARIO|KEPUTUSAN|KONFIRMASI)\s*:\s*/i;
+        const labelRx=/^(🧭|📊|🎯|🧠|⚪|🔎)?\s*(STATUS|INTI DATA|BIAS GOLD|ALASAN|KEPUTUSAN|KONFIRMASI)\s*:\s*/i;
         for(const raw of analysisText.split("\n")){
           const line=raw.trim();if(!line)continue;
           const m=line.match(labelRx);
