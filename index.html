@@ -2650,7 +2650,7 @@
           }
           if (!batch.length) continue;
           try {
-            const response = await fetch("/api/calendar-ai", {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({events:batch.map(b => b.ev)})});
+            const response = await fetch("/api/calendar-ai", {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({events:batch.map(b => b.ev), quotes:state.quotes || {}})});
             if (!response.ok) throw new Error("AI unavailable");
             const data = await response.json();
             for (let i=0; i<batch.length; i++) {
