@@ -2724,21 +2724,42 @@
 
       let replyText = "";
       try {
-        const chatRes = await fetch("/api/chat", {
+        // Gunakan endpoint khusus Calendar AI agar analisis event tidak membawa
+        // seluruh snapshot terminal dan riwayat chat yang membebani kuota token.
+        const aiRes = await fetch("/api/calendar-ai", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ message: prompt, history: [], context: getTerminalSnapshot() })
+          body: JSON.stringify({ events: [ev] })
         });
-        if (chatRes.ok) {
-          const chatData = await chatRes.json();
-          if ((chatData?.success || chatData?.ok) && (chatData?.reply || chatData?.message)) replyText = chatData.reply || chatData.message;
-        }
-      } catch (e) {}
-
-      if (!replyText) {
+        const aiData = await aiRes.json().catch(() => ({}));
+        if (!aiRes.ok || !aiData.success) throw new Error(aiData.error || "Calendar AI unavailable");
+        const result = aiData.results?.find(x => x.id === 0);
+        if (!result) throw new Error("Hasil analisis event kosong");
+        const released = actualIsReleased;
+        const bias = released ? result.postBias : result.expBias;
+        const biasLabel = bias === "BULLISH" ? "🟢⬆️ GOLD BULLISH"
+          : bias === "BEARISH" ? "🔴⬇️ GOLD BEARISH"
+          : bias === "NEUTRAL" ? "⚪ GOLD NEUTRAL"
+          : "⚪ WAIT — DATA BELUM CUKUP";
+        const reason = released ? result.reasonPost : result.reasonExp;
+        replyText = [
+          "📚 NEWS INI TENTANG APA:",
+          result.intro || "Penjelasan indikator belum tersedia.",
+          "",
+          "🧭 STATUS: " + (released ? "ACTUAL RELEASED" : "PRE-RELEASE / WAIT ACTUAL"),
+          "📊 INTI DATA: " + (released
+            ? "Actual " + formatCalendarValue(ev, cleanAct) + " dibandingkan dengan Forecast " + formatCalendarValue(ev, ev.forecast) + "."
+            : "Previous " + formatCalendarValue(ev, ev.previous) + "; Revised Previous " + formatCalendarValue(ev, ev.revisedPrevious) + "; Forecast " + formatCalendarValue(ev, ev.forecast) + "; Actual belum rilis."),
+          "🎯 BIAS GOLD: " + biasLabel,
+          "🧠 ALASAN: " + (reason || "Belum ada alasan analisis yang cukup dari AI."),
+          "⚪ KEPUTUSAN: " + (released ? "WAIT MARKET CONFIRMATION — jangan menganggap surprise sebagai sinyal entry." : "WAIT ACTUAL — bias ini hanya perkiraan awal sebelum rilis."),
+          "🔎 KONFIRMASI: Pantau DXY, US10Y/real yield, dan reaksi XAUUSD setelah data; gunakan H1 → M15 → M5."
+        ].join("\\n");
+      } catch (error) {
+        console.error("[Calendar AI UI] Failed:", error);
         replyText = actualIsReleased
-          ? "🧭 STATUS: ACTUAL RELEASED\n📊 INTI DATA: Actual tersedia; bandingkan dengan Forecast dan periksa revisi Previous.\n⚪ KEPUTUSAN: WAIT MARKET CONFIRMATION.\n🔎 KONFIRMASI: Pantau DXY, US10Y/real yield, lalu reaksi XAUUSD pada H1 → M15 → M5.\n\nAsisten DaffaFX belum berhasil merespons. Ini panduan fallback, bukan analisis AI."
-          : "🧭 STATUS: PRE-RELEASE / WAIT ACTUAL\n📊 INTI DATA: Actual belum tersedia — surprise belum dihitung. Forecast bukan hasil rilis.\n🎯 BIAS GOLD: ⚪ GOLD NEUTRAL\n🧠 ALASAN: Analisis AI tidak tersedia sehingga arah tidak boleh ditebak hanya dari Previous dan Forecast.\n⚪ KEPUTUSAN: WAIT ACTUAL — NO TRADE berdasarkan event ini saja.\n🔎 KONFIRMASI: Pantau DXY, US10Y/real yield, dan XAUUSD H1 → M15 → M5.\n\nAsisten DaffaFX belum berhasil merespons. Ini panduan fallback, bukan analisis AI.";
+          ? "🧭 STATUS: ACTUAL RELEASED\\n📊 INTI DATA: Actual tersedia; bandingkan dengan Forecast dan periksa revisi Previous.\\n⚪ KEPUTUSAN: WAIT MARKET CONFIRMATION.\\n\\nAnalisis AI sedang tidak dapat diakses. Coba muat ulang beberapa saat lagi."
+          : "🧭 STATUS: PRE-RELEASE / WAIT ACTUAL\\n📊 INTI DATA: Actual belum tersedia — surprise belum dihitung.\\n⚪ BIAS GOLD: WAIT — ANALISIS AI BELUM TERSEDIA.\\n🧠 ALASAN: Sistem belum menerima hasil analisis AI; arah tidak akan ditebak hanya dari Previous dan Forecast.\\n⚪ KEPUTUSAN: WAIT ACTUAL.\\n\\nCoba muat ulang beberapa saat lagi.";
       }
 
       bodyEl.innerHTML = `${summaryHtml}<div class="dc-detail-row"><strong style="color:var(--bull-txt);">✦ Analisa AI — Dampak ke XAUUSD, DXY &amp; Yield</strong><div style="margin-top:9px;color:var(--text);line-height:1.75;">${formatAiText(replyText)}</div></div>`;
