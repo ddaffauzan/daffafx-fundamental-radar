@@ -2708,6 +2708,7 @@
       const actualIsReleased = hasCleanValue(cleanAct);
       const prompt = [
         `Kamu analis makro institusional khusus dampak berita AS terhadap emas (XAUUSD). Tulis Bahasa Indonesia yang rapi, singkat, mudah dipindai, tanpa paragraf panjang.`,
+        `Identitas asisten: Asisten DaffaFX. Jangan menyebut nama penyedia atau model AI.`,
         `EVENT: ${ev.title}`,
         `WAKTU WIB: ${formatWIB(ev.date, ev.timeMode)} | IMPACT KALENDER: ${ev.impact}`,
         `PREVIOUS: ${formatCalendarValue(ev, ev.previous)} | REVISED PREVIOUS: ${formatCalendarValue(ev, ev.revisedPrevious)} | FORECAST: ${formatCalendarValue(ev, ev.forecast)} | ACTUAL: ${actualIsReleased ? formatCalendarValue(ev, cleanAct) : "BELUM RILIS"} | SURPRISE: ${actualIsReleased ? res.surpriseTxt : "BELUM DAPAT DIHITUNG"}`,
@@ -2740,7 +2741,7 @@
       } catch (e) {}
 
       if (requestId !== calAnalysisRequest) return;
-      if (replyText) calAnalysisCache.set(analysisKey, replyText);
+      if (replyText) { replyText = replyText.replace(/\bGemini\b/gi, "Asisten DaffaFX"); calAnalysisCache.set(analysisKey, replyText); }
       if (!replyText) {
         replyText = actualIsReleased
           ? "🧭 STATUS: ACTUAL RELEASED\n📊 INTI DATA: Actual tersedia; bandingkan dengan Forecast dan periksa revisi Previous.\n⚪ KEPUTUSAN: WAIT MARKET CONFIRMATION.\n🔎 KONFIRMASI: Pantau DXY, US10Y/real yield, lalu reaksi XAUUSD pada H1 → M15 → M5.\n\nAsisten DaffaFX belum berhasil merespons. Ini panduan fallback, bukan analisis AI."
