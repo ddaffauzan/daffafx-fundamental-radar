@@ -17,8 +17,16 @@ export default async function handler(req, res) {
 Untuk setiap event, jelaskan singkat dalam bahasa Indonesia: news ini tentang apa, apa yang diukur, mengapa relevan bagi USD dan emas. Tentukan expBias dari Forecast vs Previous, postBias dari Actual vs Forecast. Gunakan karakter indikator, satuan, revisi, dan konteks; jangan pakai aturan naik selalu bearish. Bias hanya BULLISH, BEARISH, NEUTRAL atau WAIT. Jika data kurang atau tidak sebanding gunakan WAIT; jika actual belum rilis postBias WAIT. Jangan mengarang data, harga, atau reaksi pasar. Bias adalah interpretasi bersyarat, bukan sinyal entry. Kembalikan hanya JSON array berisi objek {id, expBias, postBias, intro, reasonExp, reasonPost}. Maksimal dua kalimat pendek per penjelasan.`,
       JSON.stringify(input), 3000
     );
-    const raw = String(reply).trim().replace(/^\x60\x60\x60(?:json)?\s*/i, "").replace(/\s*\x60\x60\x60$/, "");
-    const parsed = JSON.parse(raw);
+    const raw = String(reply).trim().replace(/^\x60\x60\x60(?:json)?\s*/i, "").replace(/\s*\x60\x60\x60$/, "").trim();
+    let parsed;
+    try {
+      parsed = JSON.parse(raw);
+    } catch {
+      const first = raw.indexOf("[");
+      const last = raw.lastIndexOf("]");
+      if (first < 0 || last <= first) throw new Error("AI tidak mengembalikan JSON array yang valid");
+      parsed = JSON.parse(raw.slice(first, last + 1));
+    }
     if (!Array.isArray(parsed)) throw new Error("Invalid AI response");
     const valid = new Set(["BULLISH", "BEARISH", "NEUTRAL", "WAIT"]);
     const results = parsed.filter(x => x && Number.isInteger(x.id) && x.id >= 0 && x.id < input.length).map(x => ({
