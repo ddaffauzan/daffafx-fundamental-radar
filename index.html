@@ -2581,8 +2581,8 @@
               <td data-label="Forecast">${formatCalendarValue(ev, ev.forecast)}</td>
               <td data-label="Actual (Auto)"><span class="act-pill ${hasAct ? "has-actual" : ""}">${actDisplay}</span></td>
               <td data-label="Surprise">${res.surpriseTxt}</td>
-              <td data-label="Ekspektasi"><span class="badge ${res.expBias.cls}">${res.expBias.txt}</span></td>
-              <td data-label="Post-Bias"><span class="badge ${res.postBias.cls}">${res.postBias.txt}</span></td>
+              <td data-label="Ekspektasi"><span class="badge b-neut" data-ai-exp="${origIdx}">AI WAIT</span></td>
+              <td data-label="Post-Bias"><span class="badge b-neut" data-ai-post="${origIdx}">${hasAct ? "AI WAIT" : "WAIT ACTUAL"}</span></td>
               <td data-label="Analisa AI"><button class="btn btn-ai" onclick="inspectCalEventWithAI(${origIdx})">Analisa AI</button></td>
             </tr>
           `;
@@ -2596,6 +2596,82 @@
         html += buildRowsHtml(pastArchive, true);
       }
       tbody.innerHTML = html;
+      observeCalendarAI(tbody);
+    }
+
+    const calendarAICache = new Map();
+    const calendarAIInFlight = new Set();
+    const calendarAIQueue = new Set();
+    let calendarAIBusy = false;
+    let calendarAIObserver;
+    const calendarAIKey = ev => JSON.stringify([ev.title, ev.date, ev.previous, ev.revisedPrevious, ev.forecast, ev.actual, ev.unit]);
+    function paintCalendarAI(idx, result) {
+      const ev = state.calendar[idx];
+      if (!ev) return;
+      const exp = document.querySelector('[data-ai-exp="' + idx + '"]');
+      const post = document.querySelector('[data-ai-post="' + idx + '"]');
+      const badge = (el, value, prefix, reason) => {
+        if (!el) return;
+        el.textContent = prefix + value;
+        el.className = "badge " + (value === "BULLISH" ? "b-bull" : value === "BEARISH" ? "b-bear" : "b-neut");
+        el.title = reason || "";
+      };
+      badge(exp, result.expBias, "AI: ", result.reasonExp || result.intro);
+      badge(post, result.postBias, "AI: ", result.reasonPost || result.intro);
+    }
+    function observeCalendarAI(tbody) {
+      if (calendarAIObserver) calendarAIObserver.disconnect();
+      calendarAIObserver = new IntersectionObserver(entries => {
+        for (const entry of entries) {
+          if (!entry.isIntersecting) continue;
+          const idx = Number(entry.target.dataset.aiExp);
+          const ev = state.calendar[idx];
+          if (!ev) continue;
+          const key = calendarAIKey(ev);
+          if (calendarAICache.has(key)) paintCalendarAI(idx, calendarAICache.get(key));
+          else if (!calendarAIInFlight.has(key)) calendarAIQueue.add(idx);
+        }
+        if (calendarAIQueue.size) drainCalendarAI();
+      });
+      tbody.querySelectorAll("[data-ai-exp]").forEach(el => calendarAIObserver.observe(el));
+    }
+    async function drainCalendarAI() {
+      if (calendarAIBusy) return;
+      calendarAIBusy = true;
+      try {
+        while (calendarAIQueue.size) {
+          const batch = [];
+          for (const idx of Array.from(calendarAIQueue)) {
+            calendarAIQueue.delete(idx);
+            const ev = state.calendar[idx];
+            if (!ev) continue;
+            const key = calendarAIKey(ev);
+            if (calendarAICache.has(key)) { paintCalendarAI(idx, calendarAICache.get(key)); continue; }
+            if (calendarAIInFlight.has(key)) continue;
+            calendarAIInFlight.add(key);
+            batch.push({idx, ev, key});
+            if (batch.length === 8) break;
+          }
+          if (!batch.length) continue;
+          try {
+            const response = await fetch("/api/calendar-ai", {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({events:batch.map(b => b.ev)})});
+            if (!response.ok) throw new Error("AI unavailable");
+            const data = await response.json();
+            for (let i=0; i<batch.length; i++) {
+              const b = batch[i], result = data.results?.find(x => x.id === i);
+              if (!result) continue;
+              calendarAICache.set(b.key, result);
+              if (state.calendar[b.idx] && calendarAIKey(state.calendar[b.idx]) === b.key) paintCalendarAI(b.idx, result);
+            }
+          } catch (error) {
+            for (const b of batch) {
+              if (!state.calendar[b.idx] || calendarAIKey(state.calendar[b.idx]) !== b.key) continue;
+              const el = document.querySelector('[data-ai-exp="' + b.idx + '"]');
+              if (el) { el.textContent = "AI UNAVAILABLE"; el.title = "Analisa AI gagal; refresh untuk mencoba lagi."; }
+            }
+          } finally { batch.forEach(b => calendarAIInFlight.delete(b.key)); }
+        }
+      } finally { calendarAIBusy = false; }
     }
 
     async function inspectCalEventWithAI(origIdx, isAutoReleaseAlert = false) {
@@ -2623,7 +2699,7 @@
         </div>
       `;
 
-      bodyEl.innerHTML = `${summaryHtml}<div class="dc-detail-row"><strong style="color:var(--bull-txt);">Analisa AI Gemini (Dampak ke XAUUSD, DXY &amp; Yield):</strong><br/><span style="color:var(--muted);"><em>Gemini sedang menganalisis event ${escapeHtml(ev.title)}...</em></span></div>`;
+      bodyEl.innerHTML = `${summaryHtml}<div class="dc-detail-row"><strong style="color:var(--bull-txt);">Analisa AI (Dampak ke XAUUSD, DXY &amp; Yield):</strong><br/><span style="color:var(--muted);"><em>Gemini sedang menganalisis event ${escapeHtml(ev.title)}...</em></span></div>`;
       openCalFloatModal();
 
       const actualIsReleased = hasCleanValue(cleanAct);
@@ -2635,6 +2711,7 @@
         `STATUS DATA: ${actualIsReleased ? "ACTUAL SUDAH TERSEDIA" : "PRE-RELEASE / WAIT ACTUAL"}.`,
         `ATURAN WAJIB: Tentukan SATU bias arah utama GOLD dari kombinasi Previous dan Forecast saat PRE-RELEASE, dengan menilai apakah Forecast lebih hawkish/dovish atau lebih kuat/lemah dibanding Previous sesuai karakter indikator (jangan memakai aturan angka naik/turun secara universal). Untuk indikator inflasi seperti PPI/CPI, forecast lebih tinggi dari previous biasanya hawkish dan cenderung BEARISH GOLD; forecast lebih rendah biasanya dovish dan cenderung BULLISH GOLD. Untuk tenaga kerja, klaim pengangguran, pengangguran, pertumbuhan, fiskal, dan indikator lain gunakan hubungan ekonominya yang benar. Pertimbangkan revisi Previous, bobot/impact event, serta apakah perubahan cukup bermakna. Jika Forecast/Previous kosong, sama, tidak sebanding, atau dampaknya ambigu/konflik, pilih NEUTRAL-WAIT dan jelaskan keterbatasannya; jangan memaksakan arah. Jika Actual belum tersedia, jangan mengarang Actual/surprise dan tetap sebut bias sebagai BIAS AWAL PRE-RELEASE, bukan kepastian. Jika Actual tersedia, prioritaskan Actual vs Forecast, revisi Previous, lalu konfirmasi DXY dan yield. Jangan tampilkan dua skenario berlawanan, jangan pernah menampilkan label GOLD BULLISH dan GOLD BEARISH bersamaan. Hanya satu label bias: 🟢⬆️ GOLD BULLISH, 🔴⬇️ GOLD BEARISH, atau ⚪ GOLD NEUTRAL. Untuk Federal Budget Balance, dampak langsung biasanya lebih rendah daripada CPI, NFP, PCE, atau FOMC; jangan berlebihan mengklaim pengaruh ke Treasury yield. Nilai negatif berarti defisit, positif berarti surplus; perbandingan bulanan perlu hati-hati karena faktor musiman/penerimaan pajak. Jangan menambah angka yang tidak ada di input atau menampilkan kode error/HTTP/debug.`,
         `Gunakan format PERSIS berikut, tiap bagian maksimal 1-2 kalimat:`,
+        `📚 NEWS INI TENTANG APA: jelaskan nama indikator, apa yang diukur, dan mengapa penting bagi ekonomi AS dan emas dalam 2-3 kalimat.`,
         `🧭 STATUS: [PRE-RELEASE / ACTUAL RELEASED]`,
         `📊 INTI DATA: [Previous, Forecast, Actual, revisi Previous; jika belum rilis tulis "Actual belum tersedia — surprise belum dihitung"]`,
         `🎯 BIAS GOLD: [pilih SATU saja: 🟢⬆️ GOLD BULLISH / 🔴⬇️ GOLD BEARISH / ⚪ GOLD NEUTRAL]`,
