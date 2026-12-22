@@ -653,7 +653,7 @@
     <div class="cal-float-modal" role="dialog" aria-modal="true" aria-labelledby="calFloatTitle">
       <div class="cal-float-head">
         <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
-          <span class="badge b-bull">ASISTEN DaffaFX</span>
+          <span class="badge b-bull">GEMINI AI</span>
           <span id="calFloatTitle" style="font-size:13.5px;font-weight:700;">Analisa Event Kalender</span>
         </div>
         <button class="btn-close-x" id="btnCloseCalModal" onclick="closeCalFloatModal()" title="Tutup (✕)">✕</button>
@@ -1082,7 +1082,7 @@
               <div class="box-note" id="imAiInspector" style="display:flex;flex-direction:column;justify-content:space-between;gap:10px;">
                 <div>
                   <div class="kpi-top">
-                    <span>Interpretasi &amp; Penjelasan Asisten DaffaFX</span>
+                    <span>Interpretasi &amp; Penjelasan AI Gemini</span>
                     <span class="badge b-bull" id="imAiStatusBadge">INTERMARKET GUIDE</span>
                   </div>
                   <h4 style="margin:6px 0 6px;font-size:14px;" id="imPairTitle">1. XAUUSD vs DXY</h4>
@@ -1206,8 +1206,8 @@
 
             <div class="card">
               <div class="card-head">
-                <span class="card-title">Asisten DaffaFX (Terhubung ke Kalender &amp; Live News Web)</span>
-                <span class="badge b-bull">ASISTEN DaffaFX</span>
+                <span class="card-title">Asisten AI Gemini (Terhubung ke Kalender &amp; Live News Web)</span>
+                <span class="badge b-bull">GEMINI AI</span>
               </div>
               <div class="chat-log" id="aiChatLog">
                 <div class="msg ai"><strong>DAFFAFX AI — FUNDAMENTAL INTELLIGENCE</strong><br/><br/>Halo, saya DaffaFX AI. Asisten analisis fundamental yang membantu membaca kondisi pasar secara menyeluruh.<br/><br/>Saya dapat menganalisis <strong>Economic Calendar</strong>, dampak rilis data ekonomi AS, pernyataan The Fed, berita geopolitik, sentimen pasar, serta implikasinya terhadap pergerakan <strong>XAUUSD</strong>.<br/><br/>Tanyakan apa saja. Mari identifikasi faktor penggerak pasar, susun bias <strong>bullish</strong> atau <strong>bearish</strong>, dan pahami risiko sebelum mengambil keputusan trading.</div>
@@ -1309,7 +1309,7 @@
 
                 <div class="box-note">
                   <div class="kpi-top">
-                    <span>Ringkasan &amp; Penjelasan Isi Video YT / Pidato (Asisten DaffaFX)</span>
+                    <span>Ringkasan &amp; Penjelasan Isi Video YT / Pidato (Gemini AI)</span>
                     <span class="badge b-bull" id="speechAiBadge">READY</span>
                   </div>
                   <div id="speechAiSummaryBox" style="margin-top:6px;font-size:12px;line-height:1.58;color:var(--text);">
@@ -1993,7 +1993,7 @@
         badgeEl.textContent = "ANALYZING...";
         badgeEl.className = "badge b-neut";
       }
-      sumBox.innerHTML = `<em>Asisten DaffaFX sedang merangkum &amp; menjelaskan isi video YouTube / pidato (${escapeHtml(streamCfg.label)})...</em>`;
+      sumBox.innerHTML = `<em>Gemini sedang merangkum &amp; menjelaskan isi video YouTube / pidato (${escapeHtml(streamCfg.label)})...</em>`;
 
       const prompt = [
         `Kamu adalah analis riset makro & berita pada terminal DAFFAFX.`,
@@ -2167,7 +2167,7 @@
     async function sendToPopupGemini(userText) {
       toggleAiPopup(true);
       appendPopupChat("user", formatAiText(userText));
-      const loadingBubble = appendPopupChat("ai", "<em>Asisten DaffaFX sedang membaca kalender, berita &amp; menganalisis arah market...</em>");
+      const loadingBubble = appendPopupChat("ai", "<em>Gemini sedang membaca kalender, berita &amp; menganalisis arah market...</em>");
 
       try {
         const res = await fetch("/api/chat", {
@@ -2581,8 +2581,8 @@
               <td data-label="Forecast">${formatCalendarValue(ev, ev.forecast)}</td>
               <td data-label="Actual (Auto)"><span class="act-pill ${hasAct ? "has-actual" : ""}">${actDisplay}</span></td>
               <td data-label="Surprise">${res.surpriseTxt}</td>
-              <td data-label="Ekspektasi"><span class="badge b-neut" data-ai-exp="${origIdx}">AI: MENGANALISIS</span></td>
-              <td data-label="Post-Bias"><span class="badge b-neut" data-ai-post="${origIdx}">AI: MENGANALISIS</span></td>
+              <td data-label="Ekspektasi"><span class="badge ${res.expBias.cls}">${res.expBias.txt}</span></td>
+              <td data-label="Post-Bias"><span class="badge ${res.postBias.cls}">${res.postBias.txt}</span></td>
               <td data-label="Analisa AI"><button class="btn btn-ai" onclick="inspectCalEventWithAI(${origIdx})">Analisa AI</button></td>
             </tr>
           `;
@@ -2596,7 +2596,7 @@
         html += buildRowsHtml(pastArchive, true);
       }
       tbody.innerHTML = html;
-      observeCalendarAI(tbody);
+      // Bias kalender dihitung langsung dari data tanpa menunggu API AI.
     }
 
     const calendarAICache = new Map();
@@ -2616,20 +2616,24 @@
         el.className = "badge " + (value === "BULLISH" ? "b-bull" : value === "BEARISH" ? "b-bear" : "b-neut");
         el.title = reason || "";
       };
-      badge(exp, result.expBias, "EXP: ", result.reasonExp || result.intro);
-      badge(post, result.postBias, "POST: ", result.reasonPost || result.intro);
+      badge(exp, result.expBias, "AI: ", result.reasonExp || result.intro);
+      badge(post, result.postBias, "AI: ", result.reasonPost || result.intro);
     }
     function observeCalendarAI(tbody) {
-      if (!tbody) return;
-      for (const el of tbody.querySelectorAll("[data-ai-exp]")) {
-        const idx = Number(el.dataset.aiExp);
-        const ev = state.calendar[idx];
-        if (!ev) continue;
-        const key = calendarAIKey(ev);
-        if (calendarAICache.has(key)) paintCalendarAI(idx, calendarAICache.get(key));
-        else if (!calendarAIInFlight.has(key)) calendarAIQueue.add(idx);
-      }
-      if (calendarAIQueue.size) drainCalendarAI();
+      if (calendarAIObserver) calendarAIObserver.disconnect();
+      calendarAIObserver = new IntersectionObserver(entries => {
+        for (const entry of entries) {
+          if (!entry.isIntersecting) continue;
+          const idx = Number(entry.target.dataset.aiExp);
+          const ev = state.calendar[idx];
+          if (!ev) continue;
+          const key = calendarAIKey(ev);
+          if (calendarAICache.has(key)) paintCalendarAI(idx, calendarAICache.get(key));
+          else if (!calendarAIInFlight.has(key)) calendarAIQueue.add(idx);
+        }
+        if (calendarAIQueue.size) drainCalendarAI();
+      });
+      tbody.querySelectorAll("[data-ai-exp]").forEach(el => calendarAIObserver.observe(el));
     }
     async function drainCalendarAI() {
       if (calendarAIBusy) return;
@@ -2650,7 +2654,7 @@
           }
           if (!batch.length) continue;
           try {
-            const response = await fetch("/api/calendar-ai", {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({events:batch.map(b => b.ev), quotes:state.quotes || {}})});
+            const response = await fetch("/api/calendar-ai", {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({events:batch.map(b => b.ev)})});
             if (!response.ok) throw new Error("AI unavailable");
             const data = await response.json();
             for (let i=0; i<batch.length; i++) {
@@ -2663,17 +2667,14 @@
             for (const b of batch) {
               if (!state.calendar[b.idx] || calendarAIKey(state.calendar[b.idx]) !== b.key) continue;
               const el = document.querySelector('[data-ai-exp="' + b.idx + '"]');
-              if (el) { el.textContent = "AI ERROR"; el.title = "Analisis AI gagal. Periksa konfigurasi layanan AI lalu refresh."; }
+              if (el) { el.textContent = "AI UNAVAILABLE"; el.title = "Analisa AI gagal; refresh untuk mencoba lagi."; }
             }
           } finally { batch.forEach(b => calendarAIInFlight.delete(b.key)); }
         }
       } finally { calendarAIBusy = false; }
     }
 
-    const calAnalysisCache = new Map();
-    let calAnalysisRequest = 0;
     async function inspectCalEventWithAI(origIdx, isAutoReleaseAlert = false) {
-      const requestId = ++calAnalysisRequest;
       const ev = state.calendar[origIdx];
       if (!ev) return;
       const res = evaluateCalItem(ev);
@@ -2694,17 +2695,16 @@
             <span class="badge b-neut">${escapeHtml(ev.source || "LIVE FEED")}</span>
           </div>
           <div><strong>Previous:</strong> ${formatCalendarValue(ev, ev.previous)} &nbsp;|&nbsp; <strong>Revised Previous:</strong> ${formatCalendarValue(ev, ev.revisedPrevious)} &nbsp;|&nbsp; <strong>Forecast:</strong> ${formatCalendarValue(ev, ev.forecast)} &nbsp;|&nbsp; <strong>Actual:</strong> <span style="color:var(--bull-txt);font-weight:700;">${hasCleanValue(cleanAct) ? formatCalendarValue(ev, cleanAct) : "WAIT (Belum Rilis)"}</span></div>
-          <div style="margin-top:4px;"><strong>Surprise:</strong> ${res.surpriseTxt} &nbsp;|&nbsp; <span class="badge b-neut">Bias ditentukan oleh Asisten DaffaFX</span></div>
+          <div style="margin-top:4px;"><strong>Surprise:</strong> ${res.surpriseTxt} &nbsp;|&nbsp; <span class="badge ${res.expBias.cls}">${res.expBias.txt}</span> &nbsp;<span class="badge ${res.postBias.cls}">${res.postBias.txt}</span></div>
         </div>
       `;
 
-      bodyEl.innerHTML = `${summaryHtml}<div class="dc-detail-row"><strong style="color:var(--bull-txt);">Analisa AI (Dampak ke XAUUSD, DXY &amp; Yield):</strong><br/><span style="color:var(--muted);"><em>Asisten DaffaFX sedang menganalisis event ${escapeHtml(ev.title)}...</em></span></div>`;
+      bodyEl.innerHTML = `${summaryHtml}<div class="dc-detail-row"><strong style="color:var(--bull-txt);">Analisa AI (Dampak ke XAUUSD, DXY &amp; Yield):</strong><br/><span style="color:var(--muted);"><em>Gemini sedang menganalisis event ${escapeHtml(ev.title)}...</em></span></div>`;
       openCalFloatModal();
 
       const actualIsReleased = hasCleanValue(cleanAct);
       const prompt = [
         `Kamu analis makro institusional khusus dampak berita AS terhadap emas (XAUUSD). Tulis Bahasa Indonesia yang rapi, singkat, mudah dipindai, tanpa paragraf panjang.`,
-        `Identitas asisten: Asisten DaffaFX. Jangan menyebut nama penyedia atau model AI.`,
         `EVENT: ${ev.title}`,
         `WAKTU WIB: ${formatWIB(ev.date, ev.timeMode)} | IMPACT KALENDER: ${ev.impact}`,
         `PREVIOUS: ${formatCalendarValue(ev, ev.previous)} | REVISED PREVIOUS: ${formatCalendarValue(ev, ev.revisedPrevious)} | FORECAST: ${formatCalendarValue(ev, ev.forecast)} | ACTUAL: ${actualIsReleased ? formatCalendarValue(ev, cleanAct) : "BELUM RILIS"} | SURPRISE: ${actualIsReleased ? res.surpriseTxt : "BELUM DAPAT DIHITUNG"}`,
@@ -2722,27 +2722,23 @@
         `PENTING: Jangan membuat bagian bullish dan bearish terpisah. Satu event menghasilkan satu bias utama atau NEUTRAL-WAIT. Bias bukan sinyal entry dan tidak menjamin arah harga.`
       ].join("\n");
 
-      const analysisKey = JSON.stringify([ev.title, ev.date, ev.previous, ev.revisedPrevious, ev.forecast, cleanAct, state.quotes?.xau?.price, state.quotes?.dxy?.price, state.quotes?.us10y?.price]);
-      let replyText = calAnalysisCache.get(analysisKey) || "";
-      if (!replyText) try {
-        const liveRes = await fetch("/api/live?action=analyze-event", {
+      let replyText = "";
+      try {
+        const chatRes = await fetch("/api/chat", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          cache: "no-store",
-          body: JSON.stringify({ event: ev, quotes: state.quotes || {} })
+          body: JSON.stringify({ message: prompt, history: [], context: getTerminalSnapshot() })
         });
-        if (liveRes.ok) {
-          const liveData = await liveRes.json();
-          if (liveData?.ok && liveData?.analysis) replyText = liveData.analysis;
+        if (chatRes.ok) {
+          const chatData = await chatRes.json();
+          if ((chatData?.success || chatData?.ok) && (chatData?.reply || chatData?.message)) replyText = chatData.reply || chatData.message;
         }
       } catch (e) {}
 
-      if (requestId !== calAnalysisRequest) return;
-      if (replyText) { replyText = replyText.replace(/Asisten DaffaFX/gi, "Asisten DaffaFX"); calAnalysisCache.set(analysisKey, replyText); }
       if (!replyText) {
         replyText = actualIsReleased
-          ? "🧭 STATUS: ACTUAL RELEASED\n📊 INTI DATA: Actual tersedia; bandingkan dengan Forecast dan periksa revisi Previous.\n⚪ KEPUTUSAN: WAIT MARKET CONFIRMATION.\n🔎 KONFIRMASI: Pantau DXY, US10Y/real yield, lalu reaksi XAUUSD pada H1 → M15 → M5.\n\nAsisten DaffaFX belum berhasil merespons. Ini panduan fallback, bukan analisis AI."
-          : "🧭 STATUS: PRE-RELEASE / WAIT ACTUAL\n📊 INTI DATA: Actual belum tersedia — surprise belum dihitung. Forecast bukan hasil rilis.\n🎯 BIAS GOLD: ⚪ GOLD NEUTRAL\n🧠 ALASAN: Analisis AI tidak tersedia sehingga arah tidak boleh ditebak hanya dari Previous dan Forecast.\n⚪ KEPUTUSAN: WAIT ACTUAL — NO TRADE berdasarkan event ini saja.\n🔎 KONFIRMASI: Pantau DXY, US10Y/real yield, dan XAUUSD H1 → M15 → M5.\n\nAsisten DaffaFX belum berhasil merespons. Ini panduan fallback, bukan analisis AI.";
+          ? "🧭 STATUS: ACTUAL RELEASED\n📊 INTI DATA: Actual tersedia; bandingkan dengan Forecast dan periksa revisi Previous.\n⚪ KEPUTUSAN: WAIT MARKET CONFIRMATION.\n🔎 KONFIRMASI: Pantau DXY, US10Y/real yield, lalu reaksi XAUUSD pada H1 → M15 → M5.\n\nGemini belum berhasil merespons. Ini panduan fallback, bukan analisis AI."
+          : "🧭 STATUS: PRE-RELEASE / WAIT ACTUAL\n📊 INTI DATA: Actual belum tersedia — surprise belum dihitung. Forecast bukan hasil rilis.\n🎯 BIAS GOLD: ⚪ GOLD NEUTRAL\n🧠 ALASAN: Analisis AI tidak tersedia sehingga arah tidak boleh ditebak hanya dari Previous dan Forecast.\n⚪ KEPUTUSAN: WAIT ACTUAL — NO TRADE berdasarkan event ini saja.\n🔎 KONFIRMASI: Pantau DXY, US10Y/real yield, dan XAUUSD H1 → M15 → M5.\n\nGemini belum berhasil merespons. Ini panduan fallback, bukan analisis AI.";
       }
 
       bodyEl.innerHTML = `${summaryHtml}<div class="dc-detail-row"><strong style="color:var(--bull-txt);">✦ Analisa AI — Dampak ke XAUUSD, DXY &amp; Yield</strong><div style="margin-top:9px;color:var(--text);line-height:1.75;">${formatAiText(replyText)}</div></div>`;
@@ -3438,11 +3434,11 @@
       if (state.imPendingSym === sym) {
         badgeEl.textContent = "AI SEDANG MENGANALISA...";
         badgeEl.className = "badge b-neut";
-        aiExtraHtml = `<div class="dc-detail-row"><strong style="color:var(--bull-txt);">Analisa Live Asisten DaffaFX:</strong><br/><span style="color:var(--muted);"><em>Sedang menganalisis kondisi terkini XAUUSD vs ${escapeHtml(sym)}...</em></span></div>`;
+        aiExtraHtml = `<div class="dc-detail-row"><strong style="color:var(--bull-txt);">Analisa Live Gemini AI:</strong><br/><span style="color:var(--muted);"><em>Sedang menganalisis kondisi terkini XAUUSD vs ${escapeHtml(sym)}...</em></span></div>`;
       } else if (aiCached) {
-        badgeEl.textContent = "DAFFAFX LIVE INSIGHT";
+        badgeEl.textContent = "GEMINI LIVE INSIGHT";
         badgeEl.className = "badge b-bull";
-        aiExtraHtml = `<div class="dc-detail-row"><strong style="color:var(--bull-txt);">Analisa Live Asisten DaffaFX (Kondisi Terkini):</strong><br/><span style="color:var(--text);">${formatAiText(aiCached)}</span></div>`;
+        aiExtraHtml = `<div class="dc-detail-row"><strong style="color:var(--bull-txt);">Analisa Live Gemini AI (Kondisi Terkini):</strong><br/><span style="color:var(--text);">${formatAiText(aiCached)}</span></div>`;
       } else {
         badgeEl.textContent = "INTERMARKET GUIDE";
         badgeEl.className = "badge b-neut";
@@ -3796,7 +3792,7 @@
 
     async function sendToGeminiChat(userText) {
       appendChat("user", formatAiText(userText));
-      const loadingBubble = appendChat("ai", "<em>Asisten DaffaFX sedang membaca kalender, berita &amp; menganalisis...</em>");
+      const loadingBubble = appendChat("ai", "<em>Gemini sedang membaca kalender, berita &amp; menganalisis...</em>");
 
       try {
         const res = await fetch("/api/chat", {
@@ -4629,13 +4625,13 @@
       const target=document.getElementById(geo?"geoAiResult":"fundamentalAiResult");
       const old=btn?btn.textContent:"ANALYZE";
       if(btn){btn.disabled=true;btn.textContent="AI ANALYZING...";}
-      if(target)target.textContent="Asisten DaffaFX sedang membaca data kalender, harga pasar, FRED, dan berita...";
+      if(target)target.textContent="Gemini sedang membaca data kalender, harga pasar, FRED, dan berita...";
       let analysisSucceeded = false;
       try{
         const r=await fetch("/api/fundamental",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({mode}),cache:"no-store"});
         const p=await r.json();
         if(!r.ok||!p.ok||!p.analysis){
-          if(target)target.textContent="AI belum dapat menganalisis: "+(p.error||("HTTP "+r.status))+". Periksa konfigurasi layanan AI.";
+          if(target)target.textContent="AI belum dapat menganalisis: "+(p.error||("HTTP "+r.status))+". Periksa GEMINI_API_KEY pada Environment Variables Preview.";
           return false;
         }
         let quality="";
@@ -4659,7 +4655,7 @@
         }
         analysisSucceeded = !geo && Boolean(p.bias);
       }catch(e){
-        if(target)target.textContent="Gagal menghubungi AI: "+String(e&&e.message||e)+". Periksa konfigurasi layanan AI.";
+        if(target)target.textContent="Gagal menghubungi AI: "+String(e&&e.message||e)+". Periksa deployment log dan GEMINI_API_KEY.";
         return false;
       }finally{
         if(btn){btn.disabled=false;btn.textContent=old;}
@@ -4724,7 +4720,7 @@
       const status = document.getElementById("fundamentalAutoStatus");
       const autoStatus = document.getElementById("aiAutoStatus");
       if (status) { status.textContent = "AI SEDANG MENGANALISIS"; status.className = "badge b-neut"; }
-      if (autoStatus) autoStatus.textContent = "Asisten DaffaFX sedang membaca data terbaru. Bias Overview akan diperbarui setelah analisis berhasil.";
+      if (autoStatus) autoStatus.textContent = "Gemini sedang membaca data terbaru. Bias Overview akan diperbarui setelah analisis berhasil.";
       try {
         const success = await runInstitutionalAnalysis("fundamental");
         if (status && success) { status.textContent = "AUTO • UPDATED"; status.className = "badge b-bull"; }
