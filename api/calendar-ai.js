@@ -51,7 +51,7 @@ function deriveInflationBias(event) {
       : expectedDelta > 0
         ? `Forecast ${formatPct(forecast)} naik dari ${event.revisedPrevious != null ? "Revised Previous" : "Previous"} ${formatPct(baseline)} (naik ${expectedDelta.toFixed(2)} poin persentase). Untuk ${event.title}, pasar memperkirakan tekanan inflasi meningkat; hal ini dapat membuat The Fed lebih berhati-hati melonggarkan kebijakan dan cenderung menekan XAUUSD. Ini baru ekspektasi, bukan hasil rilis.`
         : `Forecast ${formatPct(forecast)} sama dengan Previous ${formatPct(baseline)}. Belum ada perubahan ekspektasi inflasi dari angka sebelumnya, sehingga data ini sendiri belum memberi arah kuat bagi XAUUSD.`,
-    reasonPost
+    reasonPost: postReason
   };
 }
 
