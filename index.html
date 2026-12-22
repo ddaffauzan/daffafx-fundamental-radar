@@ -1082,7 +1082,7 @@
               <div class="box-note" id="imAiInspector" style="display:flex;flex-direction:column;justify-content:space-between;gap:10px;">
                 <div>
                   <div class="kpi-top">
-                    <span>Interpretasi &amp; Penjelasan AI Gemini</span>
+                    <span>Interpretasi &amp; Penjelasan Asisten DaffaFX</span>
                     <span class="badge b-bull" id="imAiStatusBadge">INTERMARKET GUIDE</span>
                   </div>
                   <h4 style="margin:6px 0 6px;font-size:14px;" id="imPairTitle">1. XAUUSD vs DXY</h4>
@@ -1206,7 +1206,7 @@
 
             <div class="card">
               <div class="card-head">
-                <span class="card-title">Asisten AI Gemini (Terhubung ke Kalender &amp; Live News Web)</span>
+                <span class="card-title">Asisten DaffaFX (Terhubung ke Kalender &amp; Live News Web)</span>
                 <span class="badge b-bull">ASISTEN DaffaFX</span>
               </div>
               <div class="chat-log" id="aiChatLog">
@@ -2694,7 +2694,7 @@
             <span class="badge b-neut">${escapeHtml(ev.source || "LIVE FEED")}</span>
           </div>
           <div><strong>Previous:</strong> ${formatCalendarValue(ev, ev.previous)} &nbsp;|&nbsp; <strong>Revised Previous:</strong> ${formatCalendarValue(ev, ev.revisedPrevious)} &nbsp;|&nbsp; <strong>Forecast:</strong> ${formatCalendarValue(ev, ev.forecast)} &nbsp;|&nbsp; <strong>Actual:</strong> <span style="color:var(--bull-txt);font-weight:700;">${hasCleanValue(cleanAct) ? formatCalendarValue(ev, cleanAct) : "WAIT (Belum Rilis)"}</span></div>
-          <div style="margin-top:4px;"><strong>Surprise:</strong> ${res.surpriseTxt} &nbsp;|&nbsp; <span class="badge ${res.expBias.cls}">${res.expBias.txt}</span> &nbsp;<span class="badge ${res.postBias.cls}">${res.postBias.txt}</span></div>
+          <div style="margin-top:4px;"><strong>Surprise:</strong> ${res.surpriseTxt} &nbsp;|&nbsp; <span class="badge b-neut">Bias ditentukan oleh Asisten DaffaFX</span></div>
         </div>
       `;
 
