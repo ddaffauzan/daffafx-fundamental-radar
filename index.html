@@ -2754,12 +2754,12 @@
           "🧠 ALASAN: " + (reason || "Belum ada alasan analisis yang cukup dari AI."),
           "⚪ KEPUTUSAN: " + (released ? "WAIT MARKET CONFIRMATION — jangan menganggap surprise sebagai sinyal entry." : "WAIT ACTUAL — bias ini hanya perkiraan awal sebelum rilis."),
           "🔎 KONFIRMASI: Pantau DXY, US10Y/real yield, dan reaksi XAUUSD setelah data; gunakan H1 → M15 → M5."
-        ].join("\\n");
+        ].join("\n");
       } catch (error) {
         console.error("[Calendar AI UI] Failed:", error);
         replyText = actualIsReleased
-          ? "🧭 STATUS: ACTUAL RELEASED\\n📊 INTI DATA: Actual tersedia; bandingkan dengan Forecast dan periksa revisi Previous.\\n⚪ KEPUTUSAN: WAIT MARKET CONFIRMATION.\\n\\nAnalisis AI sedang tidak dapat diakses. Coba muat ulang beberapa saat lagi."
-          : "🧭 STATUS: PRE-RELEASE / WAIT ACTUAL\\n📊 INTI DATA: Actual belum tersedia — surprise belum dihitung.\\n⚪ BIAS GOLD: WAIT — ANALISIS AI BELUM TERSEDIA.\\n🧠 ALASAN: Sistem belum menerima hasil analisis AI; arah tidak akan ditebak hanya dari Previous dan Forecast.\\n⚪ KEPUTUSAN: WAIT ACTUAL.\\n\\nCoba muat ulang beberapa saat lagi.";
+          ? "🧭 STATUS: ACTUAL RELEASED\n📊 INTI DATA: Actual tersedia; bandingkan dengan Forecast dan periksa revisi Previous.\n⚪ KEPUTUSAN: WAIT MARKET CONFIRMATION.\n\nAnalisis AI sedang tidak dapat diakses. Coba muat ulang beberapa saat lagi."
+          : "🧭 STATUS: PRE-RELEASE / WAIT ACTUAL\n📊 INTI DATA: Actual belum tersedia — surprise belum dihitung.\n⚪ BIAS GOLD: WAIT — ANALISIS AI BELUM TERSEDIA.\n🧠 ALASAN: Sistem belum menerima hasil analisis AI; arah tidak akan ditebak hanya dari Previous dan Forecast.\n⚪ KEPUTUSAN: WAIT ACTUAL.\n\nCoba muat ulang beberapa saat lagi.";
       }
 
       bodyEl.innerHTML = `${summaryHtml}<div class="dc-detail-row"><strong style="color:var(--bull-txt);">✦ Analisa AI — Dampak ke XAUUSD, DXY &amp; Yield</strong><div style="margin-top:9px;color:var(--text);line-height:1.75;">${formatAiText(replyText)}</div></div>`;
@@ -3301,7 +3301,7 @@
         const extract = (key, nextKeys) => {
           const next = nextKeys.join("|");
           const lookahead = next ? "(?=\\s*(?:(?:" + next + "):|$))" : "(?=\\s*$)";
-          const match = raw.match(new RegExp("(?:^|\\n)\\s*(?:[-*#]+\\s*)?" + key + ":\\s*([\\s\\S]*?)" + lookahead, "i"));
+          const match = raw.match(new RegExp("(?:^|\n)\\s*(?:[-*#]+\\s*)?" + key + ":\\s*([\\s\\S]*?)" + lookahead, "i"));
           return match ? match[1].trim().replace(/^[-*#]+\s*/, "") : "";
         };
         const dataRead = extract("DATA_READ", ["BIAS_USD","BIAS_GOLD","REASONING","MARKET_IMPACT","OUTLOOK"]);
