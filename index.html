@@ -2581,8 +2581,8 @@
               <td data-label="Forecast">${formatCalendarValue(ev, ev.forecast)}</td>
               <td data-label="Actual (Auto)"><span class="act-pill ${hasAct ? "has-actual" : ""}">${actDisplay}</span></td>
               <td data-label="Surprise">${res.surpriseTxt}</td>
-              <td data-label="Ekspektasi"><span class="badge ${res.expBias.cls}">${res.expBias.txt}</span></td>
-              <td data-label="Post-Bias"><span class="badge ${res.postBias.cls}">${res.postBias.txt}</span></td>
+              <td data-label="Ekspektasi"><span class="badge b-neut" data-ai-exp="${origIdx}">AI: MENGANALISIS</span></td>
+              <td data-label="Post-Bias"><span class="badge b-neut" data-ai-post="${origIdx}">AI: MENGANALISIS</span></td>
               <td data-label="Analisa AI"><button class="btn btn-ai" onclick="inspectCalEventWithAI(${origIdx})">Analisa AI</button></td>
             </tr>
           `;
@@ -2596,7 +2596,7 @@
         html += buildRowsHtml(pastArchive, true);
       }
       tbody.innerHTML = html;
-      // Bias kalender dihitung langsung dari data tanpa menunggu API AI.
+      observeCalendarAI(tbody);
     }
 
     const calendarAICache = new Map();
@@ -2616,24 +2616,20 @@
         el.className = "badge " + (value === "BULLISH" ? "b-bull" : value === "BEARISH" ? "b-bear" : "b-neut");
         el.title = reason || "";
       };
-      badge(exp, result.expBias, "AI: ", result.reasonExp || result.intro);
-      badge(post, result.postBias, "AI: ", result.reasonPost || result.intro);
+      badge(exp, result.expBias, "EXP: ", result.reasonExp || result.intro);
+      badge(post, result.postBias, "POST: ", result.reasonPost || result.intro);
     }
     function observeCalendarAI(tbody) {
-      if (calendarAIObserver) calendarAIObserver.disconnect();
-      calendarAIObserver = new IntersectionObserver(entries => {
-        for (const entry of entries) {
-          if (!entry.isIntersecting) continue;
-          const idx = Number(entry.target.dataset.aiExp);
-          const ev = state.calendar[idx];
-          if (!ev) continue;
-          const key = calendarAIKey(ev);
-          if (calendarAICache.has(key)) paintCalendarAI(idx, calendarAICache.get(key));
-          else if (!calendarAIInFlight.has(key)) calendarAIQueue.add(idx);
-        }
-        if (calendarAIQueue.size) drainCalendarAI();
-      });
-      tbody.querySelectorAll("[data-ai-exp]").forEach(el => calendarAIObserver.observe(el));
+      if (!tbody) return;
+      for (const el of tbody.querySelectorAll("[data-ai-exp]")) {
+        const idx = Number(el.dataset.aiExp);
+        const ev = state.calendar[idx];
+        if (!ev) continue;
+        const key = calendarAIKey(ev);
+        if (calendarAICache.has(key)) paintCalendarAI(idx, calendarAICache.get(key));
+        else if (!calendarAIInFlight.has(key)) calendarAIQueue.add(idx);
+      }
+      if (calendarAIQueue.size) drainCalendarAI();
     }
     async function drainCalendarAI() {
       if (calendarAIBusy) return;
@@ -2667,7 +2663,7 @@
             for (const b of batch) {
               if (!state.calendar[b.idx] || calendarAIKey(state.calendar[b.idx]) !== b.key) continue;
               const el = document.querySelector('[data-ai-exp="' + b.idx + '"]');
-              if (el) { el.textContent = "AI UNAVAILABLE"; el.title = "Analisa AI gagal; refresh untuk mencoba lagi."; }
+              if (el) { el.textContent = "AI ERROR"; el.title = "Analisis AI gagal. Periksa konfigurasi layanan AI lalu refresh."; }
             }
           } finally { batch.forEach(b => calendarAIInFlight.delete(b.key)); }
         }
@@ -2726,22 +2722,23 @@
         `PENTING: Jangan membuat bagian bullish dan bearish terpisah. Satu event menghasilkan satu bias utama atau NEUTRAL-WAIT. Bias bukan sinyal entry dan tidak menjamin arah harga.`
       ].join("\n");
 
-      const analysisKey = JSON.stringify([ev.title, ev.date, ev.previous, ev.revisedPrevious, ev.forecast, cleanAct, res.expBias.txt, res.postBias.txt]);
+      const analysisKey = JSON.stringify([ev.title, ev.date, ev.previous, ev.revisedPrevious, ev.forecast, cleanAct, state.quotes?.xau?.price, state.quotes?.dxy?.price, state.quotes?.us10y?.price]);
       let replyText = calAnalysisCache.get(analysisKey) || "";
       if (!replyText) try {
-        const chatRes = await fetch("/api/chat", {
+        const liveRes = await fetch("/api/live?action=analyze-event", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ message: prompt, history: [], context: getTerminalSnapshot() })
+          cache: "no-store",
+          body: JSON.stringify({ event: ev, quotes: state.quotes || {} })
         });
-        if (chatRes.ok) {
-          const chatData = await chatRes.json();
-          if ((chatData?.success || chatData?.ok) && (chatData?.reply || chatData?.message)) replyText = chatData.reply || chatData.message;
+        if (liveRes.ok) {
+          const liveData = await liveRes.json();
+          if (liveData?.ok && liveData?.analysis) replyText = liveData.analysis;
         }
       } catch (e) {}
 
       if (requestId !== calAnalysisRequest) return;
-      if (replyText) { replyText = replyText.replace(/\bGemini\b/gi, "Asisten DaffaFX"); calAnalysisCache.set(analysisKey, replyText); }
+      if (replyText) { replyText = replyText.replace(/Asisten DaffaFX/gi, "Asisten DaffaFX"); calAnalysisCache.set(analysisKey, replyText); }
       if (!replyText) {
         replyText = actualIsReleased
           ? "🧭 STATUS: ACTUAL RELEASED\n📊 INTI DATA: Actual tersedia; bandingkan dengan Forecast dan periksa revisi Previous.\n⚪ KEPUTUSAN: WAIT MARKET CONFIRMATION.\n🔎 KONFIRMASI: Pantau DXY, US10Y/real yield, lalu reaksi XAUUSD pada H1 → M15 → M5.\n\nAsisten DaffaFX belum berhasil merespons. Ini panduan fallback, bukan analisis AI."
