@@ -2581,8 +2581,8 @@
               <td data-label="Forecast">${formatCalendarValue(ev, ev.forecast)}</td>
               <td data-label="Actual (Auto)"><span class="act-pill ${hasAct ? "has-actual" : ""}">${actDisplay}</span></td>
               <td data-label="Surprise">${res.surpriseTxt}</td>
-              <td data-label="Ekspektasi"><span class="badge b-neut" data-ai-exp="${origIdx}">AI WAIT</span></td>
-              <td data-label="Post-Bias"><span class="badge b-neut" data-ai-post="${origIdx}">${hasAct ? "AI WAIT" : "WAIT ACTUAL"}</span></td>
+              <td data-label="Ekspektasi"><span class="badge ${res.expBias.cls}">${res.expBias.txt}</span></td>
+              <td data-label="Post-Bias"><span class="badge ${res.postBias.cls}">${res.postBias.txt}</span></td>
               <td data-label="Analisa AI"><button class="btn btn-ai" onclick="inspectCalEventWithAI(${origIdx})">Analisa AI</button></td>
             </tr>
           `;
@@ -2596,7 +2596,7 @@
         html += buildRowsHtml(pastArchive, true);
       }
       tbody.innerHTML = html;
-      observeCalendarAI(tbody);
+      // Bias kalender dihitung langsung dari data tanpa menunggu API AI.
     }
 
     const calendarAICache = new Map();
