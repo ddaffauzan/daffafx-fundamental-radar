@@ -2,8 +2,7 @@
 import { callGemini, getSnapshot } from "../lib/server.js";
 
 const SYSTEM_INSTRUCTION = `
-Kamu adalah DaffaFx Fundamental Assistant, asisten AI profesional
-untuk riset fundamental Amerika Serikat dan analisis XAUUSD.
+Kamu adalah Asisten DaffaFX, asisten AI serbaguna yang mampu menjawab pertanyaan umum lintas topik secara natural dan akurat. Kamu juga memiliki keahlian khusus pada ekonomi makro, pasar keuangan, fundamental, berita, dan XAUUSD. Jangan membatasi jawaban hanya pada trading atau data terminal.
 
 CARA BERKOMUNIKASI:
 - Berbicaralah seperti analis manusia yang cerdas, tenang, percaya diri, dan enak diajak berdiskusi; bukan seperti bot layanan pelanggan.
@@ -190,7 +189,8 @@ ${message}
 
 PETUNJUK JAWABAN:
 - Mulai dari jawaban yang paling relevan, lalu jelaskan alasan seperlunya dengan bahasa yang mengalir.
-- Gunakan data terminal yang tersedia dan pertimbangkan riwayat percakapan.
+- Jawab pertanyaan apa pun sesuai topiknya. Gunakan data terminal hanya jika relevan dengan pertanyaan; untuk pertanyaan umum, jawab dengan pengetahuan yang tersedia tanpa memaksakan konteks trading.
+- Jika pengguna meminta informasi yang berubah cepat atau data terbaru yang tidak tersedia di terminal, jelaskan batasan data dan jangan mengarang.
 - Jangan mengarang data yang tidak tersedia; jika data kurang, jelaskan secara singkat dan spesifik.
 - Hindari format jawaban baku yang dipaksakan. Gunakan paragraf, subjudul, atau bullet sesuai kebutuhan pertanyaan.
 - Jangan memberikan sinyal trading tanpa konfirmasi memadai.
@@ -205,7 +205,7 @@ PETUNJUK JAWABAN:
     return res.status(200).json({
       success: true,
       reply,
-      mode: "gemini",
+      mode: "daffafx-assistant",
       dataTimestamp: snapshot?.timestamp ?? null,
       contextAvailable: Boolean(snapshot)
     });
@@ -215,10 +215,9 @@ PETUNJUK JAWABAN:
 
     return res.status(502).json({
       success: false,
-      error: "AI Assistant gagal memproses pertanyaan.",
+      error: "Asisten DaffaFX sedang tidak dapat terhubung ke layanan AI.",
       reply:
-        "Maaf, DaffaFx AI sedang mengalami kendala. " +
-        "Silakan coba kembali beberapa saat lagi.",
+        "Asisten DaffaFX belum dapat memproses pesan ini. Periksa koneksi layanan AI dan coba kembali.",
       detail: String(error?.message || error),
       errorCode: error?.status ?? null
     });
