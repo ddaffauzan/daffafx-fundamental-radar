@@ -3301,7 +3301,7 @@
         const extract = (key, nextKeys) => {
           const next = nextKeys.join("|");
           const lookahead = next ? "(?=\\s*(?:(?:" + next + "):|$))" : "(?=\\s*$)";
-          const match = raw.match(new RegExp("(?:^|\n)\\s*(?:[-*#]+\\s*)?" + key + ":\\s*([\\s\\S]*?)" + lookahead, "i"));
+          const match = raw.match(new RegExp("(?:^|\\n)\\s*(?:[-*#]+\\s*)?" + key + ":\\s*([\\s\\S]*?)" + lookahead, "i"));
           return match ? match[1].trim().replace(/^[-*#]+\s*/, "") : "";
         };
         const dataRead = extract("DATA_READ", ["BIAS_USD","BIAS_GOLD","REASONING","MARKET_IMPACT","OUTLOOK"]);
