@@ -91,10 +91,10 @@ function prepareSnapshot(snapshot) {
     quotes: snapshot.quotes ?? {},
     fred: snapshot.fred ?? {},
     calendar: Array.isArray(snapshot.calendar)
-      ? snapshot.calendar.slice(0, 100)
+      ? snapshot.calendar.slice(0, 25)
       : [],
     news: Array.isArray(snapshot.news)
-      ? snapshot.news.slice(0, 30)
+      ? snapshot.news.slice(0, 10)
       : []
   };
 }
@@ -179,10 +179,10 @@ export default async function handler(req, res) {
 
     const userPrompt = `
 DATA TERMINAL DAFFAFX:
-${safeStringify(terminalData, 26000)}
+${safeStringify(terminalData, 8500)}
 
 RIWAYAT PERCAKAPAN:
-${safeStringify(history, 8000)}
+${safeStringify(history, 2500)}
 
 PERTANYAAN TERBARU PENGGUNA:
 ${message}
@@ -199,7 +199,7 @@ PETUNJUK JAWABAN:
     const reply = await callGemini(
       SYSTEM_INSTRUCTION,
       userPrompt,
-      1800
+      1200
     );
 
     return res.status(200).json({
