@@ -64,7 +64,12 @@ function getMessage(body = {}) {
 }
 
 function isGreeting(message) {
-  return /^(halo|hai|hi|hello|hey|pagi|selamat pagi|siang|selamat siang|sore|selamat sore|malam|selamat malam|assalamualaikum|tes|test)[!.?, ]*$/i.test(message);
+  const value = String(message || "").trim().toLowerCase();
+  return /^(halo|hai|hi|hello|hey|pagi|selamat pagi|siang|selamat siang|sore|selamat sore|malam|selamat malam|assalamualaikum|tes|test|apa kabar|gimana kabar|bagaimana kabarmu|how are you|how's it going)[!.?, ]*$/i.test(value);
+}
+
+function isMarketQuestion(message) {
+  return /xau|gold|emas|usd|dxy|yield|obligasi|forex|forex|trading|market|pasar|saham|ihsg|bitcoin|btc|calendar|kalender|news|berita|inflasi|cpi|ppi|pce|fomc|fed|suku bunga|fundamental|ekonomi|data aktual|forecast|previous|actual|analisa|analisis/i.test(message);
 }
 
 function safeStringify(value, maxLength = 26000) {
@@ -145,7 +150,9 @@ export default async function handler(req, res) {
     return res.status(200).json({
       success: true,
       mode: "greeting",
-      reply: "Halo juga! Ada yang ingin kamu bahas hari ini?",
+      reply: /apa kabar|gimana kabar|bagaimana kabarmu|how are you|how's it going/i.test(message)
+        ? "Aku baik dan siap menemani kamu. Kamu sendiri bagaimana? Mau ngobrol santai atau bahas sesuatu?"
+        : "Halo! Aku Asisten DaffaFX. Kamu bisa tanya apa saja—mulai dari obrolan umum sampai ekonomi, berita, dan pasar keuangan.",
       contextAvailable: false
     });
   }
@@ -154,22 +161,26 @@ export default async function handler(req, res) {
     let snapshot = null;
     let snapshotError = null;
 
-    // Mengambil snapshot backend terbaru.
-    try {
-      snapshot = await getSnapshot(true);
-    } catch (error) {
-      snapshotError = String(error?.message || error);
-      console.error("DaffaFx Snapshot Error:", snapshotError);
+    // Pertanyaan umum tidak perlu memanggil snapshot pasar yang besar.
+    const needsMarketContext = isMarketQuestion(message);
+    if (needsMarketContext) {
+      try {
+        snapshot = await getSnapshot(true);
+      } catch (error) {
+        snapshotError = String(error?.message || error);
+        console.error("DaffaFx Snapshot Error:", snapshotError);
+      }
     }
 
-    // Konteks tambahan dari frontend.
-    const clientContext =
-      req.body?.context ??
-      req.body?.terminalData ??
-      req.body?.terminalContext ??
-      null;
+    // Konteks terminal hanya disertakan untuk pertanyaan pasar yang relevan.
+    const clientContext = needsMarketContext
+      ? (req.body?.context ?? req.body?.terminalData ?? req.body?.terminalContext ?? null)
+      : null;
 
-    const history = prepareHistory(req.body?.history);
+    const history = prepareHistory(req.body?.history).slice(-4).map(item => ({
+      ...item,
+      content: item.content.slice(0, 700)
+    }));
 
     const terminalData = {
       backendSnapshot: prepareSnapshot(snapshot),
@@ -179,10 +190,10 @@ export default async function handler(req, res) {
 
     const userPrompt = `
 DATA TERMINAL DAFFAFX:
-${safeStringify(terminalData, 8500)}
+${safeStringify(terminalData, 4200)}
 
 RIWAYAT PERCAKAPAN:
-${safeStringify(history, 2500)}
+${safeStringify(history, 1200)}
 
 PERTANYAAN TERBARU PENGGUNA:
 ${message}
@@ -199,7 +210,7 @@ PETUNJUK JAWABAN:
     const reply = await callGemini(
       SYSTEM_INSTRUCTION,
       userPrompt,
-      1200
+      500
     );
 
     return res.status(200).json({
