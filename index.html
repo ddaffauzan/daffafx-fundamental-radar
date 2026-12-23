@@ -2810,8 +2810,7 @@
               new Date(ev.date).toLocaleDateString("en-CA", { timeZone: "Asia/Jakarta" }) === dateFilter;
             const inUpcomingWindow = !dateFilter && ts >= now - 12 * 60 * 60 * 1000 &&
               ts <= now + 21 * 86400000;
-            return Number.isFinite(ts) && (dateFilter ? sameSelectedDate : inUpcomingWindow) &&
-              (String(ev.impact || "").toLowerCase() === "high" || inflation);
+            return Number.isFinite(ts) && (dateFilter ? sameSelectedDate : inUpcomingWindow);
           })
           .sort((a, b) => new Date(a.date) - new Date(b.date));
         const selectedWibDate = dateFilter || (eligible[0]
@@ -2819,7 +2818,7 @@
           : "");
         // Outlook accumulates every eligible high-impact / inflation headline in the selected day,
         // or the complete 21-day window when no date filter is selected.
-        const upcoming = eligible.slice(0, 16);
+        const upcoming = eligible.slice(0, 24);
         const dateLabels = [...new Set(upcoming.map(ev => new Date(ev.date).toLocaleDateString("en-CA", { timeZone: "Asia/Jakarta" })))].sort();
         const fmtDay = key => new Date(key + "T12:00:00+07:00").toLocaleDateString("id-ID", {
           timeZone: "Asia/Jakarta", weekday: "short", day: "2-digit", month: "long", year: "numeric"
