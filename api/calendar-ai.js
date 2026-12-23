@@ -58,7 +58,7 @@ function deriveInflationBias(event) {
 export default async function handler(req, res) {
   res.setHeader("Cache-Control", "no-store");
   if (req.method !== "POST") return res.status(405).json({ success: false });
-  const events = Array.isArray(req.body?.events) ? req.body.events.slice(0, 16) : [];
+  const events = Array.isArray(req.body?.events) ? req.body.events.slice(0, 24) : [];
   if (!events.length) return res.status(400).json({ success: false });
 
   const input = events.map((e, i) => ({
@@ -96,7 +96,7 @@ ATURAN ANALISIS:
 KELUARAN:
 Kembalikan JSON array valid saja. Setiap objek wajib berisi {id, expBias, postBias, intro, reasonExp, reasonPost}. Nilai bias hanya BULLISH, BEARISH, NEUTRAL, WAIT. intro maksimal 2 kalimat dan menjawab "news ini tentang apa". reasonExp maksimal 3 kalimat, wajib menyebut angka pembanding dan kesimpulan. reasonPost maksimal 3 kalimat; jika Actual kosong, tulis bahwa belum ada kesimpulan aktual dan postBias WAIT. Jangan mengarang angka, fakta rilis, atau reaksi pasar.`,
       JSON.stringify(input),
-      Math.min(3000, 800 + input.length * 180)
+      Math.min(3000, 700 + input.length * 120)
     );
 
     const raw = String(reply).trim().replace(/^\x60\x60\x60(?:json)?\s*/i, "").replace(/\s*\x60\x60\x60$/, "").trim();
