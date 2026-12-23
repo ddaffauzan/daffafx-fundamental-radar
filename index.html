@@ -3014,10 +3014,10 @@
         };
         const wrap=(value,x,y,maxW,font,color,lineH=30)=>{
           ctx.font=font;ctx.fillStyle=color;let yy=y;
-          for(const para of String(value??"").replace(/\\r/g,"").split("\\n")){
+          for(const para of String(value??"").replace(/\r/g,"").split("\n")){
             if(!para.trim()){yy+=lineH*.55;continue;}
             let line="";
-            for(const word of para.split(/\\s+/)){
+            for(const word of para.split(/\s+/)){
               const next=line?line+" "+word:word;
               if(ctx.measureText(next).width>maxW&&line){ctx.fillText(line,x,yy);yy+=lineH;line=word;}
               else line=next;
@@ -3028,10 +3028,10 @@
         };
         const measure=(value,maxW,font,lineH=30)=>{
           ctx.font=font;let rows=0;
-          for(const para of String(value??"").replace(/\\r/g,"").split("\\n")){
+          for(const para of String(value??"").replace(/\r/g,"").split("\n")){
             if(!para.trim()){rows+=.55;continue;}
             let line="";
-            for(const word of para.split(/\\s+/)){
+            for(const word of para.split(/\s+/)){
               const next=line?line+" "+word:word;
               if(ctx.measureText(next).width>maxW&&line){rows++;line=word;}else line=next;
             }
@@ -3047,10 +3047,10 @@
           }
           return v===null||v===undefined||v===""?"DATA BELUM TERSEDIA":String(v);
         };
-        const analysisText=String(aiOutlook||aiStatus).replace(/\\r/g,"").trim();
+        const analysisText=String(aiOutlook||aiStatus).replace(/\r/g,"").trim();
         const blocks=[];let current=null;
-        const labelRx=/^(📚|🧭|📊|🎯|🧠|⚪|🔎)?\\s*(NEWS INI TENTANG APA|STATUS|INTI DATA|AKUMULASI DATA|BIAS GOLD(?: GABUNGAN)?|BEDAH SELURUH NEWS|ALASAN|KEPUTUSAN|KONFIRMASI)\\s*:\\s*/i;
-        for(const raw of analysisText.split("\\n")){
+        const labelRx=/^(📚|🧭|📊|🎯|🧠|⚪|🔎)?\s*(NEWS INI TENTANG APA|STATUS|INTI DATA|AKUMULASI DATA|BIAS GOLD(?: GABUNGAN)?|BEDAH SELURUH NEWS|ALASAN|KEPUTUSAN|KONFIRMASI)\s*:\s*/i;
+        for(const raw of analysisText.split("\n")){
           const line=raw.trim();if(!line)continue;
           const m=line.match(labelRx);
           if(m){if(current)blocks.push(current);current={label:(m[1]?m[1]+" ":"")+m[2].toUpperCase(),body:line.slice(m[0].length).trim()};}
