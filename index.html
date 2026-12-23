@@ -2865,7 +2865,7 @@
         const isReleased = ev => ev.actual !== null && ev.actual !== undefined && ev.actual !== "";
         const n = value => {
           if (value === null || value === undefined || value === "") return null;
-          const match = String(value).replace(/,/g, "").match(/[-+]?\d*\\.?\d+/);
+          const match = String(value).replace(/,/g, "").match(/[-+]?\d*\.?\d+/);
           return match ? Number(match[0]) : null;
         };
         const fallbackFor = ev => {
@@ -3111,6 +3111,8 @@
         // Panels use independent heights: calendar hugs its content, no oversized blank area.
         rr(LX,TOP,LEFT,calendarPanelH,14,"#050505","rgba(203,169,99,.68)",2.2);
         rr(RX,TOP,RIGHT,analysisPanelH,14,"#050505","rgba(203,169,99,.68)",2.2);
+        // Visible but restrained DF signature sits above the dark panel fill and below all text.
+        ctx.save();ctx.globalAlpha=.045;ctx.fillStyle="#d6b46d";ctx.textAlign="center";ctx.font="900 260px Arial, sans-serif";ctx.fillText("DF",RX+RIGHT*.56,TOP+analysisPanelH*.68);ctx.font="bold 38px Arial, sans-serif";ctx.fillText("DAFFAFX",RX+RIGHT*.56,TOP+analysisPanelH*.68+48);ctx.restore();
         txt("01  /  ECONOMIC CALENDAR",LX+34,TOP+48,"bold 24px "+FONT,"#d9b96f");
         txt("EVENT PADA "+reportDateLabel.toUpperCase(),LX+34,TOP+81,"16px "+FONT,"#a6a6a6");
         txt("02  /  ANALISA FUNDAMENTAL",RX+34,TOP+48,"bold 24px "+FONT,"#d9b96f");
