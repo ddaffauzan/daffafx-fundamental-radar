@@ -2964,7 +2964,7 @@
             "🎯 BIAS GOLD GABUNGAN: " + biasLabel + ". Skor berbobot " + score + " dari " + totalWeight + ". " + (consensus==="MIXED" ? "Arah berita saling bertentangan atau belum cukup dominan; jangan memaksakan bias." : "Arah mayoritas berita mendukung kesimpulan " + consensus + ", tetapi bukan jaminan harga bergerak searah."),
             "🧠 BEDAH SELURUH NEWS:\n" + reasons.join("\n\n"),
             "⚪ KEPUTUSAN: " + (bias==="WAIT" ? "JANGAN PAKSA ENTRY. Tunggu berita utama memberi arah yang lebih jelas dan amati respons USD/yield." : "Jadikan bias gabungan sebagai konteks makro, bukan sinyal entry. Tunggu volatilitas rilis mereda dan cari konfirmasi harga sebelum mengambil posisi."),
-            "🔎 KONFIRMASI: Pantau DXY, US10Y/real yield, serta struktur XAUUSD H1 → M15 → M5. Jika USD/yield bergerak berlawanan atau harga gagal mengonfirmasi, abaikan bias kalender."
+            "🔎 KONFIRMASI: Pantau DXY dan US10Y, serta struktur XAUUSD H1 → M15 → M5. Jika USD/yield bergerak berlawanan atau harga gagal mengonfirmasi, abaikan bias kalender."
           ].join("\n");
           const isRuleFallback = Boolean(payload.fallback) || payload.engine === "daffafx-rule-fallback";
           aiStatus = isRuleFallback
@@ -2994,7 +2994,7 @@
             "🎯 BIAS GOLD GABUNGAN: "+biasLabel+". Skor berbobot "+score+" dari "+totalWeight+".",
             "🧠 BEDAH SELURUH NEWS:\n"+allReasons.join("\n\n")+"\n\nIni pembacaan numerik cadangan, bukan respons AI; layanan AI sedang tidak tersedia.",
             "⚪ KEPUTUSAN: "+(bias==="WAIT"?"Jangan paksa entry; berita saling bertentangan atau data belum cukup.":"Gunakan bias sebagai konteks makro, bukan sinyal entry. Tunggu konfirmasi USD, yield, dan harga."),
-            "🔎 KONFIRMASI: Pantau DXY, US10Y/real yield, serta struktur XAUUSD H1 → M15 → M5."
+            "🔎 KONFIRMASI: Pantau DXY dan US10Y, serta struktur XAUUSD H1 → M15 → M5."
           ].join("\n");
           aiStatus = "NUMERIC FALLBACK • AI SEDANG TIDAK TERSEDIA";
           aiEngineLabel = "DAFFAFX DATA ENGINE";
@@ -3419,7 +3419,7 @@
           reasoning: [biasUsdText ? "Bias USD: " + biasUsdText : "", biasGoldText ? "Bias Gold: " + biasGoldText : "", reasoning].filter(Boolean).join("\n\n"),
           marketImpact: marketImpact || "Transmisi pasar belum dijelaskan secara memadai.",
           goldImpact: marketImpact,
-          outlook: [confidence ? "Keyakinan: " + confidence : "", outlook].filter(Boolean).join("\n\n") || "Pantau reaksi DXY, US10Y/real yield, serta struktur XAUUSD sebelum mengambil keputusan.",
+          outlook: [confidence ? "Keyakinan: " + confidence : "", outlook].filter(Boolean).join("\n\n") || "Pantau reaksi DXY dan US10Y, serta struktur XAUUSD sebelum mengambil keputusan.",
           sopCheck: outlook,
           outlookLabel,
           outlookCls
