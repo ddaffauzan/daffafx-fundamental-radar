@@ -3078,11 +3078,23 @@
         ctx.fillStyle=bg;ctx.fillRect(0,0,W,H);
         const glow=ctx.createRadialGradient(W*.5,100,10,W*.5,100,1500);glow.addColorStop(0,"rgba(255,190,50,.24)");glow.addColorStop(1,"rgba(255,190,50,0)");
         ctx.fillStyle=glow;ctx.fillRect(0,0,W,H);
-        ctx.save();ctx.globalAlpha=.09;ctx.strokeStyle="#d7a83e";ctx.lineWidth=3;
-        for(let i=0;i<65;i++){const x=PAD+i*36,base=H*.86+Math.sin(i*.48)*75;ctx.beginPath();ctx.moveTo(x,base-50);ctx.lineTo(x,base+65);ctx.stroke();ctx.fillStyle=i%2?"#d9a83d":"#9c7b36";ctx.fillRect(x-8,base-20,16,44+(i%4)*8);}
+        // Full-bleed cinematic market artwork: gold candlesticks, chart paths and corner ornaments.
+        ctx.save();ctx.globalAlpha=.15;ctx.strokeStyle="#d7a83e";ctx.lineWidth=3;
+        for(let i=0;i<65;i++){const x=PAD+i*36,base=H*.84+Math.sin(i*.48)*75;ctx.beginPath();ctx.moveTo(x,base-62);ctx.lineTo(x,base+72);ctx.stroke();ctx.fillStyle=i%2?"#d9a83d":"#9c7b36";ctx.fillRect(x-9,base-24,18,50+(i%4)*9);}
         ctx.restore();
-        ctx.save();ctx.globalAlpha=.055;ctx.fillStyle="#e9bd55";ctx.textAlign="center";ctx.font="900 520px Arial";ctx.fillText("DF",W*.52,H*.68);ctx.restore();
-        rr(18,18,W-36,H-36,34,"rgba(0,0,0,.1)","#a87920",4);rr(31,31,W-62,H-62,27,"rgba(0,0,0,0)","rgba(255,214,112,.45)",2);
+        ctx.save();ctx.globalAlpha=.18;ctx.strokeStyle="#e9bd55";ctx.lineWidth=5;ctx.beginPath();
+        for(let i=0;i<24;i++){const x=PAD+40+i*96,y=H*.79-Math.sin(i*.55)*72-i*2;if(i===0)ctx.moveTo(x,y);else ctx.lineTo(x,y);}
+        ctx.stroke();ctx.globalAlpha=.07;ctx.lineWidth=20;ctx.stroke();ctx.restore();
+        ctx.save();ctx.globalAlpha=.065;ctx.fillStyle="#e9bd55";ctx.textAlign="center";ctx.font="900 520px Arial";ctx.fillText("DF",W*.52,H*.68);ctx.restore();
+        // Gold ornamental corner filigree and radiant separators.
+        ctx.save();ctx.strokeStyle="rgba(241,194,87,.72)";ctx.lineWidth=3;
+        [[PAD+12,PAD+12,1,1],[W-PAD-12,PAD+12,-1,1],[PAD+12,H-PAD-12,1,-1],[W-PAD-12,H-PAD-12,-1,-1]].forEach(([x,y,sx,sy])=>{
+          ctx.beginPath();ctx.moveTo(x,y+sy*118);ctx.quadraticCurveTo(x,y,x+sx*118,y);ctx.stroke();
+          ctx.beginPath();ctx.moveTo(x+sx*20,y+sy*12);ctx.lineTo(x+sx*78,y+sy*12);ctx.moveTo(x+sx*12,y+sy*20);ctx.lineTo(x+sx*12,y+sy*78);ctx.stroke();
+          ctx.beginPath();ctx.arc(x+sx*18,y+sy*18,5,0,Math.PI*2);ctx.fillStyle="#f3ce78";ctx.fill();
+        });
+        ctx.restore();
+        rr(18,18,W-36,H-36,34,"rgba(0,0,0,.1)","#c29337",5);rr(31,31,W-62,H-62,27,"rgba(0,0,0,0)","rgba(255,214,112,.62)",2);
 
         // Cinematic masthead, logo and gold ornaments.
         rr(PAD,48,CONTENT,HEADER,28,"rgba(7,6,4,.94)","rgba(244,190,64,.95)",3);
@@ -3191,7 +3203,22 @@
           const biasWord=bullish?"BULLISH":bearish?"BEARISH":/WAIT|MIXED|NEUTRAL/i.test(bias.body)?"WAIT / MIXED":"BIAS BELUM TERKONFIRMASI";
           const biasColor=bullish?"#68ff9b":bearish?"#ff7c70":"#f0d28a";
           const cardH=Math.max(170,blockHeights[biasIndex]);
-          rr(rightX+30,ay,rightW-60,cardH,22,"rgba(4,15,7,.96)",biasColor,4);
+          rr(rightX+30,ay,rightW-60,cardH,22,bullish?"rgba(4,19,10,.97)":bearish?"rgba(24,6,5,.97)":"rgba(19,15,7,.97)",biasColor,4);
+          ctx.save();ctx.globalAlpha=.16;ctx.translate(rightX+rightW-300,ay+cardH*.56);ctx.scale(1.9,1.9);ctx.fillStyle=biasColor;ctx.strokeStyle=biasColor;ctx.lineWidth=5;
+          // Large custom bull / bear crest as a built-in illustration, not a stock icon.
+          if(bullish){
+            ctx.beginPath();ctx.moveTo(-58,-28);ctx.quadraticCurveTo(-105,-94,-150,-66);ctx.quadraticCurveTo(-120,-18,-72,-5);ctx.quadraticCurveTo(-86,48,-46,75);ctx.quadraticCurveTo(0,104,46,75);ctx.quadraticCurveTo(86,48,72,-5);ctx.quadraticCurveTo(120,-18,150,-66);ctx.quadraticCurveTo(105,-94,58,-28);ctx.quadraticCurveTo(0,-58,-58,-28);ctx.closePath();ctx.fill();
+            ctx.beginPath();ctx.moveTo(-60,-30);ctx.quadraticCurveTo(-105,-90,-145,-62);ctx.moveTo(60,-30);ctx.quadraticCurveTo(105,-90,145,-62);ctx.stroke();
+            ctx.beginPath();ctx.arc(-25,12,5,0,Math.PI*2);ctx.arc(25,12,5,0,Math.PI*2);ctx.fillStyle="#f5e5b7";ctx.fill();
+          }else if(bearish){
+            ctx.beginPath();ctx.arc(-48,-40,28,0,Math.PI*2);ctx.arc(48,-40,28,0,Math.PI*2);ctx.fill();
+            ctx.beginPath();ctx.moveTo(-75,-25);ctx.quadraticCurveTo(-100,65,0,88);ctx.quadraticCurveTo(100,65,75,-25);ctx.quadraticCurveTo(0,-78,-75,-25);ctx.closePath();ctx.fill();
+            ctx.beginPath();ctx.ellipse(0,32,34,25,0,0,Math.PI*2);ctx.fillStyle="#f2d9a0";ctx.fill();
+            ctx.beginPath();ctx.arc(-25,-8,5,0,Math.PI*2);ctx.arc(25,-8,5,0,Math.PI*2);ctx.fillStyle="#2b100b";ctx.fill();
+          }else{
+            ctx.beginPath();ctx.arc(0,0,68,0,Math.PI*2);ctx.stroke();ctx.beginPath();ctx.moveTo(-38,0);ctx.lineTo(38,0);ctx.moveTo(0,-38);ctx.lineTo(0,38);ctx.stroke();
+          }
+          ctx.restore();
           ctx.shadowColor=biasColor;ctx.shadowBlur=28;ctx.strokeStyle=biasColor;ctx.lineWidth=2;ctx.strokeRect(rightX+46,ay+16,rightW-92,cardH-32);ctx.shadowBlur=0;
           txt("BIAS GOLD",rightX+68,ay+65,"bold 28px "+FONT,"#f0d38a");
           txt(biasWord,rightX+rightW-70,ay+75,"900 64px "+FONT,biasColor,"right");
