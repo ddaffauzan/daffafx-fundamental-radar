@@ -3000,8 +3000,8 @@
           aiEngineLabel = "DAFFAFX DATA ENGINE";
         }
 
-        const W=2200,PAD=76,GAP=42,LEFT=1010,RIGHT=W-PAD*2-GAP-LEFT;
-        const LX=PAD,RX=PAD+LEFT+GAP,HEADER=252,STRIP_Y=286,STRIP_H=112,TOP=430;
+        // Premium editorial layout: full-width calendar first, full-width AI research below.
+        const W=2200,PAD=76,GAP=24,CONTENT=W-PAD*2,HEADER=220,STRIP_Y=258,STRIP_H=112,TOP=404;
         const FONT="Arial, sans-serif";
         const canvas=document.createElement("canvas"),ctx=canvas.getContext("2d");
         if(!ctx)throw new Error("Canvas tidak tersedia pada browser ini.");
@@ -3014,10 +3014,10 @@
         };
         const wrap=(value,x,y,maxW,font,color,lineH=30)=>{
           ctx.font=font;ctx.fillStyle=color;let yy=y;
-          for(const para of String(value??"").replace(/\r/g,"").split("\n")){
+          for(const para of String(value??"").replace(/\\r/g,"").split("\\n")){
             if(!para.trim()){yy+=lineH*.55;continue;}
             let line="";
-            for(const word of para.split(/\s+/)){
+            for(const word of para.split(/\\s+/)){
               const next=line?line+" "+word:word;
               if(ctx.measureText(next).width>maxW&&line){ctx.fillText(line,x,yy);yy+=lineH;line=word;}
               else line=next;
@@ -3028,10 +3028,10 @@
         };
         const measure=(value,maxW,font,lineH=30)=>{
           ctx.font=font;let rows=0;
-          for(const para of String(value??"").replace(/\r/g,"").split("\n")){
+          for(const para of String(value??"").replace(/\\r/g,"").split("\\n")){
             if(!para.trim()){rows+=.55;continue;}
             let line="";
-            for(const word of para.split(/\s+/)){
+            for(const word of para.split(/\\s+/)){
               const next=line?line+" "+word:word;
               if(ctx.measureText(next).width>maxW&&line){rows++;line=word;}else line=next;
             }
@@ -3047,12 +3047,10 @@
           }
           return v===null||v===undefined||v===""?"DATA BELUM TERSEDIA":String(v);
         };
-
-        // Convert AI answer to clearly separated editorial sections.
-        const analysisText=String(aiOutlook||aiStatus).replace(/\r/g,"").trim();
+        const analysisText=String(aiOutlook||aiStatus).replace(/\\r/g,"").trim();
         const blocks=[];let current=null;
-        const labelRx=/^(📚|🧭|📊|🎯|🧠|⚪|🔎)?\s*(NEWS INI TENTANG APA|STATUS|INTI DATA|AKUMULASI DATA|BIAS GOLD(?: GABUNGAN)?|BEDAH SELURUH NEWS|ALASAN|KEPUTUSAN|KONFIRMASI)\s*:\s*/i;
-        for(const raw of analysisText.split("\n")){
+        const labelRx=/^(📚|🧭|📊|🎯|🧠|⚪|🔎)?\\s*(NEWS INI TENTANG APA|STATUS|INTI DATA|AKUMULASI DATA|BIAS GOLD(?: GABUNGAN)?|BEDAH SELURUH NEWS|ALASAN|KEPUTUSAN|KONFIRMASI)\\s*:\\s*/i;
+        for(const raw of analysisText.split("\\n")){
           const line=raw.trim();if(!line)continue;
           const m=line.match(labelRx);
           if(m){if(current)blocks.push(current);current={label:(m[1]?m[1]+" ":"")+m[2].toUpperCase(),body:line.slice(m[0].length).trim()};}
@@ -3062,167 +3060,116 @@
         if(current)blocks.push(current);
         if(!blocks.length)blocks.push({label:"ANALISA FUNDAMENTAL",body:analysisText||aiStatus});
 
-        // Compact calendar cards; Previous / Forecast / Actual always share one row.
+        const tableX=PAD+28,tableW=CONTENT-56;
+        const cols=[.43,.12,.14,.14,.17].map(v=>v*tableW);
+        const colX=[tableX,tableX+cols[0],tableX+cols[0]+cols[1],tableX+cols[0]+cols[1]+cols[2],tableX+cols[0]+cols[1]+cols[2]+cols[3]];
         const eventLayouts=upcoming.map(ev=>{
           const title=String(ev.title||ev.name||"Economic Event");
-          const titleH=measure(title,LEFT-100,"bold 26px "+FONT,32);
+          const titleH=measure(title,cols[0]-130,"bold 25px "+FONT,31);
           const source=String(ev.source||(Array.isArray(ev.sources)?ev.sources.join(" + "):"Calendar"));
-          const sourceH=measure(source,LEFT-100,"14px "+FONT,19);
-          const h=136+titleH+sourceH;
-          return {ev,title,source,h};
+          const sourceH=measure(source,cols[0]-130,"14px "+FONT,19);
+          return {ev,title,source,h:Math.max(116,54+titleH+sourceH)};
         });
-        const calendarContentH=116+eventLayouts.reduce((sum,e)=>sum+e.h+14,0)+34;
+        const calendarH=138+eventLayouts.reduce((sum,e)=>sum+e.h+12,0)+28;
         const dateTimes=upcoming.map(ev=>{
           const d=new Date(ev.date);
           return Number.isNaN(d.getTime())?"Waktu tidak tersedia":d.toLocaleString("id-ID",{timeZone:"Asia/Jakarta",weekday:"short",day:"2-digit",month:"short",hour:"2-digit",minute:"2-digit",hour12:false})+" WIB";
         });
         const scheduleLabel=dateTimes.length===1?dateTimes[0]:dateTimes[0]+"  —  "+dateTimes[dateTimes.length-1];
-        const scheduleH=78;
         const blockHeights=blocks.map(b=>{
-          const isBias=/BIAS GOLD/i.test(b.label);
-          const isDeep=/BEDAH SELURUH NEWS|ALASAN/i.test(b.label);
-          const font=isBias?"bold 27px "+FONT:isDeep?"18px "+FONT:"20px "+FONT;
-          const lineH=isBias?36:isDeep?27:30;
-          return Math.max(isBias?174:142,(isBias?132:108)+measure(b.body,RIGHT-112,font,lineH));
+          const isBias=/BIAS GOLD/i.test(b.label),isDeep=/BEDAH SELURUH NEWS|ALASAN/i.test(b.label);
+          const font=isBias?"bold 32px "+FONT:isDeep?"21px "+FONT:"23px "+FONT;
+          const lineH=isBias?42:isDeep?31:34;
+          return Math.max(isBias?150:126,(isBias?104:88)+measure(b.body,CONTENT-180,font,lineH));
         });
-        const analysisContentH=116+scheduleH+16+blockHeights.reduce((sum,h)=>sum+h+13,0)+34;
-        const calendarPanelH=calendarContentH;
-        const analysisPanelH=analysisContentH;
-        const H=TOP+Math.max(calendarPanelH,analysisPanelH)+100;
+        const analysisH=166+blockHeights.reduce((sum,h)=>sum+h+18,0)+40;
+        const H=TOP+calendarH+32+analysisH+96;
         canvas.width=W;canvas.height=H;
-
-        // Deep black background, restrained candle texture, double gold border.
         const bg=ctx.createLinearGradient(0,0,W,H);
-        bg.addColorStop(0,"#030303");bg.addColorStop(.52,"#090909");bg.addColorStop(1,"#030303");
+        bg.addColorStop(0,"#030303");bg.addColorStop(.5,"#0b0a08");bg.addColorStop(1,"#020202");
         ctx.fillStyle=bg;ctx.fillRect(0,0,W,H);
-        const glow=ctx.createRadialGradient(W*.7,100,20,W*.7,100,1200);
-        glow.addColorStop(0,"rgba(194,155,78,.14)");glow.addColorStop(1,"rgba(194,155,78,0)");
+        const glow=ctx.createRadialGradient(W*.55,80,20,W*.55,80,1350);
+        glow.addColorStop(0,"rgba(194,155,78,.16)");glow.addColorStop(1,"rgba(194,155,78,0)");
         ctx.fillStyle=glow;ctx.fillRect(0,0,W,H);
-        ctx.save();ctx.globalAlpha=.075;ctx.strokeStyle="#b59a63";ctx.lineWidth=2;
-        for(let i=0;i<38;i++){
-          const x=PAD+i*54,base=620+Math.sin(i*.72)*100+i*4;
-          ctx.beginPath();ctx.moveTo(x,base-48);ctx.lineTo(x,base+52);ctx.stroke();
-          ctx.fillStyle=i%2?"#72a28a":"#b97870";ctx.fillRect(x-9,base-20,18,40+(i%4)*7);
-        }
+        ctx.save();ctx.globalAlpha=.07;ctx.strokeStyle="#b59a63";ctx.lineWidth=2;
+        for(let i=0;i<42;i++){const x=PAD+i*50,base=H*.76+Math.sin(i*.72)*90;ctx.beginPath();ctx.moveTo(x,base-48);ctx.lineTo(x,base+52);ctx.stroke();ctx.fillStyle=i%2?"#72a28a":"#b97870";ctx.fillRect(x-8,base-19,16,38+(i%4)*7);}
         ctx.restore();
-        // Subtle oversized DF watermark, intentionally behind report panels.
-        ctx.save();
-        ctx.globalAlpha=.055;
-        ctx.fillStyle="#d6b46d";
-        ctx.textAlign="center";
-        ctx.font="900 390px Arial, sans-serif";
-        ctx.fillText("DF",W*.52,H*.58);
-        ctx.font="bold 54px Arial, sans-serif";
-        ctx.fillText("DAFFAFX",W*.52,H*.58+70);
-        ctx.restore();
-        rr(22,22,W-44,H-44,26,"rgba(0,0,0,.10)","rgba(203,169,99,.78)",3);
+        ctx.save();ctx.globalAlpha=.045;ctx.fillStyle="#d6b46d";ctx.textAlign="center";ctx.font="900 420px Arial";ctx.fillText("DF",W*.52,H*.66);ctx.restore();
+        rr(22,22,W-44,H-44,26,"rgba(0,0,0,.08)","rgba(203,169,99,.78)",3);
         rr(32,32,W-64,H-64,21,"rgba(0,0,0,0)","rgba(203,169,99,.22)",1);
 
-        // Branded masthead.
-        rr(PAD,52,W-PAD*2,176,17,"rgba(12,12,12,.98)","rgba(203,169,99,.46)",2);
+        // Header with DaffaFx identity.
+        rr(PAD,48,CONTENT,HEADER,18,"rgba(10,10,10,.96)","rgba(203,169,99,.55)",2);
         const logo=new Image();logo.crossOrigin="anonymous";
         const logoReady=await new Promise(resolve=>{logo.onload=()=>resolve(true);logo.onerror=()=>resolve(false);logo.src="/assets/daffafx-logo.png";});
-        if(logoReady){const scale=Math.min(126/logo.width,126/logo.height);ctx.drawImage(logo,PAD+28,76,logo.width*scale,logo.height*scale);}
-        else txt("DAFFAFX",PAD+30,145,"bold 42px "+FONT,"#d6b46d");
-        txt("GOLD MACRO OUTLOOK",PAD+188,112,"bold 47px "+FONT,"#f4f1e9");
-        txt("FUNDAMENTAL BRIEFING  /  XAUUSD",PAD+192,153,"bold 18px "+FONT,"#c7b994");
-        txt("ECONOMIC CALENDAR  •  MACRO DRIVERS  •  GOLD OUTLOOK",PAD+192,190,"16px "+FONT,"#a7a7a7");
-        txt("DAFFAFX FUNDAMENTAL RADAR",W-PAD-28,101,"bold 19px "+FONT,"#d6b46d","right");
-        txt("RESEARCH NOTE  |  "+dateWib(Date.now()),W-PAD-28,138,"15px "+FONT,"#a8a8a8","right");
-        txt("MACRO RESEARCH  •  WIB",W-PAD-28,174,"14px "+FONT,"#8a8a8a","right");
+        if(logoReady){const scale=Math.min(142/logo.width,142/logo.height);ctx.drawImage(logo,PAD+28,78,logo.width*scale,logo.height*scale);}
+        else txt("DF",PAD+42,158,"900 72px "+FONT,"#d6b46d");
+        txt("DAFFAFX FUNDAMENTAL RADAR",PAD+210,112,"bold 22px "+FONT,"#d6b46d");
+        txt("GOLD MACRO OUTLOOK",PAD+210,166,"bold 52px "+FONT,"#f4f1e9");
+        txt("ECONOMIC NEWS  /  DEEP MACRO INTELLIGENCE  /  XAUUSD",PAD+214,204,"17px "+FONT,"#aaa398");
+        txt("RESEARCH NOTE  •  "+dateWib(Date.now()),W-PAD-30,112,"bold 18px "+FONT,"#d6b46d","right");
+        txt(reportDateLabel.toUpperCase()+"  |  WIB",W-PAD-30,158,"17px "+FONT,"#b9b3a7","right");
 
-        // Three supporting macro gauges only. Real yield is intentionally omitted.
-        const stripGap=22,stripW=(W-PAD*2-stripGap*2)/3;
+        const stripGap=22,stripW=(CONTENT-stripGap*2)/3;
         const market=[["CRUDE OIL  /  WTI",valueOf(state.quotes?.wti)],["DOLLAR INDEX  /  DXY",valueOf(state.quotes?.dxy)],["US 10Y TREASURY YIELD",valueOf(state.quotes?.us10y)]];
-        market.forEach((item,i)=>{
-          const x=PAD+i*(stripW+stripGap);
-          rr(x,STRIP_Y,stripW,STRIP_H,13,"rgba(15,15,15,.98)","rgba(203,169,99,.50)",2);
-          rr(x+18,STRIP_Y+21,4,STRIP_H-42,2,"#c9a45c");
-          txt(item[0],x+38,STRIP_Y+40,"bold 15px "+FONT,"#b6a57f");
-          wrap(item[1],x+38,STRIP_Y+79,stripW-66,"bold 24px "+FONT,"#f0eee8",29);
-        });
+        market.forEach((item,i)=>{const x=PAD+i*(stripW+stripGap);rr(x,STRIP_Y,stripW,STRIP_H,13,"rgba(15,15,15,.96)","rgba(203,169,99,.48)",2);rr(x+18,STRIP_Y+20,4,STRIP_H-40,2,"#c9a45c");txt(item[0],x+40,STRIP_Y+42,"bold 16px "+FONT,"#b6a57f");wrap(item[1],x+40,STRIP_Y+83,stripW-70,"bold 27px "+FONT,"#f0eee8",32);});
 
-        // One continuous editorial canvas: avoid the old two-card dashboard look.
-        const contentPanelH=Math.max(calendarPanelH,analysisPanelH);
-        rr(PAD,TOP,W-PAD*2,contentPanelH,18,"rgba(5,5,5,.92)","rgba(203,169,99,.72)",2.2);
-        ctx.strokeStyle="rgba(203,169,99,.42)";ctx.lineWidth=1.4;
-        ctx.beginPath();ctx.moveTo(RX-GAP/2,TOP+28);ctx.lineTo(RX-GAP/2,TOP+contentPanelH-28);ctx.stroke();
-        // Visible but restrained DF signature sits above the dark panel fill and below all text.
-        ctx.save();ctx.globalAlpha=.045;ctx.fillStyle="#d6b46d";ctx.textAlign="center";ctx.font="900 260px Arial, sans-serif";ctx.fillText("DF",RX+RIGHT*.56,TOP+analysisPanelH*.68);ctx.font="bold 38px Arial, sans-serif";ctx.fillText("DAFFAFX",RX+RIGHT*.56,TOP+analysisPanelH*.68+48);ctx.restore();
-        txt("01  /  HIGH IMPACT NEWS HARI INI",LX+34,TOP+48,"bold 24px "+FONT,"#e4c77f");
-        txt(upcoming.length+" HIGH IMPACT RELEASES  •  "+reportDateLabel.toUpperCase(),LX+34,TOP+81,"16px "+FONT,"#a6a6a6");
-        txt("02  /  DEEP MACRO INTELLIGENCE",RX+34,TOP+48,"bold 24px "+FONT,"#e4c77f");
-        txt("TODAY HIGH IMPACT ONLY  •  XAUUSD OUTLOOK",RX+34,TOP+81,"bold 15px "+FONT,"#c7b994");
-        txt(aiEngineLabel,RX+RIGHT-34,TOP+48,"bold 15px "+FONT,"#d9b96f","right");
-
-        let cy=TOP+104;
-        // Compact editorial calendar: one clean table header, then airy release rows.
-        const tableX=LX+22,tableW=LEFT-44;
-        const metricX=tableX+Math.round(tableW*.49);
-        const metricW=(tableW*.51-24)/4;
-        txt("RELEASE / WAKTU WIB",tableX+8,cy+23,"bold 13px "+FONT,"#bda66f");
-        ["PREVIOUS","REVISED","FORECAST","ACTUAL"].forEach((label,k)=>txt(label,metricX+k*metricW,cy+23,"bold 13px "+FONT,"#bda66f"));
-        ctx.strokeStyle="rgba(203,169,99,.48)";ctx.lineWidth=1.4;
-        ctx.beginPath();ctx.moveTo(tableX,cy+38);ctx.lineTo(tableX+tableW,cy+38);ctx.stroke();
-        cy+=48;
-        eventLayouts.forEach(({ev,title,source,h},index)=>{
-          const x=tableX,w=tableW;
+        // Full-width economic calendar section.
+        let y=TOP;
+        rr(PAD,y,CONTENT,calendarH,18,"rgba(5,5,5,.91)","rgba(203,169,99,.66)",2);
+        txt("01  /  HIGH IMPACT NEWS HARI INI",PAD+34,y+52,"bold 28px "+FONT,"#e4c77f");
+        txt(upcoming.length+" HIGH IMPACT RELEASES  •  "+reportDateLabel.toUpperCase(),PAD+36,y+88,"17px "+FONT,"#aaa69d");
+        txt("ECONOMIC CALENDAR  •  US DATA",W-PAD-34,y+54,"bold 16px "+FONT,"#c9b783","right");
+        let ty=y+118;
+        const headers=["RELEASE / WAKTU WIB","PREVIOUS","REVISED PREVIOUS","FORECAST","ACTUAL"];
+        headers.forEach((label,i)=>txt(label,colX[i]+(i?12:10),ty,"bold 15px "+FONT,"#c9ae70"));
+        ctx.strokeStyle="rgba(203,169,99,.5)";ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(tableX,ty+18);ctx.lineTo(tableX+tableW,ty+18);ctx.stroke();
+        ty+=35;
+        eventLayouts.forEach(({ev,title,source,h})=>{
           const impact=String(ev.impact||"—").toUpperCase();
-          const impactColor=impact==="HIGH"?"#f08b83":impact==="MEDIUM"?"#dfc17d":"#b7b7b7";
           const dt=new Date(ev.date);
           const time=Number.isNaN(dt.getTime())?"Waktu tidak tersedia":dt.toLocaleString("id-ID",{timeZone:"Asia/Jakarta",day:"2-digit",month:"short",hour:"2-digit",minute:"2-digit",hour12:false})+" WIB";
-          rr(x+7,cy+10,72,24,5,"rgba(190,151,78,.10)","rgba(190,151,78,.32)",1);
-          txt(impact,x+43,cy+27,"bold 12px "+FONT,impactColor,"center");
-          const titleBottom=wrap(title,x+94,cy+29,metricX-(x+112),"bold 20px "+FONT,"#f4f0e7",25);
-          txt(time,x+94,Math.max(cy+51,titleBottom+2),"13px "+FONT,"#a9a9a9");
-          const values=[asText(ev.previous),ev.revisedPrevious===null||ev.revisedPrevious===undefined||ev.revisedPrevious===""?"—":asText(ev.revisedPrevious),asText(ev.forecast),ev.actual===null||ev.actual===undefined||ev.actual===""?"BELUM RILIS":asText(ev.actual)];
-          values.forEach((value,k)=>{
-            const mx=metricX+k*metricW;
-            wrap(value,mx,cy+34,metricW-12,"bold 19px "+FONT,k===3&&value==="BELUM RILIS"?"#e2bf72":"#eeeae0",24);
-          });
-          txt(source,x+94,cy+h-8,"12px "+FONT,"#77736a");
-          ctx.strokeStyle="rgba(203,169,99,.20)";ctx.lineWidth=1;
-          ctx.beginPath();ctx.moveTo(x,cy+h+5);ctx.lineTo(x+w,cy+h+5);ctx.stroke();
-          cy+=h+14;
+          rr(tableX+5,ty+8,76,27,5,"rgba(190,151,78,.10)","rgba(190,151,78,.32)",1);
+          txt(impact,tableX+43,ty+27,"bold 13px "+FONT,impact==="HIGH"?"#ef9186":"#d9bd7d","center");
+          const titleBottom=wrap(title,tableX+98,ty+30,cols[0]-120,"bold 22px "+FONT,"#f4f0e7",27);
+          txt(time,tableX+98,titleBottom+1,"14px "+FONT,"#aaa69d");
+          txt(source,tableX+98,ty+h-9,"13px "+FONT,"#77736a");
+          const vals=[asText(ev.previous),ev.revisedPrevious==null||ev.revisedPrevious===""?"—":asText(ev.revisedPrevious),asText(ev.forecast),ev.actual==null||ev.actual===""?"BELUM RILIS":asText(ev.actual)];
+          vals.forEach((v,k)=>wrap(v,colX[k+1]+12,ty+36,cols[k+1]-24,"bold 21px "+FONT,k===3&&v==="BELUM RILIS"?"#e2bf72":"#eeeae0",26));
+          ctx.strokeStyle="rgba(203,169,99,.20)";ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(tableX,ty+h+4);ctx.lineTo(tableX+tableW,ty+h+4);ctx.stroke();
+          ty+=h+12;
         });
+        txt("JADWAL RILIS  •  "+scheduleLabel,PAD+36,y+calendarH-22,"bold 15px "+FONT,"#c9ae70");
 
-        // A distinct schedule box sits directly above the AI analysis.
-        let ay=TOP+104;
-        ctx.fillStyle="rgba(203,169,99,.9)";ctx.fillRect(RX+24,ay+12,4,scheduleH-24);
-        txt("JADWAL RILIS  /  WAKTU INDONESIA BARAT",RX+42,ay+27,"bold 13px "+FONT,"#c9a45c");
-        wrap(scheduleLabel,RX+42,ay+57,RIGHT-84,"bold 20px "+FONT,"#f1e9d7",24);
-        ctx.strokeStyle="rgba(203,169,99,.32)";ctx.lineWidth=1;
-        ctx.beginPath();ctx.moveTo(RX+24,ay+scheduleH);ctx.lineTo(RX+RIGHT-24,ay+scheduleH);ctx.stroke();
-        ay+=scheduleH+16;
+        // Full-width analysis story, with a clear dominant bias headline.
+        y=TOP+calendarH+32;
+        rr(PAD,y,CONTENT,analysisH,18,"rgba(5,5,5,.93)","rgba(203,169,99,.66)",2);
+        txt("02  /  DEEP MACRO INTELLIGENCE",PAD+34,y+52,"bold 28px "+FONT,"#e4c77f");
+        txt(aiEngineLabel,W-PAD-34,y+52,"bold 16px "+FONT,"#d6b46d","right");
+        txt("ANALISA AI  •  DAMPAK KE USD, YIELD, DAN GOLD",PAD+36,y+88,"17px "+FONT,"#aaa69d");
+        let ay=y+120;
         blocks.forEach((block,i)=>{
-          const x=RX+24,w=RIGHT-48,h=blockHeights[i];
-          const isBias=/BIAS GOLD/i.test(block.label);
-          const isDeep=/BEDAH SELURUH NEWS|ALASAN/i.test(block.label);
+          const x=PAD+30,w=CONTENT-60,h=blockHeights[i];
+          const isBias=/BIAS GOLD/i.test(block.label),isDeep=/BEDAH SELURUH NEWS|ALASAN/i.test(block.label);
           if(isBias){
-            rr(x,ay,w,h,13,"rgba(20,17,10,.96)","rgba(211,174,99,.78)",2);
-            rr(x+18,ay+19,5,h-38,3,"#d6b46d");
-            const body=block.body;
-            const biasColor=/BULLISH/i.test(body)?"#7dd3a7":/BEARISH/i.test(body)?"#ef9b91":"#e4cf9a";
-            txt(block.label,x+40,ay+43,"bold 16px "+FONT,"#e4c77f");
-            wrap(body,x+40,ay+91,w-82,"bold 27px "+FONT,biasColor,36);
+            const bullish=/BULLISH/i.test(block.body),bearish=/BEARISH/i.test(block.body);
+            const biasColor=bullish?"#83d6a7":bearish?"#ef9b91":"#e4cf9a";
+            rr(x,ay,w,h,15,"rgba(20,17,10,.96)","rgba(211,174,99,.82)",2);
+            rr(x+20,ay+20,5,h-40,3,"#d6b46d");
+            txt("KESIMPULAN UTAMA  /  GOLD BIAS",x+48,ay+43,"bold 17px "+FONT,"#e4c77f");
+            wrap(block.body,x+48,ay+94,w-96,"bold 34px "+FONT,biasColor,43);
           }else{
-            if(i>0){
-              ctx.strokeStyle="rgba(203,169,99,.22)";ctx.lineWidth=1;
-              ctx.beginPath();ctx.moveTo(x+18,ay);ctx.lineTo(x+w-18,ay);ctx.stroke();
-            }
-            rr(x+18,ay+15,4,26,2,"#c9a45c");
-            txt(block.label,x+34,ay+35,"bold 15px "+FONT,isDeep?"#e8c77e":"#c9b783");
-            wrap(block.body,x+34,ay+73,w-68,isDeep?"18px "+FONT:"20px "+FONT,"#e8e5dc",isDeep?27:30);
+            if(i>0){ctx.strokeStyle="rgba(203,169,99,.28)";ctx.lineWidth=1.2;ctx.beginPath();ctx.moveTo(x+22,ay);ctx.lineTo(x+w-22,ay);ctx.stroke();}
+            rr(x+22,ay+19,5,30,2,"#c9a45c");
+            txt(block.label,x+42,ay+43,"bold 18px "+FONT,isDeep?"#e8c77e":"#c9b783");
+            wrap(block.body,x+42,ay+88,w-84,isDeep?"21px "+FONT:"23px "+FONT,"#e8e5dc",isDeep?31:34);
           }
-          ay+=h+13;
+          ay+=h+18;
         });
-
-        // Clean footer, safely inset from the gold frame.
         const footY=H-58;
-        ctx.strokeStyle="rgba(202,166,94,.42)";ctx.lineWidth=1.2;
-        ctx.beginPath();ctx.moveTo(PAD+12,footY-22);ctx.lineTo(W-PAD-12,footY-22);ctx.stroke();
+        ctx.strokeStyle="rgba(202,166,94,.42)";ctx.lineWidth=1.2;ctx.beginPath();ctx.moveTo(PAD+12,footY-22);ctx.lineTo(W-PAD-12,footY-22);ctx.stroke();
         const sourceList=[...new Set(eventPayload.map(e=>e.source).filter(Boolean))].join(" / ");
-        wrap("TANGGAL: "+reportDateLabel+"  •  SUMBER: "+(sourceList||"Tidak tercantum"),PAD+12,footY+3,W-2*PAD-470,"13px "+FONT,"#999999",18);
+        wrap("SUMBER: "+(sourceList||"Tidak tercantum"),PAD+12,footY+3,W-2*PAD-500,"13px "+FONT,"#999999",18);
         txt("DF  /  DAFFAFX  •  "+aiStatus,W-PAD-12,footY+3,"bold 13px "+FONT,"#d0ae68","right");
         txt("Analisis makro berbasis data kalender yang tersedia; bukan instruksi transaksi.",PAD+12,H-29,"13px "+FONT,"#8a8a8a");
 
