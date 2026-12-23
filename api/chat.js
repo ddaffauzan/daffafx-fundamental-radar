@@ -161,6 +161,10 @@ export default async function handler(req, res) {
     if (needsMarketContext) {
       try {
         snapshot = await getSnapshot(true);
+        if (!snapshot || typeof snapshot !== "object") {
+          snapshotError = "Snapshot backend kosong; endpoint data belum mengembalikan objek snapshot.";
+          snapshot = null;
+        }
       } catch (error) {
         snapshotError = String(error?.message || error);
         console.error("DaffaFx Snapshot Error:", snapshotError);
@@ -178,9 +182,10 @@ export default async function handler(req, res) {
     }));
 
     const terminalData = {
-      backendSnapshot: prepareSnapshot(snapshot),
-      frontendContext: clientContext,
-      snapshotError
+      backendSnapshot: prepareSnapshot(snapshot) || { timestamp: null, apiStatus: {}, quotes: {}, fred: {}, calendar: [], news: [] },
+      frontendContext: clientContext && typeof clientContext === "object" ? clientContext : {},
+      snapshotError,
+      contextAvailable: Boolean(snapshot || (clientContext && typeof clientContext === "object"))
     };
 
     const userPrompt = `
@@ -196,7 +201,7 @@ ${message}
 PETUNJUK JAWABAN:
 - Mulai dari jawaban yang paling relevan, lalu jelaskan alasan seperlunya dengan bahasa yang mengalir.
 - Jawab pertanyaan apa pun sesuai topiknya. Gunakan data terminal hanya jika relevan dengan pertanyaan; untuk pertanyaan umum, jawab dengan pengetahuan yang tersedia tanpa memaksakan konteks trading.
-- Jika pengguna meminta informasi yang berubah cepat atau data terbaru yang tidak tersedia di terminal, jelaskan batasan data dan jangan mengarang.
+- Jika pengguna meminta informasi yang berubah cepat atau data terbaru yang tidak tersedia di terminal, jelaskan secara spesifik data mana yang kosong dan jangan mengarang. Jangan pernah mengklaim pengetahuan hanya sampai tahun tertentu atau menyuruh pengguna mengirim snapshot jika backend sudah mencoba mengambilnya.
 - Jangan mengarang data yang tidak tersedia; jika data kurang, jelaskan secara singkat dan spesifik.
 - Hindari format jawaban baku yang dipaksakan. Gunakan paragraf, subjudul, atau bullet sesuai kebutuhan pertanyaan.
 - Jangan memberikan sinyal trading tanpa konfirmasi memadai.
