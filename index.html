@@ -2800,34 +2800,29 @@
 
       try {
         const now = Date.now();
-        const dateFilter = document.getElementById("calDateFilter")?.value || "";
+        // Outlook is strictly today's HIGH-impact calendar, using the Asia/Jakarta date.
+        // The calendar table filters are intentionally ignored so the report cannot include another day.
+        const todayWib = new Date(now).toLocaleDateString("en-CA", { timeZone: "Asia/Jakarta" });
         const eligible = (state.calendar || [])
           .filter(ev => {
             const ts = new Date(ev.date).getTime();
-            const title = String(ev.title || ev.name || "").toLowerCase();
-            const inflation = /\b(core\s+)?(ppi|cpi|pce)\b/.test(title);
-            const sameSelectedDate = dateFilter &&
-              new Date(ev.date).toLocaleDateString("en-CA", { timeZone: "Asia/Jakarta" }) === dateFilter;
-            const inUpcomingWindow = !dateFilter && ts >= now - 12 * 60 * 60 * 1000 &&
-              ts <= now + 21 * 86400000;
-            return Number.isFinite(ts) && (dateFilter ? sameSelectedDate : inUpcomingWindow);
+            const eventDay = Number.isFinite(ts)
+              ? new Date(ts).toLocaleDateString("en-CA", { timeZone: "Asia/Jakarta" })
+              : "";
+            const impact = String(ev.impact || "").trim().toLowerCase();
+            return Number.isFinite(ts) && eventDay === todayWib && impact === "high";
           })
           .sort((a, b) => new Date(a.date) - new Date(b.date));
-        const selectedWibDate = dateFilter || (eligible[0]
-          ? new Date(eligible[0].date).toLocaleDateString("en-CA", { timeZone: "Asia/Jakarta" })
-          : "");
-        // Outlook accumulates every eligible high-impact / inflation headline in the selected day,
-        // or the complete 21-day window when no date filter is selected.
-        const upcoming = eligible.slice(0, 24);
+        const selectedWibDate = todayWib;
+        const upcoming = eligible;
         const dateLabels = [...new Set(upcoming.map(ev => new Date(ev.date).toLocaleDateString("en-CA", { timeZone: "Asia/Jakarta" })))].sort();
         const fmtDay = key => new Date(key + "T12:00:00+07:00").toLocaleDateString("id-ID", {
           timeZone: "Asia/Jakarta", weekday: "short", day: "2-digit", month: "long", year: "numeric"
         });
-        const reportDateLabel = dateLabels.length > 1 ? fmtDay(dateLabels[0]) + " — " + fmtDay(dateLabels[dateLabels.length-1])
-          : dateLabels.length ? fmtDay(dateLabels[0]) : "Tanggal tidak tersedia";
+        const reportDateLabel = fmtDay(todayWib);
 
         if (!upcoming.length) {
-          alert("Belum ada event High Impact atau inflasi dalam 21 hari ke depan pada feed kalender.");
+          alert("Tidak ada news HIGH IMPACT untuk hari ini (" + reportDateLabel + ") pada feed kalender. Outlook tidak mengambil news dari tanggal lain atau impact lain.");
           return;
         }
 
@@ -3038,7 +3033,7 @@
         // Convert AI answer to clearly separated editorial sections.
         const analysisText=String(aiOutlook||aiStatus).replace(/\r/g,"").trim();
         const blocks=[];let current=null;
-        const labelRx=/^(📚|🧭|📊|🎯|🧠|⚪|🔎)?\s*(NEWS INI TENTANG APA|STATUS|INTI DATA|BIAS GOLD|ALASAN|KEPUTUSAN|KONFIRMASI)\s*:\s*/i;
+        const labelRx=/^(📚|🧭|📊|🎯|🧠|⚪|🔎)?\s*(NEWS INI TENTANG APA|STATUS|INTI DATA|AKUMULASI DATA|BIAS GOLD(?: GABUNGAN)?|BEDAH SELURUH NEWS|ALASAN|KEPUTUSAN|KONFIRMASI)\s*:\s*/i;
         for(const raw of analysisText.split("\n")){
           const line=raw.trim();if(!line)continue;
           const m=line.match(labelRx);
@@ -3128,10 +3123,10 @@
         rr(RX,TOP,RIGHT,analysisPanelH,14,"#050505","rgba(203,169,99,.68)",2.2);
         // Visible but restrained DF signature sits above the dark panel fill and below all text.
         ctx.save();ctx.globalAlpha=.045;ctx.fillStyle="#d6b46d";ctx.textAlign="center";ctx.font="900 260px Arial, sans-serif";ctx.fillText("DF",RX+RIGHT*.56,TOP+analysisPanelH*.68);ctx.font="bold 38px Arial, sans-serif";ctx.fillText("DAFFAFX",RX+RIGHT*.56,TOP+analysisPanelH*.68+48);ctx.restore();
-        txt("01  /  SEMUA ECONOMIC NEWS",LX+34,TOP+48,"bold 24px "+FONT,"#e4c77f");
-        txt("EVENT PADA "+reportDateLabel.toUpperCase(),LX+34,TOP+81,"16px "+FONT,"#a6a6a6");
-        txt("02  /  AKUMULASI BIAS MAKRO",RX+34,TOP+48,"bold 24px "+FONT,"#e4c77f");
-        txt("SEMUA NEWS DIGABUNGKAN  •  XAUUSD OUTLOOK",RX+34,TOP+81,"bold 15px "+FONT,"#c7b994");
+        txt("01  /  HIGH IMPACT NEWS HARI INI",LX+34,TOP+48,"bold 24px "+FONT,"#e4c77f");
+        txt(upcoming.length+" HIGH IMPACT RELEASES  •  "+reportDateLabel.toUpperCase(),LX+34,TOP+81,"16px "+FONT,"#a6a6a6");
+        txt("02  /  DEEP MACRO INTELLIGENCE",RX+34,TOP+48,"bold 24px "+FONT,"#e4c77f");
+        txt("TODAY HIGH IMPACT ONLY  •  XAUUSD OUTLOOK",RX+34,TOP+81,"bold 15px "+FONT,"#c7b994");
         txt(aiEngineLabel,RX+RIGHT-34,TOP+48,"bold 15px "+FONT,"#d9b96f","right");
 
         let cy=TOP+104;
