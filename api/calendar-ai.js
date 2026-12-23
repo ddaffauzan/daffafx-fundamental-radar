@@ -124,13 +124,17 @@ Kembalikan JSON array valid saja. Setiap objek wajib berisi {id, expBias, postBi
           // so the model cannot return a bias that contradicts Forecast vs Previous.
           expBias: deterministic?.expBias || (valid.has(x.expBias) ? x.expBias : "WAIT"),
           postBias: !hasActual ? "WAIT" : deterministic?.postBias || (valid.has(x.postBias) ? x.postBias : "WAIT"),
-          intro: String(x.intro || `${event.title} mengukur perubahan tekanan harga dan dipantau pasar untuk menilai arah inflasi serta kebijakan The Fed.`).slice(0, 700),
+          intro: String(x.intro || "").slice(0, 900),
           reasonExp: String(x.reasonExp || "").slice(0, 1200),
           reasonPost: String(x.reasonPost || "").slice(0, 1200)
         };
       });
 
-    return res.status(200).json({ success: true, results });
+    if (results.length !== input.length || results.some(item => !item.intro || !item.reasonExp || !item.reasonPost)) {
+      throw new Error("Gemini tidak mengembalikan alasan lengkap untuk seluruh event.");
+    }
+
+    return res.status(200).json({ success: true, engine: "gemini", results });
   } catch (error) {
     console.error("[Calendar AI] Analysis failed:", error?.status || "", error?.message || error);
     return res.status(error?.status === 429 ? 429 : 502).json({ success: false, error: "AI unavailable" });
