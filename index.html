@@ -3071,7 +3071,13 @@
         });
         const scheduleLabel=dateTimes.length===1?dateTimes[0]:dateTimes[0]+"  —  "+dateTimes[dateTimes.length-1];
         const scheduleH=78;
-        const blockHeights=blocks.map(b=>Math.max(142,108+measure(b.body,RIGHT-112,b.label.includes("ALASAN")?"19px "+FONT:"21px "+FONT,b.label.includes("ALASAN")?29:32)));
+        const blockHeights=blocks.map(b=>{
+          const isBias=/BIAS GOLD/i.test(b.label);
+          const isDeep=/BEDAH SELURUH NEWS|ALASAN/i.test(b.label);
+          const font=isBias?"bold 27px "+FONT:isDeep?"18px "+FONT:"20px "+FONT;
+          const lineH=isBias?36:isDeep?27:30;
+          return Math.max(isBias?174:142,(isBias?132:108)+measure(b.body,RIGHT-112,font,lineH));
+        });
         const analysisContentH=116+scheduleH+16+blockHeights.reduce((sum,h)=>sum+h+13,0)+34;
         const calendarPanelH=calendarContentH;
         const analysisPanelH=analysisContentH;
