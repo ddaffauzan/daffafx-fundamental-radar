@@ -2817,14 +2817,15 @@
         const selectedWibDate = dateFilter || (eligible[0]
           ? new Date(eligible[0].date).toLocaleDateString("en-CA", { timeZone: "Asia/Jakarta" })
           : "");
-        const upcoming = eligible.filter(ev =>
-          new Date(ev.date).toLocaleDateString("en-CA", { timeZone: "Asia/Jakarta" }) === selectedWibDate
-        ).slice(0, 8);
-        const reportDateLabel = selectedWibDate
-          ? new Date(selectedWibDate + "T12:00:00+07:00").toLocaleDateString("id-ID", {
-              timeZone: "Asia/Jakarta", weekday: "long", day: "2-digit", month: "long", year: "numeric"
-            })
-          : "Tanggal tidak tersedia";
+        // Outlook accumulates every eligible high-impact / inflation headline in the selected day,
+        // or the complete 21-day window when no date filter is selected.
+        const upcoming = eligible.slice(0, 16);
+        const dateLabels = [...new Set(upcoming.map(ev => new Date(ev.date).toLocaleDateString("en-CA", { timeZone: "Asia/Jakarta" })))].sort();
+        const fmtDay = key => new Date(key + "T12:00:00+07:00").toLocaleDateString("id-ID", {
+          timeZone: "Asia/Jakarta", weekday: "short", day: "2-digit", month: "long", year: "numeric"
+        });
+        const reportDateLabel = dateLabels.length > 1 ? fmtDay(dateLabels[0]) + " — " + fmtDay(dateLabels[dateLabels.length-1])
+          : dateLabels.length ? fmtDay(dateLabels[0]) : "Tanggal tidak tersedia";
 
         if (!upcoming.length) {
           alert("Belum ada event High Impact atau inflasi dalam 21 hari ke depan pada feed kalender.");
@@ -2927,10 +2928,17 @@
           analyses.sort((a,b) => priority(b) - priority(a));
           const main = analyses[0];
           const released = isReleased(main.ev);
-          const bias = released ? main.ai.postBias : main.ai.expBias;
+          const votes = analyses.map(({ev,ai}) => {
+            const direction = isReleased(ev) ? ai.postBias : ai.expBias;
+            const weight = (String(ev.impact).toLowerCase()==="high" ? 3 : 1) + (/fomc|cpi|pce|nfp|nonfarm|ppi|gdp|ism/i.test(ev.title||"") ? 2 : 0);
+            return { direction, weight, released:isReleased(ev) };
+          }).filter(v => ["BULLISH","BEARISH","NEUTRAL"].includes(v.direction));
+          const score = votes.reduce((sum,v)=>sum+(v.direction==="BULLISH"?v.weight:v.direction==="BEARISH"?-v.weight:0),0);
+          const totalWeight = votes.reduce((sum,v)=>sum+v.weight,0);
+          const consensus = !votes.length || Math.abs(score) < Math.max(2,totalWeight*.12) ? "MIXED" : score>0 ? "BULLISH" : "BEARISH";
+          const bias = consensus==="MIXED" ? "WAIT" : consensus;
           const biasLabel = bias === "BULLISH" ? "🟢⬆️ GOLD BULLISH" :
-            bias === "BEARISH" ? "🔴⬇️ GOLD BEARISH" :
-            bias === "NEUTRAL" ? "⚪ GOLD NEUTRAL" : "⚪ WAIT — DATA BELUM CUKUP";
+            bias === "BEARISH" ? "🔴⬇️ GOLD BEARISH" : "⚪ WAIT — BIAS NEWS BERCAMPUR";
           const eventLines = analyses.map(({ev,ai}) => {
             const status = isReleased(ev) ? "POST-RELEASE" : "PRE-RELEASE";
             return ev.title + " (" + status + "): Previous " + asText(ev.previous) +
@@ -2938,15 +2946,17 @@
               ", Forecast " + asText(ev.forecast) + ", Actual " + (isReleased(ev) ? asText(ev.actual) : "BELUM RILIS") +
               ". " + (isReleased(ev) ? ai.reasonPost : ai.reasonExp);
           });
-          const reasons = analyses.slice(0, 4).map(({ev,ai}) => "• " + (ev.title || ev.name) + ": " + (isReleased(ev) ? ai.reasonPost : ai.reasonExp));
+          const reasons = analyses.map(({ev,ai}) => "• " + (ev.title || ev.name) + " [" + (isReleased(ev) ? "ACTUAL" : "FORECAST") + "]: " + (isReleased(ev) ? ai.reasonPost : ai.reasonExp));
+          const releasedCount = analyses.filter(({ev})=>isReleased(ev)).length;
+          const preCount = analyses.length-releasedCount;
           aiOutlook = [
-            "📚 NEWS INI TENTANG APA: " + main.ai.intro,
-            "🧭 STATUS: " + (released ? "POST-RELEASE / ACTUAL TERSEDIA" : "PRE-RELEASE / WAIT ACTUAL") + ". Bias " + (released ? "berdasarkan Actual dibanding Forecast." : "merupakan perkiraan awal berdasarkan Forecast dibanding Previous; belum merupakan hasil rilis."),
-            "📊 INTI DATA: " + main.ev.title + " — Previous " + asText(main.ev.previous) + (main.ev.revisedPrevious != null && main.ev.revisedPrevious !== "" ? "; Revised Previous " + asText(main.ev.revisedPrevious) : "") + "; Forecast " + asText(main.ev.forecast) + "; Actual " + (released ? asText(main.ev.actual) : "belum rilis") + ".",
-            "🎯 BIAS GOLD: " + biasLabel + ". Keyakinan: " + (analyses.length > 1 ? "SEDANG" : "RENDAH") + ".",
-            "🧠 ALASAN: " + reasons.join("\n") + " Transmisi makro perlu dibaca melalui ekspektasi kebijakan The Fed, USD/DXY, US Treasury yield, dan daya tarik emas. Data DXY/yield hanya menjadi konfirmasi bila tersedia; jangan menganggap reaksinya sudah terjadi.",
-            "⚪ KEPUTUSAN: " + (released ? "Jangan mengejar pergerakan awal. Tunggu volatilitas mereda dan pastikan respons pasar sejalan dengan kejutan data." : "Gunakan bias ini sebagai persiapan, bukan sinyal entry. Tunggu Actual, lalu bandingkan dengan Forecast sebelum mengambil keputusan."),
-            "🔎 KONFIRMASI: Pantau DXY, US10Y/real yield, serta struktur XAUUSD H1 → M15 → M5. Jika yield dan USD tidak mendukung bias atau harga tidak mengonfirmasi, pertimbangkan NO TRADE."
+            "📚 NEWS INI TENTANG APA: Akumulasi " + analyses.length + " berita ekonomi berdampak tinggi yang dapat mengubah ekspektasi suku bunga The Fed, kekuatan USD, yield, dan daya tarik XAUUSD. Setiap berita dinilai terpisah lalu digabungkan menjadi satu bias makro.",
+            "🧭 STATUS: " + releasedCount + " NEWS SUDAH ACTUAL • " + preCount + " NEWS BELUM RILIS. " + (releasedCount ? "News yang sudah rilis dinilai dari Actual vs Forecast; yang belum rilis dinilai dari Forecast vs Previous." : "Seluruh bias masih bersifat pra-rilis, bukan hasil aktual."),
+            "📊 AKUMULASI DATA: " + analyses.length + " NEWS DIANALISIS • " + votes.length + " VOTE TERUKUR • " + dateLabels.length + " HARI. Event utama: " + main.ev.title + ". Previous " + asText(main.ev.previous) + "; Forecast " + asText(main.ev.forecast) + "; Actual " + (isReleased(main.ev)?asText(main.ev.actual):"belum rilis") + ".",
+            "🎯 BIAS GOLD GABUNGAN: " + biasLabel + ". Skor berbobot " + score + " dari " + totalWeight + ". " + (consensus==="MIXED" ? "Arah berita saling bertentangan atau belum cukup dominan; jangan memaksakan bias." : "Arah mayoritas berita mendukung kesimpulan " + consensus + ", tetapi bukan jaminan harga bergerak searah."),
+            "🧠 BEDAH SELURUH NEWS:\n" + reasons.join("\n\n"),
+            "⚪ KEPUTUSAN: " + (bias==="WAIT" ? "JANGAN PAKSA ENTRY. Tunggu berita utama memberi arah yang lebih jelas dan amati respons USD/yield." : "Jadikan bias gabungan sebagai konteks makro, bukan sinyal entry. Tunggu volatilitas rilis mereda dan cari konfirmasi harga sebelum mengambil posisi."),
+            "🔎 KONFIRMASI: Pantau DXY, US10Y/real yield, serta struktur XAUUSD H1 → M15 → M5. Jika USD/yield bergerak berlawanan atau harga gagal mengonfirmasi, abaikan bias kalender."
           ].join("\n");
           aiStatus = "ANALISIS AI BERHASIL • " + (payload.engine || "GEMINI");
           aiEngineLabel = "AI MACRO ANALYSIS";
@@ -3050,7 +3060,7 @@
         });
         const scheduleLabel=dateTimes.length===1?dateTimes[0]:dateTimes[0]+"  —  "+dateTimes[dateTimes.length-1];
         const scheduleH=78;
-        const blockHeights=blocks.map(b=>Math.max(136,96+measure(b.body,RIGHT-112,"23px "+FONT,34)));
+        const blockHeights=blocks.map(b=>Math.max(142,108+measure(b.body,RIGHT-112,b.label.includes("ALASAN")?"19px "+FONT:"21px "+FONT,b.label.includes("ALASAN")?29:32)));
         const analysisContentH=116+scheduleH+16+blockHeights.reduce((sum,h)=>sum+h+13,0)+34;
         const calendarPanelH=calendarContentH;
         const analysisPanelH=analysisContentH;
@@ -3113,10 +3123,10 @@
         rr(RX,TOP,RIGHT,analysisPanelH,14,"#050505","rgba(203,169,99,.68)",2.2);
         // Visible but restrained DF signature sits above the dark panel fill and below all text.
         ctx.save();ctx.globalAlpha=.045;ctx.fillStyle="#d6b46d";ctx.textAlign="center";ctx.font="900 260px Arial, sans-serif";ctx.fillText("DF",RX+RIGHT*.56,TOP+analysisPanelH*.68);ctx.font="bold 38px Arial, sans-serif";ctx.fillText("DAFFAFX",RX+RIGHT*.56,TOP+analysisPanelH*.68+48);ctx.restore();
-        txt("01  /  ECONOMIC CALENDAR",LX+34,TOP+48,"bold 24px "+FONT,"#d9b96f");
+        txt("01  /  SEMUA ECONOMIC NEWS",LX+34,TOP+48,"bold 24px "+FONT,"#e4c77f");
         txt("EVENT PADA "+reportDateLabel.toUpperCase(),LX+34,TOP+81,"16px "+FONT,"#a6a6a6");
-        txt("02  /  ANALISA FUNDAMENTAL",RX+34,TOP+48,"bold 24px "+FONT,"#d9b96f");
-        txt("DATA MAKRO  •  KEBIJAKAN FED  •  DAMPAK KE EMAS",RX+34,TOP+81,"15px "+FONT,"#a6a6a6");
+        txt("02  /  AKUMULASI BIAS MAKRO",RX+34,TOP+48,"bold 24px "+FONT,"#e4c77f");
+        txt("SEMUA NEWS DIGABUNGKAN  •  XAUUSD OUTLOOK",RX+34,TOP+81,"bold 15px "+FONT,"#c7b994");
         txt(aiEngineLabel,RX+RIGHT-34,TOP+48,"bold 15px "+FONT,"#d9b96f","right");
 
         let cy=TOP+104;
@@ -3154,7 +3164,7 @@
           rr(x,ay,w,h,9,"#080808","rgba(174,145,88,.32)",1.2);
           rr(x+16,ay+15,4,27,2,"#c9a45c");
           txt(block.label,x+32,ay+35,"bold 16px "+FONT,"#e1c27b");
-          wrap(block.body,x+24,ay+74,w-48,"23px "+FONT,"#e9e6dd",34);
+          wrap(block.body,x+24,ay+76,w-48,block.label.includes("ALASAN")?"19px "+FONT:"21px "+FONT,"#f0eee7",block.label.includes("ALASAN")?29:32);
           ay+=h+13;
         });
 
