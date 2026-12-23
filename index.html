@@ -2865,7 +2865,7 @@
         const isReleased = ev => ev.actual !== null && ev.actual !== undefined && ev.actual !== "";
         const n = value => {
           if (value === null || value === undefined || value === "") return null;
-          const match = String(value).replace(/,/g, "").match(/[-+]?\\d*\\.?\\d+/);
+          const match = String(value).replace(/,/g, "").match(/[-+]?\d*\\.?\d+/);
           return match ? Number(match[0]) : null;
         };
         const fallbackFor = ev => {
@@ -2944,10 +2944,10 @@
             "🧭 STATUS: " + (released ? "POST-RELEASE / ACTUAL TERSEDIA" : "PRE-RELEASE / WAIT ACTUAL") + ". Bias " + (released ? "berdasarkan Actual dibanding Forecast." : "merupakan perkiraan awal berdasarkan Forecast dibanding Previous; belum merupakan hasil rilis."),
             "📊 INTI DATA: " + main.ev.title + " — Previous " + asText(main.ev.previous) + (main.ev.revisedPrevious != null && main.ev.revisedPrevious !== "" ? "; Revised Previous " + asText(main.ev.revisedPrevious) : "") + "; Forecast " + asText(main.ev.forecast) + "; Actual " + (released ? asText(main.ev.actual) : "belum rilis") + ".",
             "🎯 BIAS GOLD: " + biasLabel + ". Keyakinan: " + (analyses.length > 1 ? "SEDANG" : "RENDAH") + ".",
-            "🧠 ALASAN: " + reasons.join("\\n") + " Transmisi makro perlu dibaca melalui ekspektasi kebijakan The Fed, USD/DXY, US Treasury yield, dan daya tarik emas. Data DXY/yield hanya menjadi konfirmasi bila tersedia; jangan menganggap reaksinya sudah terjadi.",
+            "🧠 ALASAN: " + reasons.join("\n") + " Transmisi makro perlu dibaca melalui ekspektasi kebijakan The Fed, USD/DXY, US Treasury yield, dan daya tarik emas. Data DXY/yield hanya menjadi konfirmasi bila tersedia; jangan menganggap reaksinya sudah terjadi.",
             "⚪ KEPUTUSAN: " + (released ? "Jangan mengejar pergerakan awal. Tunggu volatilitas mereda dan pastikan respons pasar sejalan dengan kejutan data." : "Gunakan bias ini sebagai persiapan, bukan sinyal entry. Tunggu Actual, lalu bandingkan dengan Forecast sebelum mengambil keputusan."),
             "🔎 KONFIRMASI: Pantau DXY, US10Y/real yield, serta struktur XAUUSD H1 → M15 → M5. Jika yield dan USD tidak mendukung bias atau harga tidak mengonfirmasi, pertimbangkan NO TRADE."
-          ].join("\\n");
+          ].join("\n");
           aiStatus = "ANALISIS AI BERHASIL • " + (payload.engine || "GEMINI");
           aiEngineLabel = "AI MACRO ANALYSIS";
         } catch (error) {
@@ -2967,7 +2967,7 @@
             "🧠 ALASAN: " + main.ai.reasonExp + " Ini adalah pembacaan numerik cadangan, bukan respons AI; layanan AI sedang tidak tersedia.",
             "⚪ KEPUTUSAN: Gunakan sebagai konteks awal saja. Jangan entry hanya berdasarkan kalender; tunggu rilis dan konfirmasi pasar.",
             "🔎 KONFIRMASI: Pantau DXY, US10Y/real yield, serta struktur XAUUSD H1 → M15 → M5."
-          ].join("\\n");
+          ].join("\n");
           aiStatus = "NUMERIC FALLBACK • AI SEDANG TIDAK TERSEDIA";
           aiEngineLabel = "DAFFAFX DATA ENGINE";
         }
@@ -3023,7 +3023,7 @@
         // Convert AI answer to clearly separated editorial sections.
         const analysisText=String(aiOutlook||aiStatus).replace(/\r/g,"").trim();
         const blocks=[];let current=null;
-        const labelRx=/^(🧭|📊|🎯|🧠|⚪|🔎)?\s*(STATUS|INTI DATA|BIAS GOLD|ALASAN|KEPUTUSAN|KONFIRMASI)\s*:\s*/i;
+        const labelRx=/^(📚|🧭|📊|🎯|🧠|⚪|🔎)?\s*(NEWS INI TENTANG APA|STATUS|INTI DATA|BIAS GOLD|ALASAN|KEPUTUSAN|KONFIRMASI)\s*:\s*/i;
         for(const raw of analysisText.split("\n")){
           const line=raw.trim();if(!line)continue;
           const m=line.match(labelRx);
@@ -3071,6 +3071,16 @@
           ctx.fillStyle=i%2?"#72a28a":"#b97870";ctx.fillRect(x-9,base-20,18,40+(i%4)*7);
         }
         ctx.restore();
+        // Subtle oversized DF watermark, intentionally behind report panels.
+        ctx.save();
+        ctx.globalAlpha=.055;
+        ctx.fillStyle="#d6b46d";
+        ctx.textAlign="center";
+        ctx.font="900 390px Arial, sans-serif";
+        ctx.fillText("DF",W*.52,H*.58);
+        ctx.font="bold 54px Arial, sans-serif";
+        ctx.fillText("DAFFAFX",W*.52,H*.58+70);
+        ctx.restore();
         rr(22,22,W-44,H-44,26,"rgba(0,0,0,.10)","rgba(203,169,99,.78)",3);
         rr(32,32,W-64,H-64,21,"rgba(0,0,0,0)","rgba(203,169,99,.22)",1);
 
@@ -3105,7 +3115,7 @@
         txt("EVENT PADA "+reportDateLabel.toUpperCase(),LX+34,TOP+81,"16px "+FONT,"#a6a6a6");
         txt("02  /  ANALISA FUNDAMENTAL",RX+34,TOP+48,"bold 24px "+FONT,"#d9b96f");
         txt("DATA MAKRO  •  KEBIJAKAN FED  •  DAMPAK KE EMAS",RX+34,TOP+81,"15px "+FONT,"#a6a6a6");
-        txt("GEMINI AI",RX+RIGHT-34,TOP+48,"bold 15px "+FONT,"#d9b96f","right");
+        txt(aiEngineLabel,RX+RIGHT-34,TOP+48,"bold 15px "+FONT,"#d9b96f","right");
 
         let cy=TOP+104;
         eventLayouts.forEach(({ev,title,source,h})=>{
@@ -3152,7 +3162,7 @@
         ctx.beginPath();ctx.moveTo(PAD+12,footY-22);ctx.lineTo(W-PAD-12,footY-22);ctx.stroke();
         const sourceList=[...new Set(eventPayload.map(e=>e.source).filter(Boolean))].join(" / ");
         wrap("TANGGAL: "+reportDateLabel+"  •  SUMBER: "+(sourceList||"Tidak tercantum"),PAD+12,footY+3,W-2*PAD-470,"13px "+FONT,"#999999",18);
-        txt("DIBUAT "+dateWib(Date.now())+"  |  DAFFAFX",W-PAD-12,footY+3,"bold 13px "+FONT,"#d0ae68","right");
+        txt("DF  /  DAFFAFX  •  "+aiStatus,W-PAD-12,footY+3,"bold 13px "+FONT,"#d0ae68","right");
         txt("Analisis makro berbasis data kalender yang tersedia; bukan instruksi transaksi.",PAD+12,H-29,"13px "+FONT,"#8a8a8a");
 
         const blob = await new Promise(resolve => canvas.toBlob(resolve, "image/png"));
@@ -3380,7 +3390,7 @@
         const extract = (key, nextKeys) => {
           const next = nextKeys.join("|");
           const lookahead = next ? "(?=\\s*(?:(?:" + next + "):|$))" : "(?=\\s*$)";
-          const match = raw.match(new RegExp("(?:^|\\n)\\s*(?:[-*#]+\\s*)?" + key + ":\\s*([\\s\\S]*?)" + lookahead, "i"));
+          const match = raw.match(new RegExp("(?:^|\n)\\s*(?:[-*#]+\\s*)?" + key + ":\\s*([\\s\\S]*?)" + lookahead, "i"));
           return match ? match[1].trim().replace(/^[-*#]+\s*/, "") : "";
         };
         const dataRead = extract("DATA_READ", ["BIAS_USD","BIAS_GOLD","REASONING","MARKET_IMPACT","OUTLOOK"]);
