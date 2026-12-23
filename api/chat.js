@@ -211,7 +211,7 @@ PETUNJUK JAWABAN:
     return res.status(200).json({
       success: true,
       reply,
-      mode: "daffafx-assistant",
+      mode: "daffafx-assistant",\n      engine: ai.engine,\n      model: ai.model,
       dataTimestamp: snapshot?.timestamp ?? null,
       contextAvailable: Boolean(snapshot)
     });
