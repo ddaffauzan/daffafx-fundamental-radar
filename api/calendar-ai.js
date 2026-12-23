@@ -79,7 +79,7 @@ export default async function handler(req, res) {
   }));
 
   try {
-    const reply = await callCalendarGemini(
+    const ai = await callCalendarGemini(
       `Anda adalah analis makroekonomi dan analis dampak kalender untuk XAUUSD. Tugas Anda BUKAN memberi penjelasan ekonomi generik. Anda WAJIB membaca angka pada event yang diberikan, membandingkannya, lalu menyimpulkan dampaknya secara spesifik.
 
 ATURAN ANALISIS:
@@ -99,7 +99,7 @@ Kembalikan JSON array valid saja. Setiap objek wajib berisi {id, expBias, postBi
       Math.min(3000, 700 + input.length * 120)
     );
 
-    const raw = String(reply).trim().replace(/^\x60\x60\x60(?:json)?\s*/i, "").replace(/\s*\x60\x60\x60$/, "").trim();
+    const raw = String(ai.text).trim().replace(/^\x60\x60\x60(?:json)?\s*/i, "").replace(/\s*\x60\x60\x60$/, "").trim();
     let parsed;
     try {
       parsed = JSON.parse(raw);
@@ -134,9 +134,9 @@ Kembalikan JSON array valid saja. Setiap objek wajib berisi {id, expBias, postBi
       throw new Error("Gemini tidak mengembalikan alasan lengkap untuk seluruh event.");
     }
 
-    return res.status(200).json({ success: true, engine: "gemini", results });
+    return res.status(200).json({ success: true, engine: ai.engine, model: ai.model, results });
   } catch (error) {
     console.error("[Calendar AI] Analysis failed:", error?.status || "", error?.message || error);
-    return res.status(error?.status === 429 ? 429 : 502).json({ success: false, error: "AI unavailable" });
+    return res.status(error?.status === 429 ? 429 : 502).json({ success: false, code: error?.status === 429 ? "AI_QUOTA_EXCEEDED" : "AI_PROVIDER_UNAVAILABLE", error: String(error?.message || "AI provider tidak tersedia").slice(0, 500) });
   }
 }
