@@ -109,7 +109,8 @@ Kembalikan JSON object valid saja dengan properti results berupa array. Setiap o
       if (first < 0 || last <= first) throw new Error("AI tidak mengembalikan JSON array yang valid");
       parsed = JSON.parse(raw.slice(first, last + 1));
     }
-    if (!Array.isArray(parsed) && Array.isArray(parsed?.results)) parsed = parsed.results;\n    if (!Array.isArray(parsed)) throw new Error("AI mengembalikan format JSON yang tidak sesuai (results array tidak ditemukan).");
+    if (!Array.isArray(parsed) && Array.isArray(parsed?.results)) parsed = parsed.results;
+    if (!Array.isArray(parsed)) throw new Error("AI mengembalikan format JSON yang tidak sesuai (results array tidak ditemukan).");
 
     const valid = new Set(["BULLISH", "BEARISH", "NEUTRAL", "WAIT"]);
     const results = parsed
