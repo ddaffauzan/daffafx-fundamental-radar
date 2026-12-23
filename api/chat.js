@@ -1,5 +1,6 @@
 
-import { callGemini, getSnapshot } from "../lib/server.js";
+import { getSnapshot } from "../lib/server.js";
+import { callGemini } from "../lib/gemini.js";
 
 const SYSTEM_INSTRUCTION = `
 Kamu adalah Asisten DaffaFX, asisten AI serbaguna yang mampu menjawab pertanyaan umum lintas topik secara natural dan akurat. Kamu juga memiliki keahlian khusus pada ekonomi makro, pasar keuangan, fundamental, berita, dan XAUUSD. Jangan membatasi jawaban hanya pada trading atau data terminal.
@@ -148,18 +149,6 @@ export default async function handler(req, res) {
     return res.status(400).json({
       success: false,
       error: "Pesan tidak boleh kosong."
-    });
-  }
-
-  // Sapaan sederhana tetap berfungsi tanpa koneksi Gemini.
-  if (isGreeting(message)) {
-    return res.status(200).json({
-      success: true,
-      mode: "greeting",
-      reply: /apa kabar|gimana kabar|bagaimana kabarmu|how are you|how's it going/i.test(message)
-        ? "Aku baik dan siap menemani kamu. Kamu sendiri bagaimana? Mau ngobrol santai atau bahas sesuatu?"
-        : "Halo! Aku Asisten DaffaFX. Kamu bisa tanya apa saja—mulai dari obrolan umum sampai ekonomi, berita, dan pasar keuangan.",
-      contextAvailable: false
     });
   }
 
