@@ -137,7 +137,53 @@ Kembalikan JSON object valid saja dengan properti results berupa array. Setiap o
 
     return res.status(200).json({ success: true, engine: ai.engine, model: ai.model, results });
   } catch (error) {
-    console.error("[Calendar AI] Analysis failed:", error?.status || "", error?.message || error);
-    return res.status(error?.status === 429 ? 429 : 502).json({ success: false, code: error?.status === 429 ? "AI_QUOTA_EXCEEDED" : "AI_PROVIDER_UNAVAILABLE", error: String(error?.message || "AI provider tidak tersedia").slice(0, 500) });
+    console.error("[Calendar AI] Provider unavailable; using transparent deterministic fallback:", error?.status || "", error?.message || error);
+    const results = input.map((event, id) => {
+      const baseline = numeric(event.revisedPrevious) ?? numeric(event.previous);
+      const forecast = numeric(event.forecast);
+      const actual = numeric(event.actual);
+      const title = String(event.title || "").toLowerCase();
+      const inflation = isInflationEvent(event.title);
+      const inverse = /unemployment rate|jobless claims|initial claims|continuing claims/.test(title);
+      const released = actual !== null;
+      const reference = released ? forecast : baseline;
+      const observed = released ? actual : forecast;
+      let bias = "WAIT";
+      let reason = "Angka pembanding belum lengkap atau karakter indikator belum cukup jelas; jangan memaksakan bias.";
+      if (reference !== null && observed !== null) {
+        const delta = observed - reference;
+        if (Math.abs(delta) < 1e-10) {
+          bias = "NEUTRAL";
+          reason = released
+            ? "Actual sesuai Forecast sehingga tidak ada kejutan langsung. Reaksi USD, yield, dan XAUUSD tetap perlu dikonfirmasi."
+            : "Forecast sama dengan Previous sehingga belum ada perubahan ekspektasi yang memberi arah kuat.";
+        } else if (inflation || inverse || /payroll|employment|gdp|retail sales|ism|pmi|industrial production/.test(title)) {
+          const strongerUsd = inverse ? delta < 0 : delta > 0;
+          bias = strongerUsd ? "BEARISH" : "BULLISH";
+          const comparison = released ? "Actual " + event.actual + " dibanding Forecast " + event.forecast : "Forecast " + event.forecast + " dibanding " + (event.revisedPrevious != null ? "Revised Previous " + event.revisedPrevious : "Previous " + event.previous);
+          reason = comparison + (delta > 0 ? " lebih tinggi" : " lebih rendah") + " pada indikator ini. " + (strongerUsd
+            ? "Kejutan cenderung mendukung USD/ekspektasi kebijakan lebih ketat dan dapat menekan emas."
+            : "Kejutan cenderung melemahkan USD/ekspektasi kebijakan lebih ketat dan dapat mendukung emas.") + " Ini bias awal, bukan konfirmasi pergerakan harga.";
+        }
+      }
+      const exp = baseline !== null && forecast !== null
+        ? (inflation || !inverse ? (forecast > baseline ? "BEARISH" : forecast < baseline ? "BULLISH" : "NEUTRAL") : (forecast < baseline ? "BEARISH" : forecast > baseline ? "BULLISH" : "NEUTRAL"))
+        : "WAIT";
+      return {
+        id,
+        expBias: exp,
+        postBias: released ? bias : "WAIT",
+        intro: event.title + " merupakan indikator ekonomi AS yang dapat memengaruhi ekspektasi The Fed, USD, yield, dan daya tarik emas.",
+        reasonExp: released ? "Pra-rilis: " + (baseline === null || forecast === null ? "data pembanding tidak lengkap." : "Forecast " + event.forecast + " dibanding Previous " + event.previous + " memberi konteks ekspektasi, bukan hasil aktual.") : reason,
+        reasonPost: released ? reason : "Actual belum dirilis; belum ada kesimpulan pasca-rilis."
+      };
+    });
+    return res.status(200).json({
+      success: true,
+      engine: "daffafx-rule-fallback",
+      fallback: true,
+      warning: "Penyedia AI sedang tidak merespons. Analisis cadangan dihitung dari angka kalender, bukan generasi AI.",
+      results
+    });
   }
 }
