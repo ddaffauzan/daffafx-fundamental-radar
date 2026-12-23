@@ -3061,7 +3061,7 @@
           const titleH=measure(title,LEFT-100,"bold 26px "+FONT,32);
           const source=String(ev.source||(Array.isArray(ev.sources)?ev.sources.join(" + "):"Calendar"));
           const sourceH=measure(source,LEFT-100,"14px "+FONT,19);
-          const h=176+titleH+sourceH;
+          const h=136+titleH+sourceH;
           return {ev,title,source,h};
         });
         const calendarContentH=116+eventLayouts.reduce((sum,e)=>sum+e.h+14,0)+34;
@@ -3147,26 +3147,33 @@
         txt(aiEngineLabel,RX+RIGHT-34,TOP+48,"bold 15px "+FONT,"#d9b96f","right");
 
         let cy=TOP+104;
-        eventLayouts.forEach(({ev,title,source,h})=>{
-          const x=LX+20,w=LEFT-40;
-          rr(x,cy,w,h,9,"#080808","rgba(174,145,88,.32)",1.2);
+        // Compact editorial calendar: one clean table header, then airy release rows.
+        const tableX=LX+22,tableW=LEFT-44;
+        const metricX=tableX+Math.round(tableW*.49);
+        const metricW=(tableW*.51-24)/4;
+        txt("RELEASE / WAKTU WIB",tableX+8,cy+23,"bold 13px "+FONT,"#bda66f");
+        ["PREVIOUS","REVISED","FORECAST","ACTUAL"].forEach((label,k)=>txt(label,metricX+k*metricW,cy+23,"bold 13px "+FONT,"#bda66f"));
+        ctx.strokeStyle="rgba(203,169,99,.48)";ctx.lineWidth=1.4;
+        ctx.beginPath();ctx.moveTo(tableX,cy+38);ctx.lineTo(tableX+tableW,cy+38);ctx.stroke();
+        cy+=48;
+        eventLayouts.forEach(({ev,title,source,h},index)=>{
+          const x=tableX,w=tableW;
           const impact=String(ev.impact||"—").toUpperCase();
-          const impactColor=impact==="HIGH"?"#e8a09a":impact==="MEDIUM"?"#d9bd7b":"#b7b7b7";
-          rr(x+17,cy+15,88,27,6,"rgba(190,151,78,.12)","rgba(190,151,78,.25)",1);
-          txt(impact,x+61,cy+34,"bold 13px "+FONT,impactColor,"center");
+          const impactColor=impact==="HIGH"?"#f08b83":impact==="MEDIUM"?"#dfc17d":"#b7b7b7";
           const dt=new Date(ev.date);
           const time=Number.isNaN(dt.getTime())?"Waktu tidak tersedia":dt.toLocaleString("id-ID",{timeZone:"Asia/Jakarta",day:"2-digit",month:"short",hour:"2-digit",minute:"2-digit",hour12:false})+" WIB";
-          txt(time,x+126,cy+34,"bold 16px "+FONT,"#c8c8c8");
-          const titleBottom=wrap(title,x+18,cy+77,w-36,"bold 25px "+FONT,"#f2f0e9",31);
-          const rowY=Math.max(cy+91,titleBottom+9);
-          const innerW=w-44,col=(innerW-36)/4;
-          const values=[["PREVIOUS",asText(ev.previous)],["REVISED PREV.",ev.revisedPrevious===null||ev.revisedPrevious===undefined||ev.revisedPrevious===""?"—":asText(ev.revisedPrevious)],["FORECAST",asText(ev.forecast)],["ACTUAL",ev.actual===null||ev.actual===undefined||ev.actual===""?"BELUM RILIS":asText(ev.actual)]];
-          values.forEach((m,k)=>{
-            const mx=x+22+k*(col+12);
-            txt(m[0],mx,rowY,"bold 15px "+FONT,"#b9a574");
-            wrap(m[1],mx,rowY+27,col,"bold 22px "+FONT,k===3&&m[1]==="BELUM RILIS"?"#e8c77e":"#f0eee8",26);
+          rr(x+7,cy+10,72,24,5,"rgba(190,151,78,.10)","rgba(190,151,78,.32)",1);
+          txt(impact,x+43,cy+27,"bold 12px "+FONT,impactColor,"center");
+          const titleBottom=wrap(title,x+94,cy+29,metricX-(x+112),"bold 20px "+FONT,"#f4f0e7",25);
+          txt(time,x+94,Math.max(cy+51,titleBottom+2),"13px "+FONT,"#a9a9a9");
+          const values=[asText(ev.previous),ev.revisedPrevious===null||ev.revisedPrevious===undefined||ev.revisedPrevious===""?"—":asText(ev.revisedPrevious),asText(ev.forecast),ev.actual===null||ev.actual===undefined||ev.actual===""?"BELUM RILIS":asText(ev.actual)];
+          values.forEach((value,k)=>{
+            const mx=metricX+k*metricW;
+            wrap(value,mx,cy+34,metricW-12,"bold 19px "+FONT,k===3&&value==="BELUM RILIS"?"#e2bf72":"#eeeae0",24);
           });
-          wrap("SOURCE  •  "+source,x+22,cy+h-12,w-44,"12px "+FONT,"#969696",16);
+          txt(source,x+94,cy+h-8,"12px "+FONT,"#77736a");
+          ctx.strokeStyle="rgba(203,169,99,.20)";ctx.lineWidth=1;
+          ctx.beginPath();ctx.moveTo(x,cy+h+5);ctx.lineTo(x+w,cy+h+5);ctx.stroke();
           cy+=h+14;
         });
 
