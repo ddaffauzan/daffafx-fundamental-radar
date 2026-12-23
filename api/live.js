@@ -1,9 +1,9 @@
 import {
   getLiveSnapshot,
   getSnapshot,
-  callGemini,
   extractActual
 } from "../lib/server.js";
+import { callGemini } from "../lib/gemini.js";
 
 function parseBody(req) {
   if (req.body && typeof req.body === "object") return req.body;
@@ -87,7 +87,7 @@ async function analyzeEvent(event, quotes, calendar) {
     const system = "Kamu adalah DaffaFx Macro Intelligence, analis fundamental makro Amerika Serikat dan XAUUSD. Jawab Bahasa Indonesia, ringkas tetapi tajam, berbasis angka yang diberikan. Dilarang mengarang rilis, consensus, atau harga. Jelaskan bahwa respons pasar dapat berbeda dari teori bila faktor lain dominan.";
     const analysis = await callGemini(system, prompt, 1100);
 
-    return { ok: true, engine: "groq", analysis };
+    return { ok: true, engine: "gemini", analysis };
   } catch (error) {
     return {
       ok: true,
