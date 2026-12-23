@@ -2960,8 +2960,11 @@
             "⚪ KEPUTUSAN: " + (bias==="WAIT" ? "JANGAN PAKSA ENTRY. Tunggu berita utama memberi arah yang lebih jelas dan amati respons USD/yield." : "Jadikan bias gabungan sebagai konteks makro, bukan sinyal entry. Tunggu volatilitas rilis mereda dan cari konfirmasi harga sebelum mengambil posisi."),
             "🔎 KONFIRMASI: Pantau DXY, US10Y/real yield, serta struktur XAUUSD H1 → M15 → M5. Jika USD/yield bergerak berlawanan atau harga gagal mengonfirmasi, abaikan bias kalender."
           ].join("\n");
-          aiStatus = "ANALISIS AI BERHASIL • " + (payload.engine || "GEMINI");
-          aiEngineLabel = "AI MACRO ANALYSIS";
+          const isRuleFallback = Boolean(payload.fallback) || payload.engine === "daffafx-rule-fallback";
+          aiStatus = isRuleFallback
+            ? "ANALISIS CADANGAN BERBASIS DATA • PROVIDER AI SEDANG GANGGUAN"
+            : "ANALISIS AI BERHASIL • " + (payload.engine || "AI");
+          aiEngineLabel = isRuleFallback ? "DAFFAFX DATA ENGINE · BACKUP" : "DAFFAFX AI MACRO";
         } catch (error) {
           console.warn("[DaffaFx Outlook] Calendar AI unavailable; using transparent numeric fallback:", error);
           const analyses = upcoming.map(ev => ({ ev, ai: fallbackFor(ev) }));
@@ -3168,11 +3171,25 @@
         wrap(scheduleLabel,RX+34,ay+57,RIGHT-76,"bold 18px "+FONT,"#f1e9d7",22);
         ay+=scheduleH+16;
         blocks.forEach((block,i)=>{
-          const x=RX+20,w=RIGHT-40,h=blockHeights[i];
-          rr(x,ay,w,h,9,"#080808","rgba(174,145,88,.32)",1.2);
-          rr(x+16,ay+15,4,27,2,"#c9a45c");
-          txt(block.label,x+32,ay+35,"bold 16px "+FONT,"#e1c27b");
-          wrap(block.body,x+24,ay+76,w-48,block.label.includes("ALASAN")?"19px "+FONT:"21px "+FONT,"#f0eee7",block.label.includes("ALASAN")?29:32);
+          const x=RX+24,w=RIGHT-48,h=blockHeights[i];
+          const isBias=/BIAS GOLD/i.test(block.label);
+          const isDeep=/BEDAH SELURUH NEWS|ALASAN/i.test(block.label);
+          if(isBias){
+            rr(x,ay,w,h,13,"rgba(20,17,10,.96)","rgba(211,174,99,.78)",2);
+            rr(x+18,ay+19,5,h-38,3,"#d6b46d");
+            const body=block.body;
+            const biasColor=/BULLISH/i.test(body)?"#7dd3a7":/BEARISH/i.test(body)?"#ef9b91":"#e4cf9a";
+            txt(block.label,x+40,ay+43,"bold 16px "+FONT,"#e4c77f");
+            wrap(body,x+40,ay+91,w-82,"bold 27px "+FONT,biasColor,36);
+          }else{
+            if(i>0){
+              ctx.strokeStyle="rgba(203,169,99,.22)";ctx.lineWidth=1;
+              ctx.beginPath();ctx.moveTo(x+18,ay);ctx.lineTo(x+w-18,ay);ctx.stroke();
+            }
+            rr(x+18,ay+15,4,26,2,"#c9a45c");
+            txt(block.label,x+34,ay+35,"bold 15px "+FONT,isDeep?"#e8c77e":"#c9b783");
+            wrap(block.body,x+34,ay+73,w-68,isDeep?"18px "+FONT:"20px "+FONT,"#e8e5dc",isDeep?27:30);
+          }
           ay+=h+13;
         });
 
