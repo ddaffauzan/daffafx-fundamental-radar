@@ -3142,9 +3142,11 @@
           wrap(item[1],x+38,STRIP_Y+79,stripW-66,"bold 24px "+FONT,"#f0eee8",29);
         });
 
-        // Panels use independent heights: calendar hugs its content, no oversized blank area.
-        rr(LX,TOP,LEFT,calendarPanelH,14,"#050505","rgba(203,169,99,.68)",2.2);
-        rr(RX,TOP,RIGHT,analysisPanelH,14,"#050505","rgba(203,169,99,.68)",2.2);
+        // One continuous editorial canvas: avoid the old two-card dashboard look.
+        const contentPanelH=Math.max(calendarPanelH,analysisPanelH);
+        rr(PAD,TOP,W-PAD*2,contentPanelH,18,"rgba(5,5,5,.92)","rgba(203,169,99,.72)",2.2);
+        ctx.strokeStyle="rgba(203,169,99,.42)";ctx.lineWidth=1.4;
+        ctx.beginPath();ctx.moveTo(RX-GAP/2,TOP+28);ctx.lineTo(RX-GAP/2,TOP+contentPanelH-28);ctx.stroke();
         // Visible but restrained DF signature sits above the dark panel fill and below all text.
         ctx.save();ctx.globalAlpha=.045;ctx.fillStyle="#d6b46d";ctx.textAlign="center";ctx.font="900 260px Arial, sans-serif";ctx.fillText("DF",RX+RIGHT*.56,TOP+analysisPanelH*.68);ctx.font="bold 38px Arial, sans-serif";ctx.fillText("DAFFAFX",RX+RIGHT*.56,TOP+analysisPanelH*.68+48);ctx.restore();
         txt("01  /  HIGH IMPACT NEWS HARI INI",LX+34,TOP+48,"bold 24px "+FONT,"#e4c77f");
@@ -3186,9 +3188,11 @@
 
         // A distinct schedule box sits directly above the AI analysis.
         let ay=TOP+104;
-        rr(RX+20,ay,RIGHT-40,scheduleH,9,"#0b0b0b","rgba(203,169,99,.62)",1.3);
-        txt("JADWAL RILIS NEWS  /  WIB",RX+34,ay+27,"bold 13px "+FONT,"#c9a45c");
-        wrap(scheduleLabel,RX+34,ay+57,RIGHT-76,"bold 18px "+FONT,"#f1e9d7",22);
+        ctx.fillStyle="rgba(203,169,99,.9)";ctx.fillRect(RX+24,ay+12,4,scheduleH-24);
+        txt("JADWAL RILIS  /  WAKTU INDONESIA BARAT",RX+42,ay+27,"bold 13px "+FONT,"#c9a45c");
+        wrap(scheduleLabel,RX+42,ay+57,RIGHT-84,"bold 20px "+FONT,"#f1e9d7",24);
+        ctx.strokeStyle="rgba(203,169,99,.32)";ctx.lineWidth=1;
+        ctx.beginPath();ctx.moveTo(RX+24,ay+scheduleH);ctx.lineTo(RX+RIGHT-24,ay+scheduleH);ctx.stroke();
         ay+=scheduleH+16;
         blocks.forEach((block,i)=>{
           const x=RX+24,w=RIGHT-48,h=blockHeights[i];
