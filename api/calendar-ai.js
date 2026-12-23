@@ -1,4 +1,4 @@
-import { callCalendarGemini } from "../lib/server.js";
+import { callCalendarGemini } from "../lib/gemini.js";
 
 function numeric(value) {
   if (value === null || value === undefined || value === "") return null;
@@ -125,8 +125,8 @@ Kembalikan JSON array valid saja. Setiap objek wajib berisi {id, expBias, postBi
           expBias: deterministic?.expBias || (valid.has(x.expBias) ? x.expBias : "WAIT"),
           postBias: !hasActual ? "WAIT" : deterministic?.postBias || (valid.has(x.postBias) ? x.postBias : "WAIT"),
           intro: String(x.intro || `${event.title} mengukur perubahan tekanan harga dan dipantau pasar untuk menilai arah inflasi serta kebijakan The Fed.`).slice(0, 700),
-          reasonExp: String(deterministic?.reasonExp || x.reasonExp || "").slice(0, 900),
-          reasonPost: String(deterministic?.reasonPost || x.reasonPost || "").slice(0, 900)
+          reasonExp: String(x.reasonExp || "").slice(0, 1200),
+          reasonPost: String(x.reasonPost || "").slice(0, 1200)
         };
       });
 
