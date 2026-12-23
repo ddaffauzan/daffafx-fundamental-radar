@@ -94,7 +94,7 @@ ATURAN ANALISIS:
 9. Semua teks wajib bahasa Indonesia, ringkas, spesifik, dan konsisten dengan bias. Jangan pernah menulis alasan bullish jika bias bearish atau sebaliknya.
 
 KELUARAN:
-Kembalikan JSON array valid saja. Setiap objek wajib berisi {id, expBias, postBias, intro, reasonExp, reasonPost}. Nilai bias hanya BULLISH, BEARISH, NEUTRAL, WAIT. intro maksimal 2 kalimat dan menjawab "news ini tentang apa". reasonExp maksimal 3 kalimat, wajib menyebut angka pembanding dan kesimpulan. reasonPost maksimal 3 kalimat; jika Actual kosong, tulis bahwa belum ada kesimpulan aktual dan postBias WAIT. Jangan mengarang angka, fakta rilis, atau reaksi pasar.`,
+Kembalikan JSON object valid saja dengan properti results berupa array. Setiap objek di dalam results wajib berisi {id, expBias, postBias, intro, reasonExp, reasonPost}. Nilai bias hanya BULLISH, BEARISH, NEUTRAL, WAIT. intro maksimal 2 kalimat dan menjawab "news ini tentang apa". reasonExp maksimal 3 kalimat, wajib menyebut angka pembanding dan kesimpulan. reasonPost maksimal 3 kalimat; jika Actual kosong, tulis bahwa belum ada kesimpulan aktual dan postBias WAIT. Jangan mengarang angka, fakta rilis, atau reaksi pasar.`,
       JSON.stringify(input),
       Math.min(3000, 700 + input.length * 120)
     );
@@ -109,7 +109,7 @@ Kembalikan JSON array valid saja. Setiap objek wajib berisi {id, expBias, postBi
       if (first < 0 || last <= first) throw new Error("AI tidak mengembalikan JSON array yang valid");
       parsed = JSON.parse(raw.slice(first, last + 1));
     }
-    if (!Array.isArray(parsed)) throw new Error("Invalid AI response");
+    if (!Array.isArray(parsed) && Array.isArray(parsed?.results)) parsed = parsed.results;\n    if (!Array.isArray(parsed)) throw new Error("AI mengembalikan format JSON yang tidak sesuai (results array tidak ditemukan).");
 
     const valid = new Set(["BULLISH", "BEARISH", "NEUTRAL", "WAIT"]);
     const results = parsed
@@ -131,7 +131,7 @@ Kembalikan JSON array valid saja. Setiap objek wajib berisi {id, expBias, postBi
       });
 
     if (results.length !== input.length || results.some(item => !item.intro || !item.reasonExp || !item.reasonPost)) {
-      throw new Error("Gemini tidak mengembalikan alasan lengkap untuk seluruh event.");
+      throw new Error("AI tidak mengembalikan alasan lengkap untuk seluruh event.");
     }
 
     return res.status(200).json({ success: true, engine: ai.engine, model: ai.model, results });
