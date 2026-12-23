@@ -1420,6 +1420,14 @@
 
   <script src="https://s3.tradingview.com/tv.js" async onload="initTradingViewWidgets()"></script>
   <script>
+    async function readJsonResponse(response) {
+      const raw = await response.text();
+      try { return JSON.parse(raw); }
+      catch {
+        const detail = String(raw || "").replace(/<[^>]*>/g, " ").replace(/\\s+/g, " ").trim().slice(0, 220);
+        throw new Error("Server mengirim respons non-JSON (HTTP " + response.status + "): " + (detail || response.statusText || "respons kosong"));
+      }
+    }
     const CAL_CACHE_KEY = "daffafx_cal_cache_v2";
     const SNAPSHOT_CACHE_KEY = "daffafx_full_snapshot_v1";
 
@@ -1463,11 +1471,11 @@
     };
 
     const earlyLiveFetch = fetch(`/api/live?_=${Date.now()}`, { cache: "no-store" })
-      .then((r) => (r.ok ? r.json() : null))
+      .then((r) => (r.ok ? readJsonResponse(r) : null))
       .catch(() => null);
 
     const earlyDataFetch = fetch(`/api/data?_=${Date.now()}`, { cache: "no-store" })
-      .then((r) => (r.ok ? r.json() : null))
+      .then((r) => (r.ok ? readJsonResponse(r) : null))
       .catch(() => null);
 
     const US_INDICATORS = [
@@ -1695,7 +1703,7 @@
           if (!res.ok) continue;
 
           if (ep.startsWith("/api/yt-feed")) {
-            const payload = await res.json();
+            const payload = await readJsonResponse(res);
             const items = Array.isArray(payload?.videos) ? payload.videos : (Array.isArray(payload?.items) ? payload.items : []);
             const mapped = items.slice(0, 5).map((item) => {
               const vid = item.videoId || extractYouTubeId(item.url || item.link || "");
@@ -1715,7 +1723,7 @@
               return;
             }
           } else if (ep.includes("rss2json")) {
-            const data = await res.json();
+            const data = await readJsonResponse(res);
             if (Array.isArray(data.items) && data.items.length > 0) {
               const mapped = data.items.slice(0, 5).map((item) => {
                 const vid = extractYouTubeId(item.link || item.guid || "");
@@ -2021,7 +2029,7 @@
             }
           })
         });
-        const data = await res.json();
+        const data = await readJsonResponse(res);
         const replyText = data?.reply || data?.message || "";
         if (!res.ok || !(data?.success || data?.ok) || !replyText) {
           throw new Error(data?.error || data?.message || `HTTP ${res.status}`);
@@ -2175,7 +2183,7 @@
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ message: buildFundamentalNewsPrompt(userText), history: chatHistory, context: getTerminalSnapshot() })
         });
-        const data = await res.json();
+        const data = await readJsonResponse(res);
         const isSuccess = data && (data.success === true || data.ok === true);
         const replyText = data?.reply || data?.message || "";
 
@@ -2656,7 +2664,7 @@
           try {
             const response = await fetch("/api/calendar-ai", {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({events:batch.map(b => b.ev)})});
             if (!response.ok) throw new Error("AI unavailable");
-            const data = await response.json();
+            const data = await readJsonResponse(response);
             for (let i=0; i<batch.length; i++) {
               const b = batch[i], result = data.results?.find(x => x.id === i);
               if (!result) continue;
@@ -2731,7 +2739,7 @@
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ events: [ev] })
         });
-        const aiData = await aiRes.json().catch(() => ({}));
+        const aiData = await readJsonResponse(aiRes).catch(() => ({}));
         if (!aiRes.ok || !aiData.success) throw new Error(aiData.error || "Calendar AI unavailable");
         const result = aiData.results?.find(x => x.id === 0);
         if (!result) throw new Error("Hasil analisis event kosong");
@@ -2903,7 +2911,7 @@
             body: JSON.stringify({ events: calendarAiEvents }),
             cache: "no-store"
           });
-          const payload = await response.json();
+          const payload = await readJsonResponse(response);
           if (!response.ok || !payload?.success || !Array.isArray(payload.results) || !payload.results.length) {
             throw new Error(payload?.error || "Layanan analisis kalender belum mengembalikan hasil.");
           }
@@ -3393,7 +3401,7 @@
           body: JSON.stringify({ message: prompt, history: [], context: getTerminalSnapshot() }),
           cache: "no-store"
         });
-        const data = await res.json();
+        const data = await readJsonResponse(res);
         if (!res.ok || !(data?.success || data?.ok) || !(data?.reply || data?.message)) {
           throw new Error(data?.error || `HTTP ${res.status}`);
         }
@@ -3588,7 +3596,7 @@
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ message: prompt, history: [], context: getTerminalSnapshot() })
         });
-        const data = await res.json();
+        const data = await readJsonResponse(res);
         if (res.ok && (data?.success || data?.ok) && (data?.reply || data?.message)) {
           state.imGeminiCache[sym] = data.reply || data.message;
         } else {
@@ -3922,7 +3930,7 @@
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ message: buildFundamentalNewsPrompt(userText), history: chatHistory, context: getTerminalSnapshot() })
         });
-        const data = await res.json();
+        const data = await readJsonResponse(res);
         if (!res.ok || !(data?.success || data?.ok) || !(data?.reply || data?.message)) {
           loadingBubble.innerHTML = `<span style="color:var(--bear-txt);">Error: ${formatAiText(data?.error || data?.message || `HTTP ${res.status}`)}</span>`;
           return;
@@ -4225,7 +4233,7 @@
       lastPublicFallbackMs = now;
 
       fetch(`https://data-asg.goldprice.org/dbXRates/USD?_=${now}`, { cache: "no-store" })
-        .then((r) => (r.ok ? r.json() : null))
+        .then((r) => (r.ok ? readJsonResponse(r) : null))
         .then((spotRes) => {
           if (spotRes && Array.isArray(spotRes.items) && spotRes.items[0]?.xauPrice) {
             applyRealtimeQuoteTick("xau", Number(spotRes.items[0].xauPrice), Number(spotRes.items[0].pcXau || 0), "Goldprice.org");
@@ -4235,7 +4243,7 @@
 
       if (!state.quotes?.dxy || typeof state.quotes.dxy.price !== "number") {
         fetch("https://open.er-api.com/v6/latest/USD", { cache: "no-store" })
-          .then((r) => (r.ok ? r.json() : null))
+          .then((r) => (r.ok ? readJsonResponse(r) : null))
           .then((fx) => {
             const rates = fx?.rates;
             if (rates && rates.EUR && rates.JPY && rates.GBP && rates.CAD && rates.SEK && rates.CHF) {
@@ -4420,7 +4428,7 @@
         const livePromise = prefetchedLive
           ? Promise.resolve(prefetchedLive)
           : fetch(`/api/live?_=${now}${forceQuery}`, { cache: "no-store" })
-              .then((r) => (r.ok ? r.json() : null))
+              .then((r) => (r.ok ? readJsonResponse(r) : null))
               .catch(() => null);
 
         syncPublicBrowserFeeds(force);
@@ -4602,7 +4610,7 @@
         const payload = prefetchedPayload || await (async () => {
           const res = await fetch(`/api/data?_=${Date.now()}`, { cache: "no-store" });
           if (!res.ok) throw new Error("API HTTP " + res.status);
-          return res.json();
+          return readJsonResponse(res);
         })();
 
         if (!payload || payload.ok === false) throw new Error("Payload invalid");
@@ -4751,7 +4759,7 @@
       let analysisSucceeded = false;
       try{
         const r=await fetch("/api/fundamental",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({mode}),cache:"no-store"});
-        const p=await r.json();
+        const p=await readJsonResponse(r);
         if(!r.ok||!p.ok||!p.analysis){
           if(target)target.textContent="AI belum dapat menganalisis: "+(p.error||("HTTP "+r.status))+". Periksa konfigurasi layanan AI pada Environment Variables Preview.";
           return false;
@@ -4803,7 +4811,7 @@
           body: JSON.stringify({ mode: "quick" }),
           cache: "no-store"
         });
-        const p = await response.json();
+        const p = await readJsonResponse(response);
         if (!response.ok || !p.ok || !p.bias) throw new Error(p.error || "Quick AI belum menghasilkan bias");
         const v = String(p.bias).toUpperCase();
         const label = v === "BULLISH" ? "BULLISH GOLD" : v === "BEARISH" ? "BEARISH GOLD" : "NEUTRAL / WAIT";
