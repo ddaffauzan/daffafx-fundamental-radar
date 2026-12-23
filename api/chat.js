@@ -202,16 +202,19 @@ PETUNJUK JAWABAN:
 - Jangan memberikan sinyal trading tanpa konfirmasi memadai.
 `;
 
-    const reply = await callGemini(
+    const ai = await callGemini(
       SYSTEM_INSTRUCTION,
       userPrompt,
       500
     );
+    const reply = ai.text;
 
     return res.status(200).json({
       success: true,
       reply,
-      mode: "daffafx-assistant",\n      engine: ai.engine,\n      model: ai.model,
+      mode: "daffafx-assistant",
+      engine: ai.engine,
+      model: ai.model,
       dataTimestamp: snapshot?.timestamp ?? null,
       contextAvailable: Boolean(snapshot)
     });
