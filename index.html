@@ -2845,53 +2845,131 @@
         }));
 
         let aiOutlook = "";
-        let aiStatus = "Analisa AI tidak tersedia. Data kalender tetap ditampilkan tanpa membuat kesimpulan palsu.";
+        let aiStatus = "ANALISIS MAKRO OTOMATIS";
+        let aiEngineLabel = "DAFFAFX MACRO INTELLIGENCE";
+        const calendarAiEvents = upcoming.map(ev => ({
+          title: ev.title || ev.name || "Economic Event",
+          date: ev.date || ev.time || null,
+          country: ev.country || ev.countryCode || "US",
+          type: ev.type || null,
+          sector: ev.sector || null,
+          period: ev.period || null,
+          source: ev.source || (Array.isArray(ev.sources) ? ev.sources.join(" + ") : null),
+          previous: ev.previous ?? null,
+          revisedPrevious: ev.revisedPrevious ?? null,
+          forecast: ev.forecast ?? null,
+          actual: ev.actual ?? null,
+          unit: ev.unit ?? null,
+          impact: ev.impact || "—"
+        }));
+        const isReleased = ev => ev.actual !== null && ev.actual !== undefined && ev.actual !== "";
+        const n = value => {
+          if (value === null || value === undefined || value === "") return null;
+          const match = String(value).replace(/,/g, "").match(/[-+]?\\d*\\.?\\d+/);
+          return match ? Number(match[0]) : null;
+        };
+        const fallbackFor = ev => {
+          const title = String(ev.title || "").toLowerCase();
+          const inflation = /cpi|ppi|pce|inflation|price index/.test(title);
+          const inverse = /unemployment|jobless claims|initial claims|continuing claims/.test(title);
+          const baseline = n(ev.revisedPrevious) ?? n(ev.previous);
+          const forecast = n(ev.forecast);
+          const actual = n(ev.actual);
+          let bias = "WAIT";
+          let reason = "Angka pembanding belum lengkap. Tunggu rilis dan konfirmasi data pasar sebelum menyimpulkan arah emas.";
+          if (actual !== null && forecast !== null) {
+            const diff = actual - forecast;
+            if (Math.abs(diff) < 1e-10) {
+              bias = "NEUTRAL";
+              reason = "Actual sesuai Forecast sehingga tidak ada kejutan langsung. Reaksi XAUUSD masih perlu dikonfirmasi melalui USD dan yield.";
+            } else {
+              const strongerUsd = inflation || !inverse ? diff > 0 : diff < 0;
+              bias = strongerUsd ? "BEARISH" : "BULLISH";
+              reason = "Actual " + ev.actual + " dibanding Forecast " + ev.forecast + " menunjukkan hasil " + (diff > 0 ? "lebih tinggi" : "lebih rendah") + " dari ekspektasi. " + (inflation ? (diff > 0 ? "Inflasi lebih panas berpotensi menjaga sikap hawkish The Fed, menguatkan USD/yield, dan menekan emas." : "Inflasi lebih lunak berpotensi mengurangi tekanan hawkish The Fed, melemahkan USD/yield, dan mendukung emas.") : "Arah dampak bergantung pada jenis indikator dan implikasinya terhadap ekspektasi kebijakan The Fed.");
+            }
+          } else if (baseline !== null && forecast !== null) {
+            const diff = forecast - baseline;
+            if (Math.abs(diff) < 1e-10) bias = "NEUTRAL";
+            else {
+              const strongerUsd = inflation || !inverse ? diff > 0 : diff < 0;
+              bias = strongerUsd ? "BEARISH" : "BULLISH";
+            }
+            reason = "Forecast " + ev.forecast + " dibanding " + (ev.revisedPrevious != null ? "Revised Previous " + ev.revisedPrevious : "Previous " + ev.previous) + " memberi bias awal " + bias + " untuk emas berdasarkan kecenderungan indikator ini. Ini ekspektasi pra-rilis, bukan hasil aktual.";
+          }
+          return { intro: ev.title + " merupakan indikator ekonomi yang dipantau pasar untuk menilai kondisi ekonomi AS dan implikasinya terhadap kebijakan The Fed.", expBias: bias, postBias: actual === null ? "WAIT" : bias, reasonExp: reason, reasonPost: actual === null ? "Actual belum dirilis; belum ada kesimpulan pasca-rilis." : reason };
+        };
+
         try {
-          const prompt = [
-            "Anda adalah analis makro dan fundamental XAUUSD senior. Buat outlook yang bernalar, spesifik pada data event, dan enak dibaca manusia—bukan template generik.",
-            "Tentukan arah bias secara tegas. DILARANG memilih NEUTRAL hanya karena Actual belum rilis. Untuk PRE-RELEASE, buat BIAS AWAL berdasarkan Forecast dibanding Previous dan sifat indikator; tandai sebagai provisional. Untuk POST-RELEASE, utamakan Actual dibanding Forecast, lalu bandingkan Previous/revisi.",
-            "Aturan transmisi: inflasi CPI/PCE/PPI lebih panas dari perkiraan atau naik dari previous biasanya hawkish untuk Fed, cenderung mendukung USD/yield dan menekan emas (BEARISH GOLD). Inflasi lebih rendah/mendingin biasanya dovish, cenderung melemahkan USD/yield dan mendukung emas (BULLISH GOLD). Payroll/pertumbuhan/aktivitas lebih kuat dari ekspektasi umumnya hawkish dan bearish gold; data melemah umumnya dovish dan bullish gold. Klaim pengangguran naik biasanya melemahkan USD dan mendukung gold. Untuk Fed rate decision, hawkish vs dovish ditentukan oleh keputusan, statement, dan guidance.",
-            "Jika beberapa event: beri bobot tertinggi pada HIGH impact, terutama keputusan Fed, CPI/Core CPI, PCE/Core PCE, NFP, PPI, unemployment, GDP, ISM. Jelaskan event mana yang paling dominan. Jangan menyamakan semua indikator. Jika sinyal berlawanan, simpulkan arah dari event HIGH paling relevan dan jelaskan konflik serta confidence. NEUTRAL hanya jika data benar-benar seimbang/tidak cukup untuk arah.",
-            "Jangan mengarang angka, actual, reaksi DXY/yield, harga XAUUSD, atau sumber. Forecast bukan actual. Jika data pendukung pasar tidak disediakan, sebut belum tersedia.",
-            "Tulis dalam Bahasa Indonesia natural, tegas, mengalir, analitis. Hindari kalimat kaku dan pengulangan. Maksimal 300 kata. Setiap label di baris baru, satu paragraf ringkas.",
-            "Format:",
-            "🧭 STATUS: PRE-RELEASE / POST-RELEASE dan sebutkan apakah bias masih perkiraan atau sudah berdasarkan actual.",
-            "📊 INTI DATA: nama event utama, Previous, Forecast, Actual (BELUM RILIS bila kosong), tanggal dan jam WIB.",
-            "🎯 BIAS GOLD: pilih GOLD BULLISH atau GOLD BEARISH; hanya gunakan NEUTRAL bila benar-benar tidak ada arah. Tambahkan confidence RENDAH/SEDANG/TINGGI.",
-            "🧠 ALASAN: Jadikan ini bagian paling penting dan paling jelas. Mulai dengan menyebut event pemicu dan angka yang tersedia. Untuk CPI/Core CPI/PCE/PPI, jelaskan apakah inflasi lebih panas atau lebih dingin dari Forecast dan Previous; lanjutkan secara runtut: tekanan inflasi → kemungkinan sikap Fed (hawkish/dovish, tahan/naik/turun suku bunga) → arah USD/DXY dan US Treasury yield → dampak pada daya tarik emas/XAUUSD. Untuk FOMC, jelaskan keputusan suku bunga dibanding ekspektasi, perubahan dot plot/statement/guidance jika memang tersedia, lalu mengapa nada Fed lebih hawkish atau dovish dan bagaimana jalurnya memengaruhi USD, yield, serta emas. Untuk NFP, unemployment, GDP, dan ISM, hubungkan kekuatan/pelemahan ekonomi dengan ekspektasi kebijakan Fed sebelum menyimpulkan dampaknya ke emas. Sebut nama event dan angka aktual/forecast/previous yang benar-benar tersedia; jangan sekadar memberi teori makro. Pisahkan fakta data dari interpretasi. Jika PRE-RELEASE, jelaskan bahwa kesimpulan hanya bias awal dari Forecast vs Previous, bukan hasil rilis. Jika data pendukung seperti DXY/yield belum tersedia, nyatakan belum tersedia dan jangan mengarang reaksinya.",
-            "JANGAN BUAT BAGIAN SKENARIO. Fokus pada alasan utama yang langsung menghubungkan data event dengan ekspektasi kebijakan Fed dan XAUUSD.",
-            "⚪ KEPUTUSAN: langkah yang masuk akal; pre-release jangan menganggap bias sebagai sinyal entry, post-release tunggu reaksi dan konfirmasi.",
-            "🔎 KONFIRMASI: cek DXY, US10Y dan struktur XAUUSD H1 → M15 → M5. Jangan klaim sudah mengamati data yang tidak ada.",
-            "TANGGAL LAPORAN: " + reportDateLabel + " (WIB)",
-            "DATA EVENT PADA TANGGAL TERPILIH SAJA:\n" + JSON.stringify(eventPayload, null, 2),
-            "DATA PASAR YANG TERSEDIA (bukan harga XAUUSD untuk ditampilkan):\n" + JSON.stringify({
-              dxy: state.quotes?.dxy ?? null,
-              us10y: state.quotes?.us10y ?? null,
-              wti: state.quotes?.wti ?? null
-            }, null, 2)
-          ].join("\n\n");
-          const response = await fetch("/api/chat", {
+          // Use the same dedicated AI calendar-analysis endpoint as the calendar cards.
+          // Do not send the long outlook prompt through /api/chat, whose message limit is shorter.
+          const response = await fetch("/api/calendar-ai", {
             method: "POST",
             headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ message: prompt, history: [], context: getTerminalSnapshot() }),
+            body: JSON.stringify({ events: calendarAiEvents }),
             cache: "no-store"
           });
           const payload = await response.json();
-          if (response.ok && (payload?.success || payload?.ok) && (payload?.reply || payload?.message)) {
-            aiOutlook = String(payload.reply || payload.message)
-              .replace(/\*\*(.*?)\*\*/g, "$1")
-              .replace(/\*(.*?)\*/g, "$1")
-              .replace(/^#{1,6}\s*/gm, "")
-              .replace(/^\\s*[-*]\\s+/gm, "• ")
-              .replace(/`/g, "")
-              .replace(/[ \t]+$/gm, "")
-              .trim();
-            aiStatus = "Dibuat " + dateWib(Date.now());
-          } else {
-            aiStatus = "Analisa AI gagal dibuat pada sesi ini. Tidak ada analisa pengganti yang dikarang.";
+          if (!response.ok || !payload?.success || !Array.isArray(payload.results) || !payload.results.length) {
+            throw new Error(payload?.error || "Layanan analisis kalender belum mengembalikan hasil.");
           }
+          const byId = new Map(payload.results.map(item => [item.id, item]));
+          const analyses = upcoming.map((ev, i) => {
+            const ai = byId.get(i);
+            if (!ai) throw new Error("Analisis AI untuk salah satu event belum tersedia.");
+            return { ev, ai };
+          });
+          const priority = item => {
+            const title = String(item.ev.title || item.ev.name || "").toLowerCase();
+            const high = String(item.ev.impact || "").toLowerCase() === "high" ? 100 : 0;
+            const major = /fomc|cpi|pce|nfp|nonfarm|ppi|unemployment|gdp|ism/.test(title) ? 40 : 0;
+            return high + major;
+          };
+          analyses.sort((a,b) => priority(b) - priority(a));
+          const main = analyses[0];
+          const released = isReleased(main.ev);
+          const bias = released ? main.ai.postBias : main.ai.expBias;
+          const biasLabel = bias === "BULLISH" ? "🟢⬆️ GOLD BULLISH" :
+            bias === "BEARISH" ? "🔴⬇️ GOLD BEARISH" :
+            bias === "NEUTRAL" ? "⚪ GOLD NEUTRAL" : "⚪ WAIT — DATA BELUM CUKUP";
+          const eventLines = analyses.map(({ev,ai}) => {
+            const status = isReleased(ev) ? "POST-RELEASE" : "PRE-RELEASE";
+            return ev.title + " (" + status + "): Previous " + asText(ev.previous) +
+              (ev.revisedPrevious != null && ev.revisedPrevious !== "" ? ", Revised Previous " + asText(ev.revisedPrevious) : "") +
+              ", Forecast " + asText(ev.forecast) + ", Actual " + (isReleased(ev) ? asText(ev.actual) : "BELUM RILIS") +
+              ". " + (isReleased(ev) ? ai.reasonPost : ai.reasonExp);
+          });
+          const reasons = analyses.slice(0, 4).map(({ev,ai}) => "• " + (ev.title || ev.name) + ": " + (isReleased(ev) ? ai.reasonPost : ai.reasonExp));
+          aiOutlook = [
+            "📚 NEWS INI TENTANG APA: " + main.ai.intro,
+            "🧭 STATUS: " + (released ? "POST-RELEASE / ACTUAL TERSEDIA" : "PRE-RELEASE / WAIT ACTUAL") + ". Bias " + (released ? "berdasarkan Actual dibanding Forecast." : "merupakan perkiraan awal berdasarkan Forecast dibanding Previous; belum merupakan hasil rilis."),
+            "📊 INTI DATA: " + main.ev.title + " — Previous " + asText(main.ev.previous) + (main.ev.revisedPrevious != null && main.ev.revisedPrevious !== "" ? "; Revised Previous " + asText(main.ev.revisedPrevious) : "") + "; Forecast " + asText(main.ev.forecast) + "; Actual " + (released ? asText(main.ev.actual) : "belum rilis") + ".",
+            "🎯 BIAS GOLD: " + biasLabel + ". Keyakinan: " + (analyses.length > 1 ? "SEDANG" : "RENDAH") + ".",
+            "🧠 ALASAN: " + reasons.join("\\n") + " Transmisi makro perlu dibaca melalui ekspektasi kebijakan The Fed, USD/DXY, US Treasury yield, dan daya tarik emas. Data DXY/yield hanya menjadi konfirmasi bila tersedia; jangan menganggap reaksinya sudah terjadi.",
+            "⚪ KEPUTUSAN: " + (released ? "Jangan mengejar pergerakan awal. Tunggu volatilitas mereda dan pastikan respons pasar sejalan dengan kejutan data." : "Gunakan bias ini sebagai persiapan, bukan sinyal entry. Tunggu Actual, lalu bandingkan dengan Forecast sebelum mengambil keputusan."),
+            "🔎 KONFIRMASI: Pantau DXY, US10Y/real yield, serta struktur XAUUSD H1 → M15 → M5. Jika yield dan USD tidak mendukung bias atau harga tidak mengonfirmasi, pertimbangkan NO TRADE."
+          ].join("\\n");
+          aiStatus = "ANALISIS AI BERHASIL • " + (payload.engine || "GEMINI");
+          aiEngineLabel = "AI MACRO ANALYSIS";
         } catch (error) {
-          aiStatus = "Analisa AI tidak dapat dihubungi. Tidak ada analisa pengganti yang dikarang.";
+          console.warn("[DaffaFx Outlook] Calendar AI unavailable; using transparent numeric fallback:", error);
+          const analyses = upcoming.map(ev => ({ ev, ai: fallbackFor(ev) }));
+          const main = analyses[0];
+          const released = isReleased(main.ev);
+          const bias = released ? main.ai.postBias : main.ai.expBias;
+          const biasLabel = bias === "BULLISH" ? "🟢⬆️ GOLD BULLISH" :
+            bias === "BEARISH" ? "🔴⬇️ GOLD BEARISH" :
+            bias === "NEUTRAL" ? "⚪ GOLD NEUTRAL" : "⚪ WAIT — DATA BELUM CUKUP";
+          aiOutlook = [
+            "📚 NEWS INI TENTANG APA: " + main.ai.intro,
+            "🧭 STATUS: " + (released ? "POST-RELEASE / ACTUAL TERSEDIA" : "PRE-RELEASE / WAIT ACTUAL") + ".",
+            "📊 INTI DATA: " + main.ev.title + " — Previous " + asText(main.ev.previous) + "; Forecast " + asText(main.ev.forecast) + "; Actual " + (released ? asText(main.ev.actual) : "belum rilis") + ".",
+            "🎯 BIAS GOLD: " + biasLabel + ".",
+            "🧠 ALASAN: " + main.ai.reasonExp + " Ini adalah pembacaan numerik cadangan, bukan respons AI; layanan AI sedang tidak tersedia.",
+            "⚪ KEPUTUSAN: Gunakan sebagai konteks awal saja. Jangan entry hanya berdasarkan kalender; tunggu rilis dan konfirmasi pasar.",
+            "🔎 KONFIRMASI: Pantau DXY, US10Y/real yield, serta struktur XAUUSD H1 → M15 → M5."
+          ].join("\\n");
+          aiStatus = "NUMERIC FALLBACK • AI SEDANG TIDAK TERSEDIA";
+          aiEngineLabel = "DAFFAFX DATA ENGINE";
         }
 
         const W=2200,PAD=76,GAP=42,LEFT=1010,RIGHT=W-PAD*2-GAP-LEFT;
