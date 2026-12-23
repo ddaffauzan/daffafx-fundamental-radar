@@ -2962,7 +2962,7 @@
           const titleH=measure(title,LEFT-100,"bold 26px "+FONT,32);
           const source=String(ev.source||(Array.isArray(ev.sources)?ev.sources.join(" + "):"Calendar"));
           const sourceH=measure(source,LEFT-100,"14px "+FONT,19);
-          const h=142+titleH+sourceH;
+          const h=176+titleH+sourceH;
           return {ev,title,source,h};
         });
         const calendarContentH=116+eventLayouts.reduce((sum,e)=>sum+e.h+14,0)+34;
@@ -2972,7 +2972,7 @@
         });
         const scheduleLabel=dateTimes.length===1?dateTimes[0]:dateTimes[0]+"  —  "+dateTimes[dateTimes.length-1];
         const scheduleH=78;
-        const blockHeights=blocks.map(b=>Math.max(112,82+measure(b.body,RIGHT-112,"19px "+FONT,27)));
+        const blockHeights=blocks.map(b=>Math.max(136,96+measure(b.body,RIGHT-112,"23px "+FONT,34)));
         const analysisContentH=116+scheduleH+16+blockHeights.reduce((sum,h)=>sum+h+13,0)+34;
         const calendarPanelH=calendarContentH;
         const analysisPanelH=analysisContentH;
@@ -3027,6 +3027,7 @@
         txt("EVENT PADA "+reportDateLabel.toUpperCase(),LX+34,TOP+81,"16px "+FONT,"#a6a6a6");
         txt("02  /  ANALISA FUNDAMENTAL",RX+34,TOP+48,"bold 24px "+FONT,"#d9b96f");
         txt("DATA MAKRO  •  KEBIJAKAN FED  •  DAMPAK KE EMAS",RX+34,TOP+81,"15px "+FONT,"#a6a6a6");
+        txt("GEMINI AI",RX+RIGHT-34,TOP+48,"bold 15px "+FONT,"#d9b96f","right");
 
         let cy=TOP+104;
         eventLayouts.forEach(({ev,title,source,h})=>{
@@ -3041,12 +3042,12 @@
           txt(time,x+126,cy+34,"bold 16px "+FONT,"#c8c8c8");
           const titleBottom=wrap(title,x+18,cy+77,w-36,"bold 25px "+FONT,"#f2f0e9",31);
           const rowY=Math.max(cy+91,titleBottom+9);
-          const innerW=w-44,col=(innerW-32)/3;
-          const values=[["PREVIOUS",asText(ev.previous)],["FORECAST",asText(ev.forecast)],["ACTUAL",ev.actual===null||ev.actual===undefined||ev.actual===""?"BELUM RILIS":asText(ev.actual)]];
+          const innerW=w-44,col=(innerW-36)/4;
+          const values=[["PREVIOUS",asText(ev.previous)],["REVISED PREV.",ev.revisedPrevious===null||ev.revisedPrevious===undefined||ev.revisedPrevious===""?"—":asText(ev.revisedPrevious)],["FORECAST",asText(ev.forecast)],["ACTUAL",ev.actual===null||ev.actual===undefined||ev.actual===""?"BELUM RILIS":asText(ev.actual)]];
           values.forEach((m,k)=>{
-            const mx=x+22+k*(col+16);
-            txt(m[0],mx,rowY,"bold 10px "+FONT,"#a18f65");
-            wrap(m[1],mx,rowY+21,col,"bold 15px "+FONT,k===2&&m[1]==="BELUM RILIS"?"#e8c77e":"#e3e3e3",18);
+            const mx=x+22+k*(col+12);
+            txt(m[0],mx,rowY,"bold 15px "+FONT,"#b9a574");
+            wrap(m[1],mx,rowY+27,col,"bold 22px "+FONT,k===3&&m[1]==="BELUM RILIS"?"#e8c77e":"#f0eee8",26);
           });
           wrap("SOURCE  •  "+source,x+22,cy+h-12,w-44,"12px "+FONT,"#969696",16);
           cy+=h+14;
@@ -3063,7 +3064,7 @@
           rr(x,ay,w,h,9,"#080808","rgba(174,145,88,.32)",1.2);
           rr(x+16,ay+15,4,27,2,"#c9a45c");
           txt(block.label,x+32,ay+35,"bold 16px "+FONT,"#e1c27b");
-          wrap(block.body,x+24,ay+70,w-48,"19px "+FONT,"#e3e3e3",27);
+          wrap(block.body,x+24,ay+74,w-48,"23px "+FONT,"#e9e6dd",34);
           ay+=h+13;
         });
 
