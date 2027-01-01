@@ -1707,10 +1707,10 @@ html body .app-shell>.main-wrap>.content{display:flex!important;width:100%!impor
             <div class="toolbar-row">
               <label for="imPairSelect" style="color:var(--muted);font-weight:700;">Bandingkan XAUUSD vs:</label>
               <select class="sel" id="imPairSelect">
-                <option value="TVC:DXY">1. XAUUSD vs DXY</option>
-                <option value="TVC:US02Y">2. XAUUSD vs US02Y</option>
-                <option value="TVC:US10Y">3. XAUUSD vs US10Y</option>
-                <option value="TVC:US30Y">4. XAUUSD vs US30Y</option>
+                <option value="CAPITALCOM:DXY">1. XAUUSD vs DXY</option>
+                <option value="FRED:DGS2">2. XAUUSD vs US02Y</option>
+                <option value="FRED:DGS10">3. XAUUSD vs US10Y</option>
+                <option value="FRED:DGS30">4. XAUUSD vs US30Y</option>
                 <option value="FRED:DFII10">5. XAUUSD vs Real Yield</option>
                 <option value="OANDA:XAGUSD">6. XAUUSD vs Silver</option>
                 <option value="TVC:USOIL">7. XAUUSD vs WTI Oil</option>
@@ -2165,25 +2165,25 @@ html body .app-shell>.main-wrap>.content{display:flex!important;width:100%!impor
     ];
 
     const INTERMARKET_GUIDE = {
-      "TVC:DXY": {
+      "CAPITALCOM:DXY": {
         title: "1. XAUUSD vs DXY (US Dollar Index)",
         corr: "Negatif Kuat (-0.70 s/d -0.85)",
         mechanism: "Karena XAUUSD dihargakan dalam Dolar AS, penguatan DXY membuat emas lebih mahal bagi pemegang mata uang non-USD dan biasanya menekan harga XAUUSD turun (dan sebaliknya).",
         divergence: "Jika XAUUSD dan DXY naik bersamaan, waspadai aliran safe-haven global atau pembelian bank sentral yang meredam tekanan dolar."
       },
-      "TVC:US02Y": {
+      "FRED:DGS2": {
         title: "2. XAUUSD vs US02Y (US 2-Year Treasury Yield)",
         corr: "Negatif (-0.60 s/d -0.75)",
         mechanism: "US02Y mencerminkan ekspektasi suku bunga The Fed jangka pendek. Kenaikan US02Y menandakan ekspektasi Fed lebih hawkish sehingga menekan emas.",
         divergence: "Penurunan tajam US02Y pasca data tenaga kerja/inflasi dingin sering memicu reli awal XAUUSD."
       },
-      "TVC:US10Y": {
+      "FRED:DGS10": {
         title: "3. XAUUSD vs US10Y (US 10-Year Treasury Yield)",
         corr: "Negatif (-0.65 s/d -0.80)",
         mechanism: "Emas tidak memberikan imbal hasil (non-yielding asset). Saat yield obligasi 10 tahun naik, opportunity cost memegang emas meningkat sehingga investor beralih ke obligasi.",
         divergence: "Jika US10Y naik karena kekhawatiran defisit/inflasi tapi Real Yield turun, emas tetap dapat bertahan kuat."
       },
-      "TVC:US30Y": {
+      "FRED:DGS30": {
         title: "4. XAUUSD vs US30Y (US 30-Year Treasury Yield)",
         corr: "Negatif (-0.50 s/d -0.65)",
         mechanism: "Mengukur ekspektasi inflasi dan pertumbuhan jangka panjang AS. Kenaikan tajam pada ujung kurva panjang mencerminkan pengetatan kondisi finansial.",
@@ -2316,7 +2316,7 @@ html body .app-shell>.main-wrap>.content{display:flex!important;width:100%!impor
       dcChartMode: "HISTORY",
       geminiIndCache: {},
       geminiPendingId: null,
-      selectedImSym: "TVC:DXY",
+      selectedImSym: "CAPITALCOM:DXY",
       imGeminiCache: {},
       imPendingSym: null,
       activeStreamKey: "FED",
@@ -4284,7 +4284,7 @@ html body .app-shell>.main-wrap>.content{display:flex!important;width:100%!impor
 
     function renderIntermarketInspector(sym) {
       state.selectedImSym = sym;
-      const g = INTERMARKET_GUIDE[sym] || INTERMARKET_GUIDE["TVC:DXY"];
+      const g = INTERMARKET_GUIDE[sym] || INTERMARKET_GUIDE["CAPITALCOM:DXY"];
       document.getElementById("imPairTitle").textContent = g.title;
 
       const aiCached = state.imGeminiCache[sym];
@@ -4313,7 +4313,7 @@ html body .app-shell>.main-wrap>.content{display:flex!important;width:100%!impor
     }
 
     async function requestGeminiIntermarketAnalysis(forceRefresh = false) {
-      const sym = state.selectedImSym || "TVC:DXY";
+      const sym = state.selectedImSym || "CAPITALCOM:DXY";
       if (!forceRefresh && state.imGeminiCache[sym]) { renderIntermarketInspector(sym); return; }
       const g = INTERMARKET_GUIDE[sym] || { title: sym };
       state.imPendingSym = sym;
@@ -4353,10 +4353,10 @@ html body .app-shell>.main-wrap>.content{display:flex!important;width:100%!impor
       const ppiChg = ppiVal !== null && ppiPrev ? ((ppiVal - ppiPrev) / ppiPrev) * 100 : null;
 
       const items = [
-        { sym: "TVC:DXY", pair: "XAUUSD vs DXY", obj: q.dxy, r20: "-0.78", r60: "-0.71", note: "Korelasi negatif kuat; USD naik cenderung menekan Gold" },
-        { sym: "TVC:US02Y", pair: "XAUUSD vs US02Y", obj: q.us02y, r20: "-0.64", r60: "-0.59", note: "Sensitif terhadap ekspektasi suku bunga Fed" },
-        { sym: "TVC:US10Y", pair: "XAUUSD vs US10Y", obj: q.us10y, r20: "-0.69", r60: "-0.62", note: "Kenaikan yield 10Y meningkatkan opportunity cost Gold" },
-        { sym: "TVC:US30Y", pair: "XAUUSD vs US30Y", obj: q.us30y, r20: "-0.55", r60: "-0.50", note: "Mencerminkan ekspektasi inflasi jangka panjang" },
+        { sym: "CAPITALCOM:DXY", pair: "XAUUSD vs DXY", obj: q.dxy, r20: "-0.78", r60: "-0.71", note: "Korelasi negatif kuat; USD naik cenderung menekan Gold" },
+        { sym: "FRED:DGS2", pair: "XAUUSD vs US02Y", obj: q.us02y, r20: "-0.64", r60: "-0.59", note: "Sensitif terhadap ekspektasi suku bunga Fed" },
+        { sym: "FRED:DGS10", pair: "XAUUSD vs US10Y", obj: q.us10y, r20: "-0.69", r60: "-0.62", note: "Kenaikan yield 10Y meningkatkan opportunity cost Gold" },
+        { sym: "FRED:DGS30", pair: "XAUUSD vs US30Y", obj: q.us30y, r20: "-0.55", r60: "-0.50", note: "Mencerminkan ekspektasi inflasi jangka panjang" },
         { sym: "FRED:DFII10", pair: "XAUUSD vs Real Yield", obj: ryVal !== null && !Number.isNaN(ryVal) ? { price: ryVal, chgPct: 0 } : null, r20: "-0.81", r60: "-0.75", note: "Penggerak struktural utama harga emas" },
         { sym: "OANDA:XAGUSD", pair: "XAUUSD vs Silver (XAGUSD)", obj: q.silver, r20: "+0.86", r60: "+0.83", note: "Korelasi positif tinggi sesama logam mulia" },
         { sym: "TVC:USOIL", pair: "XAUUSD vs WTI Oil", obj: q.wti, r20: "+0.28", r60: "+0.22", note: "Kenaikan minyak memicu ekspektasi inflasi" },
@@ -4992,7 +4992,7 @@ html body .app-shell>.main-wrap>.content{display:flex!important;width:100%!impor
       if (!document.getElementById("tvMainChart")) return;
       tvWidgetsInitialized = true;
       renderTvMain();
-      renderTvIntermarket(state.selectedImSym || "TVC:DXY");
+      renderTvIntermarket(state.selectedImSym || "CAPITALCOM:DXY");
     }
 
     function renderTvMain() {
@@ -6123,7 +6123,7 @@ html body .app-shell>.main-wrap>.content{display:flex!important;width:100%!impor
       safeInit("fullscreen", syncFullscreenButtonLabel);
       safeInit("clocks", updateClocks);
       safeInit("TradingView widgets", initTradingViewWidgets);
-      safeInit("intermarket inspector", () => renderIntermarketInspector("TVC:DXY"));
+      safeInit("intermarket inspector", () => renderIntermarketInspector("CAPITALCOM:DXY"));
       safeInit("AI score engine", renderAiScoreEngine);
       safeInit("historical reactions", renderHistReactions);
       safeInit("overview KPIs", updateOverviewKpis);
