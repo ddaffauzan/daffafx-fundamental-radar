@@ -99,11 +99,12 @@ async function analyzeEvent(event, quotes, calendar) {
 }
 
 export default async function handler(req, res) {
-  res.setHeader("Cache-Control", "no-store, max-age=0, must-revalidate");
-  res.setHeader("Pragma", "no-cache");
-
   const body = parseBody(req);
   const action = String(req.query?.action || body.action || "");
+  const force = String(req.query?.force || "") === "1";
+  const isLiveGet = req.method === "GET" && !action;
+  res.setHeader("Cache-Control", isLiveGet && !force ? "public, max-age=0, s-maxage=15, stale-while-revalidate=45" : "no-store, max-age=0, must-revalidate");
+  if (!isLiveGet || force) res.setHeader("Pragma", "no-cache");
 
   if (req.method === "POST" && action === "analyze-event") {
     const event = body.event || {};
@@ -139,8 +140,6 @@ export default async function handler(req, res) {
   }
 
   try {
-    const force = String(req.query?.force || "") === "1";
-
     // getLiveSnapshot already contains the shared snapshot fields. Do not
     // request the same upstream feeds twice for one browser poll.
     const live = await getLiveSnapshot(force);
