@@ -776,6 +776,15 @@
       .us-chart-card{padding:9px!important}
     }
 
+
+    .us-metric-move{font-size:9px;letter-spacing:.45px;font-weight:750;color:#bda66f;margin:8px 0 6px}
+    .us-bias-row{display:flex;flex-wrap:wrap;gap:5px;margin:0 0 3px}
+    .us-bias-pill{display:inline-flex;align-items:center;gap:3px;border-radius:5px;padding:4px 6px;font-size:9px;font-weight:800;letter-spacing:.15px;white-space:nowrap;border:1px solid}
+    .us-bias-pill.bull{color:#70d69a;background:rgba(35,120,72,.13);border-color:rgba(72,190,119,.35)}
+    .us-bias-pill.bear{color:#ff8b82;background:rgba(145,43,39,.13);border-color:rgba(225,91,82,.35)}
+    .us-bias-pill.neutral{color:#b8b8b8;background:rgba(120,120,120,.1);border-color:#393939}
+    @media(max-width:430px){.us-bias-pill{font-size:8px;padding:4px 5px}.us-metric-move{font-size:8px}}
+
   </style>
 </head>
 
@@ -4250,20 +4259,20 @@
     function renderHistReactions() {
       const series=state.fred||{};
       const configs=[
-        {id:"UNRATE",label:"Pengangguran",group:"Tenaga kerja",kind:"percent",unit:"%"},
-        {id:"U6RATE",label:"Pengangguran luas (U-6)",group:"Tenaga kerja",kind:"percent",unit:"%"},
-        {id:"PAYEMS",label:"Nonfarm Payrolls",group:"Tenaga kerja",kind:"payrollChange",unit:"ribu pekerjaan"},
-        {id:"ICSA",label:"Klaim mingguan",group:"Tenaga kerja",kind:"rawThousands",unit:"ribu klaim"},
-        {id:"CCSA",label:"Klaim lanjutan",group:"Tenaga kerja",kind:"rawThousands",unit:"ribu klaim"},
-        {id:"JTSJOL",label:"Lowongan (JOLTS)",group:"Tenaga kerja",kind:"millions",unit:"juta lowongan"},
-        {id:"CES0500000003",label:"Upah per jam y/y",group:"Tenaga kerja",kind:"yoy",unit:"% y/y"},
-        {id:"CIVPART",label:"Partisipasi tenaga kerja",group:"Tenaga kerja",kind:"percent",unit:"%"},
-        {id:"UMCSENT",label:"Sentimen Michigan",group:"Konsumen & distributor",kind:"index",unit:"indeks"},
-        {id:"RSAFS",label:"Penjualan ritel m/m",group:"Konsumen & distributor",kind:"mom",unit:"% m/m"},
-        {id:"PSAVERT",label:"Tingkat tabungan",group:"Konsumen & distributor",kind:"percent",unit:"%"},
-        {id:"WHLSLRSMSA",label:"Penjualan distributor m/m",group:"Konsumen & distributor",kind:"mom",unit:"% m/m"},
-        {id:"WHLSLRIRSA",label:"Stok distributor",group:"Konsumen & distributor",kind:"months",unit:"rasio"},
-        {id:"TSIFRGHT",label:"Indeks angkutan barang",group:"Konsumen & distributor",kind:"index",unit:"indeks"}
+        {id:"UNRATE",label:"Pengangguran",group:"Tenaga kerja",kind:"percent",unit:"%",usdWhenUp:-1},
+        {id:"U6RATE",label:"Pengangguran luas (U-6)",group:"Tenaga kerja",kind:"percent",unit:"%",usdWhenUp:-1},
+        {id:"PAYEMS",label:"Nonfarm Payrolls",group:"Tenaga kerja",kind:"payrollChange",unit:"ribu pekerjaan",usdWhenUp:1},
+        {id:"ICSA",label:"Klaim mingguan",group:"Tenaga kerja",kind:"rawThousands",unit:"ribu klaim",usdWhenUp:-1},
+        {id:"CCSA",label:"Klaim lanjutan",group:"Tenaga kerja",kind:"rawThousands",unit:"ribu klaim",usdWhenUp:-1},
+        {id:"JTSJOL",label:"Lowongan (JOLTS)",group:"Tenaga kerja",kind:"millions",unit:"juta lowongan",usdWhenUp:1},
+        {id:"CES0500000003",label:"Upah per jam y/y",group:"Tenaga kerja",kind:"yoy",unit:"% y/y",usdWhenUp:1},
+        {id:"CIVPART",label:"Partisipasi tenaga kerja",group:"Tenaga kerja",kind:"percent",unit:"%",usdWhenUp:0},
+        {id:"UMCSENT",label:"Sentimen Michigan",group:"Konsumen & distributor",kind:"index",unit:"indeks",usdWhenUp:1},
+        {id:"RSAFS",label:"Penjualan ritel m/m",group:"Konsumen & distributor",kind:"mom",unit:"% m/m",usdWhenUp:1},
+        {id:"PSAVERT",label:"Tingkat tabungan",group:"Konsumen & distributor",kind:"percent",unit:"%",usdWhenUp:0},
+        {id:"WHLSLRSMSA",label:"Penjualan distributor m/m",group:"Konsumen & distributor",kind:"mom",unit:"% m/m",usdWhenUp:1},
+        {id:"WHLSLRIRSA",label:"Stok distributor",group:"Konsumen & distributor",kind:"months",unit:"rasio",usdWhenUp:-1},
+        {id:"TSIFRGHT",label:"Indeks angkutan barang",group:"Konsumen & distributor",kind:"index",unit:"indeks",usdWhenUp:1}
       ];
       const getRows=id=>Array.isArray(series[id]?.history)?series[id].history.filter(x=>Number.isFinite(Number(x.value))):[];
       const latest=id=>{const rows=getRows(id);if(!rows.length)return null;const last=rows[rows.length-1],prev=rows[rows.length-2]||last;return{value:Number(last.value),previous:Number(prev.value),date:last.date,rows};};
@@ -4300,7 +4309,16 @@
       };
       const metric=cfg=>{
         const d=derived(cfg),has=!!d;
-        return '<article class="us-metric '+(has?"is-live":"is-missing")+'"><div class="us-metric-top"><span class="us-metric-label">'+escapeHtml(cfg.label)+'</span><span class="us-live-dot" title="'+(has?"Data tersedia":"Data belum tersedia")+'"></span></div><div class="us-metric-value">'+escapeHtml(has?fmt(d.value,cfg):"—")+'</div><div class="us-metric-prev"><span>Sebelumnya</span><strong>'+escapeHtml(has&&d.previous!==null?fmt(d.previous,cfg):"—")+'</strong></div><div class="us-metric-date">'+escapeHtml(has?("Observasi "+d.date):"Menunggu sumber data")+'</div></article>';
+        const delta=has&&d.previous!==null?Number(d.value)-Number(d.previous):null;
+        const movement=delta===null||!Number.isFinite(delta)||Math.abs(delta)<1e-10
+          ? "TIDAK BERUBAH"
+          : delta>0?"NAIK DARI SEBELUMNYA":"TURUN DARI SEBELUMNYA";
+        const usdSignal=delta===null||cfg.usdWhenUp===0||cfg.usdWhenUp===undefined||Math.abs(delta)<1e-10?0:(delta>0?1:-1)*cfg.usdWhenUp;
+        const usdText=usdSignal>0?"USD ↑ BULLISH":usdSignal<0?"USD ↓ BEARISH":"USD · NETRAL";
+        const goldText=usdSignal>0?"GOLD ↓ BEARISH":usdSignal<0?"GOLD ↑ BULLISH":"GOLD · NETRAL";
+        const usdClass=usdSignal>0?"bull":usdSignal<0?"bear":"neutral";
+        const goldClass=usdSignal>0?"bear":usdSignal<0?"bull":"neutral";
+        return '<article class="us-metric '+(has?"is-live":"is-missing")+'"><div class="us-metric-top"><span class="us-metric-label">'+escapeHtml(cfg.label)+'</span><span class="us-live-dot" title="'+(has?"Data tersedia":"Data belum tersedia")+'"></span></div><div class="us-metric-value">'+escapeHtml(has?fmt(d.value,cfg):"—")+'</div><div class="us-metric-prev"><span>Sebelumnya</span><strong>'+escapeHtml(has&&d.previous!==null?fmt(d.previous,cfg):"—")+'</strong></div><div class="us-metric-move">'+(has?movement:"BELUM ADA PERBANDINGAN")+'</div><div class="us-bias-row"><span class="us-bias-pill '+usdClass+'">'+usdText+'</span><span class="us-bias-pill '+goldClass+'">'+goldText+'</span></div><div class="us-metric-date">'+escapeHtml(has?("Observasi "+d.date):"Menunggu sumber data")+'</div></article>';
       };
       const labor=configs.slice(0,8),consumer=configs.slice(8);
       const lg=document.getElementById("laborMetricGrid"),cg=document.getElementById("consumerMetricGrid");
