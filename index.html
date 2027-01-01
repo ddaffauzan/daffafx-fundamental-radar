@@ -4645,7 +4645,7 @@
       foSet("foPayrollMeta",pNow!==null&&pPrev!==null?"Perubahan bulanan: "+(pNow-pPrev>=0?"+":"")+foFmt(pNow-pPrev,0)+" ribu · "+pay.date:"Data: "+(pay?.date||"tidak tersedia"));
       foSet("foYields",y2?.actual!=null&&y10?.actual!=null?foFmt(y2.actual,2)+"% / "+foFmt(y10.actual,2)+"%":"—");
       foSet("foYieldsMeta","US02Y / US10Y · "+(y2?.date||y10?.date||"data tidak tersedia"));
-      const upperHistory=(f.DFEDTARU?.history||[]).slice().reverse().slice(-14);
+      const upperHistory=(f.DFEDTARU?.history||[]).slice(-14);
       const body=document.getElementById("foRateHistory");
       if(body) body.innerHTML=upperHistory.length?upperHistory.map((x,i)=>{const prev=upperHistory[i-1],v=foNum(x.value),pv=foNum(prev?.value),d=v===null||pv===null?"—":v>pv?"▲ "+foFmt(v-pv,2)+" pp":v<pv?"▼ "+foFmt(pv-v,2)+" pp":"—";return '<tr><td>'+x.date+'</td><td><strong>'+foFmt(v,2)+'%</strong></td><td>'+d+'</td></tr>';}).reverse().join(""):'<tr><td colspan="3">Riwayat target rate tidak tersedia.</td></tr>';
       const ready=Boolean(Object.keys(f).length);
