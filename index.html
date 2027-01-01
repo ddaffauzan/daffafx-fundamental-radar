@@ -675,17 +675,17 @@
       </div>
 
       <div class="nav-list" id="navList">
-        <button class="nav-item active" data-page="pg-overview"><span><span class="nav-num">01</span>Overview &amp; SOP</span></button>
-        <button class="nav-item" data-page="pg-calendar"><span><span class="nav-num">02</span>Economic Calendar</span></button>
-        <button class="nav-item" data-page="pg-datacenter"><span><span class="nav-num">03</span>US Data Center (29)</span></button>
-        <button class="nav-item" data-page="pg-fedoutlook"><span><span class="nav-num">04</span>Fed &amp; Inflation Outlook</span></button>
-        <button class="nav-item" data-page="pg-intermarket"><span><span class="nav-num">05</span>Intermarket Analysis</span></button>
-        <button class="nav-item" data-page="pg-flow"><span><span class="nav-num">06</span>Institutional Flow</span></button>
-        <button class="nav-item" data-page="pg-gold"><span><span class="nav-num">07</span>Gold Market Analysis</span></button>
-        <button class="nav-item" data-page="pg-geo"><span><span class="nav-num">08</span>Geopolitical Monitor</span></button>
-        <button class="nav-item" data-page="pg-ai"><span><span class="nav-num">09</span>AI Analyzer &amp; Chat</span></button>
-        <button class="nav-item" data-page="pg-history"><span><span class="nav-num">10</span>Historical Reaction</span></button>
-        <button class="nav-item" data-page="pg-news"><span><span class="nav-num">11</span>Live News &amp; Sources</span></button>
+        <button class="nav-item active" data-page="pg-overview" onclick="window.dfNavigate('pg-overview')"><span><span class="nav-num">01</span>Overview &amp; SOP</span></button>
+        <button class="nav-item" data-page="pg-calendar" onclick="window.dfNavigate('pg-calendar')"><span><span class="nav-num">02</span>Economic Calendar</span></button>
+        <button class="nav-item" data-page="pg-datacenter" onclick="window.dfNavigate('pg-datacenter')"><span><span class="nav-num">03</span>US Data Center (29)</span></button>
+        <button class="nav-item" data-page="pg-fedoutlook" onclick="window.dfNavigate('pg-fedoutlook')"><span><span class="nav-num">04</span>Fed &amp; Inflation Outlook</span></button>
+        <button class="nav-item" data-page="pg-intermarket" onclick="window.dfNavigate('pg-intermarket')"><span><span class="nav-num">05</span>Intermarket Analysis</span></button>
+        <button class="nav-item" data-page="pg-flow" onclick="window.dfNavigate('pg-flow')"><span><span class="nav-num">06</span>Institutional Flow</span></button>
+        <button class="nav-item" data-page="pg-gold" onclick="window.dfNavigate('pg-gold')"><span><span class="nav-num">07</span>Gold Market Analysis</span></button>
+        <button class="nav-item" data-page="pg-geo" onclick="window.dfNavigate('pg-geo')"><span><span class="nav-num">08</span>Geopolitical Monitor</span></button>
+        <button class="nav-item" data-page="pg-ai" onclick="window.dfNavigate('pg-ai')"><span><span class="nav-num">09</span>AI Analyzer &amp; Chat</span></button>
+        <button class="nav-item" data-page="pg-history" onclick="window.dfNavigate('pg-history')"><span><span class="nav-num">10</span>Historical Reaction</span></button>
+        <button class="nav-item" data-page="pg-news" onclick="window.dfNavigate('pg-news')"><span><span class="nav-num">11</span>Live News &amp; Sources</span></button>
       </div>
 
       <div class="box-note" style="margin-top:auto;font-size:11px;color:var(--muted);">
@@ -1447,6 +1447,27 @@
   </div>
 
   <script src="https://s3.tradingview.com/tv.js" async onload="initTradingViewWidgets()"></script>
+  <script>
+    // Independent navigation controller: menu remains usable even if a data widget fails.
+    window.dfNavigate = function(target) {
+      try {
+        document.querySelectorAll(".nav-item").forEach(function(button) {
+          button.classList.toggle("active", button.dataset.page === target);
+        });
+        document.querySelectorAll(".page-view").forEach(function(page) {
+          page.classList.toggle("active", page.id === target);
+        });
+        var sidebar = document.getElementById("sidebar");
+        if (sidebar) sidebar.classList.remove("open");
+        document.body.classList.remove("menu-open");
+        try {
+          if (target === "pg-fedoutlook" && typeof window.renderFedOutlook === "function") window.renderFedOutlook();
+          if (target === "pg-overview" && typeof window.updateOverviewKpis === "function") window.updateOverviewKpis();
+          if (target === "pg-news" && typeof window.renderStreamOrLatestYt === "function") window.renderStreamOrLatestYt();
+        } catch (widgetError) { console.error("[DaffaFx navigation widget]", widgetError); }
+      } catch (navigationError) { console.error("[DaffaFx navigation]", navigationError); }
+    };
+  </script>
   <script>
     async function readJsonResponse(response) {
       const raw = await response.text();
@@ -5087,27 +5108,33 @@
     }
     document.getElementById("btnGeoAnalyze")?.addEventListener("click",()=>runInstitutionalAnalysis("geopolitical"));
     function bootstrapApp() {
-      syncFullscreenButtonLabel();
-      updateClocks();
-      initTradingViewWidgets();
-      renderIntermarketInspector("TVC:DXY");
-      renderAiScoreEngine();
-      renderHistReactions();
-
-      updateOverviewKpis();
-      renderDataCenter();
-      renderIntermarketMatrix();
-      renderNewsFeed();
-      renderStreamOrLatestYt();
-      if (state.calendar.length > 0) renderCalendarTable(true);
-
-      fetchChannelLatestYouTubeRss("FED");
-      fetchChannelLatestYouTubeRss("WH");
-      syncPublicBrowserFeeds(true);
-      earlyLiveFetch.then((liveRes) => { if (liveRes) syncLiveEndpoint(true, liveRes); });
-      earlyDataFetch.then((dataRes) => { if (dataRes) loadTerminalData(false, dataRes); });
-
-      startRealtimeEngine();
+      // Keep one failed widget from preventing the rest of the terminal from starting.
+      const safeInit = (name, fn) => {
+        try { fn(); }
+        catch (error) { console.error("[DaffaFx bootstrap] " + name, error); }
+      };
+      safeInit("fullscreen", syncFullscreenButtonLabel);
+      safeInit("clocks", updateClocks);
+      safeInit("TradingView widgets", initTradingViewWidgets);
+      safeInit("intermarket inspector", () => renderIntermarketInspector("TVC:DXY"));
+      safeInit("AI score engine", renderAiScoreEngine);
+      safeInit("historical reactions", renderHistReactions);
+      safeInit("overview KPIs", updateOverviewKpis);
+      safeInit("US data center", renderDataCenter);
+      safeInit("intermarket matrix", renderIntermarketMatrix);
+      safeInit("news feed", renderNewsFeed);
+      safeInit("stream panel", renderStreamOrLatestYt);
+      safeInit("calendar table", () => { if (state.calendar.length > 0) renderCalendarTable(true); });
+      safeInit("FED YouTube", () => fetchChannelLatestYouTubeRss("FED"));
+      safeInit("White House YouTube", () => fetchChannelLatestYouTubeRss("WH"));
+      safeInit("public feeds", () => syncPublicBrowserFeeds(true));
+      Promise.resolve(earlyLiveFetch).then((liveRes) => {
+        if (liveRes) safeInit("initial live data", () => syncLiveEndpoint(true, liveRes));
+      }).catch(error => console.error("[DaffaFx bootstrap] initial live fetch", error));
+      Promise.resolve(earlyDataFetch).then((dataRes) => {
+        if (dataRes) safeInit("initial terminal data", () => loadTerminalData(false, dataRes));
+      }).catch(error => console.error("[DaffaFx bootstrap] initial data fetch", error));
+      safeInit("realtime engine", startRealtimeEngine);
     }
 
     if (document.readyState === "loading") {
