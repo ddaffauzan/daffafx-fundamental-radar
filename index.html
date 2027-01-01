@@ -965,14 +965,7 @@
             </div>
             <div class="card">
               <div class="card-head"><span class="card-title">KESIMPULAN MAKRO OTOMATIS — INFLASI &amp; ARAH FED</span><span class="badge b-bull">AI OTOMATIS</span></div><div id="foMacroAiResult" class="box-note" style="margin-bottom:12px;">Kesimpulan AI akan dibuat otomatis setelah data makro terbaru berhasil dimuat.</div>
-              <div id="foDecisionSummary" class="box-note" style="margin-bottom:12px;">Menganalisis tren inflasi, tenaga kerja, yield, kalender, dan berita…</div>
-              <div class="grid-3" style="margin-bottom:12px;">
-                <div class="box-note"><strong>PROYEKSI PCE MENUJU 2%</strong><div id="foInflationETA" class="kpi-val" style="font-size:18px;margin-top:8px;">Menunggu data</div><div id="foInflationETAMeta" style="font-size:11px;color:var(--muted);margin-top:5px;">Estimasi tren PCE headline</div></div>
-                <div class="box-note"><strong>JENDELA PELONGGARAN FED</strong><div id="foCutWindow" class="kpi-val" style="font-size:18px;margin-top:8px;">Menunggu data</div><div id="foCutWindowMeta" style="font-size:11px;color:var(--muted);margin-top:5px;">Bergantung inflasi dan pasar kerja</div></div>
-                <div class="box-note"><strong>ARAH KEBIJAKAN DASAR</strong><div id="foPolicyBase" class="kpi-val" style="font-size:18px;margin-top:8px;">Menunggu data</div><div id="foPolicyBaseMeta" style="font-size:11px;color:var(--muted);margin-top:5px;">Berdasarkan data terbaru</div></div>
-              </div>
-              <div style="overflow-x:auto;"><table class="resp-table"><thead><tr><th>PERIODE</th><th>TREND INFLASI</th><th>ARAH FED</th><th>ALASAN UTAMA</th></tr></thead><tbody id="foForecastRows"><tr><td colspan="4">Menunggu data makro terbaru.</td></tr></tbody></table></div>
-              <p style="color:var(--muted);font-size:10.5px;margin-top:9px;">Outlook ini adalah pembacaan tren, bukan jadwal pasti pemangkasan atau keputusan FOMC. Tidak ada angka inflasi bulanan masa depan yang dibuat dengan ekstrapolasi lurus. Keputusan resmi hanya dinyatakan setelah pengumuman FOMC.</p>
+              <p style="color:var(--muted);font-size:11px;margin-top:10px;">Kesimpulan dan probabilitas diperbarui otomatis saat data makro tersedia. Estimasi bukan keputusan resmi FOMC.</p>
             </div>
           </div>
           <div class="card">
@@ -4534,8 +4527,9 @@
     }
     function foRenderInflation(id, seriesId, showYoy=true) {
       const s=foSeries(seriesId),h=Array.isArray(s?.history)?s.history:[];
-      foSet(id,s?foFmt(s.actual,2):"—");
-      const yoy=showYoy?foYoY(s):null,latest=foNum(h[h.length-1]?.value),previous=foNum(h[h.length-2]?.value);
+      const yoy=foYoY(s);
+      foSet(id,yoy!==null?foFmt(yoy,2)+"%":(s?foFmt(s.actual,2):"—"));
+      const latest=foNum(h[h.length-1]?.value),previous=foNum(h[h.length-2]?.value);
       const mom=latest!==null&&previous!==null&&previous!==0?(latest/previous-1)*100:null;
       const month=s?.date?new Date(s.date+"T00:00:00Z").toLocaleDateString("id-ID",{month:"long",year:"numeric",timeZone:"UTC"}):"tanggal tidak tersedia";
       const direction=mom===null?"":mom>0.0001?"MoM naik "+foFmt(mom,2)+"%":mom<-.0001?"MoM turun "+foFmt(Math.abs(mom),2)+"%":"MoM relatif tetap";
@@ -4585,7 +4579,7 @@
       foRenderInflation("foCoreCpi","CPILFESL");
       foRenderInflation("foPce","PCEPI");
       foRenderInflation("foCorePce","PCEPILFE");
-      foRenderInflation("foPpi","PPIACO",false);
+      foRenderInflation("foPpi","PPIACO",true);
       renderInflationSummary();
       const un=foSeries("UNRATE"),pay=foSeries("PAYEMS"),wage=foSeries("CES0500000003"),y2=foSeries("DGS2"),y10=foSeries("DGS10");
       foSet("foUnrate",un?.actual!=null?foFmt(un.actual,1)+"%":"—");
