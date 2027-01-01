@@ -4254,7 +4254,8 @@
       const fmt=(v,cfg)=>{
         if(v===null||v===undefined||!Number.isFinite(Number(v)))return"Belum tersedia";
         const n=Number(v),num=(d=1)=>n.toLocaleString("id-ID",{minimumFractionDigits:d,maximumFractionDigits:d});
-        if(cfg.kind==="rawThousands"||cfg.kind==="payrollChange")return n.toLocaleString("id-ID",{maximumFractionDigits:0})+"K";
+        if(cfg.kind==="rawThousands")return(n/1000).toLocaleString("id-ID",{maximumFractionDigits:1})+"K";
+        if(cfg.kind==="payrollChange")return n.toLocaleString("id-ID",{maximumFractionDigits:0})+"K";
         if(cfg.kind==="millions")return(n/1000).toLocaleString("id-ID",{minimumFractionDigits:2,maximumFractionDigits:2})+"M";
         if(cfg.kind==="percent"||cfg.kind==="mom"||cfg.kind==="yoy")return num(2)+"%";
         if(cfg.kind==="months")return num(2);
@@ -4284,6 +4285,7 @@
         const sets=ids.map(id=>{
           const cfg=configs.find(x=>x.id===id),raw=getRows(id).slice(-24);
           let rows=raw;
+          if(cfg?.kind==="rawThousands")rows=raw.map(p=>({date:p.date,value:Number(p.value)/1000}));
           if(cfg?.kind==="payrollChange")rows=raw.slice(1).map((p,i)=>({date:p.date,value:Number(p.value)-Number(raw[i].value)}));
           if(cfg?.kind==="mom")rows=raw.slice(1).map((p,i)=>({date:p.date,value:Number(raw[i].value)?(Number(p.value)/Number(raw[i].value)-1)*100:null})).filter(p=>Number.isFinite(p.value));
           if(cfg?.kind==="yoy")rows=raw.slice(12).map((p,i)=>({date:p.date,value:Number(raw[i].value)?(Number(p.value)/Number(raw[i].value)-1)*100:null})).filter(p=>Number.isFinite(p.value));
