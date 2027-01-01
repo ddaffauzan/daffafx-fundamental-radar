@@ -35,12 +35,8 @@ Kembalikan JSON valid saja: {"results":[{"id":0,"usdBias":"...","goldBias":"..."
       Math.min(3000, 700 + input.length * 100)
     );
     let parsed;
-    try {
-      const raw=String(result.text||"").trim().replace(/^\x60\x60\x60(?:json)?\s*/i,"").replace(/\s*\x60\x60\x60$/,"").trim();
-      const first=raw.indexOf("{"),last=raw.lastIndexOf("}");
-      if(first<0||last<first)throw new Error("JSON object tidak ditemukan");
-      parsed=JSON.parse(raw.slice(first,last+1));
-    } catch { throw new Error("AI tidak mengembalikan JSON berita yang valid."); }
+    try { parsed = JSON.parse(String(result.text).replace(/^```(?:json)?/i, "").replace(/```$/,"").trim()); }
+    catch { throw new Error("AI tidak mengembalikan JSON berita yang valid."); }
     const rows = Array.isArray(parsed?.results) ? parsed.results : [];
     const valid = new Set(["BULLISH","BEARISH","NETRAL","BUTUH VERIFIKASI"]);
     const clean = rows.filter(x => Number.isInteger(x.id) && x.id >= 0 && x.id < input.length).map(x => ({
