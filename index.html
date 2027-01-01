@@ -1108,6 +1108,12 @@
 
           <div class="card inflation-monitor-card">
             <div class="card-head"><span class="card-title">US INFLATION MONITOR</span><span class="badge b-neut">BLS / BEA VIA FRED</span></div>
+            <div class="toolbar-row macro-filter-bar" role="group" aria-label="Pilih panel analisis data ekonomi AS">
+              <button type="button" class="btn btn-active" data-macro-filter="CPI" onclick="setInflationGroup('CPI')">CPI &amp; CORE CPI</button>
+              <button type="button" class="btn" data-macro-filter="PPI" onclick="setInflationGroup('PPI')">PPI &amp; CORE PPI</button>
+              <button type="button" class="btn" data-macro-filter="PCE" onclick="setInflationGroup('PCE')">PCE &amp; CORE PCE</button>
+              <button type="button" class="btn" data-macro-filter="LABOR" onclick="setInflationGroup('LABOR')">NFP &amp; LABOR</button>
+            </div>
             <div class="inflation-monitor-hero">
               <div class="inflation-lead">
                 <div class="inflation-eyebrow" id="foHeroEyebrow">HEADLINE CPI · PERUBAHAN BULANAN</div>
@@ -1130,20 +1136,6 @@
             <div class="inflation-chart-wrap">
               <div class="inflation-chart-head"><strong id="foInflationChartTitle">PERUBAHAN CPI BULANAN · 12 RILIS TERAKHIR</strong><span id="foInflationChartMeta">FRED · % MoM</span></div>
               <div id="foInflationTrendChart" class="inflation-chart" role="img" aria-label="Grafik perubahan CPI bulanan"></div>
-            </div>
-            <div class="toolbar-row macro-filter-bar" role="group" aria-label="Pilih kelompok data ekonomi AS">
-              <button type="button" class="btn btn-active" data-macro-filter="ALL" onclick="setInflationGroup('ALL')">SEMUA DATA</button>
-              <button type="button" class="btn" data-macro-filter="CPI" onclick="setInflationGroup('CPI')">CPI &amp; CORE CPI</button>
-              <button type="button" class="btn" data-macro-filter="PPI" onclick="setInflationGroup('PPI')">PPI</button>
-              <button type="button" class="btn" data-macro-filter="PCE" onclick="setInflationGroup('PCE')">PCE &amp; CORE PCE</button>
-              <button type="button" class="btn" data-macro-filter="LABOR" onclick="setInflationGroup('LABOR')">NFP &amp; LABOR</button>
-              <button type="button" class="btn" data-macro-filter="RATES" onclick="setInflationGroup('RATES')">YIELD</button>
-            </div>
-            <div class="toolbar-row macro-filter-bar" role="group" aria-label="Pilih panel analisis data ekonomi AS">
-              <button type="button" class="btn btn-active" data-macro-filter="CPI" onclick="setInflationGroup('CPI')">CPI &amp; CORE CPI</button>
-              <button type="button" class="btn" data-macro-filter="PPI" onclick="setInflationGroup('PPI')">PPI &amp; CORE PPI</button>
-              <button type="button" class="btn" data-macro-filter="PCE" onclick="setInflationGroup('PCE')">PCE &amp; CORE PCE</button>
-              <button type="button" class="btn" data-macro-filter="LABOR" onclick="setInflationGroup('LABOR')">NFP &amp; LABOR</button>
             </div>
           </div>
 
