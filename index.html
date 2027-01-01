@@ -313,6 +313,11 @@
     .fo-outlook-layout #foChart { min-height:300px !important; }
     .fo-outlook-layout .svg-chart { height:320px; }
     .inflation-monitor-card { border-color:rgba(214,174,82,.42); background:linear-gradient(145deg,#11100d 0%,#090909 58%,#0d0c09 100%); }
+    .macro-filter-bar { padding:10px; margin:12px 0 10px; border:1px solid rgba(214,174,82,.24); border-radius:9px; background:rgba(8,8,8,.88); }
+    .macro-filter-bar .btn { min-height:36px; padding:8px 13px; border-color:#403722; color:#d7c18c; background:#11100d; }
+    .macro-filter-bar .btn:hover { border-color:#d6ae52; color:#ffe6a0; background:#1a160d; }
+    .macro-filter-bar .btn.btn-active { border-color:#d6ae52; color:#080705; background:linear-gradient(135deg,#f0d58d,#b78a35); box-shadow:0 0 14px rgba(214,174,82,.16); }
+    #macroIndicatorGrid [hidden] { display:none !important; }
     .inflation-monitor-hero { display:grid;grid-template-columns:minmax(220px,.82fr) minmax(0,1.5fr);gap:12px;margin:14px 0;padding:14px;border:1px solid rgba(214,174,82,.28);border-radius:10px;background:radial-gradient(circle at 8% 0%,rgba(214,174,82,.13),transparent 48%),#090909; }
     .inflation-lead,.inflation-insight { min-width:0;padding:8px 10px; }
     .inflation-lead { border-right:1px solid rgba(214,174,82,.22); }
@@ -1126,16 +1131,24 @@
               <div class="inflation-chart-head"><strong>PERUBAHAN CPI BULANAN · 12 RILIS TERAKHIR</strong><span id="foInflationChartMeta">FRED · % MoM</span></div>
               <div id="foInflationTrendChart" class="inflation-chart" role="img" aria-label="Grafik perubahan CPI bulanan"></div>
             </div>
-            <div class="grid-4">
-              <div class="kpi kpi-compact"><div class="kpi-top"><span>CPI — Headline</span><span class="badge b-neut">CPIAUCSL</span></div><div class="kpi-val" id="foCpi">-</div><div class="kpi-sub" id="foCpiMeta">YoY: - · Data: -</div></div>
-              <div class="kpi kpi-compact"><div class="kpi-top"><span>Core CPI</span><span class="badge b-neut">CPILFESL</span></div><div class="kpi-val" id="foCoreCpi">-</div><div class="kpi-sub" id="foCoreCpiMeta">YoY: - · Data: -</div></div>
-              <div class="kpi kpi-compact"><div class="kpi-top"><span>PCE Price Index</span><span class="badge b-neut">PCEPI</span></div><div class="kpi-val" id="foPce">-</div><div class="kpi-sub" id="foPceMeta">YoY: - · Data: -</div></div>
-              <div class="kpi kpi-compact"><div class="kpi-top"><span>Core PCE</span><span class="badge b-neut">PCEPILFE</span></div><div class="kpi-val" id="foCorePce">-</div><div class="kpi-sub" id="foCorePceMeta">YoY: - · Data: -</div></div>
-              <div class="kpi kpi-compact"><div class="kpi-top"><span>PPI</span><span class="badge b-neut">PPIACO</span></div><div class="kpi-val" id="foPpi">-</div><div class="kpi-sub" id="foPpiMeta">Data: -</div></div>
-              <div class="kpi kpi-compact"><div class="kpi-top"><span>Unemployment Rate</span><span class="badge b-neut">UNRATE</span></div><div class="kpi-val" id="foUnrate">-</div><div class="kpi-sub" id="foUnrateMeta">Data: -</div></div>
-              <div class="kpi kpi-compact"><div class="kpi-top"><span>Nonfarm Payrolls</span><span class="badge b-neut">PAYEMS</span></div><div class="kpi-val" id="foPayroll">-</div><div class="kpi-sub" id="foPayrollMeta">Perubahan bulanan: -</div></div>
-              <div class="kpi kpi-compact"><div class="kpi-top"><span>Average Hourly Earnings</span><span class="badge b-neut">CES0500000003</span></div><div class="kpi-val" id="foWage">-</div><div class="kpi-sub" id="foWageMeta">Data: -</div></div>
-              <div class="kpi kpi-compact"><div class="kpi-top"><span>US 2Y / 10Y Yield</span><span class="badge b-neut">DAILY</span></div><div class="kpi-val" id="foYields">-</div><div class="kpi-sub" id="foYieldsMeta">US02Y / US10Y · -</div></div>
+            <div class="toolbar-row macro-filter-bar" role="group" aria-label="Pilih kelompok data ekonomi AS">
+              <button type="button" class="btn btn-active" data-macro-filter="ALL" onclick="setInflationGroup('ALL')">SEMUA DATA</button>
+              <button type="button" class="btn" data-macro-filter="CPI" onclick="setInflationGroup('CPI')">CPI &amp; CORE CPI</button>
+              <button type="button" class="btn" data-macro-filter="PPI" onclick="setInflationGroup('PPI')">PPI</button>
+              <button type="button" class="btn" data-macro-filter="PCE" onclick="setInflationGroup('PCE')">PCE &amp; CORE PCE</button>
+              <button type="button" class="btn" data-macro-filter="LABOR" onclick="setInflationGroup('LABOR')">NFP &amp; LABOR</button>
+              <button type="button" class="btn" data-macro-filter="RATES" onclick="setInflationGroup('RATES')">YIELD</button>
+            </div>
+            <div class="grid-4" id="macroIndicatorGrid">
+              <div class="kpi kpi-compact" data-macro-group="CPI"><div class="kpi-top"><span>CPI — Headline</span><span class="badge b-neut">CPIAUCSL</span></div><div class="kpi-val" id="foCpi">-</div><div class="kpi-sub" id="foCpiMeta">YoY: - · Data: -</div></div>
+              <div class="kpi kpi-compact" data-macro-group="CPI"><div class="kpi-top"><span>Core CPI</span><span class="badge b-neut">CPILFESL</span></div><div class="kpi-val" id="foCoreCpi">-</div><div class="kpi-sub" id="foCoreCpiMeta">YoY: - · Data: -</div></div>
+              <div class="kpi kpi-compact" data-macro-group="PCE"><div class="kpi-top"><span>PCE Price Index</span><span class="badge b-neut">PCEPI</span></div><div class="kpi-val" id="foPce">-</div><div class="kpi-sub" id="foPceMeta">YoY: - · Data: -</div></div>
+              <div class="kpi kpi-compact" data-macro-group="PCE"><div class="kpi-top"><span>Core PCE</span><span class="badge b-neut">PCEPILFE</span></div><div class="kpi-val" id="foCorePce">-</div><div class="kpi-sub" id="foCorePceMeta">YoY: - · Data: -</div></div>
+              <div class="kpi kpi-compact" data-macro-group="PPI"><div class="kpi-top"><span>PPI — Producer Prices</span><span class="badge b-neut">PPIACO</span></div><div class="kpi-val" id="foPpi">-</div><div class="kpi-sub" id="foPpiMeta">Data: -</div></div>
+              <div class="kpi kpi-compact" data-macro-group="LABOR"><div class="kpi-top"><span>Unemployment Rate</span><span class="badge b-neut">UNRATE</span></div><div class="kpi-val" id="foUnrate">-</div><div class="kpi-sub" id="foUnrateMeta">Data: -</div></div>
+              <div class="kpi kpi-compact" data-macro-group="LABOR"><div class="kpi-top"><span>Nonfarm Payrolls (NFP)</span><span class="badge b-neut">PAYEMS</span></div><div class="kpi-val" id="foPayroll">-</div><div class="kpi-sub" id="foPayrollMeta">Perubahan bulanan: -</div></div>
+              <div class="kpi kpi-compact" data-macro-group="LABOR"><div class="kpi-top"><span>Average Hourly Earnings</span><span class="badge b-neut">CES0500000003</span></div><div class="kpi-val" id="foWage">-</div><div class="kpi-sub" id="foWageMeta">Data: -</div></div>
+              <div class="kpi kpi-compact" data-macro-group="RATES"><div class="kpi-top"><span>US 2Y / 10Y Yield</span><span class="badge b-neut">DAILY</span></div><div class="kpi-val" id="foYields">-</div><div class="kpi-sub" id="foYieldsMeta">US02Y / US10Y · -</div></div>
             </div>
           </div>
 
@@ -3507,6 +3520,18 @@
       document.getElementById("btnDcModeHist")?.classList.toggle("btn-active", mode === "HISTORY");
       document.getElementById("btnDcModeComp")?.classList.toggle("btn-active", mode === "COMPARE");
       selectDcIndicator(state.selectedDcId);
+    }
+
+    function setInflationGroup(group) {
+      const selected = String(group || "ALL").toUpperCase();
+      document.querySelectorAll("#macroIndicatorGrid [data-macro-group]").forEach((card) => {
+        card.hidden = selected !== "ALL" && card.dataset.macroGroup !== selected;
+      });
+      document.querySelectorAll("[data-macro-filter]").forEach((button) => {
+        const active = button.dataset.macroFilter === selected;
+        button.classList.toggle("btn-active", active);
+        button.setAttribute("aria-pressed", active ? "true" : "false");
+      });
     }
 
     function renderDataCenter() {
