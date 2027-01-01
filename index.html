@@ -965,7 +965,7 @@
     .df-market-ticker { position:relative;display:flex;align-items:center;gap:0;overflow:hidden;width:100%;margin:0 auto 18px;border:1px solid rgba(214,174,82,.28);border-radius:9px;background:linear-gradient(90deg,#0d0c09,#090909 45%,#0d0c09);box-shadow:0 8px 28px rgba(0,0,0,.28); }
     .df-ticker-label { position:relative;z-index:2;flex:0 0 auto;padding:11px 15px;background:linear-gradient(135deg,#e4c77d,#a98435);color:#100d06;font-size:9px;font-weight:900;letter-spacing:1.5px; }
     .df-ticker-window { min-width:0;overflow:hidden;flex:1;mask-image:linear-gradient(90deg,transparent,#000 3%,#000 97%,transparent); }
-    .df-ticker-track { display:flex;width:max-content;align-items:center;animation:dfTickerScroll 34s linear infinite; }
+    .df-ticker-track { display:flex;width:max-content;align-items:center;animation:dfTickerScroll 52s linear infinite; }
     .df-ticker-track:hover { animation-play-state:paused; }
     .df-ticker-group { display:flex;align-items:center;flex-shrink:0; }
     .df-ticker-item { display:flex;align-items:center;gap:9px;padding:10px 22px;border-right:1px solid rgba(214,174,82,.15);white-space:nowrap; }
@@ -6347,16 +6347,12 @@ html body .app-shell>.main-wrap>.content{display:flex!important;width:100%!impor
     }
     async function maybeRunQuickOverviewBias(force = false) {
       const now = Date.now();
-      if (isQuickBiasRunning || (!force && now - lastQuickBiasRunMs < 2 * 60 * 1000)) return;
-      const q = state.quotes || {};
-      const hasCore = Number.isFinite(Number(q.xau?.price)) && Number.isFinite(Number(q.dxy?.price));
-      const hasContext = Boolean((state.calendar || []).length || (state.news || []).length || Object.keys(state.fred || {}).length || q.us10y || q.us02y);
-      if (!hasCore || !hasContext) return;
+      if (isQuickBiasRunning || (!force && now - lastQuickBiasRunMs < 5 * 60 * 1000)) return;
       isQuickBiasRunning = true;
       lastQuickBiasRunMs = now;
       const badge = document.getElementById("ovBiasBadge");
       const detail = document.getElementById("ovBiasDetail");
-      if (badge && !institutionalAiBias) { badge.textContent = "AI QUICK ANALYZING"; badge.className = "badge b-neut"; }
+      if (badge && !institutionalAiBias) { badge.textContent = "AI MENGANALISIS"; badge.className = "badge b-neut"; }
       try {
         const response = await fetch("/api/fundamental", {
           method: "POST",
@@ -6365,9 +6361,9 @@ html body .app-shell>.main-wrap>.content{display:flex!important;width:100%!impor
           cache: "no-store"
         });
         const p = await readJsonResponse(response);
-        if (!response.ok || !p.ok || !p.bias) throw new Error(p.error || "Quick AI belum menghasilkan bias");
+        if (!response.ok || !p.ok || !p.bias) throw new Error(p.error || "AI belum mengembalikan kesimpulan bias yang valid");
         const v = String(p.bias).toUpperCase();
-        const label = v === "BULLISH" ? "BULLISH GOLD" : v === "BEARISH" ? "BEARISH GOLD" : "NEUTRAL / WAIT";
+        const label = v === "BULLISH" ? "BULLISH GOLD" : v === "BEARISH" ? "BEARISH GOLD" : "NETRAL / WAIT";
         const cls = v === "BULLISH" ? "b-bull" : v === "BEARISH" ? "b-bear" : "b-neut";
         institutionalAiBias = { label, cls, confidence: p.conviction || "LOW", time: new Date(p.generatedAt || Date.now()).toLocaleTimeString("id-ID", { timeZone: "Asia/Jakarta" }) };
         if (badge) { badge.textContent = label; badge.className = "badge " + cls; }
@@ -6376,51 +6372,25 @@ html body .app-shell>.main-wrap>.content{display:flex!important;width:100%!impor
         const time = document.getElementById("ovBiasTime");
         const align = document.getElementById("ovAlignStatus");
         if (txt) txt.textContent = label;
-        if (conf) conf.textContent = "AI Quick • Conviction " + (p.conviction || "LOW");
+        if (conf) conf.textContent = "AI Fundamental • Keyakinan " + (p.conviction || "LOW");
         if (time) time.textContent = "AI: " + institutionalAiBias.time + " WIB";
-        if (align) align.textContent = "Berdasarkan data terminal";
+        if (align) align.textContent = "Kesimpulan dari data terverifikasi";
         if (detail) {
           const lines = String(p.analysis || "").split("\n").map(x => x.trim()).filter(x => x && !/^BIAS XAUUSD:|^CONVICTION:/i.test(x));
-          detail.textContent = lines.join(" ").slice(0, 360) || "Bias diperbarui dari data terminal. Buka AI Analyzer untuk analisis lengkap.";
+          detail.textContent = lines.join(" ").slice(0, 520) || "AI telah membaca snapshot terbaru. Buka AI Analyzer untuk rincian faktor.";
         }
         recalcFundamentalScore();
       } catch (error) {
-        if (detail && !institutionalAiBias) detail.textContent = "Quick AI belum tersedia: " + String(error.message || error);
-        if (badge && !institutionalAiBias) { badge.textContent = "AI WAITING"; badge.className = "badge b-neut"; }
+        if (detail && !institutionalAiBias) detail.textContent = "Analisis otomatis belum berhasil: " + String(error.message || error) + ". Sistem akan mencoba kembali.";
+        if (badge && !institutionalAiBias) { badge.textContent = "MENUNGGU DATA AI"; badge.className = "badge b-neut"; }
       } finally {
         isQuickBiasRunning = false;
       }
     }
 
     async function maybeRunAutoFundamentalAnalysis(force = false) {
-      const now = Date.now();
-      if (isAutoFundamentalRunning || (!force && now - lastAutoFundamentalRunMs < 5 * 60 * 1000)) return;
-      const hasCoreData = Boolean(state.quotes?.xau?.price && state.quotes?.dxy?.price);
-      const hasContext = Boolean((Array.isArray(state.news) && state.news.length) || (Array.isArray(state.calendar) && state.calendar.length) || Object.keys(state.fred || {}).length || state.quotes?.us10y?.price || state.quotes?.us02y?.price);
-      if (!hasCoreData || !hasContext) {
-        const badge = document.getElementById("ovBiasBadge");
-        const title = document.getElementById("ovBiasText");
-        const conf = document.getElementById("ovConfText");
-        const detail = document.getElementById("ovBiasDetail");
-        if (badge && !institutionalAiBias) { badge.textContent = "DATA BELUM LENGKAP"; badge.className = "badge b-neut"; }
-        if (title && !institutionalAiBias) title.textContent = "Belum ada bias terverifikasi";
-        if (conf && !institutionalAiBias) conf.textContent = "AI akan berjalan setelah data inti tersedia";
-        if (detail && !institutionalAiBias) detail.textContent = "Diperlukan harga XAUUSD, DXY, serta minimal satu konteks makro atau berita yang valid. Sistem tidak membuat bias dari data kosong.";
-        return;
-      }
-      isAutoFundamentalRunning = true;
-      lastAutoFundamentalRunMs = now;
-      const status = document.getElementById("fundamentalAutoStatus");
-      const autoStatus = document.getElementById("aiAutoStatus");
-      if (status) { status.textContent = "AI SEDANG MENGANALISIS"; status.className = "badge b-neut"; }
-      if (autoStatus) autoStatus.textContent = "Asisten DaffaFX sedang membaca data terbaru. Bias Overview akan diperbarui setelah analisis berhasil.";
-      try {
-        const success = await runInstitutionalAnalysis("fundamental");
-        if (status && success) { status.textContent = "AUTO • UPDATED"; status.className = "badge b-bull"; }
-        else if (status) { status.textContent = "AI DATA / KEY CHECK"; status.className = "badge b-bear"; }
-      } finally {
-        isAutoFundamentalRunning = false;
-      }
+      // Kartu Overview memakai analisis ringkas khusus bias; tidak menunggu seluruh feed lengkap.
+      return maybeRunQuickOverviewBias(force);
     }
     document.getElementById("btnGeoAnalyze")?.addEventListener("click",()=>runInstitutionalAnalysis("geopolitical"));
     function bootstrapApp() {
