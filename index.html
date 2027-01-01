@@ -4157,7 +4157,7 @@ html body .app-shell>.main-wrap>.content{display:flex!important;width:100%!impor
       if (!host) return;
       const years = [...new Set((points || []).map(p => String(p.date || "").slice(0,4)).filter(y => /^\\d{4}$/.test(y)))].sort();
       if (state.dcChartMode !== "HISTORY" || years.length < 1) { host.innerHTML = ""; return; }
-      if (state.selectedDcYear !== "ALL" && !years.includes(String(state.selectedDcYear))) state.selectedDcYear = years[years.length - 1];
+      if (!["ALL", "LATEST12"].includes(String(state.selectedDcYear)) && !years.includes(String(state.selectedDcYear))) state.selectedDcYear = years[years.length - 1];
       const options = ["LATEST12", "ALL", ...years];
       const buttons = options.map(year => {
         const active = String(state.selectedDcYear) === year;
