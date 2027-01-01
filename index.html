@@ -1097,7 +1097,7 @@
               </div>
               <p id="foFedwatchMeta" style="font-size:10.5px;color:var(--muted);margin-top:9px;">Estimasi snapshot 31 Des 2026 21:07 ET. Sumber: Frenzy Capital, menggunakan 30-Day Fed Funds Futures (/ZQ) dan metodologi mirip CME FedWatch. Bukan data resmi CME; bukan feed real-time terminal.</p>
             </div>
-            <div class="card">
+            <div class="card" style="grid-column:1/-1;">
               <div class="card-head"><span class="card-title">Perubahan Batas Atas Target Rate</span><span class="badge b-neut">FRED DFEDTARU</span></div>
               <div style="overflow-x:auto;">
                 <table class="resp-table"><thead><tr><th>TANGGAL OBSERVASI</th><th>UPPER TARGET</th><th>PERUBAHAN</th></tr></thead><tbody id="foRateHistory"><tr><td colspan="3" style="color:var(--muted);">Menunggu data FRED...</td></tr></tbody></table>
@@ -4805,7 +4805,7 @@
       let easing=false,heating=false,ready=mainChange!==null&&secondaryChange!==null;
       if(payroll){
         const unNow=unemployment.at(-1)?.value,unPrev=unemployment.length>1?unemployment.at(-2).value:null;
-        easing=payrollDelta!==null&&payrollDelta<config.threshold*1000 || (unNow!==undefined&&unPrev!==null&&unNow>unPrev);
+        easing=payrollDelta!==null&&payrollDelta<config.threshold || (unNow!==undefined&&unPrev!==null&&unNow>unPrev);
         heating=payrollDelta!==null&&payrollDelta>200 || (unNow!==undefined&&unPrev!==null&&unNow<unPrev);
         ready=payrollDelta!==null&&unNow!==undefined&&wageChange!==null;
       } else {
