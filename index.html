@@ -2051,7 +2051,7 @@ html body .app-shell>.main-wrap>.content{display:flex!important;width:100%!impor
     </div>
   </div>
 
-  <script src="https://s3.tradingview.com/tv.js" async onload="initTradingViewWidgets()"></script>
+  <script id="tradingViewScript" src="https://s3.tradingview.com/tv.js" async></script>
   <script>
     // Independent navigation controller: menu remains usable even if a data widget fails.
     window.dfNavigate = function(target) {
@@ -2885,22 +2885,28 @@ html body .app-shell>.main-wrap>.content{display:flex!important;width:100%!impor
       });
     });
 
-    document.getElementById("btnMenuToggle").addEventListener("click", () => {
-      const sidebar = document.getElementById("sidebar");
-      const isOpen = sidebar.classList.toggle("open");
-      document.body.classList.toggle("menu-open", isOpen);
-    });
+    // The old mobile sidebar toggle was removed when navigation moved below the header.
+    // Keep this optional so a missing legacy button can never stop the terminal bootstrap.
+    const menuToggleButton = document.getElementById("btnMenuToggle");
+    if (menuToggleButton) {
+      menuToggleButton.addEventListener("click", () => {
+        const sidebar = document.getElementById("sidebar");
+        if (!sidebar) return;
+        const isOpen = sidebar.classList.toggle("open");
+        document.body.classList.toggle("menu-open", isOpen);
+      });
+    }
     document.addEventListener("click", (event) => {
       const sidebar = document.getElementById("sidebar");
       const menuButton = document.getElementById("btnMenuToggle");
-      if (sidebar.classList.contains("open") && !sidebar.contains(event.target) && !menuButton.contains(event.target)) {
+      if (sidebar && menuButton && sidebar.classList.contains("open") && !sidebar.contains(event.target) && !menuButton.contains(event.target)) {
         sidebar.classList.remove("open");
         document.body.classList.remove("menu-open");
       }
     });
     document.addEventListener("keydown", (event) => {
       if (event.key === "Escape") {
-        document.getElementById("sidebar").classList.remove("open");
+        document.getElementById("sidebar")?.classList.remove("open");
         document.body.classList.remove("menu-open");
       }
     });
@@ -6136,6 +6142,19 @@ html body .app-shell>.main-wrap>.content{display:flex!important;width:100%!impor
         if (dataRes) safeInit("initial terminal data", () => loadTerminalData(false, dataRes));
       }).catch(error => console.error("[DaffaFx bootstrap] initial data fetch", error));
       safeInit("realtime engine", startRealtimeEngine);
+    }
+
+    // Initialize TradingView only after its library and the widget state are ready.
+    // This avoids an async onload race with the main terminal script.
+    const tradingViewScript = document.getElementById("tradingViewScript");
+    if (typeof TradingView !== "undefined") {
+      try { initTradingViewWidgets(); }
+      catch (error) { console.error("[DaffaFx TradingView init]", error); }
+    } else if (tradingViewScript) {
+      tradingViewScript.addEventListener("load", () => {
+        try { initTradingViewWidgets(); }
+        catch (error) { console.error("[DaffaFx TradingView init]", error); }
+      }, { once: true });
     }
 
     if (document.readyState === "loading") {
