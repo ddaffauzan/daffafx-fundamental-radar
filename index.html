@@ -4115,6 +4115,7 @@ html body .app-shell>.main-wrap>.content{display:flex!important;width:100%!impor
 
     window.openMacroSnapshot = function(pageId, category, searchTerm, indicatorId) {
       try {
+        document.body.classList.remove("landing-mode");
         if (typeof window.dfNavigate === "function") window.dfNavigate(pageId);
         if (pageId === "pg-datacenter") {
           const search = document.getElementById("dcSearch");
