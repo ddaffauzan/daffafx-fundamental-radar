@@ -984,6 +984,18 @@
 @media(max-width:960px){.sidebar{position:relative;left:auto;width:100%;height:auto;box-shadow:none}.sidebar.open{left:auto}.mobile-menu-btn{display:none!important}.topbar{padding:8px 12px}.nav-list{padding:9px 12px}.content{padding:14px 12px 22px}}
 @media(max-width:600px){.brand-logo{width:46px;height:46px;flex-basis:46px}.brand-name{font-size:16px}.topbar{align-items:flex-start}.topbar>div:first-child{width:100%}.clocks{gap:5px}.clock-pill{font-size:10px;padding:4px 6px}.status-bar{width:100%;gap:6px}.nav-item{padding:9px 11px;font-size:11px}}
 
+
+/* Force menu below brand and clocks across desktop and mobile */
+html body .app-shell{display:flex!important;flex-direction:column!important;width:100%!important;max-width:none!important}
+html body .app-shell>.sidebar{display:flex!important;position:relative!important;inset:auto!important;width:100%!important;height:auto!important;min-height:0!important;max-height:none!important;overflow:visible!important;flex:0 0 auto!important;padding:10px 22px 6px!important;border:0!important;border-bottom:1px solid rgba(214,174,82,.2)!important;box-shadow:none!important}
+html body .app-shell>.sidebar>.brand{display:flex!important;width:100%!important;padding:0!important;border:0!important}
+html body .app-shell>.sidebar>.box-note{display:none!important}
+html body .app-shell>.main-wrap{display:contents!important}
+html body .app-shell>.main-wrap>.topbar{display:flex!important;position:relative!important;inset:auto!important;width:100%!important;padding:8px 22px 10px!important;border:0!important}
+html body .app-shell>.main-wrap>.nav-list{display:flex!important;position:relative!important;flex-direction:row!important;flex-wrap:nowrap!important;gap:7px!important;width:100%!important;height:auto!important;margin:0!important;padding:10px 22px 12px!important;overflow-x:auto!important;overflow-y:hidden!important;white-space:nowrap!important;background:#050505!important;border-top:1px solid rgba(214,174,82,.2)!important;border-bottom:1px solid rgba(214,174,82,.25)!important}
+html body .app-shell>.main-wrap>.nav-list>.nav-item{display:flex!important;flex:0 0 auto!important;width:auto!important;min-width:max-content!important;min-height:40px!important;padding:9px 13px!important;white-space:nowrap!important}
+html body .app-shell>.main-wrap>.content{display:flex!important;width:100%!important;max-width:none!important;min-width:0!important;padding:20px 24px 30px!important}
+@media(max-width:960px){html body .app-shell>.sidebar{position:relative!important;width:100%!important;height:auto!important}html body .app-shell>.main-wrap>.topbar{flex-wrap:wrap!important;padding:8px 12px!important}html body .app-shell>.main-wrap>.nav-list{padding:9px 12px!important}html body .app-shell>.main-wrap>.content{padding:14px 12px 22px!important}html body .mobile-menu-btn{display:none!important}}
 </style>
 </head>
 
