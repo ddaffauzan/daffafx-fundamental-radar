@@ -6231,8 +6231,18 @@ html body .app-shell>.main-wrap>.content{display:flex!important;width:100%!impor
       const now = Date.now();
       if (isAutoFundamentalRunning || (!force && now - lastAutoFundamentalRunMs < 5 * 60 * 1000)) return;
       const hasCoreData = Boolean(state.quotes?.xau?.price && state.quotes?.dxy?.price);
-      const hasContext = Boolean((Array.isArray(state.news) && state.news.length) || (Array.isArray(state.calendar) && state.calendar.length));
-      if (!hasCoreData || !hasContext) return;
+      const hasContext = Boolean((Array.isArray(state.news) && state.news.length) || (Array.isArray(state.calendar) && state.calendar.length) || Object.keys(state.fred || {}).length || state.quotes?.us10y?.price || state.quotes?.us02y?.price);
+      if (!hasCoreData || !hasContext) {
+        const badge = document.getElementById("ovBiasBadge");
+        const title = document.getElementById("ovBiasText");
+        const conf = document.getElementById("ovConfText");
+        const detail = document.getElementById("ovBiasDetail");
+        if (badge && !institutionalAiBias) { badge.textContent = "DATA BELUM LENGKAP"; badge.className = "badge b-neut"; }
+        if (title && !institutionalAiBias) title.textContent = "Belum ada bias terverifikasi";
+        if (conf && !institutionalAiBias) conf.textContent = "AI akan berjalan setelah data inti tersedia";
+        if (detail && !institutionalAiBias) detail.textContent = "Diperlukan harga XAUUSD, DXY, serta minimal satu konteks makro atau berita yang valid. Sistem tidak membuat bias dari data kosong.";
+        return;
+      }
       isAutoFundamentalRunning = true;
       lastAutoFundamentalRunMs = now;
       const status = document.getElementById("fundamentalAutoStatus");
