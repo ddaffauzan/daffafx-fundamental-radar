@@ -904,6 +904,24 @@
     @media(max-width:560px) { .df-landing{padding:18px 15px 22px}.df-landing-nav{padding-bottom:16px}.df-landing-brand img{width:39px;height:39px}.df-landing h1{font-size:39px}.df-landing-lead{font-size:12px}.df-feature-grid{grid-template-columns:1fr 1fr;gap:8px}.df-feature-card{padding:13px}.df-feature-card h3{font-size:13px}.df-feature-card p{font-size:9.5px}.df-live-status{font-size:8px}.df-side-title{font-size:17px} }
     @media(max-width:380px) { .df-feature-grid{grid-template-columns:1fr}.df-landing h1{font-size:34px} }
 
+
+    .df-hero-side.df-data-panel{padding:17px;min-width:0}
+    .df-data-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin-top:15px}
+    .df-data-card{display:block;min-width:0;padding:12px;border:1px solid rgba(204,169,99,.23);border-radius:8px;background:rgba(5,5,5,.68);text-decoration:none;transition:.18s}
+    .df-data-card:hover{border-color:#c9a65f;background:rgba(31,26,16,.82);transform:translateY(-2px)}
+    .df-data-card-top{display:flex;align-items:flex-start;justify-content:space-between;gap:7px;color:#bba16a;font-size:8px;font-weight:800;letter-spacing:.08em;line-height:1.5}
+    .df-data-direction{color:#d7c18d;font-size:8px;white-space:nowrap}
+    .df-data-value{margin:10px 0 9px;color:#f1e4c4;font:800 clamp(17px,1.6vw,23px) Consolas,monospace;letter-spacing:-.04em;white-space:nowrap}
+    .df-data-value i{font-style:normal;color:#9e8959;font-size:13px;padding:0 2px}
+    .df-data-context{font:600 9px Inter,sans-serif;letter-spacing:0;color:#a49a85}
+    .df-data-impacts{display:flex;gap:9px;flex-wrap:wrap;margin-bottom:8px}
+    .df-data-impacts span{display:flex;gap:4px;align-items:center;color:#8e887b;font-size:8px;font-weight:800;letter-spacing:.05em}
+    .df-data-impacts b{font-size:9px;letter-spacing:0}
+    .df-data-impacts .df-up{color:#65d69a}.df-data-impacts .df-down{color:#ef8585}
+    .df-data-card small{display:block;color:#827d72;font-size:8px;line-height:1.5}
+    .df-data-note{margin-top:11px;color:#817b6e;font-size:8px;line-height:1.6}
+    @media(max-width:560px){.df-data-grid{gap:7px}.df-data-card{padding:10px}.df-data-card-top{font-size:7px}.df-data-value{font-size:17px}.df-data-impacts{gap:6px}.df-data-impacts span,.df-data-impacts b{font-size:8px}}
+
 </style>
 </head>
 
@@ -926,23 +944,39 @@
             <button class="df-landing-btn secondary" onclick="dfEnterTerminal('pg-calendar')">LIHAT KALENDER</button>
           </div>
         </div>
-        <aside class="df-hero-side">
-          <div class="df-side-top"><span>DAFFAFX / MACRO DESK</span><span>01 — 04</span></div>
-          <div class="df-side-title">Market intelligence</div>
-          <p class="df-side-copy">Pantau penggerak utama USD dan XAUUSD dalam satu ruang analisis.</p>
-          <div class="df-side-metric"><span>Inflasi &amp; harga konsumen</span><b>CPI · PCE · PPI</b></div>
-          <div class="df-side-metric"><span>Kebijakan bank sentral</span><b>FED · FOMC</b></div>
-          <div class="df-side-metric"><span>Tenaga kerja AS</span><b>NFP · UNRATE</b></div>
-          <div class="df-side-metric"><span>Konfirmasi pasar</span><b>DXY · YIELD · OIL</b></div>
+        <aside class="df-hero-side df-data-panel">
+          <div class="df-side-top"><span>DAFFAFX / MACRO SNAPSHOT</span><span>31 DES 2026</span></div>
+          <div class="df-side-title">Sorotan ekonomi AS</div>
+          <p class="df-side-copy">Ringkasan indikator penting dan implikasi awalnya terhadap USD serta emas.</p>
+          <div class="df-data-grid">
+            <a class="df-data-card" href="https://us-economic-news.netlify.app/terminal#inflasi" target="_blank" rel="noopener">
+              <div class="df-data-card-top"><span>INFLASI · DESEMBER 2026</span><b class="df-data-direction">TURUN</b></div>
+              <div class="df-data-value">3,68% <i>→</i> 3,39%</div>
+              <div class="df-data-impacts"><span>USD <b class="df-down">▼ Turun</b></span><span>EMAS <b class="df-up">▲ Naik</b></span></div>
+              <small>CPI y/y · Nowcast Cleveland Fed</small>
+            </a>
+            <a class="df-data-card" href="https://us-economic-news.netlify.app/terminal#fed" target="_blank" rel="noopener">
+              <div class="df-data-card-top"><span>SUKU BUNGA · 28 JAN</span><b class="df-data-direction">NAIK</b></div>
+              <div class="df-data-value">88% <i class="df-data-context">peluang</i></div>
+              <div class="df-data-impacts"><span>USD <b class="df-up">▲ Naik</b></span><span>EMAS <b class="df-down">▼ Turun</b></span></div>
+              <small>Dihitung dari harga kontrak Fed Funds</small>
+            </a>
+            <a class="df-data-card" href="https://us-economic-news.netlify.app/terminal#kerja" target="_blank" rel="noopener">
+              <div class="df-data-card-top"><span>PENGANGGURAN · NOV 2026</span><b class="df-data-direction">TURUN</b></div>
+              <div class="df-data-value">4,1% <i>→</i> 4,0%</div>
+              <div class="df-data-impacts"><span>USD <b class="df-up">▲ Naik</b></span><span>EMAS <b class="df-down">▼ Turun</b></span></div>
+              <small>Data resmi Bureau of Labor Statistics</small>
+            </a>
+            <a class="df-data-card" href="https://us-economic-news.netlify.app/terminal#konsumen" target="_blank" rel="noopener">
+              <div class="df-data-card-top"><span>SENTIMEN · DES 2026</span><b class="df-data-direction">NAIK</b></div>
+              <div class="df-data-value">51,5 <i>→</i> 56,4</div>
+              <div class="df-data-impacts"><span>USD <b class="df-up">▲ Naik</b></span><span>EMAS <b class="df-down">▼ Turun</b></span></div>
+              <small>Survei Universitas Michigan</small>
+            </a>
+          </div>
+          <div class="df-data-note">Snapshot data per 31 Des 2026 · 19.45 WIB. Harga pasar di halaman ini dapat berubah.</div>
         </aside>
       </section>
-      <div class="df-section-head"><div><h2>INTELLIGENCE MODULES</h2><p style="margin-top:5px">Satu terminal untuk membaca fundamental ekonomi Amerika Serikat.</p></div><p>DAFFAFX TERMINAL</p></div>
-      <div class="df-feature-grid">
-        <article class="df-feature-card"><div class="df-feature-label">01 / Calendar</div><h3>Kalender Ekonomi</h3><p>Previous, forecast, actual, dampak rilis, dan bias USD serta emas.</p><div class="df-feature-foot"><span>EVENT MONITOR</span><b>OPEN ↗</b></div></article>
-        <article class="df-feature-card"><div class="df-feature-label">02 / Monetary</div><h3>Inflasi &amp; Suku Bunga</h3><p>CPI, Core CPI, PCE, PPI, Fed Funds, dan ekspektasi kebijakan The Fed.</p><div class="df-feature-foot"><span>FED WATCH</span><b>OPEN ↗</b></div></article>
-        <article class="df-feature-card"><div class="df-feature-label">03 / Labor</div><h3>Pasar Tenaga Kerja</h3><p>NFP, pengangguran, klaim pengangguran, upah, dan lowongan kerja.</p><div class="df-feature-foot"><span>LABOR DATA</span><b>OPEN ↗</b></div></article>
-        <article class="df-feature-card"><div class="df-feature-label">04 / Intermarket</div><h3>Konfirmasi Pasar</h3><p>Analisis hubungan DXY, Treasury Yield, minyak, dan pergerakan emas.</p><div class="df-feature-foot"><span>MARKET CONTEXT</span><b>OPEN ↗</b></div></article>
-      </div>
       <footer class="df-landing-footer"><span>© DAFFAFX · ECONOMIC INTELLIGENCE</span><span>DATA LIVE DIMUAT DI DALAM TERMINAL · BUKAN DATA CONTOH</span></footer>
     </div>
   </section>
