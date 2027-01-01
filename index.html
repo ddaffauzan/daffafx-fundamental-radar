@@ -5355,7 +5355,7 @@ html body .app-shell>.main-wrap>.content{display:flex!important;width:100%!impor
       isSyncingLive = true;
       lastLiveSyncMs = now;
       try {
-        const forceQuery = force ? "&force=1" : "";
+        const forceQuery = force ? "?force=1" : "";
         const livePromise = prefetchedLive
           ? Promise.resolve(prefetchedLive)
           : fetch(`/api/live${forceQuery}`)
@@ -5985,7 +5985,7 @@ html body .app-shell>.main-wrap>.content{display:flex!important;width:100%!impor
       renderIntermarketInspector(e.target.value);
     });
 
-    document.getElementById("histEventFilter").addEventListener("change", renderHistReactions);
+    document.getElementById("histEventFilter")?.addEventListener("change", renderHistReactions);
     ["newsSearch", "newsCategory", "newsSort"].forEach((id) => {
       const el = document.getElementById(id);
       if (el) {
