@@ -4197,11 +4197,11 @@
       const configs = [
         {id:"UNRATE",label:"Pengangguran",unit:"%",kind:"percent"},
         {id:"U6RATE",label:"Pengangguran luas (U-6)",unit:"%",kind:"percent"},
-        {id:"PAYEMS",label:"Nonfarm Payrolls",unit:"K pekerjaan",kind:"thousands"},
-        {id:"ICSA",label:"Klaim mingguan",unit:"K klaim",kind:"thousands"},
-        {id:"CCSA",label:"Klaim lanjutan",unit:"M klaim",kind:"millions"},
+        {id:"PAYEMS",label:"Nonfarm Payrolls",unit:"K pekerjaan",kind:"payrollChange"},
+        {id:"ICSA",label:"Klaim mingguan",unit:"K klaim",kind:"rawThousands"},
+        {id:"CCSA",label:"Klaim lanjutan",unit:"K klaim",kind:"rawThousands"},
         {id:"JTSJOL",label:"Lowongan (JOLTS)",unit:"M lowongan",kind:"millions"},
-        {id:"CES0500000003",label:"Upah per jam",unit:"USD/jam",kind:"currency"},
+        {id:"CES0500000003",label:"Upah per jam y/y",unit:"%",kind:"yoy"},
         {id:"CIVPART",label:"Partisipasi tenaga kerja",unit:"%",kind:"percent"},
         {id:"UMCSENT",label:"Sentimen Michigan",unit:"indeks",kind:"index"},
         {id:"RSAFS",label:"Penjualan ritel m/m",unit:"%",kind:"mom"},
@@ -4220,20 +4220,34 @@
         const d=latest(cfg.id); if(!d) return null;
         if(cfg.kind==="mom"){
           const rows=d.rows;
-          if(rows.length<2) return null;
+          if(rows.length<3) return null;
           const p=Number(rows[rows.length-2].value), a=Number(rows[rows.length-1].value);
-          const pp=rows.length>2?Number(rows[rows.length-3].value):p;
+          const pp=Number(rows[rows.length-3].value);
           return {...d,value:p?((a/p)-1)*100:null,previous:pp?((p/pp)-1)*100:null,rawValue:a};
+        }
+        if(cfg.kind==="payrollChange"){
+          const rows=d.rows;
+          if(rows.length<2)return null;
+          const a=Number(rows[rows.length-1].value),p=Number(rows[rows.length-2].value);
+          const pp=rows.length>2?Number(rows[rows.length-3].value):p;
+          return {...d,value:a-p,previous:p-pp};
+        }
+        if(cfg.kind==="yoy"){
+          const rows=d.rows;
+          if(rows.length<14)return null;
+          const a=Number(rows[rows.length-1].value),p=Number(rows[rows.length-2].value);
+          const yearAgo=Number(rows[rows.length-13].value),prevYearAgo=Number(rows[rows.length-14].value);
+          return {...d,value:yearAgo?((a/yearAgo)-1)*100:null,previous:prevYearAgo?((p/prevYearAgo)-1)*100:null};
         }
         return d;
       };
       const fmt = (v,cfg) => {
         if(v===null||v===undefined||!Number.isFinite(Number(v))) return "Belum tersedia";
         const n=Number(v);
-        if(cfg.kind==="thousands") return (n/1000).toLocaleString("id-ID",{maximumFractionDigits:0})+"K";
-        if(cfg.kind==="millions") return (n/1000000).toLocaleString("id-ID",{maximumFractionDigits:2})+"M";
+        if(cfg.kind==="thousands"||cfg.kind==="rawThousands"||cfg.kind==="payrollChange") return n.toLocaleString("id-ID",{maximumFractionDigits:0})+"K";
+        if(cfg.kind==="millions") return (n/1000).toLocaleString("id-ID",{maximumFractionDigits:2})+"M";
         if(cfg.kind==="currency") return "$"+n.toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2});
-        if(cfg.kind==="percent"||cfg.kind==="mom") return n.toLocaleString("id-ID",{minimumFractionDigits:1,maximumFractionDigits:2})+"%";
+        if(cfg.kind==="percent"||cfg.kind==="mom"||cfg.kind==="yoy") return n.toLocaleString("id-ID",{minimumFractionDigits:1,maximumFractionDigits:2})+"%";
         if(cfg.kind==="months") return n.toLocaleString("id-ID",{minimumFractionDigits:2,maximumFractionDigits:2})+" bulan";
         return n.toLocaleString("id-ID",{minimumFractionDigits:1,maximumFractionDigits:2});
       };
@@ -4260,7 +4274,11 @@
       const draw = (chartId,tableId,ids) => {
         const host=document.getElementById(chartId),table=document.getElementById(tableId);
         if(!host)return;
-        const sets=ids.map(id=>({id,rows:getRows(id).slice(-24)})).filter(x=>x.rows.length>=2);
+        const sets=ids.map(id=>{
+          let rows=getRows(id).slice(-24);
+          if(id==="PAYEMS"){const original=rows;rows=original.slice(1).map((p,i)=>({date:p.date,value:Number(p.value)-Number(original[i].value)}));}
+          return {id,rows};
+        }).filter(x=>x.rows.length>=2);
         if(!sets.length){host.innerHTML='<div class="us-empty">Data historis belum tersedia dari feed.</div>';if(table)table.innerHTML="";return;}
         const all=sets.flatMap(x=>x.rows.map(p=>Number(p.value))).filter(Number.isFinite);
         const min=Math.min(...all),max=Math.max(...all),span=max-min||1;
