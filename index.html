@@ -739,6 +739,43 @@
     @media(max-width:1100px){.us-metric-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
     @media(max-width:760px){.us-metric-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.us-chart-grid,.us-source-grid{grid-template-columns:1fr}.us-analysis-heading h2{font-size:19px}}
     @media(max-width:430px){.us-metric-grid{gap:7px}.us-metric{padding:10px}.us-metric-value{font-size:19px}.us-analysis-hero{padding:16px!important}}
+
+    /* US Economic Analysis — compact, balanced chart layout */
+    .us-analysis-hero{padding:17px 19px!important}
+    .us-analysis-section{gap:9px;margin:12px 0 17px}
+    .us-analysis-heading{margin-bottom:1px}
+    .us-analysis-heading h2{font-size:20px;margin:2px 0 3px}
+    .us-metric-grid{gap:8px}
+    .us-metric{padding:10px 12px}
+    .us-metric-value{font-size:22px;margin:5px 0 6px}
+    .us-metric-date{margin-top:7px;padding-top:6px}
+    .us-chart-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;align-items:stretch;grid-auto-flow:row}
+    .us-chart-card{padding:11px!important;height:100%}
+    .us-chart-card .card-head{margin-bottom:7px;padding-bottom:6px}
+    .us-series-chart{gap:8px}
+    .us-series-block{padding:8px 9px 6px}
+    .us-series-svg{height:108px;margin-top:3px}
+    .us-chart-note{margin:5px 0;font-size:9.5px}
+    .us-data-details{padding:7px 0}
+    .us-table-scroll{max-height:170px}
+    .us-source-grid{gap:8px}
+    @media(max-width:1180px){
+      .us-chart-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+      .us-metric-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+    }
+    @media(max-width:760px){
+      .us-chart-grid,.us-source-grid{grid-template-columns:minmax(0,1fr)}
+      .us-metric-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+      .us-analysis-section{gap:8px;margin:10px 0 14px}
+      .us-series-svg{height:125px}
+    }
+    @media(max-width:430px){
+      .us-metric-grid{gap:6px}
+      .us-metric{padding:9px}
+      .us-metric-value{font-size:18px}
+      .us-chart-card{padding:9px!important}
+    }
+
   </style>
 </head>
 
