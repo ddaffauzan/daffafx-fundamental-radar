@@ -2389,7 +2389,7 @@ html body .app-shell>.main-wrap>.content{display:flex!important;width:100%!impor
       calendarUpdatedAt: null,
       selectedDcId: 1,
       dcChartMode: "HISTORY",
-      selectedDcYear: "LATEST12",
+      selectedDcYear: "LATEST_YEAR",
       geminiIndCache: {},
       geminiPendingId: null,
       selectedImSym: "CAPITALCOM:DXY",
@@ -4155,16 +4155,14 @@ html body .app-shell>.main-wrap>.content{display:flex!important;width:100%!impor
     function renderDcYearTabs(points) {
       const host = document.getElementById("dcYearTabs");
       if (!host) return;
-      const years = [...new Set((points || []).map(p => String(p.date || "").slice(0,4)).filter(y => /^\\d{4}$/.test(y)))].sort();
+      const years = [...new Set((points || []).map(p => String(p.date || "").slice(0,4)).filter(y => /^\d{4}$/.test(y)))].sort();
       if (state.dcChartMode !== "HISTORY" || years.length < 1) { host.innerHTML = ""; return; }
-      if (!["ALL", "LATEST12"].includes(String(state.selectedDcYear)) && !years.includes(String(state.selectedDcYear))) state.selectedDcYear = years[years.length - 1];
-      const options = ["LATEST12", "ALL", ...years];
-      const buttons = options.map(year => {
+      if (state.selectedDcYear === "LATEST_YEAR" || !years.includes(String(state.selectedDcYear))) state.selectedDcYear = years[years.length - 1];
+      const buttons = years.map(year => {
         const active = String(state.selectedDcYear) === year;
-        const label = year === "LATEST12" ? "12 BULAN TERAKHIR" : year === "ALL" ? "SEMUA DATA" : year;
-        return `<button type="button" class="btn ${active ? "btn-active" : ""}" onclick="setDcChartYear('${year}')">${label}</button>`;
+        return `<button type="button" class="btn ${active ? "btn-active" : ""}" onclick="setDcChartYear('${year}')">${year}</button>`;
       }).join("");
-      host.innerHTML = `<span class="year-caption">PERIODE:</span>${buttons}`;
+      host.innerHTML = `<span class="year-caption">PILIH TAHUN:</span>${buttons}`;
     }
 
     function setInflationGroup(group) {
@@ -4476,16 +4474,7 @@ html body .app-shell>.main-wrap>.content{display:flex!important;width:100%!impor
       document.getElementById("dcChartTitle").textContent = historicalTitle;
       const allPts = (sData.history || []).slice().sort((a,b)=>String(a.date).localeCompare(String(b.date)));
       renderDcYearTabs(allPts);
-      const latestDate = allPts.length ? new Date(String(allPts[allPts.length - 1].date).slice(0,10) + "T00:00:00Z") : null;
-      const cutoff12m = latestDate ? new Date(Date.UTC(latestDate.getUTCFullYear(), latestDate.getUTCMonth() - 11, 1)) : null;
-      const pts = state.selectedDcYear === "ALL"
-        ? allPts
-        : state.selectedDcYear === "LATEST12"
-          ? allPts.filter(p => {
-              const d = new Date(String(p.date || "").slice(0,10) + "T00:00:00Z");
-              return cutoff12m && d >= cutoff12m && d <= latestDate;
-            })
-          : allPts.filter(p => String(p.date || "").startsWith(String(state.selectedDcYear)));
+      const pts = allPts.filter(p => String(p.date || "").startsWith(String(state.selectedDcYear)));
       if (pts.length < 2) {
         svg.innerHTML = `<text x="50%" y="50%" fill="#8e8e93" font-size="13" text-anchor="middle">Seri historis untuk tahun ini belum cukup</text>`;
         return;
