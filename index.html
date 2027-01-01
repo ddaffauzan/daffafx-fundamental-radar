@@ -344,6 +344,12 @@
     .inflation-prob-card small { color:var(--muted);font-size:10px; }
     .inflation-track { height:6px;background:#26231c;border-radius:10px;overflow:hidden;margin:8px 0; }
     .inflation-track i { display:block;height:100%;border-radius:10px; }
+    @media (max-width:768px) {
+      .fedwatch-table td:last-child { align-items:center; }
+      .fedwatch-table td:last-child .inflation-track { flex:1 1 60%; width:60%; min-width:120px; height:11px; margin:2px 0; }
+      .fedwatch-table td:last-child .inflation-track i { min-width:0; flex-shrink:0; }
+      .fedwatch-table td::before { flex:0 0 88px; }
+    }
     .dc-intro-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
     .dc-analysis-layout{grid-template-columns:minmax(0,1.12fr) minmax(320px,.88fr)}
     .gm-driver-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
@@ -1639,7 +1645,7 @@ html body .app-shell>.main-wrap>.content{display:flex!important;width:100%!impor
               <div class="inflation-chart-wrap" style="margin-top:12px;">
                 <div class="inflation-chart-head"><strong>PELUANG NAIK / TAHAN / TURUN PER RAPAT</strong><span>Estimasi dari /ZQ futures</span></div>
                 <div style="overflow-x:auto;">
-                  <table class="resp-table">
+                  <table class="resp-table fedwatch-table">
                     <thead><tr><th>RAPAT FOMC</th><th>NAIK</th><th>TAHAN</th><th>TURUN</th><th>DISTRIBUSI</th></tr></thead>
                     <tbody>
                       <tr><td><strong>27 Jan 2027</strong><small style="display:block;color:var(--muted);">28 Jan WIB</small></td><td style="color:#e36b62;">88%</td><td>12%</td><td style="color:#54b98b;">0%</td><td><div class="inflation-track" style="display:flex;"><i style="width:88%;background:#e36b62;"></i><i style="width:12%;background:#d6ae52;"></i></div></td></tr>
