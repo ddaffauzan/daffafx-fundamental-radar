@@ -5273,6 +5273,29 @@
       setQuoteCard(q.us10y, "ovUs10yVal", "ovUs10yChg", "ovUs10yTime", "sparkUs10y", "%");
       setQuoteCard(q.us30y, "ovUs30yVal", "ovUs30yChg", "ovUs30yTime", null, "%");
 
+      // Reliable Overview fallback: use the same verified FRED series already
+      // loaded in the snapshot when the market-quote adapter omits a Treasury yield.
+      const setFredYieldFallback = (seriesId, valId, chgId, timeId, sparkId) => {
+        const series = f[seriesId];
+        const actual = Number(series?.actual);
+        if (!Number.isFinite(actual) || series?.actual === null || series?.actual === "" ||
+            (q[seriesId === "DGS2" ? "us02y" : "us10y"] &&
+             typeof q[seriesId === "DGS2" ? "us02y" : "us10y"].price === "number")) return;
+        const previous = Number(series?.previous);
+        const hasPrevious = Number.isFinite(previous) && series?.previous !== null && series?.previous !== "";
+        const change = hasPrevious && Math.abs(previous) > 1e-9
+          ? ((actual - previous) / Math.abs(previous)) * 100 : 0;
+        document.getElementById(valId).textContent = actual.toFixed(2) + "%";
+        const changeEl = document.getElementById(chgId);
+        changeEl.textContent = "Harian: " + (change >= 0 ? "+" : "") + change.toFixed(2) + "%";
+        changeEl.style.color = change >= 0 ? "var(--bull-txt)" : "var(--bear-txt)";
+        document.getElementById(timeId).textContent = series.date || "FRED";
+        const history = Array.isArray(series.history) ? series.history : [];
+        if (history.length) renderMiniSpark(sparkId, history, change >= 0 ? "#4ade80" : "#f87171");
+      };
+      setFredYieldFallback("DGS2", "ovUs02yVal", "ovUs02yChg", "ovUs02yTime", "sparkUs02y");
+      setFredYieldFallback("DGS10", "ovUs10yVal", "ovUs10yChg", "ovUs10yTime", "sparkUs10y");
+
       if (q.xau && typeof q.xau.price === "number" && !Number.isNaN(q.xau.price)) {
         document.getElementById("gmSpotVal").textContent = "$" + q.xau.price.toFixed(2);
       }
