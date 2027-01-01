@@ -922,6 +922,49 @@
     .df-data-note{margin-top:11px;color:#817b6e;font-size:8px;line-height:1.6}
     @media(max-width:560px){.df-data-grid{gap:7px}.df-data-card{padding:10px}.df-data-card-top{font-size:7px}.df-data-value{font-size:17px}.df-data-impacts{gap:6px}.df-data-impacts span,.df-data-impacts b{font-size:8px}}
 
+
+    /* DaffaFx unified premium terminal system */
+    :root { --df-gold:#d6ae52; --df-gold-soft:#9f8244; --df-gold-line:rgba(214,174,82,.26); }
+    .df-market-ticker { position:relative;display:flex;align-items:center;gap:0;overflow:hidden;width:100%;margin:0 auto 18px;border:1px solid rgba(214,174,82,.28);border-radius:9px;background:linear-gradient(90deg,#0d0c09,#090909 45%,#0d0c09);box-shadow:0 8px 28px rgba(0,0,0,.28); }
+    .df-ticker-label { position:relative;z-index:2;flex:0 0 auto;padding:11px 15px;background:linear-gradient(135deg,#e4c77d,#a98435);color:#100d06;font-size:9px;font-weight:900;letter-spacing:1.5px; }
+    .df-ticker-window { min-width:0;overflow:hidden;flex:1;mask-image:linear-gradient(90deg,transparent,#000 3%,#000 97%,transparent); }
+    .df-ticker-track { display:flex;width:max-content;align-items:center;animation:dfTickerScroll 34s linear infinite; }
+    .df-ticker-track:hover { animation-play-state:paused; }
+    .df-ticker-group { display:flex;align-items:center;flex-shrink:0; }
+    .df-ticker-item { display:flex;align-items:center;gap:9px;padding:10px 22px;border-right:1px solid rgba(214,174,82,.15);white-space:nowrap; }
+    .df-ticker-symbol { color:#c9ad6d;font-size:9px;font-weight:900;letter-spacing:1px; }
+    .df-ticker-price { color:#f3eee2;font:700 12px Consolas,monospace;font-variant-numeric:tabular-nums; }
+    .df-ticker-change { color:#888477;font:600 10px Consolas,monospace; }
+    .df-ticker-change.up { color:#62cf91; } .df-ticker-change.down { color:#ed7777; }
+    @keyframes dfTickerScroll { from{transform:translateX(0)} to{transform:translateX(-50%)} }
+    .df-landing-nav { border-bottom-color:rgba(214,174,82,.3); }
+    .sidebar { background:linear-gradient(180deg,#0b0a08 0%,#070707 42%,#050505 100%);border-right-color:rgba(214,174,82,.18); }
+    .brand { border-bottom-color:rgba(214,174,82,.24); }
+    .brand-logo { border-color:rgba(214,174,82,.32); }
+    .brand-kicker,.brand-tagline { color:#a9976e; }
+    .nav-item { border-radius:8px;min-height:39px; }
+    .nav-item:hover { background:rgba(214,174,82,.07);border-color:rgba(214,174,82,.14); }
+    .nav-item.active { background:linear-gradient(100deg,rgba(214,174,82,.16),rgba(214,174,82,.045));border-color:rgba(214,174,82,.38);box-shadow:inset 3px 0 0 #d6ae52;color:#f5e7c3; }
+    .nav-item.active .nav-num { color:#d6ae52; }
+    .topbar { background:rgba(8,8,8,.96);border-bottom-color:rgba(214,174,82,.2);backdrop-filter:blur(14px); }
+    .clock-pill { border-color:rgba(214,174,82,.18);background:#0c0b09; }
+    .card,.kpi { border-color:rgba(214,174,82,.16);background:linear-gradient(145deg,rgba(18,17,14,.98),rgba(9,9,9,.99));box-shadow:0 8px 24px rgba(0,0,0,.16); }
+    .card { border-radius:11px; }
+    .card:hover,.kpi:hover { border-color:rgba(214,174,82,.34); }
+    .card-head { border-bottom-color:rgba(214,174,82,.18); }
+    .card-title { color:#e8d7ad;letter-spacing:.025em; }
+    .box-note,.chart-shell,.stream-link-bar,.yt-latest-box { border-color:rgba(214,174,82,.17);background:linear-gradient(145deg,#100f0c,#090909);border-radius:9px; }
+    .btn { border-color:rgba(214,174,82,.24);background:linear-gradient(135deg,#17140e,#0d0c09);color:#e7d5a8;border-radius:7px; }
+    .btn:hover { border-color:#c9a653;background:#211b0e;color:#ffe7a6; }
+    .btn-ai { border-color:rgba(214,174,82,.45);background:rgba(214,174,82,.10);color:#e7c979; }
+    .btn-ai:hover { background:rgba(214,174,82,.2);border-color:#d6ae52;color:#ffe6a0; }
+    th { background:#17140e;color:#c9b47e;border-bottom-color:rgba(214,174,82,.25); }
+    td { border-bottom-color:rgba(214,174,82,.10); }
+    .inp,.sel { border-color:rgba(214,174,82,.22);background:#0b0a08; }
+    .inp:focus,.sel:focus { outline:none;border-color:#c9a653;box-shadow:0 0 0 2px rgba(214,174,82,.12); }
+    @media(max-width:700px){.df-market-ticker{margin-bottom:13px}.df-ticker-label{padding:10px 11px;font-size:8px}.df-ticker-item{padding:10px 15px}.df-ticker-price{font-size:11px}}
+    @media(prefers-reduced-motion:reduce){.df-ticker-track{animation:none}}
+
 </style>
 </head>
 
@@ -930,6 +973,25 @@
 
   <section class="df-landing" id="dfLanding" aria-label="DaffaFx landing page">
     <div class="df-landing-inner">
+      <div class="df-market-ticker" aria-label="Live market ticker">
+        <div class="df-ticker-label">LIVE MARKET</div>
+        <div class="df-ticker-window"><div class="df-ticker-track" id="dfTickerTrack">
+          <div class="df-ticker-group">
+            <div class="df-ticker-item"><span class="df-ticker-symbol">XAUUSD</span><span class="df-ticker-price" data-ticker-price="xau">—</span><span class="df-ticker-change" data-ticker-change="xau">Menunggu feed</span></div>
+            <div class="df-ticker-item"><span class="df-ticker-symbol">WTI OIL</span><span class="df-ticker-price" data-ticker-price="wti">—</span><span class="df-ticker-change" data-ticker-change="wti">Menunggu feed</span></div>
+            <div class="df-ticker-item"><span class="df-ticker-symbol">DXY</span><span class="df-ticker-price" data-ticker-price="dxy">—</span><span class="df-ticker-change" data-ticker-change="dxy">Menunggu feed</span></div>
+            <div class="df-ticker-item"><span class="df-ticker-symbol">US02Y</span><span class="df-ticker-price" data-ticker-price="us02y">—</span><span class="df-ticker-change" data-ticker-change="us02y">Yield</span></div>
+            <div class="df-ticker-item"><span class="df-ticker-symbol">US10Y</span><span class="df-ticker-price" data-ticker-price="us10y">—</span><span class="df-ticker-change" data-ticker-change="us10y">Yield</span></div>
+          </div>
+          <div class="df-ticker-group" aria-hidden="true">
+            <div class="df-ticker-item"><span class="df-ticker-symbol">XAUUSD</span><span class="df-ticker-price" data-ticker-price="xau-copy">—</span><span class="df-ticker-change" data-ticker-change="xau-copy">Menunggu feed</span></div>
+            <div class="df-ticker-item"><span class="df-ticker-symbol">WTI OIL</span><span class="df-ticker-price" data-ticker-price="wti-copy">—</span><span class="df-ticker-change" data-ticker-change="wti-copy">Menunggu feed</span></div>
+            <div class="df-ticker-item"><span class="df-ticker-symbol">DXY</span><span class="df-ticker-price" data-ticker-price="dxy-copy">—</span><span class="df-ticker-change" data-ticker-change="dxy-copy">Menunggu feed</span></div>
+            <div class="df-ticker-item"><span class="df-ticker-symbol">US02Y</span><span class="df-ticker-price" data-ticker-price="us02y-copy">—</span><span class="df-ticker-change" data-ticker-change="us02y-copy">Yield</span></div>
+            <div class="df-ticker-item"><span class="df-ticker-symbol">US10Y</span><span class="df-ticker-price" data-ticker-price="us10y-copy">—</span><span class="df-ticker-change" data-ticker-change="us10y-copy">Yield</span></div>
+          </div>
+        </div></div>
+      </div>
       <header class="df-landing-nav">
         <div class="df-landing-brand"><img src="/assets/daffafx-logo.png" alt="DaffaFx"><div><strong>DAFFAFX</strong><small>ECONOMIC INTELLIGENCE TERMINAL</small></div></div>
         <div class="df-live-status"><i></i> MARKET RADAR · US ECONOMY</div>
@@ -4851,6 +4913,33 @@
 
     const rtSparkHistory = { xau: [], dxy: [], wti: [] };
     const lastRenderTs = { xau: 0, dxy: 0, wti: 0 };
+
+    function renderDaffaMarketTicker() {
+      const q = state.quotes || {};
+      const f = state.fred || {};
+      const values = {
+        xau: { obj:q.xau, digits:2, suffix:"", change:true },
+        wti: { obj:q.wti, digits:2, suffix:"", change:true },
+        dxy: { obj:q.dxy, digits:2, suffix:"", change:true },
+        us02y: { obj:q.us02y, digits:3, suffix:"%", change:false },
+        us10y: { obj:q.us10y, digits:3, suffix:"%", change:false }
+      };
+      if ((!values.us10y.obj || typeof values.us10y.obj.price !== "number") && f.DGS10 && hasCleanValue(f.DGS10.actual)) values.us10y.obj={price:Number(f.DGS10.actual)};
+      if ((!values.us02y.obj || typeof values.us02y.obj.price !== "number") && f.DGS2 && hasCleanValue(f.DGS2.actual)) values.us02y.obj={price:Number(f.DGS2.actual)};
+      Object.entries(values).forEach(([key,item])=>{
+        const obj=item.obj;
+        const valid=obj && typeof obj.price==="number" && Number.isFinite(obj.price);
+        const price=valid ? obj.price.toFixed(item.digits)+item.suffix : "—";
+        const change=valid && item.change && typeof obj.chgPct==="number" ? ((obj.chgPct>=0?"+":"")+obj.chgPct.toFixed(2)+"%") : (valid ? "TREASURY YIELD" : "Menunggu feed");
+        [key,key+"-copy"].forEach(suffix=>{
+          const p=document.querySelector('[data-ticker-price="'+suffix+'"]');
+          const c=document.querySelector('[data-ticker-change="'+suffix+'"]');
+          if(p)p.textContent=price;
+          if(c){c.textContent=change;c.classList.toggle("up",valid&&item.change&&obj.chgPct>0);c.classList.toggle("down",valid&&item.change&&obj.chgPct<0);}
+        });
+      });
+    }
+    window.setInterval(()=>{try{renderDaffaMarketTicker();}catch(e){}},1500);
 
     function applyRealtimeQuoteTick(key, lp, chp, feedName = "Live Stream") {
       if (typeof lp !== "number" || Number.isNaN(lp)) return;
