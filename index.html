@@ -1736,6 +1736,7 @@
     let state = {
       quotes: cachedSnap?.quotes || {},
       fred: cachedSnap?.fred || {},
+      fredError: null,
       cot: cachedSnap?.cot || null,
       calendar: initialCal,
       calFromCacheOnly: initialCal.length > 0,
@@ -4654,8 +4655,9 @@
       const required=["DFEDTARL_DAILY","DFEDTARU_DAILY","CPIAUCSL","CPILFESL","PCEPI","PCEPILFE","PPIACO","UNRATE","PAYEMS"];
       const missing=required.filter(id=>!f[id] && !(id==="DFEDTARL_DAILY"&&f.DFEDTARL) && !(id==="DFEDTARU_DAILY"&&f.DFEDTARU));
       const ready=Boolean(Object.keys(f).length);
-      foSet("foDataStatus",!ready?"FRED NOT CONFIGURED":missing.length?"FRED PARTIAL · "+missing.length+" MISSING":"FRED DATA COMPLETE");
+      foSet("foDataStatus",!ready?(state.fredError?"FRED FEED UNAVAILABLE":"FRED KEY / DATA MISSING"):missing.length?"FRED PARTIAL · "+missing.length+" MISSING":"FRED DATA COMPLETE");
       const status=document.getElementById("foDataStatus");if(status)status.className="badge "+(ready&&!missing.length?"b-bull":"b-neut");
+      if(!ready&&state.fredError)foSet("foUpdatedAt","Status feed: "+String(state.fredError).slice(0,140));
       renderFedOutlookChart();
     }
     async function analyzeFedOutlook() {
@@ -4863,6 +4865,7 @@
         if (Array.isArray(payload.news)) {
           state.news = payload.news;
         }
+        state.fredError = payload.apiStatus?.fredError || null;
         state.newsProvider = payload.apiStatus?.fmpNewsProvider || state.newsProvider;
         state.newsUpdatedAt = payload.apiStatus?.newsUpdatedAt || state.newsUpdatedAt || null;
         state.newsStale = Boolean(payload.apiStatus?.newsStale);
