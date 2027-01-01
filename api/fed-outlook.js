@@ -18,7 +18,13 @@ export default async function handler(req,res){
   "Isi probabilities.hike, probabilities.hold, probabilities.cut dengan angka 0-100 total 100. Ini penilaian model, bukan market-implied. Pertimbangkan target Fed terkini, inflasi CPI/Core CPI/PCE/Core PCE dan tren MoM/YoY bila histori memadai, pengangguran, payroll, upah, DXY, US2Y/10Y, real yield, berita relevan. Jangan menyimpulkan dari satu indikator.\n"+
   "Keluarkan JSON field meetingDate,currentTarget,probabilities:{hike,hold,cut},mostLikely,reason (maks 3 kalimat),confidence (LOW/MEDIUM/HIGH),usdBias (menguat/melemah/campuran),goldBias (BULLISH/BEARISH/NETRAL),inflationState,laborState,fedBias,macroConclusion (maks 4 kalimat). Jangan mengarang angka atau tanggal observasi.\nSNAPSHOT:\n"+JSON.stringify(s);
   const ai=await callCalendarGemini("Kamu analis makro kebijakan moneter. Dilarang mengarang data/sumber. Keluaran wajib JSON valid.",prompt,1300);
-  let out;try{out=JSON.parse(String(ai.text).replace(/^\x60\x60\x60(?:json)?/i,"").replace(/\x60\x60\x60$/,"").trim());}catch{throw new Error("Format jawaban AI tidak valid");}
+  let out;
+  try {
+    const raw=String(ai.text||"").trim().replace(/^\x60\x60\x60(?:json)?\s*/i,"").replace(/\s*\x60\x60\x60$/,"").trim();
+    const first=raw.indexOf("{"),last=raw.lastIndexOf("}");
+    if(first<0||last<first)throw new Error("JSON object tidak ditemukan");
+    out=JSON.parse(raw.slice(first,last+1));
+  } catch { throw new Error("Format jawaban AI tidak valid"); }
   if(!valid(out.probabilities))throw new Error("Probabilitas AI tidak valid atau total bukan 100%");
   const lo=s.fred.DFEDTARL?.actual,hi=s.fred.DFEDTARU?.actual;
   return res.status(200).json({ok:true,...out,meetingDate,currentTarget:lo!==undefined&&hi!==undefined?String(lo)+"–"+String(hi)+"%":"Belum tersedia dari FRED",engine:ai.engine,model:ai.model,generatedAt:Date.now(),source:"DaffaFx AI estimate; not CME FedWatch"});
