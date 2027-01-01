@@ -785,6 +785,41 @@
     .us-bias-pill.neutral{color:#b8b8b8;background:rgba(120,120,120,.1);border-color:#393939}
     @media(max-width:430px){.us-bias-pill{font-size:8px;padding:4px 5px}.us-metric-move{font-size:8px}}
 
+
+    /* DaffaFx Smart News Terminal — calendar-only visual layer */
+    #pg-calendar .card { padding:16px; border-color:rgba(214,174,82,.28); background:radial-gradient(ellipse at 8% 0%,rgba(214,174,82,.075),transparent 42%),#090909; }
+    #pg-calendar .card-head { padding-bottom:12px; border-bottom-color:rgba(214,174,82,.22); }
+    #pg-calendar .card-title { color:#ead39b; letter-spacing:.025em; }
+    #pg-calendar .calendar-hero { display:grid; grid-template-columns:minmax(0,1.35fr) repeat(3,minmax(120px,.65fr)); gap:9px; margin:12px 0; }
+    #pg-calendar .calendar-hero-lead,#pg-calendar .calendar-hero-stat { min-width:0; border:1px solid rgba(214,174,82,.22); border-radius:8px; background:linear-gradient(145deg,#12110d,#090909); padding:12px 13px; }
+    #pg-calendar .calendar-hero-lead { background:radial-gradient(circle at 0 0,rgba(214,174,82,.14),transparent 65%),#0b0b0b; }
+    #pg-calendar .calendar-eyebrow { display:block; color:#c9a95d; font-size:9px; font-weight:850; letter-spacing:1.35px; margin-bottom:5px; }
+    #pg-calendar .calendar-hero-lead strong { display:block; color:#f2dfb0; font-size:15px; line-height:1.35; }
+    #pg-calendar .calendar-hero-lead p { color:#aaa49a; font-size:10.5px; line-height:1.55; margin-top:5px; }
+    #pg-calendar .calendar-hero-stat small { display:block; color:#9d9279; font-size:9px; font-weight:800; letter-spacing:.8px; }
+    #pg-calendar .calendar-hero-stat strong { display:block; color:#e5d2a3; font-size:12px; margin-top:7px; line-height:1.4; }
+    #pg-calendar .toolbar-row { display:flex; align-items:center; gap:8px; flex-wrap:wrap; padding:10px; margin:10px 0 12px; border:1px solid rgba(214,174,82,.2); border-radius:8px; background:#080808; }
+    #pg-calendar .toolbar-row .inp,#pg-calendar .toolbar-row .sel { min-height:34px; border-color:#393225; background:#10100e; }
+    #pg-calendar .toolbar-row .inp:focus,#pg-calendar .toolbar-row .sel:focus { outline:1px solid #b99548; border-color:#b99548; }
+    #pg-calendar .toolbar-row .btn { min-height:34px; border-color:#403722; background:#15130e; color:#dfc98f; }
+    #pg-calendar .toolbar-row .btn-ai { background:linear-gradient(135deg,#e5c77e,#a77b2d); color:#171109; border-color:#e5c77e; }
+    #pg-calendar table { border-collapse:separate; border-spacing:0; min-width:1120px; }
+    #pg-calendar { min-width:0; }
+    #pg-calendar .card { overflow:hidden; }
+    #pg-calendar .resp-table { display:block; width:100%; overflow-x:auto; scrollbar-color:#6c572b #101010; }
+    #pg-calendar .resp-table thead th { position:sticky; top:0; z-index:2; background:#17140e; color:#cdb77e; border-bottom:1px solid rgba(214,174,82,.32); font-size:9.5px; letter-spacing:.45px; white-space:nowrap; }
+    #pg-calendar .resp-table tbody td { padding:10px 9px; border-bottom:1px solid #202020; color:#d7d3ca; white-space:nowrap; }
+    #pg-calendar .resp-table tbody tr:not(:has(td[colspan])):hover { background:rgba(214,174,82,.055); }
+    #pg-calendar .resp-table tbody td:nth-child(3) { white-space:normal; min-width:210px; max-width:320px; }
+    #pg-calendar .resp-table tbody td:nth-child(3) strong { color:#f0e5ca; font-size:11.5px; line-height:1.45; }
+    #pg-calendar .resp-table tbody td:nth-child(1) { color:#d8bd78; font-family:Consolas,monospace; font-weight:700; }
+    #pg-calendar .resp-table .badge { letter-spacing:.2px; }
+    #pg-calendar .resp-table .btn-ai { background:rgba(214,174,82,.12); border-color:rgba(214,174,82,.45); color:#e6ca83; }
+    #pg-calendar .resp-table .btn-ai:hover { background:rgba(214,174,82,.22); border-color:#e6ca83; }
+    #pg-calendar .calendar-method-note { color:#918b7e; font-size:10px; line-height:1.55; margin:8px 2px 0; }
+    @media(max-width:900px) { #pg-calendar .calendar-hero { grid-template-columns:repeat(3,minmax(0,1fr)); } #pg-calendar .calendar-hero-lead { grid-column:1/-1; } }
+    @media(max-width:600px) { #pg-calendar .card { padding:11px; } #pg-calendar .calendar-hero { grid-template-columns:1fr; } #pg-calendar .calendar-hero-stat { padding:9px 11px; } #pg-calendar .toolbar-row { align-items:stretch; } #pg-calendar .toolbar-row .inp,#pg-calendar .toolbar-row .sel,#pg-calendar .toolbar-row .btn { width:100%; } }
+
   </style>
 </head>
 
@@ -1021,6 +1056,16 @@
               </div>
             </div>
 
+            <div class="calendar-hero">
+              <div class="calendar-hero-lead">
+                <span class="calendar-eyebrow">DAFFAFX • SMART NEWS TERMINAL</span>
+                <strong>Economic events, market expectations &amp; Gold reaction</strong>
+                <p>Pantau rilis ekonomi AS, bandingkan Previous–Forecast–Actual, lalu periksa bias USD dan XAUUSD. Semua waktu ditampilkan dalam WIB.</p>
+              </div>
+              <div class="calendar-hero-stat"><small>PRE-RELEASE</small><strong>Forecast vs Previous</strong></div>
+              <div class="calendar-hero-stat"><small>POST-RELEASE</small><strong>Actual vs Forecast</strong></div>
+              <div class="calendar-hero-stat"><small>MARKET CONFIRMATION</small><strong>DXY • Yield • Gold</strong></div>
+            </div>
             <div class="toolbar-row">
               <input class="inp" id="calSearch" placeholder="Cari event (CPI, NFP, FOMC...)" />
               <select class="sel" id="calImpactFilter">
@@ -1041,6 +1086,7 @@
               <button class="btn btn-ai" id="btnDownloadOutlook">↓ Download Outlook</button>
             </div>
 
+            <p class="calendar-method-note">PANDUAN BACA: EKSPEKTASI (F VS P) menunjukkan perubahan ekspektasi sebelum rilis. POST-BIAS (A VS F) membaca kejutan data setelah rilis. Bias bukan sinyal transaksi; konfirmasi dengan pergerakan DXY, US Treasury Yield, dan XAUUSD.</p>
             <table class="resp-table">
               <thead>
                 <tr>
