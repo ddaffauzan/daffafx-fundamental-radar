@@ -4241,8 +4241,10 @@
         if(!response.ok||!data.ok||!Array.isArray(data.results))throw new Error(data.error||"Analisis berita AI gagal");
         data.results.forEach(row=>{const item=items[row.id];if(item)newsAiResults.set(item.title,row);});
         renderNewsFeed();
-        if(meta)meta.textContent="AI "+(data.engine||"")+"/"+(data.model||"")+" • "+data.results.length+" headline dianalisis. Item BUTUH VERIFIKASI perlu dibuka pada sumber aslinya.";
-      }catch(error){if(meta)meta.textContent="Analisis AI belum berhasil: "+String(error.message||error)+". Bias otomatis tidak akan dipaksakan."; }
+        if(meta)meta.textContent=Number(data.verifiedCount||0)>0
+          ?"Analisis berita selesai via "+(data.engine||"provider AI")+". "+data.verifiedCount+" headline memiliki konteks yang cukup; "+Number(data.verificationCount||0)+" perlu verifikasi sumber asli."
+          :"Semua headline ditandai BUTUH VERIFIKASI karena konteks atau layanan analisis belum memadai. Tidak ada bias yang dipaksakan.";
+      }catch(error){if(meta)meta.textContent="Koneksi analisis berita terganggu: "+String(error.message||error)+". Bias tidak akan ditebak dari kata kunci."; }
       finally{newsAiAnalyzing=false;if(button){button.disabled=false;button.textContent="ANALISA ULANG 24 HEADLINE DENGAN AI";}}
     }
 
@@ -4341,7 +4343,7 @@
           <div style="display:flex;flex-wrap:wrap;gap:6px;margin:7px 0;">
             <span class="badge ${cls(usd)}">USD: ${usd}</span>
             <span class="badge ${cls(gold)}">GOLD: ${gold}</span>
-            <span class="badge b-neut">${ai?"AI "+ai.confidence:"KONTEKS DIPERIKSA OTOMATIS"}</span>
+            <span class="badge b-neut">${ai?(ai.needsVerification?"KONTEKS TERBATAS":"AI "+ai.confidence):"MENUNGGU KONTEKS"}</span>
           </div>
           <div class="news-desc"><strong>Analisis dampak:</strong> ${escapeHtml(reason)}${ai&&ai.watch?"<br><strong>Perlu dipantau:</strong> "+escapeHtml(ai.watch):""}${desc ? '<br>'+desc : ''}</div>
           ${href ? `<div class="news-actions"><a class="btn news-source-btn" href="${escapeHtml(href)}" target="_blank" rel="noopener noreferrer nofollow" aria-label="Buka berita asli dari ${safeSource}">↗ BUKA BERITA ASLI</a></div>` : ""}
