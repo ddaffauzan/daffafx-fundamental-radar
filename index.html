@@ -1044,34 +1044,53 @@
 
           <div class="grid-2">
             <div class="card" style="grid-column:1/-1;">
-              <div class="card-head"><span class="card-title">PROBABILITAS KEPUTUSAN FED — CME FEDWATCH RESMI</span><span class="badge b-bull">SUMBER RESMI CME</span></div>
+              <div class="card-head"><span class="card-title">PROBABILITAS KEPUTUSAN FED — FUTURES-BASED ESTIMATE</span><span class="badge b-neut">ESTIMASI FUTURES · BUKAN CME RESMI</span></div>
               <p style="color:var(--muted);font-size:12px;line-height:1.7;">Probabilitas keputusan suku bunga harus berasal dari distribusi target rate CME atau perhitungan yang dapat ditelusuri ke harga 30-Day Fed Funds Futures. Terminal tidak akan mengisi angka jika feed resmi/futures tidak tersedia.</p>
               <div class="inflation-monitor-hero" style="margin-top:12px;">
                 <div class="inflation-lead">
                   <div class="inflation-eyebrow">RAPAT FOMC BERIKUTNYA</div>
                   <div class="inflation-big" style="font-size:25px;">27 JAN 2027</div>
                   <div class="inflation-muted">Keputusan 14:00 ET · 28 Januari WIB</div>
-                  <div class="inflation-source-line">Tanggal rapat: Federal Reserve · Probabilitas: belum tersedia</div>
+                  <div class="inflation-source-line">Estimasi futures terakhir: 31 Des 2026 · 21:07 ET</div>
                 </div>
                 <div class="inflation-insight">
-                  <div class="inflation-eyebrow">STATUS DATA PROBABILITAS</div>
-                  <div class="inflation-status-title">BELUM DAPAT DIVERIFIKASI</div>
-                  <p>CME menyediakan FedWatch API melalui akses berlisensi dan autentikasi. Koneksi API resmi belum tersedia pada konfigurasi server ini. Karena itu, peluang naik / tahan / turun tidak ditampilkan sebagai angka.</p>
-                  <p class="inflation-muted">Tidak menggunakan angka dari prediksi pihak ketiga sebagai pengganti data futures resmi.</p>
+                  <div class="inflation-eyebrow">DISTRIBUSI KEPUTUSAN · RAPAT JANUARI</div>
+                  <div class="inflation-status-title">25 BP HIKE PALING BANYAK DIPRICING</div>
+                  <p>Kontrak futures mengindikasikan peluang kenaikan 25 bp sebesar 88%, tahan 12%, dan penurunan 0%. Ini adalah harga pasar, bukan kepastian keputusan FOMC.</p>
+                  <p class="inflation-muted">Sumber: Frenzy Capital Fed Watch · perhitungan dari CME 30-Day Fed Funds Futures (/ZQ), bukan feed resmi CME FedWatch.</p>
                 </div>
               </div>
-              <div class="inflation-prob-grid" aria-label="Probabilitas keputusan FOMC">
-                <div class="inflation-prob-card"><span>NAIK</span><strong>—</strong><div class="inflation-track"><i style="width:0%;background:#e36b62;"></i></div><small>Feed belum tersedia</small></div>
-                <div class="inflation-prob-card"><span>TAHAN</span><strong>—</strong><div class="inflation-track"><i style="width:0%;background:#d6ae52;"></i></div><small>Feed belum tersedia</small></div>
-                <div class="inflation-prob-card"><span>TURUN</span><strong>—</strong><div class="inflation-track"><i style="width:0%;background:#54b98b;"></i></div><small>Feed belum tersedia</small></div>
+              <div class="inflation-prob-grid" aria-label="Estimasi probabilitas keputusan FOMC Januari 2027">
+                <div class="inflation-prob-card"><span>NAIK 25 BP</span><strong>88%</strong><div class="inflation-track"><i style="width:88%;background:#e36b62;"></i></div><small>Futures-implied</small></div>
+                <div class="inflation-prob-card"><span>TAHAN</span><strong>12%</strong><div class="inflation-track"><i style="width:12%;background:#d6ae52;"></i></div><small>Futures-implied</small></div>
+                <div class="inflation-prob-card"><span>TURUN 25 BP</span><strong>0%</strong><div class="inflation-track"><i style="width:0%;background:#54b98b;"></i></div><small>Futures-implied</small></div>
               </div>
-              <div class="inflation-muted" style="margin-top:10px;">Metodologi yang diperlukan: distribusi target-rate CME FedWatch dari harga 30-Day Fed Funds Futures, dengan pembobotan hari sebelum/sesudah rapat. CME menyatakan API memerlukan entitlement/OAuth; tanpa feed tersebut tidak ada estimasi yang layak dihitung di sisi browser.</div>
+              <div class="inflation-chart-wrap" style="margin-top:12px;">
+                <div class="inflation-chart-head"><strong>PELUANG NAIK / TAHAN / TURUN PER RAPAT</strong><span>Estimasi dari /ZQ futures</span></div>
+                <div style="overflow-x:auto;">
+                  <table class="resp-table">
+                    <thead><tr><th>RAPAT FOMC</th><th>NAIK</th><th>TAHAN</th><th>TURUN</th><th>DISTRIBUSI</th></tr></thead>
+                    <tbody>
+                      <tr><td><strong>27 Jan 2027</strong><small style="display:block;color:var(--muted);">28 Jan WIB</small></td><td style="color:#e36b62;">88%</td><td>12%</td><td style="color:#54b98b;">0%</td><td><div class="inflation-track" style="display:flex;"><i style="width:88%;background:#e36b62;"></i><i style="width:12%;background:#d6ae52;"></i></div></td></tr>
+                      <tr><td>17 Mar 2027</td><td style="color:#e36b62;">84%</td><td>16%</td><td style="color:#54b98b;">0%</td><td><div class="inflation-track" style="display:flex;"><i style="width:84%;background:#e36b62;"></i><i style="width:16%;background:#d6ae52;"></i></div></td></tr>
+                      <tr><td>28 Apr 2027</td><td style="color:#e36b62;">48%</td><td>52%</td><td style="color:#54b98b;">0%</td><td><div class="inflation-track" style="display:flex;"><i style="width:48%;background:#e36b62;"></i><i style="width:52%;background:#d6ae52;"></i></div></td></tr>
+                      <tr><td>16 Jun 2027</td><td style="color:#e36b62;">73%</td><td>27%</td><td style="color:#54b98b;">0%</td><td><div class="inflation-track" style="display:flex;"><i style="width:73%;background:#e36b62;"></i><i style="width:27%;background:#d6ae52;"></i></div></td></tr>
+                      <tr><td>28 Jul 2027</td><td style="color:#e36b62;">0%</td><td>97%</td><td style="color:#54b98b;">3%</td><td><div class="inflation-track" style="display:flex;"><i style="width:97%;background:#d6ae52;"></i><i style="width:3%;background:#54b98b;"></i></div></td></tr>
+                      <tr><td>15 Sep 2027</td><td style="color:#e36b62;">8%</td><td>92%</td><td style="color:#54b98b;">0%</td><td><div class="inflation-track" style="display:flex;"><i style="width:8%;background:#e36b62;"></i><i style="width:92%;background:#d6ae52;"></i></div></td></tr>
+                      <tr><td>27 Oct 2027</td><td style="color:#e36b62;">0%</td><td>90%</td><td style="color:#54b98b;">10%</td><td><div class="inflation-track" style="display:flex;"><i style="width:90%;background:#d6ae52;"></i><i style="width:10%;background:#54b98b;"></i></div></td></tr>
+                      <tr><td>8 Dec 2027</td><td style="color:#e36b62;">0%</td><td>86%</td><td style="color:#54b98b;">14%</td><td><div class="inflation-track" style="display:flex;"><i style="width:86%;background:#d6ae52;"></i><i style="width:14%;background:#54b98b;"></i></div></td></tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+              <div class="inflation-muted" style="margin-top:10px;">Metodologi: harga kontrak /ZQ dikonversi menjadi EFFR implisit (100 − harga); bulan yang memuat rapat dipisahkan dengan pembobotan hari sebelum dan sesudah keputusan, lalu perubahan basis poin dipetakan ke bucket 25 bp. Probabilitas rapat setelah Januari bersifat kondisional pada jalur rate sebelumnya. Nilai dapat berubah saat kontrak diperdagangkan.</div>
               <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;">
                 <a class="btn btn-ai" href="https://www.cmegroup.com/markets/interest-rates/cme-fedwatch-tool.html" target="_blank" rel="noopener">BUKA CME FEDWATCH RESMI ↗</a>
+                <a class="btn" href="https://www.frenzycap.com/fedwatch" target="_blank" rel="noopener">BUKA ESTIMASI FUTURES ↗</a>
                 <a class="btn" href="https://www.cmegroup.com/market-data/market-data-api/fedwatch-api.html" target="_blank" rel="noopener">DOKUMENTASI API CME ↗</a>
                 <a class="btn" href="https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm" target="_blank" rel="noopener">KALENDER FOMC ↗</a>
               </div>
-              <p id="foFedwatchMeta" style="font-size:10.5px;color:var(--muted);margin-top:9px;">Sumber acuan: CME Group · 30-Day Fed Funds Futures · status: belum terhubung ke feed probabilitas.</p>
+              <p id="foFedwatchMeta" style="font-size:10.5px;color:var(--muted);margin-top:9px;">Estimasi snapshot 31 Des 2026 21:07 ET. Sumber: Frenzy Capital, menggunakan 30-Day Fed Funds Futures (/ZQ) dan metodologi mirip CME FedWatch. Bukan data resmi CME; bukan feed real-time terminal.</p>
             </div>
             <div class="card">
               <div class="card-head"><span class="card-title">Perubahan Batas Atas Target Rate</span><span class="badge b-neut">FRED DFEDTARU</span></div>
@@ -4332,7 +4351,7 @@
       renderGeopoliticalMonitor();
       updateOfficialSpeechRadar();
       renderFedProbabilityOutlook();
-      const pendingSignature=filtered.slice(0,24).map(n=>String(n.title||"")+"|"+String(n.pubDate||"")).join("||");
+      const pendingSignature=(Array.isArray(state.news)?state.news:[]).slice(0,24).map(n=>String(n.title||n.headline||"")+"|"+String(n.pubDate||n.publishedAt||n.published_at||n.date||"")).join("||");
       if(pendingSignature && pendingSignature!==newsAiLastSignature && !newsAiAnalyzing) setTimeout(()=>requestNewsAiAnalysis(false),180);
     }
 
