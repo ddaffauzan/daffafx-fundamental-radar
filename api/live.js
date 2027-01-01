@@ -141,18 +141,14 @@ export default async function handler(req, res) {
   try {
     const force = String(req.query?.force || "") === "1";
 
-    const [live, snapshot] = await Promise.all([
-      getLiveSnapshot(force),
-      getSnapshot(force)
-    ]);
+    // getLiveSnapshot already contains the shared snapshot fields. Do not
+    // request the same upstream feeds twice for one browser poll.
+    const live = await getLiveSnapshot(force);
+    const snapshot = await getSnapshot(false);
 
     return res.status(200).json({
       ...live,
-      news: Array.isArray(live?.news)
-        ? live.news
-        : Array.isArray(snapshot?.news)
-          ? snapshot.news
-          : [],
+      news: Array.isArray(snapshot?.news) ? snapshot.news : [],
       timestamp: Date.now()
     });
   } catch (error) {
