@@ -378,6 +378,9 @@
         border-radius:0;
       }
     }
+    .dc-year-tabs{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:10px;padding-top:9px;border-top:1px solid #242424}
+    .dc-year-tabs .btn{min-width:48px;padding:6px 10px;font-size:10px}
+    .dc-year-tabs .year-caption{font-size:10px;color:var(--muted);margin-right:3px}
     .dc-intro-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
     .dc-analysis-layout{grid-template-columns:minmax(0,1.12fr) minmax(320px,.88fr)}
     .gm-driver-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
@@ -1587,6 +1590,7 @@ html body .app-shell>.main-wrap>.content{display:flex!important;width:100%!impor
                   </div>
                 </div>
                 <svg class="svg-chart" id="dcHistSvg" viewBox="0 0 640 245" preserveAspectRatio="none"></svg>
+                <div id="dcYearTabs" class="dc-year-tabs" aria-label="Pilih tahun grafik historis"></div>
               </div>
               <div class="box-note" id="dcInspector">
                 <div class="kpi-top">
@@ -2385,6 +2389,7 @@ html body .app-shell>.main-wrap>.content{display:flex!important;width:100%!impor
       calendarUpdatedAt: null,
       selectedDcId: 1,
       dcChartMode: "HISTORY",
+      selectedDcYear: "ALL",
       geminiIndCache: {},
       geminiPendingId: null,
       selectedImSym: "CAPITALCOM:DXY",
@@ -4101,6 +4106,25 @@ html body .app-shell>.main-wrap>.content{display:flex!important;width:100%!impor
       selectDcIndicator(state.selectedDcId);
     }
 
+    function setDcChartYear(year) {
+      state.selectedDcYear = String(year || "ALL");
+      selectDcIndicator(state.selectedDcId);
+    }
+
+    function renderDcYearTabs(points) {
+      const host = document.getElementById("dcYearTabs");
+      if (!host) return;
+      const years = [...new Set((points || []).map(p => String(p.date || "").slice(0,4)).filter(y => /^\\d{4}$/.test(y)))].sort();
+      if (state.dcChartMode !== "HISTORY" || years.length < 1) { host.innerHTML = ""; return; }
+      if (state.selectedDcYear !== "ALL" && !years.includes(String(state.selectedDcYear))) state.selectedDcYear = years[years.length - 1];
+      const buttons = ["ALL", ...years].map(year => {
+        const active = String(state.selectedDcYear) === year;
+        const label = year === "ALL" ? "SEMUA" : year;
+        return `<button type="button" class="btn ${active ? "btn-active" : ""}" onclick="setDcChartYear('${year}')">${label}</button>`;
+      }).join("");
+      host.innerHTML = `<span class="year-caption">TAHUN:</span>${buttons}`;
+    }
+
     function setInflationGroup(group) {
       const selected = String(group || "ALL").toUpperCase();
       document.querySelectorAll("#macroIndicatorGrid [data-macro-group]").forEach((card) => {
@@ -4407,33 +4431,40 @@ html body .app-shell>.main-wrap>.content{display:flex!important;width:100%!impor
           : "Grafik Historis — Effective Federal Funds Rate (Rata-rata Bulanan)")
         : `Grafik Historis — ${ind.name}`;
       document.getElementById("dcChartTitle").textContent = historicalTitle;
-      const pts = sData.history || [];
+      const allPts = (sData.history || []).slice().sort((a,b)=>String(a.date).localeCompare(String(b.date)));
+      renderDcYearTabs(allPts);
+      const pts = state.selectedDcYear === "ALL"
+        ? allPts
+        : allPts.filter(p => String(p.date || "").startsWith(String(state.selectedDcYear)));
       if (pts.length < 2) {
-        svg.innerHTML = `<text x="50%" y="50%" fill="#8e8e93" font-size="13" text-anchor="middle">Seri historis belum tersedia untuk indikator ini</text>`;
+        svg.innerHTML = `<text x="50%" y="50%" fill="#8e8e93" font-size="13" text-anchor="middle">Seri historis untuk tahun ini belum cukup</text>`;
         return;
       }
-      const vals = pts.map((p) => Number(p.value));
+      const vals = pts.map(p => Number(p.value)).filter(Number.isFinite);
       const minV = Math.min(...vals), maxV = Math.max(...vals), midV = (minV + maxV) / 2;
       const span = maxV - minV || 1;
       const coords = pts.map((p, idx) => ({
-        x: padLeft + (idx / (pts.length - 1)) * (padRight - padLeft),
+        x: padLeft + (idx / Math.max(1,pts.length - 1)) * (padRight - padLeft),
         y: botY - ((Number(p.value) - minV) / span) * (botY - topY),
         valText: formatShortNum(p.value),
         date: p.date,
         label: `${p.date}: ${p.value}`
       }));
-      const poly = coords.map((c) => `${c.x},${c.y}`).join(" ");
+      const poly = coords.map(c => `${c.x},${c.y}`).join(" ");
       const yGrid = [
         { y: topY, val: formatShortNum(maxV) },
         { y: (topY + botY) / 2, val: formatShortNum(midV) },
         { y: botY, val: formatShortNum(minV) }
-      ].map((g) => `<line x1="${padLeft}" y1="${g.y}" x2="${padRight}" y2="${g.y}" stroke="#242424" stroke-dasharray="3,3" stroke-width="1" /><text x="${padLeft - 6}" y="${g.y + 4}" fill="#8e8e93" font-family="Consolas, monospace" font-size="10.5" text-anchor="end">${g.val}</text>`).join("");
+      ].map(g => `<line x1="${padLeft}" y1="${g.y}" x2="${padRight}" y2="${g.y}" stroke="#242424" stroke-dasharray="3,3" stroke-width="1" /><text x="${padLeft - 6}" y="${g.y + 4}" fill="#8e8e93" font-family="Consolas, monospace" font-size="10.5" text-anchor="end">${g.val}</text>`).join("");
 
+      const labelEvery = Math.max(1, Math.ceil(coords.length / 6));
       const pointsHtml = coords.map((c, idx) => {
         const isLast = idx === coords.length - 1;
         const dotColor = isLast ? "#facc15" : "#4ade80";
+        const showLabel = isLast || idx === 0 || idx % labelEvery === 0;
         const labelY = c.y < 54 ? c.y + 16 : c.y - 9;
-        return `<line x1="${c.x}" y1="${c.y}" x2="${c.x}" y2="${botY}" stroke="#1c1c1c" stroke-width="1" /><circle cx="${c.x}" cy="${c.y}" r="${isLast ? 5.5 : 4.5}" fill="${dotColor}" stroke="#000000" stroke-width="1.5" data-tip="${escapeHtml(c.label)}" /><text x="${c.x}" y="${labelY}" fill="${isLast ? "#facc15" : "#f2f2f2"}" font-family="Consolas, monospace" font-size="10.5" font-weight="700" text-anchor="middle">${c.valText}</text><text x="${c.x}" y="224" fill="#8e8e93" font-family="Consolas, monospace" font-size="10" text-anchor="middle">${escapeHtml(c.date)}</text>`;
+        const monthLabel = String(c.date || "").length >= 7 ? String(c.date).slice(5,7) + "/" + String(c.date).slice(2,4) : c.date;
+        return `<line x1="${c.x}" y1="${c.y}" x2="${c.x}" y2="${botY}" stroke="#1c1c1c" stroke-width="1" /><circle cx="${c.x}" cy="${c.y}" r="${isLast ? 5.5 : 3.5}" fill="${dotColor}" stroke="#000000" stroke-width="1.5" data-tip="${escapeHtml(c.label)}" />${showLabel ? `<text x="${c.x}" y="${labelY}" fill="${isLast ? "#facc15" : "#bdbdbd"}" font-family="Consolas,monospace" font-size="9" text-anchor="middle">${c.valText}</text>` : ""}${showLabel ? `<text x="${c.x}" y="224" fill="#8e8e93" font-family="Consolas,monospace" font-size="9" text-anchor="middle">${escapeHtml(monthLabel)}</text>` : ""}`;
       }).join("");
 
       svg.innerHTML = `${yGrid}<polyline fill="none" stroke="#4ade80" stroke-width="2.4" points="${poly}" />${pointsHtml}`;
