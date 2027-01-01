@@ -12,7 +12,7 @@ export default async function handler(req,res){
  res.setHeader("Cache-Control","no-store, max-age=0, must-revalidate");
  if(req.method!=="POST")return res.status(405).json({ok:false,error:"Use POST"});
  try{
-  const s=compact(await getSnapshot(false)),meetingDate=String(parseBody(req).meetingDate||"2027-01-28");
+  const s=compact(await getSnapshot(false)),meetingDate=String(parseBody(req).meetingDate||"2027-01-27");
   const prompt="Buat analisis makro AS dan ESTIMASI PROBABILITAS keputusan FOMC rapat "+meetingDate+". Jawab Bahasa Indonesia dan JSON valid saja.\n"+
   "PENTING: persentase adalah estimasi model AI DaffaFx dari snapshot, BUKAN data CME FedWatch, bukan harga futures, bukan kepastian. Jangan mengaku mengambil data CME. Gunakan hanya angka pada snapshot; jika data kurang, confidence LOW dan jelaskan keterbatasan.\n"+
   "Isi probabilities.hike, probabilities.hold, probabilities.cut dengan angka 0-100 total 100. Ini penilaian model, bukan market-implied. Pertimbangkan target Fed terkini, inflasi CPI/Core CPI/PCE/Core PCE dan tren MoM/YoY bila histori memadai, pengangguran, payroll, upah, DXY, US2Y/10Y, real yield, berita relevan. Jangan menyimpulkan dari satu indikator.\n"+
