@@ -1168,6 +1168,45 @@ html body .app-shell>.main-wrap>.content{display:flex!important;width:100%!impor
       #pg-news .news-item { padding:15px 17px; }
     }
 
+
+    /* DaffaFx compact one-row terminal header + live headline ticker */
+    .sidebar>.brand { display:flex!important;align-items:center!important;flex-wrap:nowrap!important;gap:clamp(8px,1vw,16px)!important; }
+    .sidebar>.brand .brand-copy { flex:0 0 auto!important; }
+    .sidebar>.brand .df-header-clocks { margin-left:clamp(8px,1.2vw,20px)!important;flex:0 0 auto!important;display:flex!important;gap:5px!important; }
+    .sidebar>.brand .df-header-status { margin-left:auto!important;width:auto!important;flex:1 1 auto!important;justify-content:flex-end!important;flex-wrap:nowrap!important;gap:6px!important;min-width:0!important; }
+    .header-update { color:var(--muted);font:10px Consolas,monospace;white-space:nowrap; }
+    .df-news-ticker { display:flex!important;align-items:center!important;gap:12px!important;min-height:48px!important;padding:6px clamp(12px,2vw,28px)!important;border-top:1px solid rgba(214,174,82,.12)!important;border-bottom:1px solid rgba(214,174,82,.2)!important;background:linear-gradient(90deg,#0c0b08,#080808 35%,#0c0b08)!important; }
+    .ticker-label { display:flex;align-items:center;gap:7px;flex:0 0 auto;color:#d9bd78;font:700 10px Consolas,monospace;letter-spacing:.08em;white-space:nowrap; }
+    .ticker-label .live-dot { width:7px;height:7px;background:#58c98c;box-shadow:0 0 8px rgba(88,201,140,.7); }
+    .ticker-window { min-width:0;flex:1 1 auto;overflow:hidden;mask-image:linear-gradient(90deg,transparent,#000 2%,#000 98%,transparent); }
+    .ticker-track { display:flex;align-items:center;width:max-content;gap:14px;animation:dfTickerScroll 95s linear infinite; }
+    .ticker-track:hover { animation-play-state:paused; }
+    .ticker-track.ticker-paused { animation:none; }
+    .ticker-item { display:inline-flex;align-items:center;gap:8px;max-width:390px;min-width:190px;color:#ded6c2;text-decoration:none;white-space:nowrap; }
+    .ticker-item:hover { color:#f4d88e; }
+    .ticker-thumb { width:52px;height:34px;flex:0 0 52px;object-fit:cover;border-radius:4px;border:1px solid rgba(214,174,82,.24);background:#17140d; }
+    .ticker-thumb-fallback { display:grid;place-items:center;color:#d6ae52;font:700 12px Georgia,serif; }
+    .ticker-copy { display:flex;flex-direction:column;gap:2px;min-width:0; }
+    .ticker-copy b { color:#b99b5b;font:700 9px Consolas,monospace; }
+    .ticker-copy span { overflow:hidden;text-overflow:ellipsis;font-size:11px;font-weight:600; }
+    .ticker-separator { color:#80652f;font-size:9px; }
+    .ticker-empty { color:var(--muted);font-size:11px; }
+    @keyframes dfTickerScroll { from { transform:translateX(0); } to { transform:translateX(-50%); } }
+    @media(max-width:1100px) {
+      .sidebar>.brand { flex-wrap:wrap!important; }
+      .sidebar>.brand .df-header-status { flex:1 1 100%!important;justify-content:flex-start!important;margin-left:0!important; }
+      .df-news-ticker { min-height:44px!important; }
+    }
+    @media(max-width:700px) {
+      .sidebar>.brand { gap:7px!important; }
+      .sidebar>.brand .df-header-clocks { margin-left:auto!important; }
+      .sidebar>.brand .df-header-status { flex-wrap:wrap!important;gap:5px!important; }
+      .header-update { flex:1 1 auto; }
+      .df-news-ticker { gap:8px!important;padding:6px 10px!important; }
+      .ticker-label { font-size:9px; }
+      .ticker-item { max-width:280px;min-width:170px; }
+      .ticker-thumb { width:44px;height:30px;flex-basis:44px; }
+    }
   </style>
 </head>
 
@@ -1276,18 +1315,18 @@ html body .app-shell>.main-wrap>.content{display:flex!important;width:100%!impor
           <span class="clock-pill" id="clkUTC">UTC --:--:--</span>
           <span class="clock-pill" id="clkNY">NY --:--:--</span>
         </div>
-      </div>
-
-      <header class="topbar">
-        <div class="df-topbar-spacer" aria-hidden="true"></div>
-
-        <div class="status-bar">
+        <div class="status-bar df-header-status">
           <span class="badge b-neut" id="apiStatusBadge">API: CHECKING</span>
           <span class="badge b-neut" id="calSourceBadge">CAL: SYNCING</span>
-          <span style="color:var(--muted);font-family:Consolas,monospace;" id="lastUpdateTxt">Update: -</span>
+          <span class="header-update" id="lastUpdateTxt">Update: -</span>
           <button class="btn" id="btnRefreshAll">REFRESH</button>
           <button class="btn" id="btnScreenFull" onclick="togglePageFullscreen()">FULL LAYAR</button>
         </div>
+      </div>
+
+      <header class="topbar df-news-ticker" aria-label="Berita pasar terbaru">
+        <span class="ticker-label"><i class="live-dot"></i> MARKET NEWS</span>
+        <div class="ticker-window"><div class="ticker-track" id="headerNewsTicker"><span class="ticker-empty">Menunggu headline berita terbaru dari feed...</span></div></div>
       </header>
 
       <div class="nav-list" id="navList">
@@ -5114,7 +5153,33 @@ html body .app-shell>.main-wrap>.content{display:flex!important;width:100%!impor
       finally{newsAiAnalyzing=false;if(button){button.disabled=false;button.textContent="ANALISA ULANG 24 HEADLINE DENGAN AI";}}
     }
 
+    function renderHeaderNewsTicker() {
+      const host = document.getElementById("headerNewsTicker");
+      if (!host) return;
+      const items = (Array.isArray(state.news) ? state.news : [])
+        .filter(n => n && (n.title || n.headline))
+        .slice().sort((a,b) => getNewsTimestamp(b) - getNewsTimestamp(a)).slice(0, 12);
+      if (!items.length) {
+        host.innerHTML = '<span class="ticker-empty">Belum ada headline berita terbaru dari feed.</span>';
+        return;
+      }
+      const renderItems = () => items.map(n => {
+        const title = String(n.title || n.headline || "").replace(/https?:\/\/[^\s<>" ]+/gi, "").trim();
+        const source = String(n.source || n.site || n.publisher || "NEWS").trim();
+        const rawImage = n.thumbnail || n.thumbnailUrl || n.thumbnail_url || n.image || n.imageUrl || n.image_url || n.urlToImage || n.media?.thumbnail || "";
+        const image = sanitizeExternalUrl(rawImage);
+        const link = sanitizeExternalUrl(n.link || n.url || n.articleUrl || "");
+        const media = image ? `<img class="ticker-thumb" src="${escapeHtml(image)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.style.display='none'">` : '<span class="ticker-thumb ticker-thumb-fallback" aria-hidden="true">DF</span>';
+        const content = `${media}<span class="ticker-copy"><b>${escapeHtml(source)}</b><span>${escapeHtml(title)}</span></span>`;
+        return link ? `<a class="ticker-item" href="${escapeHtml(link)}" target="_blank" rel="noopener noreferrer">${content}</a>` : `<span class="ticker-item">${content}</span>`;
+      }).join('<span class="ticker-separator">◆</span>');
+      const row = renderItems();
+      host.innerHTML = row + '<span class="ticker-separator">◆</span>' + row;
+      host.classList.toggle("ticker-paused", items.length < 2);
+    }
+
     function renderNewsFeed() {
+      renderHeaderNewsTicker();
       const box = document.getElementById("newsFeedContainer");
       if (!box) return;
 
