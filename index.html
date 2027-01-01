@@ -4731,19 +4731,20 @@
       const mom=(h,i)=>i>0&&h[i-1].value!==0?(h[i].value/h[i-1].value-1)*100:null;
       const yoy=(h,i)=>i>=12&&h[i-12].value!==0?(h[i].value/h[i-12].value-1)*100:null;
       const cpi=getHistory("CPIAUCSL"),core=getHistory("CPILFESL");
-      const i=cpi.length-1,ci=core.length-1;
-      const cpiMom=i>=1?mom(cpi,i):null,prevMom=i>=2?mom(cpi,i-1):null,cpiYoy=i>=12?yoy(cpi,i):null;
-      const coreMom=ci>=1?mom(core,ci):null,corePrev=ci>=2?mom(core,ci-1):null,coreYoy=ci>=12?yoy(core,ci):null;
+      const cpiNsa=getHistory("CPIAUCNS"),coreNsa=getHistory("CPILFENS");
+      const i=cpi.length-1,ci=core.length-1,ni=cpiNsa.length-1,cni=coreNsa.length-1;
+      const cpiMom=i>=1?mom(cpi,i):null,prevMom=i>=2?mom(cpi,i-1):null,cpiYoy=ni>=12?yoy(cpiNsa,ni):null;
+      const coreMom=ci>=1?mom(core,ci):null,corePrev=ci>=2?mom(core,ci-1):null,coreYoy=cni>=12?yoy(coreNsa,cni):null;
       const monthLabel=date=>date?new Date(date+"T00:00:00Z").toLocaleDateString("id-ID",{month:"long",year:"numeric",timeZone:"UTC"}):"tanggal tidak tersedia";
-      const signed=v=>v===null?"—":(v>0?"+":"")+v.toFixed(2)+"%";
+      const signed=v=>v===null?"—":(v>0?"+":"")+v.toFixed(1)+"%";
       foSet("foCpiMom",signed(cpiMom));
       foSet("foCpiMomMeta",cpi.length?monthLabel(cpi[i].date)+" · bulan sebelumnya "+signed(prevMom):"Observasi CPI belum tersedia");
       foSet("foCpiYoY",cpiYoy===null?"—":cpiYoy.toFixed(2)+"%");
-      foSet("foCpiYoYMeta",cpi.length?"12 bulan hingga "+monthLabel(cpi[i].date):"—");
+      foSet("foCpiYoYMeta",cpiNsa.length?"NSA · 12 bulan hingga "+monthLabel(cpiNsa[ni].date):"Data YoY NSA belum tersedia");
       foSet("foCoreMom",signed(coreMom));
       foSet("foCoreMomMeta",core.length?monthLabel(core[ci].date)+" · sebelumnya "+signed(corePrev):"—");
       foSet("foCoreYoY",coreYoy===null?"—":coreYoy.toFixed(2)+"%");
-      foSet("foCoreYoYMeta",core.length?"12 bulan hingga "+monthLabel(core[ci].date):"—");
+      foSet("foCoreYoYMeta",coreNsa.length?"NSA · 12 bulan hingga "+monthLabel(coreNsa[cni].date):"Data YoY NSA belum tersedia");
       const signal=document.getElementById("foInflationSignal"),impact=document.getElementById("foInflationImpact");
       const usd=document.getElementById("foInflationUsd"),gold=document.getElementById("foInflationGold");
       if(cpiMom===null||coreMom===null){if(signal)signal.textContent="DATA BELUM LENGKAP";if(impact)impact.textContent="Belum ada dua observasi bulanan CPI dan Core CPI yang dapat dibandingkan. Tidak ada kesimpulan arah yang dipaksakan.";if(usd)usd.textContent="USD: BELUM DINILAI";if(gold)gold.textContent="EMAS: BELUM DINILAI";}
@@ -4818,7 +4819,7 @@
       if(latestUpper && !rateChanges.some(x=>x.date===latestUpper.date))rateChanges.push(latestUpper);
       const body=document.getElementById("foRateHistory");
       if(body) body.innerHTML=rateChanges.length?rateChanges.slice(-24).map(x=>{const i=upperHistory.findIndex(y=>y.date===x.date),prev=upperHistory[i-1],pv=foNum(prev?.value),v=x.value,d=pv===null?"Awal histori":v>pv?"▲ +"+foFmt(v-pv,2)+" pp":v<pv?"▼ -"+foFmt(pv-v,2)+" pp":"Tidak berubah";return '<tr><td>'+x.date+'</td><td><strong>'+foFmt(v,2)+'%</strong></td><td>'+d+'</td></tr>';}).reverse().join(""):'<tr><td colspan="3">Riwayat target rate belum tersedia dari FRED.</td></tr>';
-      const required=["DFEDTARL_DAILY","DFEDTARU_DAILY","CPIAUCSL","CPILFESL","PCEPI","PCEPILFE","PPIACO","UNRATE","PAYEMS"];
+      const required=["DFEDTARL_DAILY","DFEDTARU_DAILY","CPIAUCSL","CPIAUCNS","CPILFESL","CPILFENS","PCEPI","PCEPILFE","PPIACO","UNRATE","PAYEMS"];
       const missing=required.filter(id=>!f[id] && !(id==="DFEDTARL_DAILY"&&f.DFEDTARL) && !(id==="DFEDTARU_DAILY"&&f.DFEDTARU));
       const ready=Boolean(Object.keys(f).length);
       foSet("foDataStatus",!ready?(state.fredError?"FRED FEED UNAVAILABLE":"FRED KEY / DATA MISSING"):missing.length?"FRED PARTIAL · "+missing.length+" MISSING":"FRED DATA COMPLETE");
