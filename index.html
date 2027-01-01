@@ -790,6 +790,9 @@
     #pg-calendar .card { padding:16px; border-color:rgba(214,174,82,.28); background:radial-gradient(ellipse at 8% 0%,rgba(214,174,82,.075),transparent 42%),#090909; }
     #pg-calendar .card-head { padding-bottom:12px; border-bottom-color:rgba(214,174,82,.22); }
     #pg-calendar .card-title { color:#ead39b; letter-spacing:.025em; }
+    #pg-calendar .calendar-clocks { display:flex; align-items:center; gap:5px; flex-wrap:wrap; }
+    #pg-calendar .calendar-clock-pill { display:inline-flex; align-items:center; padding:4px 7px; border:1px solid rgba(214,174,82,.3); border-radius:6px; background:#0c0b08; color:#e8d39e; font:700 10px/1.2 Consolas,monospace; white-space:nowrap; font-variant-numeric:tabular-nums; }
+    @media (max-width:700px) { #pg-calendar .calendar-clock-pill { font-size:9px; padding:4px 5px; } }
     #pg-calendar .calendar-hero { display:grid; grid-template-columns:minmax(0,1.35fr) repeat(3,minmax(120px,.65fr)); gap:9px; margin:12px 0; }
     #pg-calendar .calendar-hero-lead,#pg-calendar .calendar-hero-stat { min-width:0; border:1px solid rgba(214,174,82,.22); border-radius:8px; background:linear-gradient(145deg,#12110d,#090909); padding:12px 13px; }
     #pg-calendar .calendar-hero-lead { background:radial-gradient(circle at 0 0,rgba(214,174,82,.14),transparent 65%),#0b0b0b; }
@@ -1083,6 +1086,10 @@
             <div class="card-head">
               <span class="card-title"><span class="live-dot"></span>02. Economic Calendar US (Auto-Sync Live &amp; Analisa AI)</span>
               <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
+                <div class="calendar-clocks" aria-label="Jam pasar">
+                  <span class="calendar-clock-pill" id="calClockWIB">WIB --:--:--</span>
+                  <span class="calendar-clock-pill" id="calClockUTC">UTC --:--:--</span>
+                </div>
                 <span class="badge b-neut" id="calFeedProviderBadge">SOURCE: SYNCING</span>
                 <span class="badge b-neut" id="nextCountdownBadge">Countdown: -</span>
               </div>
@@ -2570,9 +2577,13 @@
 
     function updateClocks() {
       const now = new Date();
-      document.getElementById("clkWIB").textContent = "WIB " + now.toLocaleTimeString("en-GB", { timeZone: "Asia/Jakarta" });
-      document.getElementById("clkUTC").textContent = "UTC " + now.toLocaleTimeString("en-GB", { timeZone: "UTC" });
-      document.getElementById("clkNY").textContent = "NY " + now.toLocaleTimeString("en-GB", { timeZone: "America/New_York" });
+      const wib = "WIB " + now.toLocaleTimeString("en-GB", { timeZone: "Asia/Jakarta" });
+      const utc = "UTC " + now.toLocaleTimeString("en-GB", { timeZone: "UTC" });
+      const ny = "NY " + now.toLocaleTimeString("en-GB", { timeZone: "America/New_York" });
+      ["clkWIB", "calClockWIB"].forEach(id => { const el = document.getElementById(id); if (el) el.textContent = wib; });
+      ["clkUTC", "calClockUTC"].forEach(id => { const el = document.getElementById(id); if (el) el.textContent = utc; });
+      const nyEl = document.getElementById("clkNY");
+      if (nyEl) nyEl.textContent = ny;
     }
 
     function parseVal(str) {
