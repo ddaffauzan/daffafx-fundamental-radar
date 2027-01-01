@@ -345,10 +345,38 @@
     .inflation-track { height:6px;background:#26231c;border-radius:10px;overflow:hidden;margin:8px 0; }
     .inflation-track i { display:block;height:100%;border-radius:10px; }
     @media (max-width:768px) {
-      .fedwatch-table td:last-child { align-items:center; }
-      .fedwatch-table td:last-child .inflation-track { flex:1 1 60%; width:60%; min-width:120px; height:11px; margin:2px 0; }
-      .fedwatch-table td:last-child .inflation-track i { min-width:0; flex-shrink:0; }
-      .fedwatch-table td::before { flex:0 0 88px; }
+      /* FedWatch mobile: keep the distribution bar visible inside the stacked table card. */
+      .fedwatch-table td:last-child {
+        display:block !important;
+        width:100% !important;
+        padding-top:8px;
+        align-items:stretch;
+        text-align:left;
+      }
+      .fedwatch-table td:last-child::before { display:none !important; content:none !important; }
+      .fedwatch-table td:last-child .inflation-track {
+        display:flex !important;
+        box-sizing:border-box;
+        width:100% !important;
+        min-width:100% !important;
+        max-width:100% !important;
+        height:14px !important;
+        min-height:14px;
+        flex:0 0 14px !important;
+        margin:5px 0 3px;
+        padding:0;
+        background:#29261f !important;
+        border:1px solid rgba(214,174,82,.25);
+        border-radius:10px;
+        overflow:hidden;
+      }
+      .fedwatch-table td:last-child .inflation-track i {
+        display:block !important;
+        height:100% !important;
+        min-width:0;
+        flex:0 0 auto !important;
+        border-radius:0;
+      }
     }
     .dc-intro-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
     .dc-analysis-layout{grid-template-columns:minmax(0,1.12fr) minmax(320px,.88fr)}
