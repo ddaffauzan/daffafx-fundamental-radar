@@ -690,6 +690,37 @@
       .kpi { min-height: 104px; }
     }
 
+
+    .us-analysis-hero{border-color:rgba(214,174,82,.38);background:radial-gradient(circle at 5% 0%,rgba(214,174,82,.12),transparent 45%),#090909}
+    .us-analysis-intro{color:#c6c6c6;max-width:1050px;line-height:1.75}
+    .us-analysis-meta{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:12px;padding-top:10px;border-top:1px solid #28231a;color:#b49a60;font-size:11px}
+    .us-analysis-section{display:flex;flex-direction:column;gap:12px}
+    .us-analysis-heading{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;padding:5px 2px;flex-wrap:wrap}
+    .us-analysis-heading h2{font-size:21px;letter-spacing:-.3px;margin:3px 0 4px}
+    .us-analysis-heading p{color:var(--muted);font-size:12px}
+    .us-analysis-kicker{font-size:9px;letter-spacing:1.8px;color:#c9a85e;font-weight:800}
+    .us-metric-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+    .us-metric{background:linear-gradient(145deg,#111 0%,#090909 100%);border:1px solid #29251c;border-radius:9px;padding:12px;min-width:0}
+    .us-metric-label{font-size:11px;color:#aaa;min-height:30px}
+    .us-metric-value{font:700 23px Consolas,monospace;color:#f0d58d;margin:5px 0;overflow-wrap:anywhere}
+    .us-metric-prev{font-size:11px;color:#aaa}
+    .us-metric-date{font-size:10px;color:#777;margin-top:8px;padding-top:7px;border-top:1px solid #242424}
+    .us-chart-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+    .us-chart-card{min-width:0}
+    .us-series-chart{height:210px;min-width:0;overflow:hidden}
+    .us-series-chart svg{width:100%;height:100%;display:block}
+    .us-chart-note{font-size:10.5px;color:var(--muted);line-height:1.6;margin-top:5px}
+    .us-series-table{margin-top:10px;max-height:190px;overflow:auto;border-top:1px solid #252525}
+    .us-series-table table{width:100%;border-collapse:collapse;font-size:10.5px}
+    .us-series-table th,.us-series-table td{padding:6px 7px;border-bottom:1px solid #202020;text-align:right;white-space:nowrap}
+    .us-series-table th:first-child,.us-series-table td:first-child{text-align:left}
+    .us-series-table th{position:sticky;top:0;background:#111;color:#b9a16a}
+    .us-source-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+    .us-empty{height:100%;display:flex;align-items:center;justify-content:center;color:var(--muted);font-size:12px;border:1px dashed #333;border-radius:7px}
+    @media(max-width:1100px){.us-metric-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+    @media(max-width:760px){.us-metric-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.us-chart-grid,.us-source-grid{grid-template-columns:1fr}.us-analysis-heading h2{font-size:18px}}
+    @media(max-width:420px){.us-metric-grid{grid-template-columns:1fr 1fr;gap:7px}.us-metric{padding:9px}.us-metric-value{font-size:19px}}
+
   </style>
 </head>
 
@@ -731,7 +762,7 @@
         <button class="nav-item" data-page="pg-gold" onclick="window.dfNavigate('pg-gold')"><span><span class="nav-num">07</span>Gold Market Analysis</span></button>
         <button class="nav-item" data-page="pg-geo" onclick="window.dfNavigate('pg-geo')"><span><span class="nav-num">08</span>Geopolitical Monitor</span></button>
         <button class="nav-item" data-page="pg-ai" onclick="window.dfNavigate('pg-ai')"><span><span class="nav-num">09</span>AI Analyzer &amp; Chat</span></button>
-        <button class="nav-item" data-page="pg-history" onclick="window.dfNavigate('pg-history')"><span><span class="nav-num">10</span>Historical Reaction</span></button>
+        <button class="nav-item" data-page="pg-history" onclick="window.dfNavigate('pg-history')"><span><span class="nav-num">10</span>US Economic Analysis</span></button>
         <button class="nav-item" data-page="pg-news" onclick="window.dfNavigate('pg-news')"><span><span class="nav-num">11</span>Live News &amp; Sources</span></button>
       </div>
 
@@ -1346,34 +1377,33 @@
         </section>
 
         <section class="page-view" id="pg-history">
-          <div class="card">
-            <div class="card-head"><span class="card-title">10. Historical Reaction — US Macro Releases</span><span class="badge b-neut" id="histStatusBadge">MENUNGGU DATA</span></div>
-            <p style="color:var(--muted);margin:4px 0 14px;">Panel ini mengarsipkan rilis ekonomi AS yang sudah memiliki Actual dari kalender terminal, menghitung surprise Actual vs Forecast jika satuannya sebanding, dan mengelompokkan event. Reaksi harga XAUUSD 5–60 menit, MFE, dan MAE baru ditampilkan setelah feed candle historis bertimestamp tersedia.</p>
-            <div class="grid-2" style="margin-bottom:12px;">
-              <div class="box-note"><div class="kpi-top"><span>Rilis dengan Actual</span><span class="badge b-neut">KALENDER</span></div><strong id="histReleasedCount" style="display:block;font-size:24px;margin:8px 0 4px;">—</strong><p id="histReleasedMeta" style="color:var(--muted);font-size:12px;">Menunggu arsip kalender.</p></div>
-              <div class="box-note"><div class="kpi-top"><span>Validitas reaksi harga</span><span class="badge b-neut">OHLC XAUUSD</span></div><strong style="display:block;margin:8px 0 4px;">Belum terhubung</strong><p style="color:var(--muted);font-size:12px;">Tidak ada angka perubahan harga, MFE, atau MAE yang dibuat tanpa candle historis dan waktu rilis yang cocok.</p></div>
-            </div>
-            <div class="grid-2">
-              <div class="box-note"><div class="kpi-top"><span>Tujuan analisis</span><span class="badge b-neut">XAUUSD</span></div><strong style="display:block;margin:8px 0 4px;">Ukur reaksi, bukan tebak arah</strong><p style="color:var(--muted);font-size:12px;">Bandingkan kejutan data, pergerakan harga setelah rilis, volatilitas, dan konfirmasi USD/yield untuk menemukan pola yang berulang.</p></div>
-            </div>
-            <div class="toolbar-row" style="margin-top:12px;"><select class="sel" id="histEventFilter"><option value="ALL">Semua Event Utama</option><option value="CPI">CPI</option><option value="NFP">NFP</option><option value="PCE">Core PCE</option><option value="PPI">PPI</option><option value="FOMC">FOMC</option></select><span id="histFilterMeta" style="font-size:11px;color:var(--muted);">Pilih kategori untuk melihat rilis yang memiliki Actual.</span></div>
-            <div style="overflow-x:auto;"><table class="resp-table"><thead><tr><th>EVENT / WAKTU RILIS</th><th>PREV / FCST / ACT</th><th>SURPRISE</th><th>BIAS MAKRO AWAL</th><th>REAKSI XAUUSD</th><th>MFE / MAE</th><th>STATUS DATA</th></tr></thead><tbody id="histBody"></tbody></table></div>
+          <div class="card us-analysis-hero">
+            <div class="card-head"><span class="card-title">10. US Economic Analysis</span><span class="badge b-neut" id="histStatusBadge">MENYIAPKAN DATA</span></div>
+            <p class="us-analysis-intro">Pantau kondisi pasar tenaga kerja, konsumen, dan distributor Amerika Serikat melalui observasi resmi terbaru. Angka, tanggal observasi, perubahan, dan grafik mengikuti data sumber; indikator bulanan dan mingguan tidak dipaksakan memiliki frekuensi yang sama.</p>
+            <div class="us-analysis-meta"><span id="usAnalysisUpdated">Sumber: FRED · BLS · U.S. Census Bureau · University of Michigan · BTS</span><span id="histReleasedMeta">Menunggu sinkronisasi data.</span></div>
           </div>
-          <div class="card">
-            <div class="card-head"><span class="card-title">Cara membaca hasil Historical Reaction</span><span class="badge b-neut">METODOLOGI</span></div>
-            <div class="grid-2">
-              <div class="box-note"><strong>1. Data surprise</strong><p style="margin-top:6px;color:var(--muted);font-size:12px;">Actual dibanding Forecast mengukur kejutan terhadap ekspektasi. Previous dan Revised Previous membantu melihat perubahan momentum ekonomi.</p></div>
-              <div class="box-note"><strong>2. Reaksi bertahap</strong><p style="margin-top:6px;color:var(--muted);font-size:12px;">Ukur perubahan dari harga tepat sebelum rilis ke 5, 15, 30, dan 60 menit sesudahnya. Ini membedakan lonjakan awal dari pergerakan yang bertahan.</p></div>
-              <div class="box-note"><strong>3. MFE dan MAE</strong><p style="margin-top:6px;color:var(--muted);font-size:12px;">MFE adalah gerak maksimum yang menguntungkan dari titik acuan; MAE adalah gerak maksimum yang berlawanan. Keduanya mengukur peluang dan risiko, bukan profit terjamin.</p></div>
-              <div class="box-note"><strong>4. Konfirmasi lintas pasar</strong><p style="margin-top:6px;color:var(--muted);font-size:12px;">Periksa apakah DXY dan US10Y/real yield mendukung reaksi emas. Jika bergerak berlawanan, tandai sebagai reaksi menyimpang yang perlu diteliti.</p></div>
+          <div class="us-analysis-section">
+            <div class="us-analysis-heading"><div><span class="us-analysis-kicker">LABOR MARKET</span><h2>Tenaga Kerja &amp; Pengangguran</h2><p>Employment, unemployment, wage growth, job openings, dan klaim tunjangan pengangguran.</p></div><span class="badge b-neut" id="laborCoverage">0 / 8 DATA</span></div>
+            <div class="us-metric-grid" id="laborMetricGrid"></div>
+            <div class="us-chart-grid">
+              <article class="card us-chart-card"><div class="card-head"><span class="card-title">Tingkat Pengangguran</span><span class="badge b-neut">UNRATE · U-6</span></div><div id="usChartUnemployment" class="us-series-chart"></div><p class="us-chart-note">Tingkat pengangguran resmi dan ukuran luas U-6. Persentase; data bulanan.</p><div id="usTableUnemployment" class="us-series-table"></div></article>
+              <article class="card us-chart-card"><div class="card-head"><span class="card-title">Nonfarm Payrolls per Bulan</span><span class="badge b-neut">PAYEMS</span></div><div id="usChartPayroll" class="us-series-chart"></div><p class="us-chart-note">Perubahan jumlah pekerjaan non-pertanian bulanan, dalam ribuan pekerjaan.</p><div id="usTablePayroll" class="us-series-table"></div></article>
+              <article class="card us-chart-card"><div class="card-head"><span class="card-title">Klaim Pengangguran Mingguan</span><span class="badge b-neut">ICSA · CCSA</span></div><div id="usChartClaims" class="us-series-chart"></div><p class="us-chart-note">Klaim awal dan klaim lanjutan; data mingguan, satuan ribu klaim.</p><div id="usTableClaims" class="us-series-table"></div></article>
             </div>
           </div>
+          <div class="us-analysis-section">
+            <div class="us-analysis-heading"><div><span class="us-analysis-kicker">HOUSEHOLD &amp; DISTRIBUTION</span><h2>Konsumen &amp; Distributor AS</h2><p>Sentimen rumah tangga, belanja konsumen, tabungan, penjualan grosir, persediaan, dan aktivitas angkutan barang.</p></div><span class="badge b-neut" id="consumerCoverage">0 / 6 DATA</span></div>
+            <div class="us-metric-grid" id="consumerMetricGrid"></div>
+            <div class="us-chart-grid">
+              <article class="card us-chart-card"><div class="card-head"><span class="card-title">Sentimen Konsumen Michigan</span><span class="badge b-neut">UMCSENT</span></div><div id="usChartSentiment" class="us-series-chart"></div><p class="us-chart-note">Indeks sentimen konsumen University of Michigan; data bulanan.</p><div id="usTableSentiment" class="us-series-table"></div></article>
+              <article class="card us-chart-card"><div class="card-head"><span class="card-title">Penjualan Ritel &amp; Distributor</span><span class="badge b-neut">RSAFS · WHLSLRSMSA</span></div><div id="usChartSales" class="us-series-chart"></div><p class="us-chart-note">Perubahan bulanan dihitung dari dua observasi terakhir seri penjualan resmi.</p><div id="usTableSales" class="us-series-table"></div></article>
+              <article class="card us-chart-card"><div class="card-head"><span class="card-title">Persediaan Distributor &amp; Angkutan Barang</span><span class="badge b-neut">WHLSLRIRSA · TSIFRGHT</span></div><div id="usChartDistribution" class="us-series-chart"></div><p class="us-chart-note">Rasio persediaan terhadap penjualan menunjukkan cakupan stok dalam bulan; freight index mengukur jasa angkutan barang.</p><div id="usTableDistribution" class="us-series-table"></div></article>
+            </div>
+          </div>
           <div class="card">
-            <div class="card-head"><span class="card-title">Pola yang perlu diuji per jenis rilis</span><span class="badge b-neut">PANDUAN ANALISIS</span></div>
-            <div class="box-note" style="margin-bottom:8px;"><strong>CPI / Core CPI / PCE</strong><p style="margin-top:4px;color:var(--muted);font-size:12px;">Uji apakah inflasi di atas konsensus diikuti kenaikan yield dan tekanan pada XAUUSD. Pisahkan headline, core, serta komponen jasa dan shelter.</p></div>
-            <div class="box-note" style="margin-bottom:8px;"><strong>NFP / Unemployment / Average Hourly Earnings</strong><p style="margin-top:4px;color:var(--muted);font-size:12px;">Jangan menilai NFP sendirian. Uji payroll, pengangguran, upah, revisi bulan sebelumnya, serta reaksi DXY dan yield.</p></div>
-            <div class="box-note" style="margin-bottom:8px;"><strong>FOMC / Powell</strong><p style="margin-top:4px;color:var(--muted);font-size:12px;">Pisahkan keputusan suku bunga dari dot plot, pernyataan, dan konferensi pers. Reaksi awal bisa berbalik setelah pesan kebijakan dipahami pasar.</p></div>
-            <div class="box-note"><strong>PPI / ISM / Retail Sales / GDP</strong><p style="margin-top:4px;color:var(--muted);font-size:12px;">Nilai dampaknya melalui inflasi, pertumbuhan, dan ekspektasi kebijakan The Fed; jangan menganggap semua rilis memiliki bobot yang sama.</p></div>
+            <div class="card-head"><span class="card-title">Metodologi &amp; sumber data</span><span class="badge b-neut">DATA INTEGRITY</span></div>
+            <div class="us-source-grid"><div class="box-note"><strong>Tenaga kerja</strong><p>BLS melalui FRED: UNRATE, U6RATE, PAYEMS, CES0500000003, CIVPART, JTSJOL; U.S. Department of Labor: ICSA dan CCSA.</p></div><div class="box-note"><strong>Konsumen &amp; distributor</strong><p>University of Michigan: UMCSENT; U.S. Census Bureau: RSAFS, WHLSLRSMSA, WHLSLRIRSA; U.S. Treasury/FRED: PSAVERT; BTS: TSIFRGHT.</p></div></div>
+            <p class="us-chart-note" style="margin-top:12px;">Catatan: tanggal pada kartu adalah tanggal observasi terakhir, bukan waktu rilis. Data dapat direvisi oleh lembaga penerbit. Jika feed tidak menyediakan observasi, panel menampilkan “Belum tersedia” dan tidak menggunakan angka contoh.</p>
           </div>
         </section>
 
@@ -4163,52 +4193,100 @@
     });
 
     function renderHistReactions() {
-      const body = document.getElementById("histBody");
-      if (!body) return;
-      const filter = document.getElementById("histEventFilter")?.value || "ALL";
-      const typeFor = title => {
-        const t=String(title||"").toLowerCase();
-        if (/core pce|pce price|personal consumption expenditures/.test(t)) return "PCE";
-        if (/producer price|\bppi\b/.test(t)) return "PPI";
-        if (/consumer price|\bcpi\b/.test(t)) return "CPI";
-        if (/nonfarm|non-farm|payroll|unemployment rate|average hourly earnings/.test(t)) return "NFP";
-        if (/fomc|federal funds rate|interest rate decision/.test(t)) return "FOMC";
-        return "";
+      const series = state.fred || {};
+      const configs = [
+        {id:"UNRATE",label:"Pengangguran",unit:"%",kind:"percent"},
+        {id:"U6RATE",label:"Pengangguran luas (U-6)",unit:"%",kind:"percent"},
+        {id:"PAYEMS",label:"Nonfarm Payrolls",unit:"K pekerjaan",kind:"thousands"},
+        {id:"ICSA",label:"Klaim mingguan",unit:"K klaim",kind:"thousands"},
+        {id:"CCSA",label:"Klaim lanjutan",unit:"M klaim",kind:"millions"},
+        {id:"JTSJOL",label:"Lowongan (JOLTS)",unit:"M lowongan",kind:"millions"},
+        {id:"CES0500000003",label:"Upah per jam",unit:"USD/jam",kind:"currency"},
+        {id:"CIVPART",label:"Partisipasi tenaga kerja",unit:"%",kind:"percent"},
+        {id:"UMCSENT",label:"Sentimen Michigan",unit:"indeks",kind:"index"},
+        {id:"RSAFS",label:"Penjualan ritel m/m",unit:"%",kind:"mom"},
+        {id:"PSAVERT",label:"Tingkat tabungan",unit:"%",kind:"percent"},
+        {id:"WHLSLRSMSA",label:"Penjualan distributor m/m",unit:"%",kind:"mom"},
+        {id:"WHLSLRIRSA",label:"Stok distributor",unit:"bulan",kind:"months"},
+        {id:"TSIFRGHT",label:"Indeks angkutan barang",unit:"indeks",kind:"index"}
+      ];
+      const getRows = id => Array.isArray(series[id]?.history) ? series[id].history.filter(x=>Number.isFinite(Number(x.value))) : [];
+      const latest = id => {
+        const rows=getRows(id); if(!rows.length) return null;
+        const last=rows[rows.length-1], prev=rows[rows.length-2]||last;
+        return {value:Number(last.value),previous:Number(prev.value),date:last.date,rows};
       };
-      const all = (Array.isArray(state.calendar)?state.calendar:[]).map(ev=>{
-        const type=typeFor(ev.title);
-        const ts=Date.parse(ev.date||"");
-        const actual=extractCleanActual(ev.actual);
-        const forecast=extractCleanActual(ev.forecast);
-        const previous=extractCleanActual(ev.previous);
-        if(!type||actual===null||!Number.isFinite(ts)||ts>Date.now()) return null;
-        const surprise=forecast!==null?actual-forecast:null;
-        const fmt=v=>v===null?"—":formatCalendarValue(ev,v);
-        const unit=String(ev.unit||ev.units||"");
-        const macroBias=surprise===null?"BELUM DAPAT DINILAI":type==="CPI"||type==="PPI"||type==="PCE"
-          ?(surprise<0?"DISINFLASI · CENDERUNG DOVISH":surprise>0?"INFLASI LEBIH PANAS · CENDERUNG HAWKISH":"SESUAI FORECAST")
-          :type==="NFP"?(surprise<0?"PAYROLL DI BAWAH FORECAST":surprise>0?"PAYROLL DI ATAS FORECAST":"SESUAI FORECAST")
-          :(surprise===0?"SESUAI FORECAST":"PERLU BACA KOMPONEN & GUIDANCE");
-        return {ev,type,ts,actual,forecast,previous,surprise,fmt,unit,macroBias};
-      }).filter(Boolean).sort((a,b)=>b.ts-a.ts);
-      const rows=all.filter(r=>filter==="ALL"||r.type===filter).slice(0,40);
-      const count=document.getElementById("histReleasedCount");
-      if(count)count.textContent=String(all.length);
+      const derived = cfg => {
+        const d=latest(cfg.id); if(!d) return null;
+        if(cfg.kind==="mom"){
+          const rows=d.rows;
+          if(rows.length<2) return null;
+          const p=Number(rows[rows.length-2].value), a=Number(rows[rows.length-1].value);
+          const pp=rows.length>2?Number(rows[rows.length-3].value):p;
+          return {...d,value:p?((a/p)-1)*100:null,previous:pp?((p/pp)-1)*100:null,rawValue:a};
+        }
+        return d;
+      };
+      const fmt = (v,cfg) => {
+        if(v===null||v===undefined||!Number.isFinite(Number(v))) return "Belum tersedia";
+        const n=Number(v);
+        if(cfg.kind==="thousands") return (n/1000).toLocaleString("id-ID",{maximumFractionDigits:0})+"K";
+        if(cfg.kind==="millions") return (n/1000000).toLocaleString("id-ID",{maximumFractionDigits:2})+"M";
+        if(cfg.kind==="currency") return "$"+n.toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2});
+        if(cfg.kind==="percent"||cfg.kind==="mom") return n.toLocaleString("id-ID",{minimumFractionDigits:1,maximumFractionDigits:2})+"%";
+        if(cfg.kind==="months") return n.toLocaleString("id-ID",{minimumFractionDigits:2,maximumFractionDigits:2})+" bulan";
+        return n.toLocaleString("id-ID",{minimumFractionDigits:1,maximumFractionDigits:2});
+      };
+      const metric = (cfg) => {
+        const d=derived(cfg);
+        return '<article class="us-metric"><div class="us-metric-label">'+escapeHtml(cfg.label)+'</div><div class="us-metric-value">'+escapeHtml(d?fmt(d.value,cfg):"Belum tersedia")+'</div><div class="us-metric-prev">Sebelumnya '+escapeHtml(d?fmt(d.previous,cfg):"—")+'</div><div class="us-metric-date">'+escapeHtml(d?("Observasi "+d.date):"Sumber belum mengirim data")+'</div></article>';
+      };
+      const labor=configs.slice(0,8), consumer=configs.slice(8);
+      const lg=document.getElementById("laborMetricGrid"),cg=document.getElementById("consumerMetricGrid");
+      if(lg)lg.innerHTML=labor.map(metric).join("");
+      if(cg)cg.innerHTML=consumer.map(metric).join("");
+      const lcount=labor.filter(x=>latest(x.id)).length,ccount=consumer.filter(x=>latest(x.id)).length;
+      const lc=document.getElementById("laborCoverage"),ccc=document.getElementById("consumerCoverage");
+      if(lc)lc.textContent=lcount+" / 8 TERSEDIA";
+      if(ccc)ccc.textContent=ccount+" / 6 TERSEDIA";
+      const badge=document.getElementById("histStatusBadge");
+      const available=lcount+ccount;
+      if(badge){badge.textContent=available+" / 14 INDIKATOR";badge.className="badge "+(available>=10?"b-bull":"b-neut");}
+      const dates=configs.map(x=>latest(x.id)?.date).filter(Boolean).sort();
+      const upd=document.getElementById("usAnalysisUpdated");
+      if(upd)upd.textContent="Observasi terbaru dalam feed: "+(dates[dates.length-1]||"belum tersedia")+" · Sumber: FRED / lembaga resmi";
       const meta=document.getElementById("histReleasedMeta");
-      if(meta)meta.textContent=all.length?"Rilis ber-Actual dari kalender; urut terbaru.":"Belum ada rilis lampau dengan Actual pada feed kalender.";
-      const status=document.getElementById("histStatusBadge");
-      if(status){status.textContent=all.length?"KALENDER AKTIF · "+all.length+" RILIS":"MENUNGGU ARSIP";status.className="badge "+(all.length?"b-bull":"b-neut");}
-      const filterMeta=document.getElementById("histFilterMeta");
-      if(filterMeta)filterMeta.textContent=rows.length?rows.length+" rilis ditampilkan · reaksi candle belum tersedia.":"Tidak ada rilis ber-Actual untuk filter ini.";
-      if(!rows.length){
-        body.innerHTML='<tr><td colspan="7" style="padding:18px;text-align:center;color:var(--muted);">Belum ada rilis yang cocok di arsip kalender. Data contoh tidak digunakan.</td></tr>';
-        return;
-      }
-      body.innerHTML=rows.map(r=>{
-        const surprise=r.surprise===null?"Tidak dapat dihitung":(r.surprise>0?"+":"")+r.surprise.toLocaleString("id-ID",{maximumFractionDigits:4})+(r.unit?" "+r.unit:"");
-        const pfa="Prev: "+r.fmt(r.previous)+" · Fcst: "+r.fmt(r.forecast)+" · Act: "+r.fmt(r.actual);
-        return `<tr><td data-label="Event / Waktu"><strong>${escapeHtml(r.ev.title)}</strong><br><small>${formatWIB(r.ev.date,r.ev.timeMode)}</small></td><td data-label="Prev / Fcst / Act">${escapeHtml(pfa)}</td><td data-label="Surprise">${escapeHtml(surprise)}</td><td data-label="Bias Makro">${escapeHtml(r.macroBias)}</td><td data-label="Reaksi XAUUSD">Belum ada OHLC bertimestamp</td><td data-label="MFE / MAE">Belum tersedia</td><td data-label="Status Data"><span class="badge b-neut">EVENT VALID · PRICE N/A</span></td></tr>`;
-      }).join("");
+      if(meta)meta.textContent="Refresh mengikuti sinkronisasi data makro terminal. Tanggal observasi ditampilkan per indikator.";
+      const draw = (chartId,tableId,ids) => {
+        const host=document.getElementById(chartId),table=document.getElementById(tableId);
+        if(!host)return;
+        const sets=ids.map(id=>({id,rows:getRows(id).slice(-24)})).filter(x=>x.rows.length>=2);
+        if(!sets.length){host.innerHTML='<div class="us-empty">Data historis belum tersedia dari feed.</div>';if(table)table.innerHTML="";return;}
+        const all=sets.flatMap(x=>x.rows.map(p=>Number(p.value))).filter(Number.isFinite);
+        const min=Math.min(...all),max=Math.max(...all),span=max-min||1;
+        const W=640,H=190,L=42,R=12,T=12,B=25;
+        const paths=sets.map((set,idx)=>{
+          const pts=set.rows.map((p,i)=>{
+            const x=L+(i/Math.max(1,set.rows.length-1))*(W-L-R);
+            const y=T+(1-(Number(p.value)-min)/span)*(H-T-B);
+            return x.toFixed(1)+","+y.toFixed(1);
+          }).join(" ");
+          const color=["#e2c477","#67c995","#d98b78"][idx%3];
+          return '<polyline fill="none" stroke="'+color+'" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" points="'+pts+'"/>';
+        }).join("");
+        const first=sets[0].rows[0].date,last=sets[0].rows[sets[0].rows.length-1].date;
+        host.innerHTML='<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Grafik historis data ekonomi"><line x1="'+L+'" y1="'+T+'" x2="'+L+'" y2="'+(H-B)+'" stroke="#383838"/><line x1="'+L+'" y1="'+(H-B)+'" x2="'+(W-R)+'" y2="'+(H-B)+'" stroke="#383838"/><text x="4" y="'+(T+4)+'" fill="#888" font-size="10">'+max.toLocaleString("id-ID",{maximumFractionDigits:1})+'</text><text x="4" y="'+(H-B)+'" fill="#888" font-size="10">'+min.toLocaleString("id-ID",{maximumFractionDigits:1})+'</text>'+paths+'<text x="'+L+'" y="'+(H-5)+'" fill="#888" font-size="10">'+first+'</text><text x="'+(W-R)+'" y="'+(H-5)+'" text-anchor="end" fill="#888" font-size="10">'+last+'</text></svg>';
+        if(table){
+          const rows=sets[0].rows.slice().reverse().slice(0,24);
+          table.innerHTML='<table><thead><tr><th>Tanggal</th>'+sets.map(x=>'<th>'+escapeHtml(x.id)+'</th>').join("")+'</tr></thead><tbody>'+rows.map(p=>'<tr><td>'+escapeHtml(p.date)+'</td>'+sets.map(x=>{const v=x.rows.find(z=>z.date===p.date);return '<td>'+(v?Number(v.value).toLocaleString("id-ID",{maximumFractionDigits:2}):"—")+'</td>';}).join("")+'</tr>').join("")+'</tbody></table>';
+        }
+      };
+      draw("usChartUnemployment","usTableUnemployment",["UNRATE","U6RATE"]);
+      draw("usChartPayroll","usTablePayroll",["PAYEMS"]);
+      draw("usChartClaims","usTableClaims",["ICSA","CCSA"]);
+      draw("usChartSentiment","usTableSentiment",["UMCSENT"]);
+      draw("usChartSales","usTableSales",["RSAFS","WHLSLRSMSA"]);
+      draw("usChartDistribution","usTableDistribution",["WHLSLRIRSA","TSIFRGHT"]);
     }
 
     function renderGeopoliticalMonitor() {
