@@ -4645,7 +4645,7 @@
       foSet("foPayrollMeta",pNow!==null&&pPrev!==null?"Perubahan bulanan: "+(pNow-pPrev>=0?"+":"")+foFmt(pNow-pPrev,0)+" ribu · "+pay.date:"Data: "+(pay?.date||"tidak tersedia"));
       foSet("foYields",y2?.actual!=null&&y10?.actual!=null?foFmt(y2.actual,2)+"% / "+foFmt(y10.actual,2)+"%":"—");
       foSet("foYieldsMeta","US02Y / US10Y · "+(y2?.date||y10?.date||"data tidak tersedia"));
-      const upperHistory=(hi?.history||f.DFEDTARU?.history||[]).slice().reverse().slice(-14);
+      const upperHistory=(f.DFEDTARU?.history||[]).slice().reverse().slice(-14);
       const body=document.getElementById("foRateHistory");
       if(body) body.innerHTML=upperHistory.length?upperHistory.map((x,i)=>{const prev=upperHistory[i-1],v=foNum(x.value),pv=foNum(prev?.value),d=v===null||pv===null?"—":v>pv?"▲ "+foFmt(v-pv,2)+" pp":v<pv?"▼ "+foFmt(pv-v,2)+" pp":"—";return '<tr><td>'+x.date+'</td><td><strong>'+foFmt(v,2)+'%</strong></td><td>'+d+'</td></tr>';}).reverse().join(""):'<tr><td colspan="3">Riwayat target rate tidak tersedia.</td></tr>';
       const ready=Boolean(Object.keys(f).length);
@@ -4658,7 +4658,7 @@
       if(!btn||!out)return;
       btn.disabled=true;btn.textContent="MENGANALISA...";out.textContent="Asisten DaffaFX sedang membaca data makro terbaru.";
       const f=state.fred||{},ids=["DFEDTARL","DFEDTARU","DFEDTARL_DAILY","DFEDTARU_DAILY","FEDFUNDS","DFF","CPIAUCSL","CPILFESL","PCEPI","PCEPILFE","PPIACO","UNRATE","PAYEMS","DGS2","DGS10","DFII10"];
-      const compact={};ids.forEach(id=>{if(f[id])compact[id]=f[id];});
+      const compact={};ids.forEach(id=>{if(f[id])compact[id]={actual:f[id].actual,previous:f[id].previous,date:f[id].date,status:f[id].status,history:(f[id].history||[]).slice(-4)};});
       const events=(state.calendar||[]).filter(x=>/US|USD/i.test((x.countryCode||"")+" "+(x.currency||""))).slice(0,18);
       const prompt="Analisis kemungkinan arah kebijakan Federal Reserve pada rapat berikutnya berdasarkan DATA TERMINAL yang disertakan otomatis oleh backend. Tulis dalam Bahasa Indonesia. Bahas inflasi CPI/Core CPI/PCE/Core PCE/PPI, tenaga kerja UNRATE/PAYEMS, target range vs effective rate, US 2Y/10Y dan real yield, serta event kalender mendatang. Pisahkan fakta terukur dari interpretasi. Simpulkan tekanan kebijakan: HAWKISH / DOVISH / MIXED-WAIT dengan tingkat keyakinan RENDAH/SEDANG/TINGGI dan alasan. Jangan membuat probabilitas hike/hold/cut; probabilitas hanya boleh dikutip jika tersedia langsung dari CME FedWatch. Jangan mengarang tanggal rapat, nilai data, atau harga. Jelaskan jalur dampak ke DXY, yield, dan XAUUSD serta data berikutnya yang dapat mengubah pandangan. Snapshot FRED terpilih: "+JSON.stringify(compact)+"; kalender USD: "+JSON.stringify(events);
       try{
