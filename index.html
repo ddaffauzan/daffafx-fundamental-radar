@@ -4707,12 +4707,14 @@
       document.getElementById("ovFedRateSub").textContent = fedInfo.sub;
       document.getElementById("ovFedRateSrc").textContent = fedInfo.source;
       document.getElementById("ovFedRateTime").textContent = fedInfo.date;
-      document.getElementById("fedFundsVal").textContent = fedInfo.display;
+      const legacyFedFundsEl = document.getElementById("fedFundsVal");
+      if (legacyFedFundsEl) legacyFedFundsEl.textContent = fedInfo.display;
       const fedSubEl = document.getElementById("fedFundsSub");
       if (fedSubEl) fedSubEl.textContent = fedInfo.sub;
 
       if (f.WALCL && hasCleanValue(f.WALCL.actual)) {
-        document.getElementById("fedWalclVal").textContent = `$${formatShortNum(f.WALCL.actual)}M`;
+        const legacyWalclEl = document.getElementById("fedWalclVal");
+        if (legacyWalclEl) legacyWalclEl.textContent = `${formatShortNum(f.WALCL.actual)}M`;
       }
 
       const calCpiYoy = getLatestReleasedCalMatch(/\bcpi\s*y\/y\b|\bcpi\s*yoy\b/i);
