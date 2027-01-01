@@ -4999,6 +4999,10 @@
       }
     }
 
+    // Jangan anggap Actual yang sudah ada pada sinkronisasi pertama sebagai rilis baru.
+    // Baseline dari cache boleh dipakai untuk mendeteksi rilis berikutnya.
+    let calendarLiveBaselineEstablished = Array.isArray(state.calendar) && state.calendar.length > 0;
+
     function mergeCalendarUpdates(incomingList) {
       if (!Array.isArray(incomingList) || incomingList.length === 0) return false;
       let changed = state.calFromCacheOnly;
@@ -5017,7 +5021,12 @@
         let nextActual = null;
         if (liveAct !== null) {
           nextActual = liveAct;
-          if (!curAct && !state.calFromCacheOnly) {
+          if (
+            calendarLiveBaselineEstablished &&
+            !document.body.classList.contains("landing-mode") &&
+            !curAct &&
+            !state.calFromCacheOnly
+          ) {
             state.justReleasedKeys.add(k);
             if (newlyReleasedIdx === -1) newlyReleasedIdx = idx;
           }
@@ -5038,6 +5047,8 @@
       if (updated.length !== state.calendar.length) changed = true;
       state.calendar = updated;
       state.calFromCacheOnly = false;
+      // Sinkronisasi pertama hanya membangun baseline; notifikasi baru aktif sesudahnya.
+      calendarLiveBaselineEstablished = true;
       saveCachedCalendar(updated);
 
       if (changed) {
