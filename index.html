@@ -1232,56 +1232,35 @@
           </div>
         </section>
 
-        <section class="page-view" id="pg-flow">
-          <div class="card">
-            <div class="card-head">
-              <span class="card-title">06. Institutional Positioning &amp; Gold Demand</span>
-              <span class="badge b-neut">DATA PROVENANCE</span>
-            </div>
-            <div class="grid-3" style="margin-bottom:14px;">
-              <div class="kpi kpi-compact"><div class="kpi-top"><span>CFTC Gold — Legacy Futures Only</span><span class="badge b-bull" id="flowCotStatus">SYNCING</span></div><div class="kpi-val" id="flowCotNet">-</div><div class="kpi-sub" id="flowCotSub">Non-commercial net position</div></div>
-              <div class="kpi kpi-compact"><div class="kpi-top"><span>Gold ETF Flow &amp; Holdings</span><span class="badge b-neut">NOT CONNECTED</span></div><div class="kpi-val">UNAVAILABLE</div><div class="kpi-sub">Menunggu dataset resmi WGC / penyedia ETF yang tervalidasi.</div></div>
-              <div class="kpi kpi-compact"><div class="kpi-top"><span>Central Bank Gold Reserves</span><span class="badge b-neut">NOT CONNECTED</span></div><div class="kpi-val">UNAVAILABLE</div><div class="kpi-sub">Menunggu data resmi WGC / IMF dengan periode dan revisi.</div></div>
-            </div>
-            <table class="resp-table">
-              <thead><tr><th>METRIK</th><th>FREKUENSI</th><th>SUMBER</th><th>STATUS</th><th>INTERPRETASI</th></tr></thead>
-              <tbody>
-                <tr><td data-label="Metrik"><strong>Non-Commercial Long / Short / Net</strong></td><td data-label="Frekuensi">Mingguan</td><td data-label="Sumber">CFTC Legacy Futures Only</td><td data-label="Status"><span class="badge b-bull" id="flowCotRowStatus">SYNCING</span></td><td data-label="Interpretasi">Posisi spekulan non-commercial pada futures COMEX; bukan Managed Money Disaggregated dan bukan keseluruhan pasar spot.</td></tr>
-                <tr><td data-label="Metrik"><strong>Perubahan Net &amp; Open Interest</strong></td><td data-label="Frekuensi">Mingguan</td><td data-label="Sumber">CFTC Legacy Futures Only</td><td data-label="Status"><span class="badge b-bull">CFTC API</span></td><td data-label="Interpretasi">Mengukur perubahan posisi dan konteks partisipasi futures; bukan sinyal entry tunggal.</td></tr>
-                <tr><td data-label="Metrik"><strong>Gold ETF Inflow / Outflow / Holdings</strong></td><td data-label="Frekuensi">Harian / Bulanan</td><td data-label="Sumber">World Gold Council / issuer</td><td data-label="Status"><span class="badge b-neut">NOT CONNECTED</span></td><td data-label="Interpretasi">Belum ada angka ditampilkan sebelum feed resmi dan tanggal observasi dapat diverifikasi.</td></tr>
-                <tr><td data-label="Metrik"><strong>Central Bank Purchases &amp; Reserves</strong></td><td data-label="Frekuensi">Bulanan / Kuartalan</td><td data-label="Sumber">World Gold Council / IMF</td><td data-label="Status"><span class="badge b-neut">NOT CONNECTED</span></td><td data-label="Interpretasi">Data permintaan struktural; tidak diperlakukan sebagai arus transaksi intraday.</td></tr>
-              </tbody>
-            </table>
-            <p style="margin-top:10px;color:var(--muted);font-size:11px;">CFTC COT memakai posisi per Selasa dan umumnya dipublikasikan Jumat. Cache backend enam jam; pembaruan aktual mengikuti jadwal publikasi CFTC, bukan polling real-time.</p>
-          </div>
-        </section>
+        <section class="page-view" id="pg-flow"><div class="card">
+<div class="card-head"><span class="card-title">06. INSTITUTIONAL FLOW &amp; COMEX POSITIONING</span><span class="badge b-neut" id="flowLiveStatus">MENUNGGU CFTC</span></div>
+<p class="inflation-muted" style="margin-bottom:14px;">Data posisi spekulan dan dealer futures emas COMEX dari CFTC. Frekuensi mingguan; ini bukan order flow intraday atau keseluruhan transaksi institusi global.</p>
+<div class="grid-3" style="margin-bottom:14px;">
+<div class="box-note"><strong>NON-COMMERCIAL LONG</strong><div class="kpi-val" id="flowLongVal">—</div><div class="kpi-sub" id="flowLongMeta">CFTC Legacy</div></div>
+<div class="box-note"><strong>NON-COMMERCIAL SHORT</strong><div class="kpi-val" id="flowShortVal">—</div><div class="kpi-sub" id="flowShortMeta">CFTC Legacy</div></div>
+<div class="box-note"><strong>NET POSITION</strong><div class="kpi-val" id="flowNetVal">—</div><div class="kpi-sub" id="flowNetMeta">Long dikurangi short</div></div>
+<div class="box-note"><strong>PERUBAHAN NET MINGGUAN</strong><div class="kpi-val" id="flowWeeklyVal">—</div><div class="kpi-sub" id="flowWeeklyMeta">Dibanding laporan sebelumnya</div></div>
+<div class="box-note"><strong>COMMERCIAL NET</strong><div class="kpi-val" id="flowCommercialVal">—</div><div class="kpi-sub">Hedger / commercial positioning</div></div>
+<div class="box-note"><strong>OPEN INTEREST</strong><div class="kpi-val" id="flowOiVal">—</div><div class="kpi-sub" id="flowOiMeta">Total kontrak terbuka</div></div></div>
+<div class="grid-2"><div class="box-note"><strong>PEMBACAAN POSITIONING</strong><div class="kpi-val" id="flowSignal" style="font-size:20px;margin-top:8px;">MENUNGGU DATA</div><p id="flowAnalysis" style="margin-top:8px;color:var(--muted);">Menunggu CFTC.</p></div>
+<div class="box-note"><strong>KONTEKS &amp; DATA PROVENANCE</strong><div id="flowContext" style="margin-top:8px;color:var(--muted);">Menunggu tanggal laporan.</div><p style="margin-top:8px;font-size:11px;color:var(--muted);">Net positif berarti non-commercial net long; net negatif berarti net short. Perubahan posisi bukan jaminan arah harga.</p><a class="btn" style="margin-top:10px;" href="https://www.cftc.gov/MarketReports/CommitmentsofTraders/index.htm" target="_blank" rel="noopener">BUKA LAPORAN CFTC ↗</a></div></div>
+<div class="card" style="margin-top:14px;"><div class="card-head"><span class="card-title">DATA YANG BELUM TERHUBUNG</span><span class="badge b-neut">TIDAK DIKARANG</span></div><div class="grid-2"><div class="box-note"><strong>Gold ETF Flows &amp; Holdings</strong><p style="margin-top:6px;color:var(--muted);">Feed resmi WGC / issuer belum terhubung. Angka inflow, outflow, dan holdings tidak ditampilkan tanpa sumber tervalidasi.</p></div><div class="box-note"><strong>Central Bank Purchases</strong><p style="margin-top:6px;color:var(--muted);">Data bulanan/kuartalan WGC / IMF belum terhubung pada terminal ini.</p></div></div></div>
+</div></section>
 
-        <section class="page-view" id="pg-gold">
-          <div class="card">
-            <div class="card-head">
-              <span class="card-title">07. Gold Market Analysis (Spot, Futures, Supply &amp; Demand)</span>
-              <span class="badge b-neut">WORLD GOLD COUNCIL • COMEX</span>
-            </div>
-            <div class="grid-3" style="margin-bottom:14px;">
-              <div class="kpi kpi-compact"><div class="kpi-top"><span>Gold Spot / Futures</span><span class="badge b-bull">REAL-TIME</span></div><div class="kpi-val" id="gmSpotVal">-</div><div class="kpi-sub">XAUUSD Live Spot Feed</div></div>
-              <div class="kpi kpi-compact"><div class="kpi-top"><span>Demand Pillars</span><span class="badge b-neut">QUARTERLY</span></div><div class="kpi-val">ETF • CB • Jewelry • Tech</div><div class="kpi-sub">Empat komponen permintaan global WGC</div></div>
-              <div class="kpi kpi-compact"><div class="kpi-top"><span>Supply Pillars</span><span class="badge b-neut">QUARTERLY</span></div><div class="kpi-val">Mine + Recycling</div><div class="kpi-sub">Produksi tambang &amp; pasokan daur ulang</div></div>
-            </div>
-            <table class="resp-table">
-              <thead>
-                <tr><th>KOMPONEN PASAR EMAS</th><th>FREKUENSI</th><th>SUMBER</th><th>PERAN FUNDAMENTAL</th></tr>
-              </thead>
-              <tbody>
-                <tr><td data-label="Komponen"><strong>Gold Spot &amp; Futures Price</strong></td><td data-label="Frekuensi">Live / Delayed</td><td data-label="Sumber">OTC Spot / CME COMEX</td><td data-label="Peran">Memantau spread spot-futures dan struktur kurva berjangka emas.</td></tr>
-                <tr><td data-label="Komponen"><strong>Gold Futures Open Interest</strong></td><td data-label="Frekuensi">Daily</td><td data-label="Sumber">CME Group</td><td data-label="Peran">Konfirmasi partisipasi likuiditas baru saat breakout atau pembalikan harga.</td></tr>
-                <tr><td data-label="Komponen"><strong>Gold ETF Demand</strong></td><td data-label="Frekuensi">Monthly / Quarterly</td><td data-label="Sumber">World Gold Council</td><td data-label="Peran">Permintaan investasi finansial yang sensitif terhadap Real Yield dan suku bunga Fed.</td></tr>
-                <tr><td data-label="Komponen"><strong>Central Bank Demand</strong></td><td data-label="Frekuensi">Quarterly</td><td data-label="Sumber">World Gold Council</td><td data-label="Peran">Permintaan cadangan devisa negara yang menopang lantai harga jangka panjang.</td></tr>
-                <tr><td data-label="Komponen"><strong>Jewelry &amp; Industrial Demand</strong></td><td data-label="Frekuensi">Quarterly</td><td data-label="Sumber">World Gold Council</td><td data-label="Peran">Permintaan fisik musiman (Asia/Timur Tengah) serta kebutuhan sektor elektronik/teknologi.</td></tr>
-                <tr><td data-label="Komponen"><strong>Gold Mine Production &amp; Recycling Supply</strong></td><td data-label="Frekuensi">Quarterly</td><td data-label="Sumber">World Gold Council</td><td data-label="Peran">Total pasokan baru dari tambang dan suplai daur ulang saat harga emas tinggi.</td></tr>
-              </tbody>
-            </table>
-          </div>
-        </section>
+        <section class="page-view" id="pg-gold"><div class="card">
+<div class="card-head"><span class="card-title">07. GOLD MARKET ANALYSIS</span><span class="badge b-neut" id="gmDataStatus">MENUNGGU MARKET FEED</span></div>
+<p class="inflation-muted" style="margin-bottom:14px;">Analisis lintas pasar XAUUSD: harga spot, USD, Treasury yield, real yield, minyak, dan positioning futures. Spot dapat berbeda dari futures COMEX.</p>
+<div class="grid-3" style="margin-bottom:14px;">
+<div class="box-note"><strong>XAUUSD SPOT</strong> <span class="badge b-neut" id="gmSpotBadge">FEED</span><div class="kpi-val" id="gmSpotVal">—</div><div class="kpi-sub" id="gmSpotMeta">Menunggu harga spot</div></div>
+<div class="box-note"><strong>US DOLLAR INDEX</strong><div class="kpi-val" id="gmDxyVal">—</div><div class="kpi-sub" id="gmDxyMeta">DXY feed</div></div>
+<div class="box-note"><strong>US 10Y TREASURY</strong><div class="kpi-val" id="gm10yVal">—</div><div class="kpi-sub" id="gm10yMeta">Nominal yield</div></div>
+<div class="box-note"><strong>US 10Y REAL YIELD</strong><div class="kpi-val" id="gmRealVal">—</div><div class="kpi-sub" id="gmRealMeta">FRED DFII10</div></div>
+<div class="box-note"><strong>WTI CRUDE OIL</strong><div class="kpi-val" id="gmOilVal">—</div><div class="kpi-sub" id="gmOilMeta">Oil feed</div></div>
+<div class="box-note"><strong>COMEX COT NET</strong><div class="kpi-val" id="gmCotVal">—</div><div class="kpi-sub" id="gmCotMeta">CFTC weekly</div></div></div>
+<div class="grid-2"><div class="box-note"><strong>INTERMARKET GOLD READ</strong><div class="kpi-val" id="gmBiasVal" style="font-size:20px;margin-top:8px;">MENUNGGU DATA</div><p id="gmBiasText" style="margin-top:8px;color:var(--muted);">Menunggu data lintas pasar.</p></div>
+<div class="box-note"><strong>SUPPLY &amp; DEMAND FRAMEWORK</strong><p style="margin-top:8px;color:var(--muted);">Permintaan ETF, bank sentral, perhiasan, teknologi, produksi tambang, dan daur ulang memengaruhi keseimbangan emas jangka menengah-panjang.</p><p style="margin-top:8px;color:var(--muted);">Data kuartalan WGC belum terhubung; tidak ada angka supply-demand yang diasumsikan.</p><a class="btn" style="margin-top:10px;" href="https://www.gold.org/goldhub/research" target="_blank" rel="noopener">RISET WORLD GOLD COUNCIL ↗</a></div></div>
+<div class="card" style="margin-top:14px;"><div class="card-head"><span class="card-title">CARA MEMBACA PENGGERAK GOLD</span></div><div class="grid-3"><div class="box-note"><strong>DXY</strong><p style="margin-top:6px;color:var(--muted);">USD menguat sering menjadi tekanan bagi emas, tetapi korelasi tidak selalu linear.</p></div><div class="box-note"><strong>REAL YIELD</strong><p style="margin-top:6px;color:var(--muted);">Real yield naik meningkatkan opportunity cost memegang emas tanpa kupon.</p></div><div class="box-note"><strong>RISK &amp; POSITIONING</strong><p style="margin-top:6px;color:var(--muted);">Safe-haven dan perubahan posisi futures perlu dikonfirmasi oleh aksi harga.</p></div></div></div>
+</div></section>
 
         <section class="page-view" id="pg-geo">
           <div class="card">
@@ -4477,6 +4456,7 @@
         if (gmEl) gmEl.textContent = "$" + lp.toFixed(2);
       }
       renderIntermarketMatrix();
+      renderFlowGoldPanels();
       recalcFundamentalScore();
     }
 
@@ -5077,6 +5057,39 @@
       recalcFundamentalScore();
     }
 
+    function renderFlowGoldPanels(){
+      const q=state.quotes||{},cot=state.cot||{},f=state.fred||{};
+      const fmt=(v,d=0)=>v==null||!Number.isFinite(Number(v))?"—":Number(v).toLocaleString("en-US",{minimumFractionDigits:d,maximumFractionDigits:d});
+      const sign=(v,d=2,s="%")=>v==null||!Number.isFinite(Number(v))?"—":(Number(v)>0?"+":"")+Number(v).toFixed(d)+s;
+      const put=(id,v)=>{const e=document.getElementById(id);if(e)e.textContent=v;};
+      const color=(id,v)=>{const e=document.getElementById(id);if(e)e.style.color=v>0?"var(--bull-txt)":v<0?"var(--bear-txt)":"var(--text)";};
+      const net=cot.nonCommercialNet,weekly=cot.weeklyNetChange;
+      [["flowLongVal",fmt(cot.nonCommercialLong)],["flowShortVal",fmt(cot.nonCommercialShort)],["flowNetVal",fmt(net)],["flowWeeklyVal",sign(weekly,0,"")],["flowCommercialVal",fmt(cot.commercialNet)],["flowOiVal",fmt(cot.openInterest)]].forEach(x=>put(...x));
+      put("flowLongMeta",cot.reportDate?"Report "+cot.reportDate:"CFTC report belum tersedia");put("flowShortMeta",cot.reportDate?"Report "+cot.reportDate:"CFTC report belum tersedia");
+      put("flowNetMeta",cot.netPctOpenInterest==null?"Net / OI belum tersedia":fmt(cot.netPctOpenInterest,2)+"% dari open interest");
+      put("flowWeeklyMeta",cot.previousReportDate?"Dibanding "+cot.previousReportDate:"Belum ada laporan pembanding");
+      put("flowOiMeta",cot.netPctOpenInterest==null?"CFTC open interest":"Net / OI "+fmt(cot.netPctOpenInterest,2)+"%");
+      const fs=document.getElementById("flowLiveStatus");if(fs){fs.textContent=cot.available===false?"CFTC UNAVAILABLE":cot.stale?"CFTC CACHED / STALE":cot.reportDate?"CFTC REPORT "+cot.reportDate:"MENUNGGU CFTC";fs.className="badge "+(cot.available===false||cot.stale?"b-neut":"b-bull");}
+      color("flowNetVal",Number(net));color("flowWeeklyVal",Number(weekly));
+      if(net==null){put("flowSignal","DATA BELUM TERSEDIA");put("flowAnalysis",cot.error||"Belum ada data CFTC yang dapat diverifikasi.");}
+      else{put("flowSignal",(Number(net)>0?"NET LONG":Number(net)<0?"NET SHORT":"NETRAL")+" SPEKULAN");put("flowAnalysis","Non-commercial net "+fmt(net)+" kontrak. "+(weekly==null?"Perubahan mingguan belum tersedia.":Number(weekly)>0?"Net long bertambah / positioning bullish meningkat.":Number(weekly)<0?"Net long berkurang atau net short bertambah.":"Net position tidak berubah.")+" Ini data positioning futures, bukan bukti akumulasi spot atau sinyal entry.");}
+      put("flowContext",cot.reportDate?"Pasar: "+(cot.market||"Gold COMEX")+" • Report date: "+cot.reportDate+" • CFTC Legacy Futures Only.":"CFTC Legacy Futures Only. "+(cot.error||"Data menunggu."));
+      const x=q.xau,d=q.dxy,y=q.us10y,o=q.wti,r=f.DFII10;
+      const setQ=(id,mid,obj,suf="")=>{put(id,obj&&obj.price!=null?fmt(obj.price,2)+suf:"—");put(mid,obj?((obj.chgPct==null?"":"Perubahan: "+sign(obj.chgPct))+(obj.source?" • "+obj.source:"")+(obj.stale?" • STALE":"")||"Market feed"):"Feed belum tersedia");};
+      setQ("gmSpotVal","gmSpotMeta",x," USD");setQ("gmDxyVal","gmDxyMeta",d);setQ("gm10yVal","gm10yMeta",y);setQ("gmOilVal","gmOilMeta",o," USD");
+      put("gmRealVal",r&&r.actual!=null?fmt(r.actual,2)+"%":"—");put("gmRealMeta",r?(r.date?"Observasi "+r.date+" • FRED DFII10":"FRED DFII10"):"Real yield feed belum tersedia");
+      put("gmCotVal",net==null?"—":fmt(net));put("gmCotMeta",cot.reportDate?"CFTC report "+cot.reportDate+" • weekly":"CFTC belum tersedia");
+      const count=[x,d,y,o].filter(v=>v&&v.price!=null).length,st=document.getElementById("gmDataStatus");if(st){st.textContent=count+" / 4 MARKET FEEDS";st.className="badge "+(count>=3?"b-bull":"b-neut");}
+      const sb=document.getElementById("gmSpotBadge");if(sb){sb.textContent=x&&x.price!=null?(x.stale?"CACHED":"LIVE FEED"):"NO FEED";sb.className="badge "+(x&&x.price!=null&&!x.stale?"b-bull":"b-neut");}
+      const dx=d&&Number.isFinite(Number(d.chgPct))?Number(d.chgPct):null,rn=r&&r.actual!=null?Number(r.actual):null,rp=r&&r.previous!=null?Number(r.previous):null,rd=rn!=null&&rp!=null?rn-rp:null,notes=[];
+      if(dx!=null)notes.push(dx>0?"DXY naik memberi headwind relatif untuk gold.":dx<0?"DXY melemah memberi dukungan relatif untuk gold.":"DXY relatif datar.");
+      if(rd!=null)notes.push(rd>0?"Real yield naik menambah opportunity cost emas.":rd<0?"Real yield turun cenderung mendukung emas.":"Real yield tidak berubah.");
+      if(weekly!=null)notes.push(Number(weekly)>0?"CFTC: net spekulan bertambah.":Number(weekly)<0?"CFTC: net spekulan berkurang.":"CFTC: positioning mingguan datar.");
+      const sup=(dx!=null&&dx<0?1:0)+(rd!=null&&rd<0?1:0),head=(dx!=null&&dx>0?1:0)+(rd!=null&&rd>0?1:0);
+      put("gmBiasVal",sup>head?"KONDISI RELATIF MENDUKUNG GOLD":head>sup?"KONDISI RELATIF MENEKAN GOLD":"SIGNAL CAMPURAN / BELUM KONFIRMASI");
+      put("gmBiasText",(notes.length?notes.join(" "):"DXY dan real yield belum cukup tersedia untuk membaca kondisi lintas pasar.")+" Konfirmasi tetap perlu dari pergerakan XAUUSD; bukan prediksi atau rekomendasi transaksi.");
+    }
+
     function renderPositioningPanel() {
       const cot = state.cot || {};
       const badge = document.getElementById("cotStatusBadge");
@@ -5099,6 +5112,7 @@
       const vix = state.quotes && state.quotes.vix;
       const vixEl = document.getElementById("ovVixVal"); if (vixEl) vixEl.textContent = vix && vix.price != null ? Number(vix.price).toFixed(2) : "-";
       const vixSub = document.getElementById("ovVixSub"); if (vixSub) vixSub.textContent = vix ? ((vix.source || "Market feed") + " • " + (Number(vix.chgPct || 0) > 0 ? "+" : "") + Number(vix.chgPct || 0).toFixed(2) + "%" + (vix.observationDate ? " • Data " + vix.observationDate : "") + (vix.stale ? " • STALE" : "")) : "VIX belum berhasil diambil dari FMP/Yahoo/FRED. Tidak memakai angka perkiraan.";
+      renderFlowGoldPanels();
     }
     async function loadTerminalData(silent = false, prefetchedPayload = null) {
       if (isSyncingFullData && !prefetchedPayload) return;
