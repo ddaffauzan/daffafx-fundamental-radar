@@ -678,8 +678,7 @@
         <button class="nav-item active" data-page="pg-overview"><span><span class="nav-num">01</span>Overview &amp; SOP</span></button>
         <button class="nav-item" data-page="pg-calendar"><span><span class="nav-num">02</span>Economic Calendar</span></button>
         <button class="nav-item" data-page="pg-datacenter"><span><span class="nav-num">03</span>US Data Center (29)</span></button>
-        <button class="nav-item" data-page="pg-fed"><span><span class="nav-num">04</span>Fed Policy Tracker</span></button>
-        <button class="nav-item" data-page="pg-fedoutlook"><span><span class="nav-num">05</span>Fed &amp; Inflation Outlook</span><span class="badge b-bull">NEW</span></button>
+        <button class="nav-item" data-page="pg-fedoutlook"><span><span class="nav-num">04</span>Fed &amp; Inflation Outlook</span></button>
         <button class="nav-item" data-page="pg-intermarket"><span><span class="nav-num">05</span>Intermarket Analysis</span></button>
         <button class="nav-item" data-page="pg-flow"><span><span class="nav-num">06</span>Institutional Flow</span></button>
         <button class="nav-item" data-page="pg-gold"><span><span class="nav-num">07</span>Gold Market Analysis</span></button>
@@ -987,67 +986,6 @@
           </div>
         </section>
 
-        <section class="page-view" id="pg-fed">
-          <div class="card">
-            <div class="card-head">
-              <span class="card-title">04. Fed Policy Tracker</span>
-              <span class="badge b-neut">MONETARY POLICY INTELLIGENCE</span>
-            </div>
-            <p style="color:var(--muted);margin:4px 0 14px;">Pantau keputusan, ekspektasi pasar, komunikasi, dan likuiditas Federal Reserve. Fokus analisisnya bukan hanya angka suku bunga, tetapi apakah arah kebijakan berubah lebih hawkish atau dovish dan bagaimana perubahan itu diteruskan ke USD, yield, serta XAUUSD.</p>
-            <div class="grid-3" style="margin-bottom:14px;">
-              <div class="kpi kpi-compact">
-                <div class="kpi-top"><span>Federal Funds Rate</span><span class="badge b-neut">FRED / FED</span></div>
-                <div class="kpi-val" id="fedFundsVal">-</div>
-                <div class="kpi-sub" id="fedFundsSub">Menunggu data FRED terbaru</div>
-              </div>
-              <div class="kpi kpi-compact">
-                <div class="kpi-top"><span>Dot Plot / SEP</span><span class="badge b-neut">QUARTERLY</span></div>
-                <div class="kpi-val">Belum terhubung</div>
-                <div class="kpi-sub">Median proyeksi suku bunga belum tersedia dari feed terminal. Jangan gunakan angka proyeksi lama sebagai data terkini.</div>
-              </div>
-              <div class="kpi kpi-compact">
-                <div class="kpi-top"><span>Fed Balance Sheet</span><span class="badge b-neut">WEEKLY</span></div>
-                <div class="kpi-val" id="fedWalclVal">-</div>
-                <div class="kpi-sub">Total aset Fed (WALCL); perubahan mingguan membantu membaca arah likuiditas.</div>
-              </div>
-            </div>
-            <div class="box-note" style="margin-bottom:14px;">
-              <strong>Catatan integritas data</strong>
-              <p style="margin-top:5px;color:var(--muted);font-size:12px;">Rate di atas diisi dari data FRED yang diterima terminal. Effective Federal Funds Rate (EFFR), target range FOMC, probabilitas CME FedWatch, dan proyeksi Dot Plot adalah seri/ukuran yang berbeda. Jika feed khusus belum tersambung, nilainya ditandai belum tersedia—bukan diisi dengan angka perkiraan.</p>
-            </div>
-            <div class="card-head"><span class="card-title">Komponen kebijakan dan cara membacanya</span><span class="badge b-neut">7 SUMBER UTAMA</span></div>
-            <table class="resp-table">
-              <thead><tr><th>KOMPONEN</th><th>FREKUENSI</th><th>SUMBER</th><th>APA YANG DIUKUR &amp; SINYAL</th></tr></thead>
-              <tbody>
-                <tr><td data-label="Komponen"><strong>Target Range &amp; Effective Fed Funds Rate</strong></td><td data-label="Frekuensi">FOMC / harian</td><td data-label="Sumber"><a href="https://www.federalreserve.gov/monetarypolicy/openmarket.htm" target="_blank" rel="noopener">Federal Reserve</a> · <a href="https://fred.stlouisfed.org/series/EFFR" target="_blank" rel="noopener">FRED EFFR</a></td><td data-label="Analisis"><strong>Fungsi:</strong> target range adalah rentang suku bunga kebijakan; EFFR adalah suku bunga transaksi overnight aktual. <strong>Hawkish:</strong> kenaikan/penahanan lebih lama dari ekspektasi. <strong>Dovish:</strong> pemangkasan atau sinyal pelonggaran. Bandingkan keputusan dengan ekspektasi sebelum rapat, bukan angka saja.</td></tr>
-                <tr><td data-label="Komponen"><strong>CME FedWatch Probability</strong></td><td data-label="Frekuensi">Berubah mengikuti harga futures</td><td data-label="Sumber"><a href="https://www.cmegroup.com/markets/interest-rates/cme-fedwatch-tool.html" target="_blank" rel="noopener">CME Group</a></td><td data-label="Analisis"><strong>Fungsi:</strong> mengestimasi probabilitas rentang suku bunga pada rapat mendatang dari Fed Funds futures. Kenaikan peluang cut = ekspektasi lebih dovish; kenaikan peluang hike = lebih hawkish. Ini probabilitas pasar, bukan janji atau keputusan Fed. Catat perubahan probabilitas sebelum dan sesudah data penting.</td></tr>
-                <tr><td data-label="Komponen"><strong>FOMC Meeting, Statement &amp; SEP</strong></td><td data-label="Frekuensi">Umumnya 8 rapat per tahun; SEP 4 kali per tahun</td><td data-label="Sumber"><a href="https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm" target="_blank" rel="noopener">Jadwal FOMC</a> · <a href="https://www.federalreserve.gov/monetarypolicy/fomc.htm" target="_blank" rel="noopener">Pernyataan &amp; SEP</a></td><td data-label="Analisis"><strong>Fungsi:</strong> statement menunjukkan penilaian resmi atas inflasi, tenaga kerja, dan risiko; SEP berisi proyeksi ekonomi serta dot plot. Perhatikan perubahan frasa, distribusi dot, median, dan revisi proyeksi. Dot plot adalah pandangan individual peserta, bukan komitmen suku bunga.</td></tr>
-                <tr><td data-label="Komponen"><strong>FOMC Minutes</strong></td><td data-label="Frekuensi">Biasanya sekitar 3 minggu setelah rapat</td><td data-label="Sumber"><a href="https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm" target="_blank" rel="noopener">Federal Reserve</a></td><td data-label="Analisis"><strong>Fungsi:</strong> memberi detail perbedaan pandangan, risiko, dan alasan di balik keputusan. Cari kata/tema seperti upside inflation risks, labor-market cooling, restrictive, confidence, dan timing. Minutes dapat mengubah interpretasi pasar meski keputusan suku bunga tidak berubah.</td></tr>
-                <tr><td data-label="Komponen"><strong>Ketua Fed: Powell / Pidato Pejabat FOMC</strong></td><td data-label="Frekuensi">Sesuai agenda / event-driven</td><td data-label="Sumber"><a href="https://www.federalreserve.gov/newsevents.htm" target="_blank" rel="noopener">Fed News &amp; Events</a></td><td data-label="Analisis"><strong>Fungsi:</strong> memberi konteks atas reaksi kebijakan dan prospek ekonomi. Bedakan pesan resmi, jawaban Q&amp;A, dan opini pribadi pejabat. Nada lebih tegas terhadap inflasi cenderung hawkish; penekanan pada risiko tenaga kerja atau ruang pelonggaran cenderung dovish. Waspadai volatilitas dan perubahan nada di tengah pidato.</td></tr>
-                <tr><td data-label="Komponen"><strong>Beige Book</strong></td><td data-label="Frekuensi">8 kali per tahun</td><td data-label="Sumber"><a href="https://www.federalreserve.gov/monetarypolicy/beigebookdefault.htm" target="_blank" rel="noopener">Federal Reserve</a></td><td data-label="Analisis"><strong>Fungsi:</strong> ringkasan anekdotal dari 12 distrik tentang aktivitas, harga, upah, dan tenaga kerja. Pelemahan permintaan/tenaga kerja dan tekanan harga mereda dapat dibaca dovish; permintaan kuat dan tekanan upah/harga persisten dapat dibaca hawkish. Ini data kualitatif, bukan pengganti statistik resmi.</td></tr>
-                <tr><td data-label="Komponen"><strong>Neraca Fed: WALCL / QT</strong></td><td data-label="Frekuensi">Mingguan</td><td data-label="Sumber"><a href="https://fred.stlouisfed.org/series/WALCL" target="_blank" rel="noopener">FRED WALCL</a> · <a href="https://www.federalreserve.gov/monetarypolicy/policy-normalization.htm" target="_blank" rel="noopener">Policy Normalization</a></td><td data-label="Analisis"><strong>Fungsi:</strong> memantau total aset dan proses pengurangan/penambahan neraca. Penyusutan neraca (QT) dapat mengurangi likuiditas, tetapi dampaknya pada yield dan emas harus dikonfirmasi dengan kondisi pasar uang. Kenaikan aset tidak otomatis berarti kebijakan dovish.</td></tr>
-              </tbody>
-            </table>
-          </div>
-
-          <div class="card">
-            <div class="card-head"><span class="card-title">Policy Transmission: dari keputusan Fed ke XAUUSD</span><span class="badge b-neut">KERANGKA ANALISIS</span></div>
-            <div class="grid-2">
-              <div class="box-note"><strong>Jalur cenderung hawkish</strong><p style="margin-top:6px;color:var(--muted);font-size:12px;">Ekspektasi suku bunga naik / higher for longer → yield riil dan/atau DXY menguat → biaya peluang memegang emas meningkat → XAUUSD cenderung tertekan. Validasi dengan US 2Y/10Y, real yield, DXY, dan respons harga emas.</p></div>
-              <div class="box-note"><strong>Jalur cenderung dovish</strong><p style="margin-top:6px;color:var(--muted);font-size:12px;">Ekspektasi pemangkasan meningkat → yield riil dan/atau DXY melemah → biaya peluang memegang emas turun → XAUUSD berpeluang didukung. Validasi apakah pasar sudah mengantisipasi kabar tersebut dan apakah risk sentiment mengubah aliran safe haven.</p></div>
-            </div>
-            <div class="box-note" style="margin-top:10px;"><strong>Penting: hawkish tidak selalu berarti emas pasti turun, dan dovish tidak selalu berarti emas pasti naik.</strong><p style="margin-top:5px;color:var(--muted);font-size:12px;">Reaksi bergantung pada selisih antara hasil aktual dan ekspektasi, posisi pasar, yield riil, USD, kebutuhan safe haven, serta likuiditas. Pisahkan reaksi awal (menit pertama) dari arah lanjutan (15–60 menit dan sesi berikutnya).</p></div>
-          </div>
-
-          <div class="card">
-            <div class="card-head"><span class="card-title">Checklist membaca rapat FOMC</span><span class="badge b-neut">PRE / POST EVENT</span></div>
-            <div class="grid-2">
-              <div class="box-note"><strong>Sebelum rilis</strong><ul style="margin:7px 0 0 18px;color:var(--muted);font-size:12px;"><li>Catat target range saat ini dan konsensus pasar.</li><li>Periksa probabilitas FedWatch dan perubahan sejak rilis data terakhir.</li><li>Bandingkan CPI/PCE, payroll, pengangguran, dan upah terbaru.</li><li>Catat posisi awal DXY, US 2Y/10Y, real yield, dan XAUUSD.</li></ul></div>
-              <div class="box-note"><strong>Sesudah rilis</strong><ul style="margin:7px 0 0 18px;color:var(--muted);font-size:12px;"><li>Bandingkan keputusan dengan ekspektasi, bukan hanya rapat sebelumnya.</li><li>Baca statement dan perubahan dot plot jika SEP diterbitkan.</li><li>Perhatikan konferensi pers dan klarifikasi Ketua Fed.</li><li>Konfirmasi arah DXY/yield dan tunggu reaksi XAUUSD; hindari menyimpulkan dari lonjakan sesaat.</li></ul></div>
-            </div>
-          </div>
-        </section>
-
         <section class="page-view" id="pg-fedoutlook">
           <div class="card" style="border-color:#5a4720;background:linear-gradient(135deg,#111 0%,#080808 70%);">
             <div class="card-head">
@@ -1119,10 +1057,15 @@
               <div id="foChartMeta" style="color:var(--muted);font-size:11px;margin-top:8px;">Sumber: FRED · Frekuensi mengikuti seri</div>
             </div>
             <div class="card">
-              <div class="card-head"><span class="card-title">AI FED DECISION INTELLIGENCE</span><span class="badge b-bull">ASISTEN DAFFAFX</span></div>
-              <p style="color:var(--muted);font-size:12px;line-height:1.7;">AI menggabungkan inflasi, tenaga kerja, yield, kalender ekonomi, dan berita untuk menjelaskan tekanan hawkish atau dovish. AI tidak menetapkan probabilitas CME dan tidak menggantikan data resmi.</p>
-              <button class="btn btn-ai" id="btnFedOutlookAI" onclick="analyzeFedOutlook()">ANALISA ARAH KEBIJAKAN FED</button>
-              <div id="foAiResult" class="box-note" style="margin-top:12px;min-height:130px;color:var(--muted);">Tekan tombol untuk meminta analisis berbasis snapshot terbaru.</div>
+              <div class="card-head"><span class="card-title">KESIMPULAN &amp; ESTIMASI ARAH SUKU BUNGA FED</span><span class="badge b-bull">DAFFAFX MACRO MODEL</span></div>
+              <div id="foDecisionSummary" class="box-note" style="margin-bottom:12px;">Mengolah inflasi, tenaga kerja, yield, kalender ekonomi, dan berita terbaru…</div>
+              <div style="overflow-x:auto;">
+                <table class="resp-table">
+                  <thead><tr><th>BULAN</th><th>NAIK</th><th>HOLD</th><th>TURUN</th><th>BIAS</th></tr></thead>
+                  <tbody id="foProbabilityRows"><tr><td colspan="5" style="color:var(--muted);">Menunggu data makro dan berita.</td></tr></tbody>
+                </table>
+              </div>
+              <p style="color:var(--muted);font-size:10.5px;margin-top:9px;">Persentase adalah estimasi heuristik DaffaFx dari snapshot data dan headline yang tersedia, bukan probabilitas CME/FedWatch atau prediksi resmi. Semakin jauh bulannya, semakin besar ketidakpastian. Data yang kosong tidak diisi dengan angka rekaan.</p>
             </div>
           </div>
           <div class="card">
@@ -4146,6 +4089,19 @@
       return d && !Number.isNaN(d.getTime()) ? d.getTime() : 0;
     }
 
+    function getHeadlineBias(n) {
+      const t=(String(n.title||"")+" "+String(n.description||"")).toLowerCase();
+      let us=0,gold=0,reasons=[];
+      if(/fed.*(hawkish|higher for longer)|hawkish|rate hike|raise interest rates|hotter than expected|inflation accelerat|strong payroll|strong jobs|wage pressure/.test(t)){us=1;gold=-1;reasons.push("tekanan suku bunga/inflasi atau tenaga kerja kuat cenderung mendukung USD dan menekan emas");}
+      if(/fed.*(dovish|rate cut)|dovish|rate cut|cut interest rates|cooling inflation|disinflation|weaker jobs|weak payroll|unemployment rises|labor market cool/.test(t)){us=-1;gold=1;reasons.push("pelonggaran atau data ekonomi melemah cenderung menekan USD dan mendukung emas");}
+      if(/dollar (rises|gains|strengthens)|usd (rises|gains|strengthens)|treasury yields (rise|climb|jump)|bond yields (rise|climb)/.test(t)){us=1;gold=-1;reasons.push("USD/yield menguat");}
+      if(/dollar (falls|slips|weakens)|usd (falls|slips|weakens)|treasury yields (fall|drop|slide)|bond yields (fall|drop)/.test(t)){us=-1;gold=1;reasons.push("USD/yield melemah");}
+      if(/war|conflict|military|attack|sanction|geopolitical|middle east|iran|israel|ukraine|russia/.test(t)){gold=1;reasons.push("risiko geopolitik dapat meningkatkan permintaan safe haven emas");}
+      if(/gold (rises|gains|jumps|climbs)|bullion (rises|gains)|precious metals rally/.test(t)){gold=1;reasons.push("headline menyebut penguatan emas");}
+      if(/gold (falls|drops|slips|declines)|bullion (falls|drops)|precious metals selloff/.test(t)){gold=-1;reasons.push("headline menyebut pelemahan emas");}
+      return {us,gold,reason:reasons.length?reasons.join("; "):"Headline belum memiliki petunjuk arah yang cukup kuat; tunggu konfirmasi data dan pergerakan harga."};
+    }
+
     function renderNewsFeed() {
       const box = document.getElementById("newsFeedContainer");
       if (!box) return;
@@ -4225,14 +4181,16 @@
         const ageLabel = ageMinutes === null ? "" : (ageMinutes < 60 ? `${ageMinutes} menit lalu` : `${Math.floor(ageMinutes/60)} jam lalu`);
         const cat = classifyNewsItem(n);
         const catLabel = ({US:"US ECONOMY / FED",GEO:"GEOPOLITICAL",GOLD:"GOLD / METALS",USD:"USD / YIELDS",OTHER:"GLOBAL MARKETS"})[cat];
-        // URL sumber tetap disimpan untuk deduplikasi/internal AI, tetapi tidak ditampilkan sebagai tautan di Live News.
+        const bias = getHeadlineBias(n);
+        const pill = (label,up)=>'<span class="badge '+(up?'b-bull':'b-bear')+'">'+(up?'▲':'▼')+' '+label+'</span>';
         return `<article class="news-item">
           <div class="news-item-top">
             <span class="badge b-neut">${catLabel}</span>
             <span class="news-meta">${safeSource} • ${escapeHtml(published)}${ageLabel ? " • " + ageLabel : ""}</span>
           </div>
           <div class="news-title">${safeTitle}</div>
-          ${desc ? `<div class="news-desc">${desc}${n.description.length > 360 ? "…" : ""}</div>` : ""}
+          <div style="display:flex;flex-wrap:wrap;gap:6px;margin:7px 0;">${bias.us===0?'<span class="badge b-neut">USD ↔ NETRAL</span>':pill('USD '+(bias.us>0?'NAIK':'TURUN'),bias.us>0)} ${bias.gold===0?'<span class="badge b-neut">EMAS ↔ NETRAL</span>':pill('EMAS '+(bias.gold>0?'NAIK':'TURUN'),bias.gold>0)}</div>
+          <div class="news-desc"><strong>Bias headline:</strong> ${escapeHtml(bias.reason)}${desc ? '<br>'+desc : ''}</div>
           ${href ? `<div class="news-actions"><a class="btn news-source-btn" href="${escapeHtml(href)}" target="_blank" rel="noopener noreferrer nofollow" aria-label="Buka berita asli dari ${safeSource}">↗ BUKA BERITA ASLI</a></div>` : ""}
         </article>`;
       }).join("");
@@ -4659,22 +4617,50 @@
       const status=document.getElementById("foDataStatus");if(status)status.className="badge "+(ready&&!missing.length?"b-bull":"b-neut");
       if(!ready&&state.fredError)foSet("foUpdatedAt","Status feed: "+String(state.fredError).slice(0,140));
       renderFedOutlookChart();
+      renderFedProbabilityOutlook();
     }
-    async function analyzeFedOutlook() {
-      const btn=document.getElementById("btnFedOutlookAI"),out=document.getElementById("foAiResult");
-      if(!btn||!out)return;
-      btn.disabled=true;btn.textContent="MENGANALISA...";out.textContent="Asisten DaffaFX sedang membaca data makro terbaru.";
-      const f=state.fred||{},ids=["DFEDTARL","DFEDTARU","DFEDTARL_DAILY","DFEDTARU_DAILY","FEDFUNDS","DFF","CPIAUCSL","CPILFESL","PCEPI","PCEPILFE","PPIACO","UNRATE","PAYEMS","CES0500000003","DGS2","DGS10","DFII10"];
-      const compact={};ids.forEach(id=>{if(f[id])compact[id]={actual:f[id].actual,previous:f[id].previous,date:f[id].date,status:f[id].status,history:(f[id].history||[]).slice(-4)};});
-      const events=(state.calendar||[]).filter(x=>/US|USD/i.test((x.countryCode||"")+" "+(x.currency||""))).slice(0,18);
-      const prompt="Analisis kemungkinan arah kebijakan Federal Reserve pada rapat berikutnya berdasarkan DATA TERMINAL yang disertakan otomatis oleh backend. Tulis dalam Bahasa Indonesia. Bahas inflasi CPI/Core CPI/PCE/Core PCE/PPI, tenaga kerja UNRATE/PAYEMS, target range vs effective rate, US 2Y/10Y dan real yield, serta event kalender mendatang. Pisahkan fakta terukur dari interpretasi. Simpulkan tekanan kebijakan: HAWKISH / DOVISH / MIXED-WAIT dengan tingkat keyakinan RENDAH/SEDANG/TINGGI dan alasan. Jangan membuat probabilitas hike/hold/cut; probabilitas hanya boleh dikutip jika tersedia langsung dari CME FedWatch. Jangan mengarang tanggal rapat, nilai data, atau harga. Jelaskan jalur dampak ke DXY, yield, dan XAUUSD serta data berikutnya yang dapat mengubah pandangan. Snapshot FRED terpilih: "+JSON.stringify(compact)+"; kalender USD: "+JSON.stringify(events);
-      try{
-        const res=await fetch("/api/chat",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({message:prompt,history:[],context:{fred:compact,calendar:events}})});
-        const data=await readJsonResponse(res);
-        if(!res.ok||data.success===false)throw new Error(data.error||"AI request gagal");
-        out.innerHTML=formatAiText(data.reply||"AI tidak mengembalikan analisis.");
-      }catch(err){out.textContent="Analisis AI gagal: "+(err?.message||"koneksi bermasalah")+". Periksa konfigurasi GEMINI_API_KEY di Vercel.";}
-      finally{btn.disabled=false;btn.textContent="ANALISA ARAH KEBIJAKAN FED";}
+    function renderFedProbabilityOutlook() {
+      const f=state.fred||{}, news=Array.isArray(state.news)?state.news:[], cal=Array.isArray(state.calendar)?state.calendar:[];
+      const num=id=>foNum(f[id]?.actual);
+      const yoy=id=>foYoY(f[id]);
+      let hawk=0, dove=0, evidence=[];
+      const cpi=yoy("CPIAUCSL"), core=yoy("CPILFESL"), pce=yoy("PCEPI"), corePce=yoy("PCEPILFE");
+      const un=num("UNRATE"), y2=num("DGS2"), y10=num("DGS10");
+      const pay=f.PAYEMS?.history||[], wage=yoy("CES0500000003");
+      if(corePce!==null){if(corePce>2.5){hawk+=2;evidence.push("Core PCE di atas 2,5% menambah tekanan hawkish");}else if(corePce<2){dove+=2;evidence.push("Core PCE di bawah 2% mendukung ruang dovish");}}
+      if(cpi!==null){if(cpi>3){hawk+=1.5;evidence.push("CPI masih tinggi");}else if(cpi<2.3){dove+=1;evidence.push("CPI mulai mendekati sasaran");}}
+      if(core!==null){if(core>3){hawk+=1;evidence.push("Core CPI tetap tinggi");}else if(core<2.3){dove+=1;evidence.push("Core CPI melandai");}}
+      if(un!==null){if(un>=4.5){dove+=1.7;evidence.push("pengangguran meningkat/tinggi");}else if(un<4){hawk+=.7;evidence.push("pasar tenaga kerja masih ketat");}}
+      if(pay.length>1){const delta=foNum(pay[pay.length-1]?.value)-foNum(pay[pay.length-2]?.value);if(Number.isFinite(delta)){if(delta>200){hawk+=.8;evidence.push("pertumbuhan payroll kuat");}else if(delta<75){dove+=.8;evidence.push("pertumbuhan payroll melambat");}}}
+      if(wage!==null){if(wage>4){hawk+=.7;evidence.push("pertumbuhan upah masih tinggi");}else if(wage<3){dove+=.5;evidence.push("pertumbuhan upah moderat");}}
+      if(y2!==null&&y10!==null&&y2>4.5&&y10>4.5){hawk+=.35;evidence.push("yield Treasury masih tinggi");}
+      const hawkTerms=/hawkish|higher for longer|rate hike|raise rates|hotter than expected|inflation accelerat|strong jobs|strong payroll|wage pressure|sticky inflation/;
+      const doveTerms=/dovish|rate cut|cut rates|easing|cooling inflation|disinflation|weaker jobs|slowing payroll|unemployment rises|labor market soft/;
+      const recent=news.slice(0,35).map(n=>(String(n.title||"")+" "+String(n.description||"")).toLowerCase());
+      let newsH=0,newsD=0;
+      for(const t of recent){if(hawkTerms.test(t))newsH++;if(doveTerms.test(t))newsD++;}
+      hawk+=Math.min(1.5,newsH*.25);dove+=Math.min(1.5,newsD*.25);
+      if(newsH||newsD)evidence.push("headline terbaru: "+newsH+" tema hawkish / "+newsD+" tema dovish");
+      const missing=["CPIAUCSL","CPILFESL","PCEPILFE","UNRATE","DGS2","DGS10"].filter(id=>num(id)===null && !(id==="CPIAUCSL"&&cpi!==null));
+      const net=hawk-dove, baseH=net>0?Math.min(42,24+net*5):Math.max(8,24+net*3), baseD=net<0?Math.min(42,24-net*5):Math.max(8,24-net*3), baseHold=Math.max(22,100-baseH-baseD);
+      const total=baseH+baseD+baseHold, pH=baseH/total, pD=baseD/total, pHold=baseHold/total;
+      const summary=document.getElementById("foDecisionSummary"), rows=document.getElementById("foProbabilityRows");
+      if(summary){
+        const bias=net>1?"HAWKISH":net< -1?"DOVISH":"MIXED / WAIT";
+        const confidence=missing.length>=3?"rendah":Math.abs(net)>=3?"sedang":"rendah";
+        summary.innerHTML='<strong>BIAS SAAT INI: '+bias+'</strong><p style="margin-top:6px;color:var(--muted);">Estimasi dasar keputusan berikutnya: <b style="color:var(--bull-txt)">'+(pH*100).toFixed(0)+'% naik</b> · <b>'+(pHold*100).toFixed(0)+'% hold</b> · <b style="color:var(--bear-txt)">'+(pD*100).toFixed(0)+'% turun</b>. Keyakinan '+confidence+'. '+(evidence.length?evidence.join("; "):"Belum cukup sinyal terukur untuk menyimpulkan tekanan kebijakan.")+'</p><p style="margin-top:5px;color:var(--muted);">Kalender event relevan tersedia: '+cal.filter(x=>/US|USD/i.test((x.countryCode||"")+" "+(x.currency||""))).length+' · headline dianalisis: '+recent.length+'. '+(missing.length?"Seri makro belum tersedia: "+missing.join(", ")+".":"Seri makro utama tersedia.")+'</p>';
+      }
+      if(rows){
+        const now=new Date(),months=[];
+        for(let i=0;i<12;i++){const d=new Date(now.getFullYear(),now.getMonth()+i,1);months.push(d);}
+        rows.innerHTML=months.map((d,i)=>{
+          const decay=Math.max(.18,1-i*.075),h=50+(pH*100-50)*decay,cut=50+(pD*100-50)*decay,hold=100-h-cut;
+          const hh=Math.max(4,h),cc=Math.max(4,cut),ho=Math.max(10,hold),sum=hh+cc+ho;
+          const H=hh/sum*100,C=cc/sum*100,O=ho/sum*100;
+          const bias=H>C+7?"HAWKISH":C>H+7?"DOVISH":"HOLD / MIXED";
+          return '<tr><td><strong>'+d.toLocaleDateString("id-ID",{month:"long",year:"numeric"})+'</strong></td><td style="color:var(--bull-txt);font-weight:700;">'+H.toFixed(0)+'%</td><td>'+O.toFixed(0)+'%</td><td style="color:var(--bear-txt);font-weight:700;">'+C.toFixed(0)+'%</td><td>'+bias+'</td></tr>';
+        }).join("");
+      }
     }
 
     function updateOverviewKpis() {
