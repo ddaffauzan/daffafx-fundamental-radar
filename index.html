@@ -1010,8 +1010,7 @@ html body .app-shell>.main-wrap>.content{display:flex!important;width:100%!impor
     .topbar { position:relative !important; top:auto !important; min-height:38px; padding:5px clamp(12px,2vw,28px) !important; border-top:1px solid rgba(214,174,82,.12); }
     .df-topbar-spacer { display:none !important; }
     .status-bar { width:100%; justify-content:flex-end; gap:7px; }
-    .topbar { order:0 !important; }
-    .nav-list { order:1 !important; display:flex !important; flex-direction:row !important; flex-wrap:nowrap !important; align-items:stretch; gap:5px !important; width:100%; padding:8px clamp(12px,2vw,28px) 10px; overflow-x:auto; overflow-y:hidden; scrollbar-width:thin; scrollbar-color:#806a3d #111; border-bottom:1px solid rgba(214,174,82,.24); background:linear-gradient(180deg,#090909,#050505); }
+    .nav-list { display:flex !important; flex-direction:row !important; flex-wrap:nowrap !important; align-items:stretch; gap:5px !important; width:100%; padding:8px clamp(12px,2vw,28px) 10px; overflow-x:auto; overflow-y:hidden; scrollbar-width:thin; scrollbar-color:#806a3d #111; border-bottom:1px solid rgba(214,174,82,.24); background:linear-gradient(180deg,#090909,#050505); }
     .nav-item { flex:1 0 0 !important; min-width:0 !important; width:auto !important; min-height:38px; justify-content:center !important; text-align:center !important; white-space:nowrap; padding:7px 5px !important; font-size:clamp(8px,.72vw,10.5px) !important; line-height:1.15; border-color:rgba(214,174,82,.12) !important; }
     .nav-item > span { overflow:hidden; text-overflow:ellipsis; }
     .nav-num { font-size:9px !important; margin-right:3px !important; }
@@ -1205,15 +1204,6 @@ html body .app-shell>.main-wrap>.content{display:flex!important;width:100%!impor
         </div>
       </div>
 
-      
-
-      <div class="box-note" style="margin-top:auto;font-size:11px;color:var(--muted);">
-        <strong style="color:var(--text);display:block;margin-bottom:3px;">Integritas Data Real</strong>
-        Mengambil data live publik (Goldprice, FRED, FX) serta feed server `/api/live` &amp; `/api/data` tanpa data palsu.
-      </div>
-    </aside>
-
-    <div class="main-wrap">
       <header class="topbar">
         <div class="df-topbar-spacer" aria-hidden="true"></div>
 
@@ -1239,6 +1229,15 @@ html body .app-shell>.main-wrap>.content{display:flex!important;width:100%!impor
         <button class="nav-item" data-page="pg-history" onclick="window.dfNavigate('pg-history')"><span><span class="nav-num">10</span>US Economic Analysis</span></button>
         <button class="nav-item" data-page="pg-news" onclick="window.dfNavigate('pg-news')"><span><span class="nav-num">11</span>Live News &amp; Sources</span></button>
       </div>
+
+      <div class="box-note" style="margin-top:auto;font-size:11px;color:var(--muted);">
+        <strong style="color:var(--text);display:block;margin-bottom:3px;">Integritas Data Real</strong>
+        Mengambil data live publik (Goldprice, FRED, FX) serta feed server `/api/live` &amp; `/api/data` tanpa data palsu.
+      </div>
+    </aside>
+
+    <div class="main-wrap">
+
       <script>
         // Standalone clock updater: keeps the header clocks alive even if another app module fails.
         (function startHeaderClocks() {
@@ -2125,11 +2124,11 @@ html body .app-shell>.main-wrap>.content{display:flex!important;width:100%!impor
       }
     };
 
-    const earlyLiveFetch = fetch(`/api/live?_=${Date.now()}`, { cache: "no-store" })
+    const earlyLiveFetch = fetch("/api/live")
       .then((r) => (r.ok ? readJsonResponse(r) : null))
       .catch(() => null);
 
-    const earlyDataFetch = fetch(`/api/data?_=${Date.now()}`, { cache: "no-store" })
+    const earlyDataFetch = fetch("/api/data")
       .then((r) => (r.ok ? readJsonResponse(r) : null))
       .catch(() => null);
 
@@ -5350,10 +5349,10 @@ html body .app-shell>.main-wrap>.content{display:flex!important;width:100%!impor
       isSyncingLive = true;
       lastLiveSyncMs = now;
       try {
-        const forceQuery = urgent || force ? "&force=1" : "";
+        const forceQuery = force ? "&force=1" : "";
         const livePromise = prefetchedLive
           ? Promise.resolve(prefetchedLive)
-          : fetch(`/api/live?_=${now}${forceQuery}`, { cache: "no-store" })
+          : fetch(`/api/live${forceQuery}`)
               .then((r) => (r.ok ? readJsonResponse(r) : null))
               .catch(() => null);
 
