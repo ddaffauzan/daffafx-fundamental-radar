@@ -72,6 +72,21 @@ BiQuote menyediakan angka kalender tetapi tidak menerbitkan jaminan SLA bahwa se
 - ETF gold flows dan pembelian bank sentral tidak ditampilkan sebagai data live karena belum ada endpoint gratis, stabil, dan terverifikasi yang terhubung pada versi ini. Data World Gold Council bersifat publikasi periodik; perlu integrasi dataset resmi yang sesuai sebelum membuat kartu angka.
 - Historical Reaction tetap menunggu pasangan timestamp rilis ekonomi dengan candle XAUUSD historis yang sah. Jangan memakai angka pip contoh.
 - Macro Surprise memerlukan forecast/actual/revision yang konsisten per event; kalender publik bukan jaminan SLA rilis detik-ke-detik.
+## Fed & Inflation Outlook
+
+Menu tambahan **Fed & Inflation Outlook** menggunakan snapshot FRED yang sama dengan terminal:
+- Target range FOMC: DFEDTARL dan DFEDTARU (seri harian dan agregasi bulanan).
+- Effective Federal Funds Rate: FEDFUNDS serta DFF.
+- Inflasi: CPIAUCSL, CPILFESL, PCEPI, PCEPILFE, dan PPIACO.
+- Tenaga kerja: UNRATE, PAYEMS, dan CES0500000003.
+- Yield: DGS2, DGS10, dan DFII10.
+
+Seri inflasi dan payroll mengambil histori 18 observasi agar grafik serta perbandingan tahunan dapat dihitung bila observasi 13 bulan tersedia. Data FRED mengikuti tanggal publikasi/observasi masing-masing seri, bukan tick real-time. YoY dihitung dari indeks FRED terbaru dibanding observasi 12 bulan sebelumnya.
+
+**Probabilitas rapat FOMC:** tautan CME FedWatch dibuka sebagai sumber resmi eksternal. Dashboard tidak menampilkan persentase buatan karena integrasi feed kontrak Fed Funds futures/CME belum tersedia. Jadwal rapat dan statement diarahkan ke kalender Federal Reserve resmi.
+
+Tombol AI mengirim konteks makro terminal ke endpoint Asisten DaffaFX (/api/chat). AI diminta membedakan fakta dan interpretasi serta tidak mengarang probabilitas hike/hold/cut.
+
 ## Environment Variables
 
 Di Vercel: **Project → Settings → Environment Variables**. Tambahkan sesuai provider yang kamu punya:
