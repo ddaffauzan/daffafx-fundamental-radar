@@ -1011,20 +1011,17 @@
           </div>
 
           <div class="grid-2">
-            <div class="card">
-              <div class="card-head"><span class="card-title">Pasar Memperkirakan Keputusan FOMC</span><span class="badge b-neut">CME FEDWATCH</span></div>
-              <p style="color:var(--muted);font-size:12px;line-height:1.7;">Probabilitas hike, hold, dan cut harus berasal dari harga Fed Funds futures. Terminal ini tidak akan mengarang persentase ketika feed kontrak belum tersedia.</p>
-              <div class="box-note" style="margin-top:10px;">
-                <div style="font-size:11px;color:var(--muted);">PROBABILITAS RAPAT BERIKUTNYA</div>
-                <div class="kpi-val" style="font-size:20px;margin:8px 0;">Menunggu sumber CME</div>
-                <div style="font-size:12px;color:var(--muted);">Buka CME FedWatch untuk peluang live per rapat. Persentase pada situs CME dapat berubah mengikuti harga kontrak.</div>
-                <a class="btn" style="margin-top:12px;" href="https://www.cmegroup.com/markets/interest-rates/cme-fedwatch-tool.html" target="_blank" rel="noopener">BUKA CME FEDWATCH ↗</a>
+            <div class="card" style="grid-column:1/-1;">
+              <div class="card-head"><span class="card-title">PROBABILITAS KEPUTUSAN FED — CME FEDWATCH LIVE</span><span class="badge b-bull">SUMBER RESMI CME</span></div>
+              <p style="color:var(--muted);font-size:12px;line-height:1.7;">FedWatch resmi ditampilkan langsung di terminal ini. Pilih tanggal rapat untuk melihat distribusi peluang target rate yang dihitung CME dari harga 30-Day Fed Funds Futures.</p>
+              <div style="border:1px solid var(--border);border-radius:10px;overflow:hidden;background:#fff;margin-top:10px;">
+                <iframe title="CME FedWatch Tool" src="https://cmegroup-tools.quikstrike.net/User/QuikStrikeTools.aspx?viewitemid=IntegratedFedWatchTool&amp;userId=lwolf&amp;jobRole=&amp;company=&amp;companyType=&amp;userId=&amp;jobRole=&amp;company=&amp;companyType=" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" style="display:block;width:100%;height:850px;border:0;background:#fff;"></iframe>
               </div>
-              <div class="box-note" style="margin-top:10px;">
-                <strong>Jadwal rapat FOMC resmi</strong>
-                <p style="color:var(--muted);font-size:12px;margin-top:5px;">Gunakan kalender Federal Reserve untuk tanggal rapat, statement, dan publikasi SEP. Jadwal tidak ditebak atau dibuat dari contoh.</p>
-                <a href="https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm" target="_blank" rel="noopener">Kalender FOMC resmi ↗</a>
+              <div style="display:flex;gap:12px;flex-wrap:wrap;margin-top:10px;">
+                <a class="btn" href="https://www.cmegroup.com/markets/interest-rates/cme-fedwatch-tool.html" target="_blank" rel="noopener">BUKA CME FEDWATCH ↗</a>
+                <a class="btn" href="https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm" target="_blank" rel="noopener">KALENDER FOMC RESMI ↗</a>
               </div>
+              <p style="font-size:10.5px;color:var(--muted);margin-top:9px;">Sumber probabilitas: CME FedWatch. Angka CME ditampilkan apa adanya; jika widget dibatasi browser/CME, gunakan tombol buka CME.</p>
             </div>
             <div class="card">
               <div class="card-head"><span class="card-title">Perubahan Batas Atas Target Rate</span><span class="badge b-neut">FRED DFEDTARU</span></div>
@@ -1057,16 +1054,16 @@
               <div id="foChartMeta" style="color:var(--muted);font-size:11px;margin-top:8px;">Sumber: FRED · Frekuensi mengikuti seri</div>
             </div>
             <div class="card">
-              <div class="card-head"><span class="card-title">KESIMPULAN &amp; ESTIMASI ARAH SUKU BUNGA FED</span><span class="badge b-bull">DAFFAFX MACRO MODEL</span></div>
-              <div id="foDecisionSummary" class="box-note" style="margin-bottom:12px;">Mengolah inflasi, tenaga kerja, yield, kalender ekonomi, dan berita terbaru…</div>
-              <div style="overflow-x:auto;">
-                <table class="resp-table">
-                  <thead><tr><th>BULAN</th><th>NAIK</th><th>HOLD</th><th>TURUN</th><th>BIAS</th></tr></thead>
-                  <tbody id="foProbabilityRows"><tr><td colspan="5" style="color:var(--muted);">Menunggu data makro dan berita.</td></tr></tbody>
-                </table>
+              <div class="card-head"><span class="card-title">KESIMPULAN: KAPAN INFLASI MEREDA &amp; FED MELONGGARKAN?</span><span class="badge b-bull">DAFFAFX MACRO OUTLOOK</span></div>
+              <div id="foDecisionSummary" class="box-note" style="margin-bottom:12px;">Menganalisis tren inflasi, tenaga kerja, yield, kalender, dan berita…</div>
+              <div class="grid-3" style="margin-bottom:12px;">
+                <div class="box-note"><strong>PROYEKSI INFLASI 2%</strong><div id="foInflationETA" class="kpi-val" style="font-size:18px;margin-top:8px;">Menunggu data</div><div id="foInflationETAMeta" style="font-size:11px;color:var(--muted);margin-top:5px;">Estimasi tren Core PCE</div></div>
+                <div class="box-note"><strong>JENDELA PELONGGARAN FED</strong><div id="foCutWindow" class="kpi-val" style="font-size:18px;margin-top:8px;">Menunggu data</div><div id="foCutWindowMeta" style="font-size:11px;color:var(--muted);margin-top:5px;">Bergantung inflasi dan pasar kerja</div></div>
+                <div class="box-note"><strong>ARAH KEBIJAKAN DASAR</strong><div id="foPolicyBase" class="kpi-val" style="font-size:18px;margin-top:8px;">Menunggu data</div><div id="foPolicyBaseMeta" style="font-size:11px;color:var(--muted);margin-top:5px;">Berdasarkan data terbaru</div></div>
               </div>
-              <p style="color:var(--muted);font-size:10.5px;margin-top:9px;">Persentase adalah estimasi heuristik DaffaFx dari snapshot data dan headline yang tersedia, bukan probabilitas CME/FedWatch atau prediksi resmi. Semakin jauh bulannya, semakin besar ketidakpastian. Data yang kosong tidak diisi dengan angka rekaan.</p>
-            </div>
+              <div style="overflow-x:auto;"><table class="resp-table"><thead><tr><th>PERIODE</th><th>TREND INFLASI</th><th>ARAH FED</th><th>ALASAN UTAMA</th></tr></thead><tbody id="foForecastRows"><tr><td colspan="4">Menunggu data makro terbaru.</td></tr></tbody></table></div>
+              <p style="color:var(--muted);font-size:10.5px;margin-top:9px;">Proyeksi skenario DaffaFx, bukan probabilitas CME atau keputusan resmi Fed. Estimasi waktu menggunakan tren historis sederhana dan dapat berubah setelah rilis CPI, PCE, NFP, FOMC, revisi data, atau guncangan energi/geopolitik. Data yang tidak tersedia tidak akan diganti angka rekaan.</p>
+            </div>>
           </div>
           <div class="card">
             <div class="card-head"><span class="card-title">Implikasi ke USD, Yield &amp; XAUUSD</span><span class="badge b-neut">TRANSMISSION MAP</span></div>
@@ -4623,46 +4620,47 @@
     }
     function renderFedProbabilityOutlook() {
       const f=state.fred||{}, news=Array.isArray(state.news)?state.news:[], cal=Array.isArray(state.calendar)?state.calendar:[];
-      const num=id=>foNum(f[id]?.actual);
-      const yoy=id=>foYoY(f[id]);
-      let hawk=0, dove=0, evidence=[];
-      const cpi=yoy("CPIAUCSL"), core=yoy("CPILFESL"), pce=yoy("PCEPI"), corePce=yoy("PCEPILFE");
-      const un=num("UNRATE"), y2=num("DGS2"), y10=num("DGS10");
-      const pay=f.PAYEMS?.history||[], wage=yoy("CES0500000003");
-      if(corePce!==null){if(corePce>2.5){hawk+=2;evidence.push("Core PCE di atas 2,5% menambah tekanan hawkish");}else if(corePce<2){dove+=2;evidence.push("Core PCE di bawah 2% mendukung ruang dovish");}}
-      if(cpi!==null){if(cpi>3){hawk+=1.5;evidence.push("CPI masih tinggi");}else if(cpi<2.3){dove+=1;evidence.push("CPI mulai mendekati sasaran");}}
-      if(core!==null){if(core>3){hawk+=1;evidence.push("Core CPI tetap tinggi");}else if(core<2.3){dove+=1;evidence.push("Core CPI melandai");}}
-      if(un!==null){if(un>=4.5){dove+=1.7;evidence.push("pengangguran meningkat/tinggi");}else if(un<4){hawk+=.7;evidence.push("pasar tenaga kerja masih ketat");}}
-      if(pay.length>1){const delta=foNum(pay[pay.length-1]?.value)-foNum(pay[pay.length-2]?.value);if(Number.isFinite(delta)){if(delta>200){hawk+=.8;evidence.push("pertumbuhan payroll kuat");}else if(delta<75){dove+=.8;evidence.push("pertumbuhan payroll melambat");}}}
-      if(wage!==null){if(wage>4){hawk+=.7;evidence.push("pertumbuhan upah masih tinggi");}else if(wage<3){dove+=.5;evidence.push("pertumbuhan upah moderat");}}
-      if(y2!==null&&y10!==null&&y2>4.5&&y10>4.5){hawk+=.35;evidence.push("yield Treasury masih tinggi");}
-      const hawkTerms=/hawkish|higher for longer|rate hike|raise rates|hotter than expected|inflation accelerat|strong jobs|strong payroll|wage pressure|sticky inflation/;
-      const doveTerms=/dovish|rate cut|cut rates|easing|cooling inflation|disinflation|weaker jobs|slowing payroll|unemployment rises|labor market soft/;
-      const recent=news.slice(0,35).map(n=>(String(n.title||"")+" "+String(n.description||"")).toLowerCase());
-      let newsH=0,newsD=0;
-      for(const t of recent){if(hawkTerms.test(t))newsH++;if(doveTerms.test(t))newsD++;}
-      hawk+=Math.min(1.5,newsH*.25);dove+=Math.min(1.5,newsD*.25);
-      if(newsH||newsD)evidence.push("headline terbaru: "+newsH+" tema hawkish / "+newsD+" tema dovish");
-      const missing=["CPIAUCSL","CPILFESL","PCEPILFE","UNRATE","DGS2","DGS10"].filter(id=>num(id)===null && !(id==="CPIAUCSL"&&cpi!==null));
-      const net=hawk-dove, baseH=net>0?Math.min(42,24+net*5):Math.max(8,24+net*3), baseD=net<0?Math.min(42,24-net*5):Math.max(8,24-net*3), baseHold=Math.max(22,100-baseH-baseD);
-      const total=baseH+baseD+baseHold, pH=baseH/total, pD=baseD/total, pHold=baseHold/total;
-      const summary=document.getElementById("foDecisionSummary"), rows=document.getElementById("foProbabilityRows");
-      if(summary){
-        const bias=net>1?"HAWKISH":net< -1?"DOVISH":"MIXED / WAIT";
-        const confidence=missing.length>=3?"rendah":Math.abs(net)>=3?"sedang":"rendah";
-        summary.innerHTML='<strong>BIAS SAAT INI: '+bias+'</strong><p style="margin-top:6px;color:var(--muted);">Estimasi dasar keputusan berikutnya: <b style="color:var(--bull-txt)">'+(pH*100).toFixed(0)+'% naik</b> · <b>'+(pHold*100).toFixed(0)+'% hold</b> · <b style="color:var(--bear-txt)">'+(pD*100).toFixed(0)+'% turun</b>. Keyakinan '+confidence+'. '+(evidence.length?evidence.join("; "):"Belum cukup sinyal terukur untuk menyimpulkan tekanan kebijakan.")+'</p><p style="margin-top:5px;color:var(--muted);">Kalender event relevan tersedia: '+cal.filter(x=>/US|USD/i.test((x.countryCode||"")+" "+(x.currency||""))).length+' · headline dianalisis: '+recent.length+'. '+(missing.length?"Seri makro belum tersedia: "+missing.join(", ")+".":"Seri makro utama tersedia.")+'</p>';
-      }
-      if(rows){
-        const now=new Date(),months=[];
-        for(let i=0;i<12;i++){const d=new Date(now.getFullYear(),now.getMonth()+i,1);months.push(d);}
-        rows.innerHTML=months.map((d,i)=>{
-          const decay=Math.max(.18,1-i*.075),h=50+(pH*100-50)*decay,cut=50+(pD*100-50)*decay,hold=100-h-cut;
-          const hh=Math.max(4,h),cc=Math.max(4,cut),ho=Math.max(10,hold),sum=hh+cc+ho;
-          const H=hh/sum*100,C=cc/sum*100,O=ho/sum*100;
-          const bias=H>C+7?"HAWKISH":C>H+7?"DOVISH":"HOLD / MIXED";
-          return '<tr><td><strong>'+d.toLocaleDateString("id-ID",{month:"long",year:"numeric"})+'</strong></td><td style="color:var(--bull-txt);font-weight:700;">'+H.toFixed(0)+'%</td><td>'+O.toFixed(0)+'%</td><td style="color:var(--bear-txt);font-weight:700;">'+C.toFixed(0)+'%</td><td>'+bias+'</td></tr>';
-        }).join("");
-      }
+      const series=id=>f[id]||null, val=id=>foNum(series(id)?.actual);
+      const hist=id=>(series(id)?.history||[]).map(x=>({date:x.date,value:foNum(x.value)})).filter(x=>x.value!==null);
+      const yoyAt=(h,i)=>i>=12&&h[i-12]?.value?((h[i].value/h[i-12].value)-1)*100:null;
+      const yoy=id=>{const h=hist(id);return h.length>=13?yoyAt(h,h.length-1):null;};
+      const slope=id=>{const h=hist(id),n=h.length-1;if(h.length<16)return null;const x=yoyAt(h,n),p=yoyAt(h,n-3);return x===null||p===null?null:(x-p)/3;};
+      const cpi=yoy("CPIAUCSL"),core=yoy("CPILFESL"),corePce=yoy("PCEPILFE"),coreSlope=slope("PCEPILFE"),cpiSlope=slope("CPIAUCSL");
+      const un=val("UNRATE"),uh=hist("UNRATE"),ph=hist("PAYEMS"),payDelta=ph.length>1?ph.at(-1).value-ph.at(-2).value:null,unDelta=uh.length>=4?uh.at(-1).value-uh.at(-4).value:null;
+      const wage=yoy("CES0500000003"),y2=val("DGS2"),y10=val("DGS10");
+      const newsText=news.slice(0,40).map(n=>(String(n.title||"")+" "+String(n.description||"")).toLowerCase());
+      const hawk=/hotter than expected|sticky inflation|inflation accelerat|strong payroll|strong jobs|wage pressure|rate hike|higher for longer|hawkish|tariff.*inflation/;
+      const dove=/cooling inflation|cooler than expected|disinflation|weak payroll|weaker jobs|labor market soft|rate cut|dovish|unemployment rises/;
+      const nH=newsText.filter(x=>hawk.test(x)).length,nD=newsText.filter(x=>dove.test(x)).length;
+      const missing=["PCEPILFE","CPILFESL","CPIAUCSL","UNRATE","PAYEMS"].filter(id=>hist(id).length<13);
+      const cooling=coreSlope!==null&&coreSlope<-.035&&(cpiSlope===null||cpiSlope<=.03);
+      const heating=(coreSlope!==null&&coreSlope>.035)||(cpiSlope!==null&&cpiSlope>.05);
+      const laborSoft=(unDelta!==null&&unDelta>.15)||(payDelta!==null&&payDelta<75);
+      const laborTight=(un!==null&&un<4.2&&payDelta!==null&&payDelta>150);
+      const enough=missing.length<=2&&corePce!==null&&coreSlope!==null;
+      let base="HOLD / BELUM ADA KONFIRMASI",baseMeta="Fed cenderung menunggu bukti lanjutan dari inflasi dan tenaga kerja.";
+      if(enough&&heating&&laborTight){base="HAWKISH · RISIKO NAIK";baseMeta="Inflasi inti kembali menguat sementara pasar kerja masih ketat.";}
+      else if(enough&&cooling&&laborSoft){base="DOVISH · CUT MULAI TERBUKA";baseMeta="Inflasi inti melandai bersamaan dengan pendinginan pasar kerja.";}
+      else if(enough&&cooling){base="HOLD · BIAS DOVISH";baseMeta="Inflasi membaik, tetapi pasar kerja belum cukup melemah untuk memastikan pemangkasan.";}
+      else if(enough&&heating){base="HOLD · BIAS HAWKISH";baseMeta="Disinflasi belum meyakinkan; Fed berpotensi mempertahankan sikap ketat.";}
+      const evidence=[];
+      if(corePce!==null)evidence.push("Core PCE "+corePce.toFixed(2)+"% YoY"+(coreSlope===null?"":coreSlope<-.035?", melandai":coreSlope>.035?", meningkat":", datar"));
+      if(cpi!==null)evidence.push("CPI "+cpi.toFixed(2)+"% YoY"+(cpiSlope===null?"":cpiSlope<-.035?", melandai":cpiSlope>.035?", meningkat":", datar"));
+      if(core!==null)evidence.push("Core CPI "+core.toFixed(2)+"% YoY");
+      if(un!==null)evidence.push("pengangguran "+un.toFixed(1)+"%"+(unDelta===null?"":unDelta>.15?", meningkat":unDelta<-.15?", menurun":", stabil"));
+      if(payDelta!==null)evidence.push("perubahan payroll terbaru "+(payDelta>=0?"+":"")+Math.round(payDelta)+" ribu");
+      if(wage!==null)evidence.push("upah "+wage.toFixed(2)+"% YoY");
+      if(y2!==null&&y10!==null)evidence.push("yield 2Y/10Y "+y2.toFixed(2)+"% / "+y10.toFixed(2)+"%");
+      if(nH||nD)evidence.push("headline terklasifikasi "+nH+" hawkish / "+nD+" dovish");
+      const summary=document.getElementById("foDecisionSummary");
+      if(summary)summary.innerHTML='<strong>KESIMPULAN TERKINI: '+base+'</strong><p style="margin-top:6px;color:var(--muted);">'+baseMeta+' '+(enough?"Penilaian menggabungkan tren beberapa bulan, bukan satu rilis.":"Data historis inti belum lengkap sehingga kesimpulan masih terbatas.")+'</p><p style="margin-top:6px;color:var(--muted);">'+(evidence.length?evidence.join(" · "):"Belum ada data makro yang cukup untuk menyusun kesimpulan.")+'</p><p style="margin-top:6px;color:var(--muted);">Event kalender AS: '+cal.filter(x=>/US|USD/i.test((x.countryCode||"")+" "+(x.currency||""))).length+' · headline diperiksa: '+newsText.length+'. Target inflasi jangka panjang Fed adalah 2% PCE.</p>';
+      const eta=document.getElementById("foInflationETA"),etaMeta=document.getElementById("foInflationETAMeta");
+      if(eta&&etaMeta){if(corePce===null||coreSlope===null){eta.textContent="Belum cukup data";etaMeta.textContent="Perlu histori Core PCE minimal 16 bulan.";}else if(corePce<=2.1){eta.textContent="Sudah dekat sasaran";etaMeta.textContent="Core PCE "+corePce.toFixed(2)+"% YoY; target Fed 2% menggunakan PCE headline.";}else if(coreSlope<-.02){const m=Math.max(1,Math.round((corePce-2)/Math.abs(coreSlope))),d=new Date();d.setMonth(d.getMonth()+m);eta.textContent="Sekitar "+d.toLocaleDateString("id-ID",{month:"long",year:"numeric"});etaMeta.textContent="Ekstrapolasi linear Core PCE, "+coreSlope.toFixed(3)+" poin persentase/bulan; bukan kepastian.";}else if(coreSlope>.02){eta.textContent="Belum terlihat";etaMeta.textContent="Tren Core PCE meningkat; belum ada dasar memperkirakan kembali ke 2%.";}else{eta.textContent="Belum dapat dipastikan";etaMeta.textContent="Tren Core PCE datar; butuh penurunan konsisten.";} }
+      const cut=document.getElementById("foCutWindow"),cutMeta=document.getElementById("foCutWindowMeta");
+      if(cut&&cutMeta){if(!enough){cut.textContent="Belum cukup data";cutMeta.textContent="Menunggu histori Core PCE dan tenaga kerja.";}else if(cooling&&laborSoft){cut.textContent="Mulai terbuka";cutMeta.textContent="Inflasi turun dan pasar kerja mendingin; keputusan tetap pada FOMC.";}else if(cooling){cut.textContent="Belum terkonfirmasi";cutMeta.textContent="Inflasi membaik, tetapi tenaga kerja belum cukup melemah.";}else{cut.textContent="Belum terlihat";cutMeta.textContent="Inflasi inti belum melandai secara konsisten.";} }
+      const pol=document.getElementById("foPolicyBase"),polMeta=document.getElementById("foPolicyBaseMeta");if(pol)pol.textContent=base;if(polMeta)polMeta.textContent=baseMeta;
+      const rows=document.getElementById("foForecastRows");
+      if(rows){const now=new Date(),out=[];for(let i=0;i<12;i++){const d=new Date(now.getFullYear(),now.getMonth()+i,1),projected=corePce!==null&&coreSlope!==null?corePce+coreSlope*i:null;let inf=projected===null?"DATA BELUM CUKUP":projected<corePce-.08?"CENDERUNG MELANDAI":projected>corePce+.08?"RISIKO MENINGKAT":"RELATIF DATAR",policy="HOLD / EVALUASI",why="Menunggu rilis inflasi dan tenaga kerja.";if(projected!==null){if(heating&&i<3){policy=laborTight?"HAWKISH · RISIKO NAIK":"HOLD · HAWKISH";why="Tekanan inflasi belum mereda; ruang pelonggaran terbatas.";}else if(projected<=2.3&&laborSoft){policy="CUT LEBIH TERBUKA";why="Core PCE indikatif mendekati target dan pasar kerja melemah; perlu konfirmasi FOMC.";}else if(projected<corePce-.15){policy="HOLD · BIAS DOVISH";why="Tren inflasi turun, tetapi tidak otomatis berarti Fed memangkas.";}else if(projected>corePce+.15){policy="HOLD · BIAS HAWKISH";why="Proyeksi inflasi naik sehingga Fed dapat mempertahankan kebijakan ketat.";} }if(!enough){policy="MENUNGGU DATA";why="Histori Core PCE/tenaga kerja belum lengkap.";}out.push('<tr><td><strong>'+d.toLocaleDateString("id-ID",{month:"long",year:"numeric"})+'</strong></td><td>'+inf+(projected===null?"":' · '+projected.toFixed(2)+'% indikatif')+'</td><td>'+policy+'</td><td>'+why+'</td></tr>');}rows.innerHTML=out.join("");}
     }
 
     function updateOverviewKpis() {
