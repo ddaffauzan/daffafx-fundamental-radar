@@ -925,6 +925,28 @@
           <button class="btn" id="btnScreenFull" onclick="togglePageFullscreen()">FULL LAYAR</button>
         </div>
       </header>
+      <script>
+        // Standalone clock updater: keeps the header clocks alive even if another app module fails.
+        (function startHeaderClocks() {
+          function paintClocks() {
+            const now = new Date();
+            const values = {
+              clkWIB: "WIB " + now.toLocaleTimeString("en-GB", { timeZone: "Asia/Jakarta", hour12: false }),
+              calClockWIB: "WIB " + now.toLocaleTimeString("en-GB", { timeZone: "Asia/Jakarta", hour12: false }),
+              clkUTC: "UTC " + now.toLocaleTimeString("en-GB", { timeZone: "UTC", hour12: false }),
+              calClockUTC: "UTC " + now.toLocaleTimeString("en-GB", { timeZone: "UTC", hour12: false }),
+              clkNY: "NY " + now.toLocaleTimeString("en-GB", { timeZone: "America/New_York", hour12: false })
+            };
+            Object.entries(values).forEach(([id, value]) => {
+              const node = document.getElementById(id);
+              if (node) node.textContent = value;
+            });
+          }
+          paintClocks();
+          window.setInterval(paintClocks, 1000);
+          document.addEventListener("DOMContentLoaded", paintClocks, { once: true });
+        })();
+      </script>
 
       <main class="content">
         <section class="page-view active" id="pg-overview">
