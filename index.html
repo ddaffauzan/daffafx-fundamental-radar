@@ -691,36 +691,54 @@
     }
 
 
-    .us-analysis-hero{border-color:rgba(214,174,82,.38);background:radial-gradient(circle at 5% 0%,rgba(214,174,82,.12),transparent 45%),#090909}
-    .us-analysis-intro{color:#c6c6c6;max-width:1050px;line-height:1.75}
-    .us-analysis-meta{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:12px;padding-top:10px;border-top:1px solid #28231a;color:#b49a60;font-size:11px}
-    .us-analysis-section{display:flex;flex-direction:column;gap:12px}
-    .us-analysis-heading{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;padding:5px 2px;flex-wrap:wrap}
-    .us-analysis-heading h2{font-size:21px;letter-spacing:-.3px;margin:3px 0 4px}
-    .us-analysis-heading p{color:var(--muted);font-size:12px}
-    .us-analysis-kicker{font-size:9px;letter-spacing:1.8px;color:#c9a85e;font-weight:800}
-    .us-metric-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
-    .us-metric{background:linear-gradient(145deg,#111 0%,#090909 100%);border:1px solid #29251c;border-radius:9px;padding:12px;min-width:0}
-    .us-metric-label{font-size:11px;color:#aaa;min-height:30px}
-    .us-metric-value{font:700 23px Consolas,monospace;color:#f0d58d;margin:5px 0;overflow-wrap:anywhere}
-    .us-metric-prev{font-size:11px;color:#aaa}
-    .us-metric-date{font-size:10px;color:#777;margin-top:8px;padding-top:7px;border-top:1px solid #242424}
-    .us-chart-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
-    .us-chart-card{min-width:0}
-    .us-series-chart{height:210px;min-width:0;overflow:hidden}
-    .us-series-chart svg{width:100%;height:100%;display:block}
-    .us-chart-note{font-size:10.5px;color:var(--muted);line-height:1.6;margin-top:5px}
-    .us-series-table{margin-top:10px;max-height:190px;overflow:auto;border-top:1px solid #252525}
-    .us-series-table table{width:100%;border-collapse:collapse;font-size:10.5px}
-    .us-series-table th,.us-series-table td{padding:6px 7px;border-bottom:1px solid #202020;text-align:right;white-space:nowrap}
-    .us-series-table th:first-child,.us-series-table td:first-child{text-align:left}
-    .us-series-table th{position:sticky;top:0;background:#111;color:#b9a16a}
-    .us-source-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-    .us-empty{height:100%;display:flex;align-items:center;justify-content:center;color:var(--muted);font-size:12px;border:1px dashed #333;border-radius:7px}
-    @media(max-width:1100px){.us-metric-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
-    @media(max-width:760px){.us-metric-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.us-chart-grid,.us-source-grid{grid-template-columns:1fr}.us-analysis-heading h2{font-size:18px}}
-    @media(max-width:420px){.us-metric-grid{grid-template-columns:1fr 1fr;gap:7px}.us-metric{padding:9px}.us-metric-value{font-size:19px}}
 
+    .us-analysis-hero{padding:22px 24px!important;border:1px solid rgba(215,182,107,.35)!important;background:radial-gradient(ellipse at 8% 0%,rgba(215,182,107,.13),transparent 48%),linear-gradient(130deg,#111 0%,#080808 72%)!important}
+    .us-analysis-intro{max-width:900px;color:#c4c4c4;line-height:1.7;font-size:13px}
+    .us-analysis-meta{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:14px;padding-top:11px;border-top:1px solid #29251d;color:#bca36a;font-size:11px}
+    .us-analysis-section{display:flex;flex-direction:column;gap:13px;margin:20px 0 26px}
+    .us-analysis-heading{display:flex;align-items:flex-end;justify-content:space-between;gap:14px;flex-wrap:wrap;padding:0 2px}
+    .us-analysis-heading h2{font-size:22px;letter-spacing:-.45px;margin:4px 0 5px;color:#f2eee4}
+    .us-analysis-heading p{color:var(--muted);font-size:12px;line-height:1.5}
+    .us-analysis-kicker{font-size:9px;letter-spacing:1.9px;color:#d7b66b;font-weight:800}
+    .us-metric-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+    .us-metric{background:linear-gradient(145deg,#141414,#0b0b0b);border:1px solid #2b2923;border-radius:10px;padding:13px 14px;min-width:0;box-shadow:0 5px 18px rgba(0,0,0,.14)}
+    .us-metric.is-missing{opacity:.7;border-style:dashed}
+    .us-metric-top{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:30px}
+    .us-metric-label{font-size:11px;color:#b8b8b8;line-height:1.4}
+    .us-live-dot{width:7px;height:7px;flex:0 0 7px;border-radius:50%;background:#c7a65f;box-shadow:0 0 8px rgba(199,166,95,.55)}
+    .is-missing .us-live-dot{background:#666;box-shadow:none}
+    .us-metric-value{font:700 24px/1.25 "SFMono-Regular",Consolas,monospace;letter-spacing:-.6px;color:#f0d58d;margin:7px 0 8px;overflow-wrap:anywhere}
+    .us-metric-prev{display:flex;justify-content:space-between;gap:6px;font-size:10px;color:#858585}
+    .us-metric-prev strong{font-weight:600;color:#c5c5c5}
+    .us-metric-date{font-size:9px;color:#777;margin-top:10px;padding-top:8px;border-top:1px solid #242424}
+    .us-chart-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px;align-items:start}
+    .us-chart-card{min-width:0;padding:15px!important;background:linear-gradient(145deg,#111,#090909)!important;border:1px solid #28251e!important;border-radius:10px!important}
+    .us-chart-card .card-head{margin-bottom:10px}
+    .us-series-chart{height:auto;min-width:0;overflow:visible;display:flex;flex-direction:column;gap:12px}
+    .us-series-block{min-width:0;border:1px solid #262626;background:#0c0c0c;border-radius:8px;padding:10px 11px 7px}
+    .us-series-head{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+    .us-series-head strong{display:block;font-size:11px;color:#ddd;font-weight:650}
+    .us-series-head small{display:block;font-size:9px;color:#777;margin-top:4px}
+    .us-series-latest{text-align:right;font:700 14px Consolas,monospace;color:#e4c77f;white-space:nowrap}
+    .us-series-latest small{font:9px Arial,sans-serif;color:#777}
+    .us-series-svg{display:block;width:100%;height:132px;margin-top:5px;overflow:visible}
+    .us-chart-note{font-size:10px;color:var(--muted);line-height:1.6;margin:8px 0}
+    .us-series-table{margin-top:8px}
+    .us-data-details{border-top:1px solid #292929;padding:9px 0}
+    .us-data-details summary{font-size:10px;color:#cbb477;cursor:pointer;list-style:none}
+    .us-data-details summary::-webkit-details-marker{display:none}
+    .us-data-details summary:after{content:"＋";float:right;color:#cbb477}
+    .us-data-details[open] summary:after{content:"−"}
+    .us-table-scroll{max-height:200px;overflow:auto;margin-top:8px}
+    .us-series-table table{width:100%;border-collapse:collapse;font-size:10px}
+    .us-series-table th,.us-series-table td{padding:7px 8px;border-bottom:1px solid #222;text-align:right;white-space:nowrap}
+    .us-series-table th:first-child,.us-series-table td:first-child{text-align:left}
+    .us-series-table th{position:sticky;top:0;background:#151515;color:#b9a16a}
+    .us-source-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+    .us-empty{min-height:120px;display:flex;align-items:center;justify-content:center;color:#888;font-size:11px;border:1px dashed #333;border-radius:7px;padding:12px;text-align:center}
+    @media(max-width:1100px){.us-metric-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+    @media(max-width:760px){.us-metric-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.us-chart-grid,.us-source-grid{grid-template-columns:1fr}.us-analysis-heading h2{font-size:19px}}
+    @media(max-width:430px){.us-metric-grid{gap:7px}.us-metric{padding:10px}.us-metric-value{font-size:19px}.us-analysis-hero{padding:16px!important}}
   </style>
 </head>
 
@@ -4193,110 +4211,96 @@
     });
 
     function renderHistReactions() {
-      const series = state.fred || {};
-      const configs = [
-        {id:"UNRATE",label:"Pengangguran",unit:"%",kind:"percent"},
-        {id:"U6RATE",label:"Pengangguran luas (U-6)",unit:"%",kind:"percent"},
-        {id:"PAYEMS",label:"Nonfarm Payrolls",unit:"K pekerjaan",kind:"payrollChange"},
-        {id:"ICSA",label:"Klaim mingguan",unit:"K klaim",kind:"rawThousands"},
-        {id:"CCSA",label:"Klaim lanjutan",unit:"K klaim",kind:"rawThousands"},
-        {id:"JTSJOL",label:"Lowongan (JOLTS)",unit:"M lowongan",kind:"millions"},
-        {id:"CES0500000003",label:"Upah per jam y/y",unit:"%",kind:"yoy"},
-        {id:"CIVPART",label:"Partisipasi tenaga kerja",unit:"%",kind:"percent"},
-        {id:"UMCSENT",label:"Sentimen Michigan",unit:"indeks",kind:"index"},
-        {id:"RSAFS",label:"Penjualan ritel m/m",unit:"%",kind:"mom"},
-        {id:"PSAVERT",label:"Tingkat tabungan",unit:"%",kind:"percent"},
-        {id:"WHLSLRSMSA",label:"Penjualan distributor m/m",unit:"%",kind:"mom"},
-        {id:"WHLSLRIRSA",label:"Stok distributor",unit:"bulan",kind:"months"},
-        {id:"TSIFRGHT",label:"Indeks angkutan barang",unit:"indeks",kind:"index"}
+      const series=state.fred||{};
+      const configs=[
+        {id:"UNRATE",label:"Pengangguran",group:"Tenaga kerja",kind:"percent",unit:"%"},
+        {id:"U6RATE",label:"Pengangguran luas (U-6)",group:"Tenaga kerja",kind:"percent",unit:"%"},
+        {id:"PAYEMS",label:"Nonfarm Payrolls",group:"Tenaga kerja",kind:"payrollChange",unit:"ribu pekerjaan"},
+        {id:"ICSA",label:"Klaim mingguan",group:"Tenaga kerja",kind:"rawThousands",unit:"ribu klaim"},
+        {id:"CCSA",label:"Klaim lanjutan",group:"Tenaga kerja",kind:"rawThousands",unit:"ribu klaim"},
+        {id:"JTSJOL",label:"Lowongan (JOLTS)",group:"Tenaga kerja",kind:"millions",unit:"juta lowongan"},
+        {id:"CES0500000003",label:"Upah per jam y/y",group:"Tenaga kerja",kind:"yoy",unit:"% y/y"},
+        {id:"CIVPART",label:"Partisipasi tenaga kerja",group:"Tenaga kerja",kind:"percent",unit:"%"},
+        {id:"UMCSENT",label:"Sentimen Michigan",group:"Konsumen & distributor",kind:"index",unit:"indeks"},
+        {id:"RSAFS",label:"Penjualan ritel m/m",group:"Konsumen & distributor",kind:"mom",unit:"% m/m"},
+        {id:"PSAVERT",label:"Tingkat tabungan",group:"Konsumen & distributor",kind:"percent",unit:"%"},
+        {id:"WHLSLRSMSA",label:"Penjualan distributor m/m",group:"Konsumen & distributor",kind:"mom",unit:"% m/m"},
+        {id:"WHLSLRIRSA",label:"Stok distributor",group:"Konsumen & distributor",kind:"months",unit:"rasio"},
+        {id:"TSIFRGHT",label:"Indeks angkutan barang",group:"Konsumen & distributor",kind:"index",unit:"indeks"}
       ];
-      const getRows = id => Array.isArray(series[id]?.history) ? series[id].history.filter(x=>Number.isFinite(Number(x.value))) : [];
-      const latest = id => {
-        const rows=getRows(id); if(!rows.length) return null;
-        const last=rows[rows.length-1], prev=rows[rows.length-2]||last;
-        return {value:Number(last.value),previous:Number(prev.value),date:last.date,rows};
-      };
-      const derived = cfg => {
-        const d=latest(cfg.id); if(!d) return null;
+      const getRows=id=>Array.isArray(series[id]?.history)?series[id].history.filter(x=>Number.isFinite(Number(x.value))):[];
+      const latest=id=>{const rows=getRows(id);if(!rows.length)return null;const last=rows[rows.length-1],prev=rows[rows.length-2]||last;return{value:Number(last.value),previous:Number(prev.value),date:last.date,rows};};
+      const derived=cfg=>{
+        const d=latest(cfg.id);if(!d)return null;
+        const r=d.rows,n=r.length;
         if(cfg.kind==="mom"){
-          const rows=d.rows;
-          if(rows.length<3) return null;
-          const p=Number(rows[rows.length-2].value), a=Number(rows[rows.length-1].value);
-          const pp=Number(rows[rows.length-3].value);
-          return {...d,value:p?((a/p)-1)*100:null,previous:pp?((p/pp)-1)*100:null,rawValue:a};
+          if(n<2)return null;
+          const a=Number(r[n-1].value),p=Number(r[n-2].value);
+          const pp=n>2?Number(r[n-3].value):null;
+          return{...d,value:p?((a/p)-1)*100:null,previous:pp?((p/pp)-1)*100:null};
         }
         if(cfg.kind==="payrollChange"){
-          const rows=d.rows;
-          if(rows.length<2)return null;
-          const a=Number(rows[rows.length-1].value),p=Number(rows[rows.length-2].value);
-          const pp=rows.length>2?Number(rows[rows.length-3].value):p;
-          return {...d,value:a-p,previous:p-pp};
+          if(n<2)return null;
+          const a=Number(r[n-1].value),p=Number(r[n-2].value),pp=n>2?Number(r[n-3].value):null;
+          return{...d,value:a-p,previous:pp===null?null:p-pp};
         }
         if(cfg.kind==="yoy"){
-          const rows=d.rows;
-          if(rows.length<14)return null;
-          const a=Number(rows[rows.length-1].value),p=Number(rows[rows.length-2].value);
-          const yearAgo=Number(rows[rows.length-13].value),prevYearAgo=Number(rows[rows.length-14].value);
-          return {...d,value:yearAgo?((a/yearAgo)-1)*100:null,previous:prevYearAgo?((p/prevYearAgo)-1)*100:null};
+          if(n<13)return null;
+          const a=Number(r[n-1].value),p=Number(r[n-2]?.value),ya=Number(r[n-13].value),yp=n>=14?Number(r[n-14].value):null;
+          return{...d,value:ya?((a/ya)-1)*100:null,previous:yp?((p/yp)-1)*100:null};
         }
         return d;
       };
-      const fmt = (v,cfg) => {
-        if(v===null||v===undefined||!Number.isFinite(Number(v))) return "Belum tersedia";
-        const n=Number(v);
-        if(cfg.kind==="thousands"||cfg.kind==="rawThousands"||cfg.kind==="payrollChange") return n.toLocaleString("id-ID",{maximumFractionDigits:0})+"K";
-        if(cfg.kind==="millions") return (n/1000).toLocaleString("id-ID",{maximumFractionDigits:2})+"M";
-        if(cfg.kind==="currency") return "$"+n.toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2});
-        if(cfg.kind==="percent"||cfg.kind==="mom"||cfg.kind==="yoy") return n.toLocaleString("id-ID",{minimumFractionDigits:1,maximumFractionDigits:2})+"%";
-        if(cfg.kind==="months") return n.toLocaleString("id-ID",{minimumFractionDigits:2,maximumFractionDigits:2})+" bulan";
-        return n.toLocaleString("id-ID",{minimumFractionDigits:1,maximumFractionDigits:2});
+      const fmt=(v,cfg)=>{
+        if(v===null||v===undefined||!Number.isFinite(Number(v)))return"Belum tersedia";
+        const n=Number(v),num=(d=1)=>n.toLocaleString("id-ID",{minimumFractionDigits:d,maximumFractionDigits:d});
+        if(cfg.kind==="rawThousands"||cfg.kind==="payrollChange")return n.toLocaleString("id-ID",{maximumFractionDigits:0})+"K";
+        if(cfg.kind==="millions")return(n/1000).toLocaleString("id-ID",{minimumFractionDigits:2,maximumFractionDigits:2})+"M";
+        if(cfg.kind==="percent"||cfg.kind==="mom"||cfg.kind==="yoy")return num(2)+"%";
+        if(cfg.kind==="months")return num(2);
+        return num(1);
       };
-      const metric = (cfg) => {
-        const d=derived(cfg);
-        return '<article class="us-metric"><div class="us-metric-label">'+escapeHtml(cfg.label)+'</div><div class="us-metric-value">'+escapeHtml(d?fmt(d.value,cfg):"Belum tersedia")+'</div><div class="us-metric-prev">Sebelumnya '+escapeHtml(d?fmt(d.previous,cfg):"—")+'</div><div class="us-metric-date">'+escapeHtml(d?("Observasi "+d.date):"Sumber belum mengirim data")+'</div></article>';
+      const metric=cfg=>{
+        const d=derived(cfg),has=!!d;
+        return '<article class="us-metric '+(has?"is-live":"is-missing")+'"><div class="us-metric-top"><span class="us-metric-label">'+escapeHtml(cfg.label)+'</span><span class="us-live-dot" title="'+(has?"Data tersedia":"Data belum tersedia")+'"></span></div><div class="us-metric-value">'+escapeHtml(has?fmt(d.value,cfg):"—")+'</div><div class="us-metric-prev"><span>Sebelumnya</span><strong>'+escapeHtml(has&&d.previous!==null?fmt(d.previous,cfg):"—")+'</strong></div><div class="us-metric-date">'+escapeHtml(has?("Observasi "+d.date):"Menunggu sumber data")+'</div></article>';
       };
-      const labor=configs.slice(0,8), consumer=configs.slice(8);
+      const labor=configs.slice(0,8),consumer=configs.slice(8);
       const lg=document.getElementById("laborMetricGrid"),cg=document.getElementById("consumerMetricGrid");
       if(lg)lg.innerHTML=labor.map(metric).join("");
       if(cg)cg.innerHTML=consumer.map(metric).join("");
-      const lcount=labor.filter(x=>latest(x.id)).length,ccount=consumer.filter(x=>latest(x.id)).length;
+      const lcount=labor.filter(x=>derived(x)).length,ccount=consumer.filter(x=>derived(x)).length,available=lcount+ccount;
       const lc=document.getElementById("laborCoverage"),ccc=document.getElementById("consumerCoverage");
-      if(lc)lc.textContent=lcount+" / 8 TERSEDIA";
-      if(ccc)ccc.textContent=ccount+" / 6 TERSEDIA";
+      if(lc)lc.textContent=lcount+" / 8 LIVE";
+      if(ccc)ccc.textContent=ccount+" / 6 LIVE";
       const badge=document.getElementById("histStatusBadge");
-      const available=lcount+ccount;
-      if(badge){badge.textContent=available+" / 14 INDIKATOR";badge.className="badge "+(available>=10?"b-bull":"b-neut");}
+      if(badge){badge.textContent=available+" / 14 DATA LIVE";badge.className="badge "+(available>=12?"b-bull":"b-neut");}
       const dates=configs.map(x=>latest(x.id)?.date).filter(Boolean).sort();
       const upd=document.getElementById("usAnalysisUpdated");
-      if(upd)upd.textContent="Observasi terbaru dalam feed: "+(dates[dates.length-1]||"belum tersedia")+" · Sumber: FRED / lembaga resmi";
+      if(upd)upd.textContent="Observasi terbaru: "+(dates[dates.length-1]||"belum tersedia")+" · Feed FRED resmi";
       const meta=document.getElementById("histReleasedMeta");
-      if(meta)meta.textContent="Refresh mengikuti sinkronisasi data makro terminal. Tanggal observasi ditampilkan per indikator.";
-      const draw = (chartId,tableId,ids) => {
-        const host=document.getElementById(chartId),table=document.getElementById(tableId);
-        if(!host)return;
+      if(meta)meta.textContent="Nilai diperbarui saat sinkronisasi data; frekuensi rilis mengikuti lembaga penerbit.";
+      const draw=(chartId,tableId,ids)=>{
+        const host=document.getElementById(chartId),table=document.getElementById(tableId);if(!host)return;
         const sets=ids.map(id=>{
-          let rows=getRows(id).slice(-24);
-          if(id==="PAYEMS"){const original=rows;rows=original.slice(1).map((p,i)=>({date:p.date,value:Number(p.value)-Number(original[i].value)}));}
-          return {id,rows};
+          const cfg=configs.find(x=>x.id===id),raw=getRows(id).slice(-24);
+          let rows=raw;
+          if(cfg?.kind==="payrollChange")rows=raw.slice(1).map((p,i)=>({date:p.date,value:Number(p.value)-Number(raw[i].value)}));
+          if(cfg?.kind==="mom")rows=raw.slice(1).map((p,i)=>({date:p.date,value:Number(raw[i].value)?(Number(p.value)/Number(raw[i].value)-1)*100:null})).filter(p=>Number.isFinite(p.value));
+          if(cfg?.kind==="yoy")rows=raw.slice(12).map((p,i)=>({date:p.date,value:Number(raw[i].value)?(Number(p.value)/Number(raw[i].value)-1)*100:null})).filter(p=>Number.isFinite(p.value));
+          return{ id,cfg,rows:rows.filter(p=>Number.isFinite(Number(p.value))) };
         }).filter(x=>x.rows.length>=2);
-        if(!sets.length){host.innerHTML='<div class="us-empty">Data historis belum tersedia dari feed.</div>';if(table)table.innerHTML="";return;}
-        const all=sets.flatMap(x=>x.rows.map(p=>Number(p.value))).filter(Number.isFinite);
-        const min=Math.min(...all),max=Math.max(...all),span=max-min||1;
-        const W=640,H=190,L=42,R=12,T=12,B=25;
-        const paths=sets.map((set,idx)=>{
-          const pts=set.rows.map((p,i)=>{
-            const x=L+(i/Math.max(1,set.rows.length-1))*(W-L-R);
-            const y=T+(1-(Number(p.value)-min)/span)*(H-T-B);
-            return x.toFixed(1)+","+y.toFixed(1);
-          }).join(" ");
-          const color=["#e2c477","#67c995","#d98b78"][idx%3];
-          return '<polyline fill="none" stroke="'+color+'" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" points="'+pts+'"/>';
+        if(!sets.length){host.innerHTML='<div class="us-empty">Riwayat data belum diterima dari sumber resmi.</div>';if(table)table.innerHTML="";return;}
+        host.innerHTML=sets.map(set=>{
+          const vals=set.rows.map(p=>Number(p.value)),min=Math.min(...vals),max=Math.max(...vals),span=max-min||Math.max(Math.abs(max)*.08,1);
+          const W=520,H=132,L=12,R=10,T=10,B=18;
+          const pts=set.rows.map((p,i)=>{const x=L+(i/Math.max(1,set.rows.length-1))*(W-L-R),y=T+(1-(Number(p.value)-min)/span)*(H-T-B);return x.toFixed(1)+","+y.toFixed(1);});
+          const area="M "+pts[0]+" L "+pts.slice(1).join(" L ")+" L "+(W-R)+","+(H-B)+" L "+L+","+(H-B)+" Z";
+          const color=set.id==="U6RATE"||set.id==="CCSA"?"#8eaaa0":"#d7b66b";
+          const d=derived(set.cfg);
+          return '<div class="us-series-block"><div class="us-series-head"><div><strong>'+escapeHtml(set.cfg.label)+'</strong><small>'+escapeHtml(set.id)+' · '+escapeHtml(set.cfg.unit)+'</small></div><div class="us-series-latest">'+escapeHtml(d?fmt(d.value,set.cfg):"—")+'<small>'+escapeHtml(d?.date||"")+'</small></div></div><svg class="us-series-svg" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Grafik '+escapeHtml(set.cfg.label)+'"><defs><linearGradient id="fill'+set.id+'" x1="0" x2="0" y1="0" y2="1"><stop offset="0%" stop-color="'+color+'" stop-opacity=".28"/><stop offset="100%" stop-color="'+color+'" stop-opacity="0"/></linearGradient></defs><line x1="'+L+'" y1="'+(H-B)+'" x2="'+(W-R)+'" y2="'+(H-B)+'" stroke="#343434"/><path d="'+area+'" fill="url(#fill'+set.id+')"/><polyline points="'+pts.join(" ")+'" fill="none" stroke="'+color+'" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="'+pts[pts.length-1].split(",")[0]+'" cy="'+pts[pts.length-1].split(",")[1]+'" r="3.5" fill="'+color+'"/><text x="'+L+'" y="'+(H-3)+'" fill="#777" font-size="10">'+escapeHtml(set.rows[0].date)+'</text><text x="'+(W-R)+'" y="'+(H-3)+'" text-anchor="end" fill="#777" font-size="10">'+escapeHtml(set.rows[set.rows.length-1].date)+'</text></svg></div>';
         }).join("");
-        const first=sets[0].rows[0].date,last=sets[0].rows[sets[0].rows.length-1].date;
-        host.innerHTML='<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Grafik historis data ekonomi"><line x1="'+L+'" y1="'+T+'" x2="'+L+'" y2="'+(H-B)+'" stroke="#383838"/><line x1="'+L+'" y1="'+(H-B)+'" x2="'+(W-R)+'" y2="'+(H-B)+'" stroke="#383838"/><text x="4" y="'+(T+4)+'" fill="#888" font-size="10">'+max.toLocaleString("id-ID",{maximumFractionDigits:1})+'</text><text x="4" y="'+(H-B)+'" fill="#888" font-size="10">'+min.toLocaleString("id-ID",{maximumFractionDigits:1})+'</text>'+paths+'<text x="'+L+'" y="'+(H-5)+'" fill="#888" font-size="10">'+first+'</text><text x="'+(W-R)+'" y="'+(H-5)+'" text-anchor="end" fill="#888" font-size="10">'+last+'</text></svg>';
         if(table){
-          const rows=sets[0].rows.slice().reverse().slice(0,24);
-          table.innerHTML='<table><thead><tr><th>Tanggal</th>'+sets.map(x=>'<th>'+escapeHtml(x.id)+'</th>').join("")+'</tr></thead><tbody>'+rows.map(p=>'<tr><td>'+escapeHtml(p.date)+'</td>'+sets.map(x=>{const v=x.rows.find(z=>z.date===p.date);return '<td>'+(v?Number(v.value).toLocaleString("id-ID",{maximumFractionDigits:2}):"—")+'</td>';}).join("")+'</tr>').join("")+'</tbody></table>';
+          table.innerHTML=sets.map(set=>'<details class="us-data-details"><summary>Lihat tabel · '+escapeHtml(set.cfg.label)+'</summary><div class="us-table-scroll"><table><thead><tr><th>Tanggal observasi</th><th>Nilai ('+escapeHtml(set.cfg.unit)+')</th></tr></thead><tbody>'+set.rows.slice().reverse().map(p=>'<tr><td>'+escapeHtml(p.date)+'</td><td>'+Number(p.value).toLocaleString("id-ID",{maximumFractionDigits:3})+'</td></tr>').join("")+'</tbody></table></div></details>').join("");
         }
       };
       draw("usChartUnemployment","usTableUnemployment",["UNRATE","U6RATE"]);
