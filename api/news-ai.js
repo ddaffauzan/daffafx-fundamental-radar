@@ -5,53 +5,71 @@ function parseBody(req) {
   if (typeof req.body === "string") { try { return JSON.parse(req.body); } catch {} }
   return {};
 }
-export default async function handler(req, res) {
-  res.setHeader("Cache-Control", "no-store, max-age=0, must-revalidate");
-  if (req.method !== "POST") return res.status(405).json({ ok: false, error: "Use POST" });
-  const items = Array.isArray(parseBody(req).items) ? parseBody(req).items.slice(0, 24) : [];
-  if (!items.length) return res.status(400).json({ ok: false, error: "Tidak ada headline untuk dianalisis." });
-  const input = items.map((item, id) => ({
-    id,
-    title: String(item.title || "").slice(0, 240),
-    description: String(item.description || "").slice(0, 900),
-    source: String(item.source || "").slice(0, 120),
-    publishedAt: String(item.publishedAt || "").slice(0, 80),
-    link: String(item.link || "").slice(0, 500)
+function parseJsonLoose(value) {
+  const raw=String(value||"").replace(/^\uFEFF/,"").trim();
+  const cleaned=raw.replace(/^\s*```(?:json)?\s*/i,"").replace(/\s*```\s*$/,"").trim();
+  try { return JSON.parse(cleaned); } catch {}
+  const start=cleaned.indexOf("{"),end=cleaned.lastIndexOf("}");
+  if(start>=0&&end>start) return JSON.parse(cleaned.slice(start,end+1));
+  throw new Error("Respons AI tidak berisi objek JSON yang valid.");
+}
+function safeFallback(item, reason="Konteks berita belum cukup untuk menyimpulkan arah USD dan emas.") {
+  return {
+    id:item.id,usdBias:"BUTUH VERIFIKASI",goldBias:"BUTUH VERIFIKASI",
+    confidence:"LOW",needsVerification:true,reason,watch:"Buka sumber asli dan tunggu konfirmasi DXY, yield AS, serta reaksi XAUUSD."
+  };
+}
+function cleanRow(row,item) {
+  const valid=new Set(["BULLISH","BEARISH","NETRAL","BUTUH VERIFIKASI"]);
+  const usd=String(row?.usdBias||"").toUpperCase(),gold=String(row?.goldBias||"").toUpperCase();
+  const needs=Boolean(row?.needsVerification)||!valid.has(usd)||!valid.has(gold)||usd==="BUTUH VERIFIKASI"||gold==="BUTUH VERIFIKASI";
+  return {
+    id:item.id,
+    usdBias:valid.has(usd)?usd:"BUTUH VERIFIKASI",
+    goldBias:valid.has(gold)?gold:"BUTUH VERIFIKASI",
+    confidence:["LOW","MEDIUM","HIGH"].includes(String(row?.confidence||"").toUpperCase())?String(row.confidence).toUpperCase():"LOW",
+    needsVerification:needs,
+    reason:String(row?.reason||"Konteks berita belum cukup untuk disimpulkan.").slice(0,650),
+    watch:String(row?.watch||"Verifikasi sumber asli dan reaksi pasar.").slice(0,220)
+  };
+}
+
+export default async function handler(req,res) {
+  res.setHeader("Cache-Control","no-store, max-age=0, must-revalidate");
+  if(req.method!=="POST")return res.status(405).json({ok:false,error:"Use POST"});
+  const rawItems=Array.isArray(parseBody(req).items)?parseBody(req).items.slice(0,24):[];
+  if(!rawItems.length)return res.status(400).json({ok:false,error:"Tidak ada headline untuk dianalisis."});
+  const input=rawItems.map((item,id)=>({
+    id,title:String(item.title||"").slice(0,220),
+    description:String(item.description||"").slice(0,500),
+    source:String(item.source||"").slice(0,80),
+    publishedAt:String(item.publishedAt||"").slice(0,40)
   }));
-  try {
-    const result = await callCalendarGemini(
-      `Kamu analis berita makro dan pasar institusional. Analisis berita untuk dampak terhadap USD dan emas (XAUUSD). Bahasa Indonesia.
-ATURAN KETAT:
-- Gunakan hanya judul, deskripsi, sumber, dan tanggal yang diberikan. Jangan mengaku telah membaca artikel lengkap atau melakukan pencarian web.
-- Nilai dampak ekonomi/geopolitik dari isi, bukan sekadar kata kunci atau fakta bahwa harga naik/turun.
-- Pisahkan fakta yang tertulis dari interpretasi dampak.
-- Jika judul/deskripsi tidak cukup menjelaskan kejadian, aktor, arah kebijakan, angka, atau konteks, tandai needsVerification=true dan kedua bias "BUTUH VERIFIKASI", bukan NETRAL.
-- NETRAL hanya jika konteks cukup tetapi dampaknya memang kecil, sudah saling mengimbangi, atau tidak punya transmisi jelas.
-- Bias emas: BULLISH, BEARISH, NETRAL, atau BUTUH VERIFIKASI. Bias USD memakai pilihan yang sama.
-- Pertimbangkan transmisi melalui ekspektasi Fed, DXY/USD, US Treasury/real yield, risk sentiment, energi, safe haven, dan permintaan emas. Jangan anggap geopolitik otomatis bullish emas.
-- Berikan confidence LOW/MEDIUM/HIGH sesuai kelengkapan informasi. Jangan buat prediksi harga atau sinyal entry.
-Kembalikan JSON valid saja: {"results":[{"id":0,"usdBias":"...","goldBias":"...","confidence":"LOW","needsVerification":true,"reason":"...","watch":"..."}]}. Setiap input harus memiliki satu hasil dengan id yang sama. reason maksimal 3 kalimat dan menyebut mekanisme; watch satu hal yang perlu dikonfirmasi.`,
-      JSON.stringify(input),
-      Math.min(3000, 700 + input.length * 100)
-    );
-    let parsed;
-    try { parsed = JSON.parse(String(result.text).replace(/^```(?:json)?/i, "").replace(/```$/,"").trim()); }
-    catch { throw new Error("AI tidak mengembalikan JSON berita yang valid."); }
-    const rows = Array.isArray(parsed?.results) ? parsed.results : [];
-    const valid = new Set(["BULLISH","BEARISH","NETRAL","BUTUH VERIFIKASI"]);
-    const clean = rows.filter(x => Number.isInteger(x.id) && x.id >= 0 && x.id < input.length).map(x => ({
-      id:x.id,
-      usdBias:valid.has(String(x.usdBias).toUpperCase())?String(x.usdBias).toUpperCase():"BUTUH VERIFIKASI",
-      goldBias:valid.has(String(x.goldBias).toUpperCase())?String(x.goldBias).toUpperCase():"BUTUH VERIFIKASI",
-      confidence:["LOW","MEDIUM","HIGH"].includes(String(x.confidence).toUpperCase())?String(x.confidence).toUpperCase():"LOW",
-      needsVerification:Boolean(x.needsVerification),
-      reason:String(x.reason||"Konteks berita belum cukup untuk disimpulkan.").slice(0,900),
-      watch:String(x.watch||"Baca sumber asli dan tunggu konfirmasi pasar.").slice(0,300)
-    }));
-    if (clean.length !== input.length) throw new Error("Sebagian headline tidak mendapat hasil AI.");
-    return res.status(200).json({ok:true,engine:result.engine,model:result.model,results:clean});
-  } catch (error) {
-    console.error("[News AI]", error?.message || error);
-    return res.status(200).json({ok:false,error:String(error?.message||error)});
+  const results=[],engines=[],models=[];
+  const system=`Kamu analis berita makro AS dan pasar emas. Jawab Bahasa Indonesia. Gunakan hanya judul, deskripsi, sumber, tanggal. Jangan mengaku membaca artikel lengkap atau mencari web. Nilai isi dan transmisi, bukan kata kunci. USD bias dan Gold bias harus salah satu BULLISH, BEARISH, NETRAL, BUTUH VERIFIKASI. Jika konteks, aktor, arah kebijakan, angka, atau mekanisme tidak jelas, pilih BUTUH VERIFIKASI untuk bias terkait dan confidence LOW. Jangan anggap semua berita geopolitik bullish emas. Pertimbangkan ekspektasi Fed, DXY, US Treasury/real yield, risk sentiment, energi, safe haven, dan permintaan emas. NETRAL hanya bila konteks cukup tetapi transmisi pasar memang tidak jelas/kecil. Jangan buat target harga atau sinyal entry. Kembalikan JSON saja: {"results":[{"id":0,"usdBias":"...","goldBias":"...","confidence":"LOW","needsVerification":true,"reason":"maksimal 2 kalimat, sebut mekanisme","watch":"satu konfirmasi penting"}]}.`;
+  for(let offset=0;offset<input.length;offset+=8){
+    const chunk=input.slice(offset,offset+8);
+    try{
+      const ai=await callCalendarGemini(system,JSON.stringify(chunk),950);
+      const parsed=parseJsonLoose(ai.text);
+      const rows=Array.isArray(parsed?.results)?parsed.results:[];
+      const byId=new Map(rows.filter(x=>Number.isInteger(x.id)).map(x=>[x.id,x]));
+      for(const item of chunk){
+        const row=byId.get(item.id);
+        results.push(row?cleanRow(row,item):safeFallback(item,"AI tidak mengembalikan hasil terstruktur untuk berita ini; konteks tidak dipaksakan."));
+      }
+      if(ai.engine)engines.push(ai.engine);
+      if(ai.model)models.push(ai.model);
+    }catch(error){
+      console.error("[News AI batch]",offset,String(error?.message||error));
+      for(const item of chunk)results.push(safeFallback(item,"Layanan analisis sedang terbatas atau respons tidak valid. Judul/deskripsi belum cukup untuk memberi bias yang aman."));
+    }
   }
+  results.sort((a,b)=>a.id-b.id);
+  return res.status(200).json({
+    ok:true,engine:engines.length?[...new Set(engines)].join(" + "):"verification-fallback",
+    model:models.length?[...new Set(models)].join(" + "):"not-available",
+    results,verifiedCount:results.filter(x=>!x.needsVerification).length,
+    verificationCount:results.filter(x=>x.needsVerification).length
+  });
 }
