@@ -1057,13 +1057,13 @@
               <div class="card-head"><span class="card-title">KESIMPULAN: KAPAN INFLASI MEREDA &amp; FED MELONGGARKAN?</span><span class="badge b-bull">DAFFAFX MACRO OUTLOOK</span></div>
               <div id="foDecisionSummary" class="box-note" style="margin-bottom:12px;">Menganalisis tren inflasi, tenaga kerja, yield, kalender, dan berita…</div>
               <div class="grid-3" style="margin-bottom:12px;">
-                <div class="box-note"><strong>PROYEKSI INFLASI 2%</strong><div id="foInflationETA" class="kpi-val" style="font-size:18px;margin-top:8px;">Menunggu data</div><div id="foInflationETAMeta" style="font-size:11px;color:var(--muted);margin-top:5px;">Estimasi tren Core PCE</div></div>
+                <div class="box-note"><strong>PROYEKSI PCE MENUJU 2%</strong><div id="foInflationETA" class="kpi-val" style="font-size:18px;margin-top:8px;">Menunggu data</div><div id="foInflationETAMeta" style="font-size:11px;color:var(--muted);margin-top:5px;">Estimasi tren PCE headline</div></div>
                 <div class="box-note"><strong>JENDELA PELONGGARAN FED</strong><div id="foCutWindow" class="kpi-val" style="font-size:18px;margin-top:8px;">Menunggu data</div><div id="foCutWindowMeta" style="font-size:11px;color:var(--muted);margin-top:5px;">Bergantung inflasi dan pasar kerja</div></div>
                 <div class="box-note"><strong>ARAH KEBIJAKAN DASAR</strong><div id="foPolicyBase" class="kpi-val" style="font-size:18px;margin-top:8px;">Menunggu data</div><div id="foPolicyBaseMeta" style="font-size:11px;color:var(--muted);margin-top:5px;">Berdasarkan data terbaru</div></div>
               </div>
               <div style="overflow-x:auto;"><table class="resp-table"><thead><tr><th>PERIODE</th><th>TREND INFLASI</th><th>ARAH FED</th><th>ALASAN UTAMA</th></tr></thead><tbody id="foForecastRows"><tr><td colspan="4">Menunggu data makro terbaru.</td></tr></tbody></table></div>
               <p style="color:var(--muted);font-size:10.5px;margin-top:9px;">Proyeksi skenario DaffaFx, bukan probabilitas CME atau keputusan resmi Fed. Estimasi waktu menggunakan tren historis sederhana dan dapat berubah setelah rilis CPI, PCE, NFP, FOMC, revisi data, atau guncangan energi/geopolitik. Data yang tidak tersedia tidak akan diganti angka rekaan.</p>
-            </div>>
+            </div>
           </div>
           <div class="card">
             <div class="card-head"><span class="card-title">Implikasi ke USD, Yield &amp; XAUUSD</span><span class="badge b-neut">TRANSMISSION MAP</span></div>
@@ -4625,14 +4625,14 @@
       const yoyAt=(h,i)=>i>=12&&h[i-12]?.value?((h[i].value/h[i-12].value)-1)*100:null;
       const yoy=id=>{const h=hist(id);return h.length>=13?yoyAt(h,h.length-1):null;};
       const slope=id=>{const h=hist(id),n=h.length-1;if(h.length<16)return null;const x=yoyAt(h,n),p=yoyAt(h,n-3);return x===null||p===null?null:(x-p)/3;};
-      const cpi=yoy("CPIAUCSL"),core=yoy("CPILFESL"),corePce=yoy("PCEPILFE"),coreSlope=slope("PCEPILFE"),cpiSlope=slope("CPIAUCSL");
+      const cpi=yoy("CPIAUCSL"),core=yoy("CPILFESL"),pce=yoy("PCEPI"),pceSlope=slope("PCEPI"),corePce=yoy("PCEPILFE"),coreSlope=slope("PCEPILFE"),cpiSlope=slope("CPIAUCSL");
       const un=val("UNRATE"),uh=hist("UNRATE"),ph=hist("PAYEMS"),payDelta=ph.length>1?ph.at(-1).value-ph.at(-2).value:null,unDelta=uh.length>=4?uh.at(-1).value-uh.at(-4).value:null;
       const wage=yoy("CES0500000003"),y2=val("DGS2"),y10=val("DGS10");
       const newsText=news.slice(0,40).map(n=>(String(n.title||"")+" "+String(n.description||"")).toLowerCase());
       const hawk=/hotter than expected|sticky inflation|inflation accelerat|strong payroll|strong jobs|wage pressure|rate hike|higher for longer|hawkish|tariff.*inflation/;
       const dove=/cooling inflation|cooler than expected|disinflation|weak payroll|weaker jobs|labor market soft|rate cut|dovish|unemployment rises/;
       const nH=newsText.filter(x=>hawk.test(x)).length,nD=newsText.filter(x=>dove.test(x)).length;
-      const missing=["PCEPILFE","CPILFESL","CPIAUCSL","UNRATE","PAYEMS"].filter(id=>hist(id).length<13);
+      const missing=["PCEPILFE","PCEPI","CPILFESL","CPIAUCSL","UNRATE","PAYEMS"].filter(id=>hist(id).length<13);
       const cooling=coreSlope!==null&&coreSlope<-.035&&(cpiSlope===null||cpiSlope<=.03);
       const heating=(coreSlope!==null&&coreSlope>.035)||(cpiSlope!==null&&cpiSlope>.05);
       const laborSoft=(unDelta!==null&&unDelta>.15)||(payDelta!==null&&payDelta<75);
@@ -4655,7 +4655,7 @@
       const summary=document.getElementById("foDecisionSummary");
       if(summary)summary.innerHTML='<strong>KESIMPULAN TERKINI: '+base+'</strong><p style="margin-top:6px;color:var(--muted);">'+baseMeta+' '+(enough?"Penilaian menggabungkan tren beberapa bulan, bukan satu rilis.":"Data historis inti belum lengkap sehingga kesimpulan masih terbatas.")+'</p><p style="margin-top:6px;color:var(--muted);">'+(evidence.length?evidence.join(" · "):"Belum ada data makro yang cukup untuk menyusun kesimpulan.")+'</p><p style="margin-top:6px;color:var(--muted);">Event kalender AS: '+cal.filter(x=>/US|USD/i.test((x.countryCode||"")+" "+(x.currency||""))).length+' · headline diperiksa: '+newsText.length+'. Target inflasi jangka panjang Fed adalah 2% PCE.</p>';
       const eta=document.getElementById("foInflationETA"),etaMeta=document.getElementById("foInflationETAMeta");
-      if(eta&&etaMeta){if(corePce===null||coreSlope===null){eta.textContent="Belum cukup data";etaMeta.textContent="Perlu histori Core PCE minimal 16 bulan.";}else if(corePce<=2.1){eta.textContent="Sudah dekat sasaran";etaMeta.textContent="Core PCE "+corePce.toFixed(2)+"% YoY; target Fed 2% menggunakan PCE headline.";}else if(coreSlope<-.02){const m=Math.max(1,Math.round((corePce-2)/Math.abs(coreSlope))),d=new Date();d.setMonth(d.getMonth()+m);eta.textContent="Sekitar "+d.toLocaleDateString("id-ID",{month:"long",year:"numeric"});etaMeta.textContent="Ekstrapolasi linear Core PCE, "+coreSlope.toFixed(3)+" poin persentase/bulan; bukan kepastian.";}else if(coreSlope>.02){eta.textContent="Belum terlihat";etaMeta.textContent="Tren Core PCE meningkat; belum ada dasar memperkirakan kembali ke 2%.";}else{eta.textContent="Belum dapat dipastikan";etaMeta.textContent="Tren Core PCE datar; butuh penurunan konsisten.";} }
+      if(eta&&etaMeta){if(pce===null||pceSlope===null){eta.textContent="Belum cukup data";etaMeta.textContent="Perlu histori PCE headline minimal 16 bulan.";}else if(pce<=2.1){eta.textContent="Sudah dekat sasaran";etaMeta.textContent="PCE headline "+pce.toFixed(2)+"% YoY; sasaran jangka panjang Fed 2%.";}else if(pceSlope<-.02){const m=Math.max(1,Math.round((pce-2)/Math.abs(pceSlope))),d=new Date();d.setMonth(d.getMonth()+m);eta.textContent="Sekitar "+d.toLocaleDateString("id-ID",{month:"long",year:"numeric"});etaMeta.textContent="Ekstrapolasi linear PCE headline, "+pceSlope.toFixed(3)+" poin persentase/bulan; bukan kepastian.";}else if(pceSlope>.02){eta.textContent="Belum terlihat";etaMeta.textContent="Tren PCE headline meningkat; belum ada dasar memperkirakan kembali ke 2%.";}else{eta.textContent="Belum dapat dipastikan";etaMeta.textContent="Tren PCE headline datar; butuh penurunan konsisten."; }
       const cut=document.getElementById("foCutWindow"),cutMeta=document.getElementById("foCutWindowMeta");
       if(cut&&cutMeta){if(!enough){cut.textContent="Belum cukup data";cutMeta.textContent="Menunggu histori Core PCE dan tenaga kerja.";}else if(cooling&&laborSoft){cut.textContent="Mulai terbuka";cutMeta.textContent="Inflasi turun dan pasar kerja mendingin; keputusan tetap pada FOMC.";}else if(cooling){cut.textContent="Belum terkonfirmasi";cutMeta.textContent="Inflasi membaik, tetapi tenaga kerja belum cukup melemah.";}else{cut.textContent="Belum terlihat";cutMeta.textContent="Inflasi inti belum melandai secara konsisten.";} }
       const pol=document.getElementById("foPolicyBase"),polMeta=document.getElementById("foPolicyBaseMeta");if(pol)pol.textContent=base;if(polMeta)polMeta.textContent=baseMeta;
