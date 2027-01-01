@@ -907,7 +907,7 @@
 
     .df-hero-side.df-data-panel{padding:17px;min-width:0}
     .df-data-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin-top:15px}
-    .df-data-card{display:block;min-width:0;padding:12px;border:1px solid rgba(204,169,99,.23);border-radius:8px;background:rgba(5,5,5,.68);text-decoration:none;transition:.18s}
+    .df-data-card{display:block;width:100%;min-width:0;padding:12px;border:1px solid rgba(204,169,99,.23);border-radius:8px;background:rgba(5,5,5,.68);color:inherit;text-align:left;font:inherit;cursor:pointer;transition:.18s}
     .df-data-card:hover{border-color:#c9a65f;background:rgba(31,26,16,.82);transform:translateY(-2px)}
     .df-data-card-top{display:flex;align-items:flex-start;justify-content:space-between;gap:7px;color:#bba16a;font-size:8px;font-weight:800;letter-spacing:.08em;line-height:1.5}
     .df-data-direction{color:#d7c18d;font-size:8px;white-space:nowrap}
@@ -1136,36 +1136,36 @@ html body .app-shell>.main-wrap>.content{display:flex!important;width:100%!impor
           </div>
         </div>
         <aside class="df-hero-side df-data-panel">
-          <div class="df-side-top"><span>DAFFAFX / MACRO SNAPSHOT</span><span>31 DES 2026</span></div>
+          <div class="df-side-top"><span>DAFFAFX / MACRO SNAPSHOT</span><span id="dfMacroUpdated">MENUNGGU DATA RADAR</span></div>
           <div class="df-side-title">Sorotan ekonomi AS</div>
-          <p class="df-side-copy">Ringkasan indikator penting dan implikasi awalnya terhadap USD serta emas.</p>
+          <p class="df-side-copy">Ringkasan otomatis dari data yang sudah tersedia di Fundamental Radar. Klik kartu untuk membuka indikator di terminal.</p>
           <div class="df-data-grid">
-            <a class="df-data-card" href="https://us-economic-news.netlify.app/terminal#inflasi" target="_blank" rel="noopener">
-              <div class="df-data-card-top"><span>INFLASI · DESEMBER 2026</span><b class="df-data-direction">TURUN</b></div>
-              <div class="df-data-value">3,68% <i>→</i> 3,39%</div>
-              <div class="df-data-impacts"><span>USD <b class="df-down">▼ Turun</b></span><span>EMAS <b class="df-up">▲ Naik</b></span></div>
-              <small>CPI y/y · Nowcast Cleveland Fed</small>
-            </a>
-            <a class="df-data-card" href="https://us-economic-news.netlify.app/terminal#fed" target="_blank" rel="noopener">
-              <div class="df-data-card-top"><span>SUKU BUNGA · 28 JAN</span><b class="df-data-direction">NAIK</b></div>
-              <div class="df-data-value">88% <i class="df-data-context">peluang</i></div>
-              <div class="df-data-impacts"><span>USD <b class="df-up">▲ Naik</b></span><span>EMAS <b class="df-down">▼ Turun</b></span></div>
-              <small>Dihitung dari harga kontrak Fed Funds</small>
-            </a>
-            <a class="df-data-card" href="https://us-economic-news.netlify.app/terminal#kerja" target="_blank" rel="noopener">
-              <div class="df-data-card-top"><span>PENGANGGURAN · NOV 2026</span><b class="df-data-direction">TURUN</b></div>
-              <div class="df-data-value">4,1% <i>→</i> 4,0%</div>
-              <div class="df-data-impacts"><span>USD <b class="df-up">▲ Naik</b></span><span>EMAS <b class="df-down">▼ Turun</b></span></div>
-              <small>Data resmi Bureau of Labor Statistics</small>
-            </a>
-            <a class="df-data-card" href="https://us-economic-news.netlify.app/terminal#konsumen" target="_blank" rel="noopener">
-              <div class="df-data-card-top"><span>SENTIMEN · DES 2026</span><b class="df-data-direction">NAIK</b></div>
-              <div class="df-data-value">51,5 <i>→</i> 56,4</div>
-              <div class="df-data-impacts"><span>USD <b class="df-up">▲ Naik</b></span><span>EMAS <b class="df-down">▼ Turun</b></span></div>
-              <small>Survei Universitas Michigan</small>
-            </a>
+            <button type="button" class="df-data-card" onclick="openMacroSnapshot('pg-datacenter','Inflation','CPI',1)">
+              <div class="df-data-card-top"><span>INFLASI · CPI</span><b class="df-data-direction" id="dfMacroInflationStatus">MEMUAT</b></div>
+              <div class="df-data-value" id="dfMacroInflationValue">—</div>
+              <div class="df-data-impacts"><span>PREVIOUS <b id="dfMacroInflationPrevious">—</b></span><span>FORECAST <b id="dfMacroInflationForecast">—</b></span></div>
+              <small id="dfMacroInflationMeta">Sumber dan periode menunggu feed</small>
+            </button>
+            <button type="button" class="df-data-card" onclick="openMacroSnapshot('pg-fedoutlook','Rates','Fed',19)">
+              <div class="df-data-card-top"><span>SUKU BUNGA · FED</span><b class="df-data-direction" id="dfMacroRatesStatus">MEMUAT</b></div>
+              <div class="df-data-value" id="dfMacroRatesValue">—</div>
+              <div class="df-data-impacts"><span>PREVIOUS <b id="dfMacroRatesPrevious">—</b></span><span>OBSERVASI <b id="dfMacroRatesDate">—</b></span></div>
+              <small id="dfMacroRatesMeta">Federal Reserve / FRED</small>
+            </button>
+            <button type="button" class="df-data-card" onclick="openMacroSnapshot('pg-datacenter','Employment','Unemployment',12)">
+              <div class="df-data-card-top"><span>PENGANGGURAN · BLS</span><b class="df-data-direction" id="dfMacroJobsStatus">MEMUAT</b></div>
+              <div class="df-data-value" id="dfMacroJobsValue">—</div>
+              <div class="df-data-impacts"><span>PREVIOUS <b id="dfMacroJobsPrevious">—</b></span><span>FORECAST <b id="dfMacroJobsForecast">—</b></span></div>
+              <small id="dfMacroJobsMeta">Sumber dan periode menunggu feed</small>
+            </button>
+            <button type="button" class="df-data-card" onclick="openMacroSnapshot('pg-datacenter','Growth','Consumer',26)">
+              <div class="df-data-card-top"><span>SENTIMEN · KONSUMEN</span><b class="df-data-direction" id="dfMacroSentimentStatus">MEMUAT</b></div>
+              <div class="df-data-value" id="dfMacroSentimentValue">—</div>
+              <div class="df-data-impacts"><span>PREVIOUS <b id="dfMacroSentimentPrevious">—</b></span><span>FORECAST <b id="dfMacroSentimentForecast">—</b></span></div>
+              <small id="dfMacroSentimentMeta">University of Michigan / FRED</small>
+            </button>
           </div>
-          <div class="df-data-note">Snapshot data per 31 Des 2026 · 19.45 WIB. Harga pasar di halaman ini dapat berubah.</div>
+          <div class="df-data-note" id="dfMacroNote">Angka hanya ditampilkan jika tersedia dari feed Fundamental Radar. Data kosong tidak diganti dengan perkiraan.</div>
         </aside>
       </section>
       <footer class="df-landing-footer"><span>© DAFFAFX · ECONOMIC INTELLIGENCE</span><span>DATA LIVE DIMUAT DI DALAM TERMINAL · BUKAN DATA CONTOH</span></footer>
@@ -4042,6 +4042,97 @@ html body .app-shell>.main-wrap>.content{display:flex!important;width:100%!impor
       });
     }
 
+    function macroDisplayValue(value) {
+      if (value === null || value === undefined || value === "" || value === "-") return "Belum tersedia";
+      return String(value);
+    }
+
+    function setMacroCard(prefix, record, sourceFallback) {
+      const valueEl = document.getElementById("dfMacro" + prefix + "Value");
+      const previousEl = document.getElementById("dfMacro" + prefix + "Previous");
+      const forecastEl = document.getElementById("dfMacro" + prefix + "Forecast");
+      const dateEl = document.getElementById("dfMacro" + prefix + "Date");
+      const statusEl = document.getElementById("dfMacro" + prefix + "Status");
+      const metaEl = document.getElementById("dfMacro" + prefix + "Meta");
+      const actual = record && hasCleanValue(record.actual) ? record.actual : null;
+      if (valueEl) valueEl.textContent = macroDisplayValue(actual);
+      if (previousEl) previousEl.textContent = macroDisplayValue(record && record.previous);
+      if (forecastEl) forecastEl.textContent = macroDisplayValue(record && record.forecast);
+      if (dateEl) dateEl.textContent = macroDisplayValue(record && record.date);
+      if (statusEl) {
+        statusEl.textContent = actual !== null ? "DATA TERSEDIA" : "BELUM TERSEDIA";
+        statusEl.style.color = actual !== null ? "#65d69a" : "#d7c18d";
+      }
+      if (metaEl) {
+        const src = record && record.source ? record.source : sourceFallback;
+        const date = record && record.date ? record.date : "";
+        metaEl.textContent = [src, date].filter(Boolean).join(" · ") || "Sumber/periode belum tersedia";
+      }
+    }
+
+    function renderMacroSnapshot() {
+      if (typeof state === "undefined" || !Array.isArray(state.calendar)) return;
+      const latest = (pattern) => getLatestReleasedCalMatch(pattern);
+      const asCalendarRecord = (ev) => ev ? {
+        actual: extractCleanActual(ev.actual) ?? ev.actual,
+        previous: ev.previous,
+        forecast: ev.forecast,
+        date: ev.date ? String(ev.date).slice(0,10) : "—",
+        source: ev.source || "Economic Calendar · BiQuote"
+      } : null;
+
+      const inflationEvent = latest(/(?:consumer price index|\bcpi\s*y\/y\b|\bcpi\s*year over year\b)/i);
+      const inflation = asCalendarRecord(inflationEvent);
+      setMacroCard("Inflation", inflation, "BLS · CPI / Economic Calendar");
+
+      let fedEvent = latest(/(?:fomc interest rate|fed interest rate|federal funds rate)/i);
+      let fed = asCalendarRecord(fedEvent);
+      if (!fed && state.fred?.DFEDTARU && hasCleanValue(state.fred.DFEDTARU.actual)) {
+        const f = state.fred.DFEDTARU;
+        fed = { actual: f.actual, previous: f.previous, date: f.date, source: "FRED · DFEDTARU" };
+      }
+      setMacroCard("Rates", fed, "Federal Reserve / FRED");
+
+      let jobsEvent = latest(/unemployment rate/i);
+      let jobs = asCalendarRecord(jobsEvent);
+      if (!jobs && state.fred?.UNRATE && hasCleanValue(state.fred.UNRATE.actual)) {
+        const f = state.fred.UNRATE;
+        jobs = { actual: f.actual, previous: f.previous, date: f.date, source: "FRED · UNRATE / BLS" };
+      }
+      setMacroCard("Jobs", jobs, "BLS · Unemployment Rate");
+
+      let sentimentEvent = latest(/(?:university of michigan|michigan consumer sentiment|consumer sentiment index)/i);
+      let sentiment = asCalendarRecord(sentimentEvent);
+      if (!sentiment && state.fred?.UMCSENT && hasCleanValue(state.fred.UMCSENT.actual)) {
+        const f = state.fred.UMCSENT;
+        sentiment = { actual: f.actual, previous: f.previous, date: f.date, source: "FRED · UMCSENT / University of Michigan" };
+      }
+      setMacroCard("Sentiment", sentiment, "University of Michigan / FRED");
+
+      const updated = document.getElementById("dfMacroUpdated");
+      if (updated) updated.textContent = "UPDATE " + new Date().toLocaleTimeString("id-ID", {timeZone:"Asia/Jakarta",hour:"2-digit",minute:"2-digit"}) + " WIB";
+    }
+
+    window.openMacroSnapshot = function(pageId, category, searchTerm, indicatorId) {
+      try {
+        if (typeof window.dfNavigate === "function") window.dfNavigate(pageId);
+        if (pageId === "pg-datacenter") {
+          const search = document.getElementById("dcSearch");
+          const filter = document.getElementById("dcCatFilter");
+          if (search) search.value = searchTerm || "";
+          if (filter) filter.value = category || "ALL";
+          if (typeof state !== "undefined" && Number.isFinite(Number(indicatorId))) state.selectedDcId = Number(indicatorId);
+          if (typeof renderDataCenter === "function") renderDataCenter();
+          const table = document.getElementById("dcTableBody");
+          if (table) table.scrollIntoView({behavior:"smooth",block:"center"});
+        } else {
+          window.scrollTo({top:0,behavior:"smooth"});
+        }
+      } catch (error) {
+        console.error("[DaffaFx Macro Snapshot navigation]", error);
+      }
+    };
+
     function renderDataCenter() {
       const search=document.getElementById("dcSearch");
       const category=document.getElementById("dcCatFilter");
@@ -5904,6 +5995,7 @@ html body .app-shell>.main-wrap>.content{display:flex!important;width:100%!impor
         // Render each panel independently. A single widget error must never
         // prevent the calendar, prices, yields, news, or charts from appearing.
         safeRender("overview KPIs", updateOverviewKpis);
+        safeRender("macro snapshot", renderMacroSnapshot);
         safeRender("positioning panel", renderPositioningPanel);
         if (!calChanged) safeRender("economic calendar", () => renderCalendarTable(!silent));
         safeRender("US data center", renderDataCenter);
@@ -6127,6 +6219,7 @@ html body .app-shell>.main-wrap>.content{display:flex!important;width:100%!impor
       safeInit("AI score engine", renderAiScoreEngine);
       safeInit("historical reactions", renderHistReactions);
       safeInit("overview KPIs", updateOverviewKpis);
+      safeInit("macro snapshot", renderMacroSnapshot);
       safeInit("US data center", renderDataCenter);
       safeInit("intermarket matrix", renderIntermarketMatrix);
       safeInit("news feed", renderNewsFeed);
