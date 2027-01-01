@@ -4846,7 +4846,11 @@
 
       const apiBadge = document.getElementById("apiStatusBadge");
       const fredTag = document.getElementById("fredStatusTag");
-      if (!silent) {
+      const safeRender = (name, fn) => {
+        try { fn(); }
+        catch (error) { console.error("[DaffaFx render] " + name, error); }
+      };
+      if (!silent && apiBadge) {
         apiBadge.textContent = "API: LOADING...";
         apiBadge.className = "badge b-neut";
       }
@@ -4858,12 +4862,15 @@
           return readJsonResponse(res);
         })();
 
-        if (!payload || payload.ok === false) throw new Error("Payload invalid");
+        if (!payload || payload.ok === false) {
+          throw new Error(payload?.error || "Payload API tidak valid");
+        }
 
-        if (payload.quotes) {
+        if (payload.quotes && typeof payload.quotes === "object") {
           Object.keys(payload.quotes).forEach((k) => {
-            if (payload.quotes[k] && typeof payload.quotes[k].price === "number" && !Number.isNaN(payload.quotes[k].price)) {
-              state.quotes[k] = { ...(state.quotes[k] || {}), ...payload.quotes[k] };
+            const quote = payload.quotes[k];
+            if (quote && typeof quote.price === "number" && Number.isFinite(quote.price)) {
+              state.quotes[k] = { ...(state.quotes[k] || {}), ...quote };
             }
           });
         }
@@ -4871,9 +4878,8 @@
           state.fred = { ...state.fred, ...payload.fred };
         }
         if (payload.cot) state.cot = payload.cot;
-        if (Array.isArray(payload.news)) {
-          state.news = payload.news;
-        }
+        if (Array.isArray(payload.news)) state.news = payload.news;
+
         state.fredError = payload.apiStatus?.fredError || null;
         state.newsProvider = payload.apiStatus?.fmpNewsProvider || state.newsProvider;
         state.newsUpdatedAt = payload.apiStatus?.newsUpdatedAt || state.newsUpdatedAt || null;
@@ -4888,33 +4894,46 @@
         state.calFromCacheOnly = Boolean(payload.apiStatus?.calendarStale);
 
         saveCachedSnapshot();
-        syncPublicBrowserFeeds(false);
-        renderFedOutlook();
+        safeRender("public fallback feeds", () => syncPublicBrowserFeeds(false));
+        safeRender("Fed outlook", renderFedOutlook);
 
-        const hasFmp = Boolean(payload.apiStatus?.fmpConfigured || payload.apiStatus?.marketFeed);
-        const hasFred = Boolean(payload.apiStatus?.fredConfigured);
-        apiBadge.textContent = hasFmp ? "API: LIVE" : "API: PARTIAL";
-        apiBadge.className = hasFmp ? "badge b-bull" : "badge b-neut";
-        fredTag.textContent = hasFmp && hasFred ? "FMP + FRED: LIVE" : hasFmp ? "FMP: LIVE DATA" : "FRED: BASELINE";
-        fredTag.className = hasFmp || hasFred ? "badge b-bull" : "badge b-neut";
+        const hasMarket = Boolean(payload.apiStatus?.marketFeed || Object.keys(payload.quotes || {}).length);
+        const hasFred = Boolean(payload.apiStatus?.fredConfigured && Object.keys(payload.fred || {}).length);
+        if (apiBadge) {
+          apiBadge.textContent = hasMarket ? "API: LIVE" : "API: PARTIAL";
+          apiBadge.className = hasMarket ? "badge b-bull" : "badge b-neut";
+        }
+        if (fredTag) {
+          fredTag.textContent = hasFred ? "FRED: LIVE" : "FRED: CHECK FEED";
+          fredTag.className = hasFred ? "badge b-bull" : "badge b-neut";
+        }
 
-        document.getElementById("lastUpdateTxt").textContent =
-          "Update: " + new Date().toLocaleTimeString("en-GB", { timeZone: "Asia/Jakarta" }) + " WIB";
+        const lastUpdate = document.getElementById("lastUpdateTxt");
+        if (lastUpdate) {
+          lastUpdate.textContent =
+            "Update: " + new Date().toLocaleTimeString("en-GB", { timeZone: "Asia/Jakarta" }) + " WIB";
+        }
 
-        updateOverviewKpis();
-        renderPositioningPanel();
-        if (!calChanged) renderCalendarTable(!silent);
-        renderDataCenter();
-        renderIntermarketMatrix();
-        renderIntermarketInspector(state.selectedImSym);
-        renderNewsFeed();
-        recalcFundamentalScore();
-        maybeRunAutoFundamentalAnalysis();
+        // Render each panel independently. A single widget error must never
+        // prevent the calendar, prices, yields, news, or charts from appearing.
+        safeRender("overview KPIs", updateOverviewKpis);
+        safeRender("positioning panel", renderPositioningPanel);
+        if (!calChanged) safeRender("economic calendar", () => renderCalendarTable(!silent));
+        safeRender("US data center", renderDataCenter);
+        safeRender("intermarket matrix", renderIntermarketMatrix);
+        safeRender("intermarket inspector", () => renderIntermarketInspector(state.selectedImSym));
+        safeRender("news feed", renderNewsFeed);
+        safeRender("fundamental score", recalcFundamentalScore);
+        safeRender("automatic fundamental analysis", maybeRunAutoFundamentalAnalysis);
       } catch (err) {
         lastFullDataSyncMs = 0;
-        apiBadge.textContent = "API: RETRYING...";
-        apiBadge.className = "badge b-bear";
-        syncPublicBrowserFeeds(false);
+        console.error("[DaffaFx data load]", err);
+        if (apiBadge) {
+          apiBadge.textContent = "API: RETRYING";
+          apiBadge.className = "badge b-bear";
+          apiBadge.title = String(err?.message || err);
+        }
+        safeRender("public fallback feeds after API error", () => syncPublicBrowserFeeds(false));
       } finally {
         isSyncingFullData = false;
       }
