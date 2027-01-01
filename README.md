@@ -45,7 +45,7 @@ BiQuote menyediakan angka kalender tetapi tidak menerbitkan jaminan SLA bahwa se
 ### FRED
 
 - Opsional. Tambahkan `FRED_API_KEY` untuk seri makro historis seperti DFII10, FEDFUNDS, CPIAUCSL, CPILFESL, PCEPILFE, PPIACO, UNRATE, ICSA, CCSA, GDP, dan INDPRO.
-- Cache 30 menit karena mayoritas seri tidak berubah setiap detik.
+- Cache 60 menit karena mayoritas seri makro diperbarui harian atau bulanan.
 
 ### Gemini
 
