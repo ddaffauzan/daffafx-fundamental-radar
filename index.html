@@ -4041,6 +4041,22 @@ html body .app-shell>.main-wrap>.content{display:flex!important;width:100%!impor
     }
 
     function getIndicatorSeriesData(ind) {
+      if (ind.id === 10) {
+        const five = state.fred?.T5YIE, ten = state.fred?.T10YIE;
+        const fmt = value => Number.isFinite(Number(value)) ? Number(value).toFixed(2) + "%" : "—";
+        const fiveHistory = five?.history || [], tenHistory = ten?.history || [];
+        const latestDate = [five?.date,ten?.date].filter(Boolean).sort().pop() || "Belum tersedia";
+        const latestFive = fiveHistory[fiveHistory.length-1], latestTen = tenHistory[tenHistory.length-1];
+        const prevFive = fiveHistory[fiveHistory.length-2], prevTen = tenHistory[tenHistory.length-2];
+        if (latestFive || latestTen) return {
+          actual: "5Y " + fmt(latestFive?.value) + " · 10Y " + fmt(latestTen?.value),
+          previous: "5Y " + fmt(prevFive?.value) + " · 10Y " + fmt(prevTen?.value),
+          forecast: getIndicatorForecastFromCalendar(ind.name),
+          date: latestDate,
+          status: "LIVE_FRED_BREAKEVEN",
+          history: tenHistory
+        };
+      }
       const derivedSpecs = {
         1:["CPIAUCSL",12], 2:["CPIAUCSL",1],
         3:["CPILFESL",12], 4:["CPILFESL",1],
