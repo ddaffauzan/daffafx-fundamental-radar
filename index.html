@@ -965,6 +965,25 @@
     @media(max-width:700px){.df-market-ticker{margin-bottom:13px}.df-ticker-label{padding:10px 11px;font-size:8px}.df-ticker-item{padding:10px 15px}.df-ticker-price{font-size:11px}}
     @media(prefers-reduced-motion:reduce){.df-ticker-track{animation:none}}
 
+
+/* DaffaFx wide horizontal terminal navigation */
+.app-shell{display:flex;flex-direction:column;width:100%;min-height:100vh;max-width:none}
+.sidebar{width:100%;height:auto;min-height:0;position:relative;top:auto;overflow:visible;flex:0 0 auto;padding:10px 22px 0;border:0;gap:0}
+.brand{width:100%;padding:6px 2px 10px;border:0}
+.brand-logo{width:54px;height:54px;flex-basis:54px}
+.sidebar>.box-note{display:none}
+.main-wrap{width:100%;min-width:0;max-width:none}
+.topbar{position:relative;top:auto;width:100%;padding:7px 22px 10px;border-top:1px solid #171717;border-bottom:0}
+.nav-list{display:flex;flex-direction:row;align-items:stretch;gap:6px;width:100%;padding:10px 22px 12px;overflow-x:auto;overflow-y:hidden;white-space:nowrap;scrollbar-width:thin;scrollbar-color:#80652f #101010;background:#050505;border-top:1px solid rgba(214,174,82,.2);border-bottom:1px solid rgba(214,174,82,.25)}
+.nav-item{width:auto;min-width:max-content;flex:0 0 auto;padding:10px 13px;border:1px solid #29251b;border-radius:7px;text-align:center;font-size:12px;color:#c2b58f;background:#0b0b0b}
+.nav-item.active{border-color:#b9944a;color:#f1d58d;background:linear-gradient(135deg,#211a0c,#100e09)}
+.nav-num{margin-right:6px;color:#a98a49}
+.content{width:100%;max-width:none;padding:20px 24px 28px}
+.page-view{width:100%}
+@media(min-width:1500px){.content{padding-left:32px;padding-right:32px}}
+@media(max-width:960px){.sidebar{position:relative;left:auto;width:100%;height:auto;box-shadow:none}.sidebar.open{left:auto}.mobile-menu-btn{display:none!important}.topbar{padding:8px 12px}.nav-list{padding:9px 12px}.content{padding:14px 12px 22px}}
+@media(max-width:600px){.brand-logo{width:46px;height:46px;flex-basis:46px}.brand-name{font-size:16px}.topbar{align-items:flex-start}.topbar>div:first-child{width:100%}.clocks{gap:5px}.clock-pill{font-size:10px;padding:4px 6px}.status-bar{width:100%;gap:6px}.nav-item{padding:9px 11px;font-size:11px}}
+
 </style>
 </head>
 
@@ -1070,19 +1089,7 @@
         </div>
       </div>
 
-      <div class="nav-list" id="navList">
-        <button class="nav-item active" data-page="pg-overview" onclick="window.dfNavigate('pg-overview')"><span><span class="nav-num">01</span>Overview &amp; SOP</span></button>
-        <button class="nav-item" data-page="pg-calendar" onclick="window.dfNavigate('pg-calendar')"><span><span class="nav-num">02</span>Economic Calendar</span></button>
-        <button class="nav-item" data-page="pg-datacenter" onclick="window.dfNavigate('pg-datacenter')"><span><span class="nav-num">03</span>US Data Center (29)</span></button>
-        <button class="nav-item" data-page="pg-fedoutlook" onclick="window.dfNavigate('pg-fedoutlook')"><span><span class="nav-num">04</span>Fed &amp; Inflation Outlook</span></button>
-        <button class="nav-item" data-page="pg-intermarket" onclick="window.dfNavigate('pg-intermarket')"><span><span class="nav-num">05</span>Intermarket Analysis</span></button>
-        <button class="nav-item" data-page="pg-flow" onclick="window.dfNavigate('pg-flow')"><span><span class="nav-num">06</span>Institutional Flow</span></button>
-        <button class="nav-item" data-page="pg-gold" onclick="window.dfNavigate('pg-gold')"><span><span class="nav-num">07</span>Gold Market Analysis</span></button>
-        <button class="nav-item" data-page="pg-geo" onclick="window.dfNavigate('pg-geo')"><span><span class="nav-num">08</span>Geopolitical Monitor</span></button>
-        <button class="nav-item" data-page="pg-ai" onclick="window.dfNavigate('pg-ai')"><span><span class="nav-num">09</span>AI Analyzer &amp; Chat</span></button>
-        <button class="nav-item" data-page="pg-history" onclick="window.dfNavigate('pg-history')"><span><span class="nav-num">10</span>US Economic Analysis</span></button>
-        <button class="nav-item" data-page="pg-news" onclick="window.dfNavigate('pg-news')"><span><span class="nav-num">11</span>Live News &amp; Sources</span></button>
-      </div>
+      
 
       <div class="box-note" style="margin-top:auto;font-size:11px;color:var(--muted);">
         <strong style="color:var(--text);display:block;margin-bottom:3px;">Integritas Data Real</strong>
@@ -1109,6 +1116,20 @@
           <button class="btn" id="btnScreenFull" onclick="togglePageFullscreen()">FULL LAYAR</button>
         </div>
       </header>
+
+      <div class="nav-list" id="navList">
+        <button class="nav-item active" data-page="pg-overview" onclick="window.dfNavigate('pg-overview')"><span><span class="nav-num">01</span>Overview &amp; SOP</span></button>
+        <button class="nav-item" data-page="pg-calendar" onclick="window.dfNavigate('pg-calendar')"><span><span class="nav-num">02</span>Economic Calendar</span></button>
+        <button class="nav-item" data-page="pg-datacenter" onclick="window.dfNavigate('pg-datacenter')"><span><span class="nav-num">03</span>US Data Center (29)</span></button>
+        <button class="nav-item" data-page="pg-fedoutlook" onclick="window.dfNavigate('pg-fedoutlook')"><span><span class="nav-num">04</span>Fed &amp; Inflation Outlook</span></button>
+        <button class="nav-item" data-page="pg-intermarket" onclick="window.dfNavigate('pg-intermarket')"><span><span class="nav-num">05</span>Intermarket Analysis</span></button>
+        <button class="nav-item" data-page="pg-flow" onclick="window.dfNavigate('pg-flow')"><span><span class="nav-num">06</span>Institutional Flow</span></button>
+        <button class="nav-item" data-page="pg-gold" onclick="window.dfNavigate('pg-gold')"><span><span class="nav-num">07</span>Gold Market Analysis</span></button>
+        <button class="nav-item" data-page="pg-geo" onclick="window.dfNavigate('pg-geo')"><span><span class="nav-num">08</span>Geopolitical Monitor</span></button>
+        <button class="nav-item" data-page="pg-ai" onclick="window.dfNavigate('pg-ai')"><span><span class="nav-num">09</span>AI Analyzer &amp; Chat</span></button>
+        <button class="nav-item" data-page="pg-history" onclick="window.dfNavigate('pg-history')"><span><span class="nav-num">10</span>US Economic Analysis</span></button>
+        <button class="nav-item" data-page="pg-news" onclick="window.dfNavigate('pg-news')"><span><span class="nav-num">11</span>Live News &amp; Sources</span></button>
+      </div>
       <script>
         // Standalone clock updater: keeps the header clocks alive even if another app module fails.
         (function startHeaderClocks() {
