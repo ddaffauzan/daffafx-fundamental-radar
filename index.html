@@ -932,7 +932,7 @@
 
         <section class="page-view" id="pg-datacenter">
           <div class="card"><div class="card-head"><span class="card-title">PROBABILITAS KEPUTUSAN FED — CME FEDWATCH</span><span class="badge b-neut">ESTIMASI MODEL · BUKAN DATA CME</span></div>
-<div class="fed-meeting-head"><div><div class="fed-meeting-kicker">RAPAT FOMC</div><div class="fed-meeting-date">28 JANUARI 2027</div><div id="fedProbUpdated" class="fed-meeting-meta">Mengambil data makro terbaru…</div></div><div class="fed-rate-box"><span>FED TARGET RANGE</span><strong id="fedCurrentRange">—</strong></div></div>
+<div class="fed-meeting-head"><div><div class="fed-meeting-kicker">RAPAT FOMC</div><div class="fed-meeting-date">26–27 JANUARI 2027 · KEPUTUSAN 27 JAN</div><div id="fedProbUpdated" class="fed-meeting-meta">Mengambil data makro terbaru…</div></div><div class="fed-rate-box"><span>FED TARGET RANGE</span><strong id="fedCurrentRange">—</strong></div></div>
 <div id="fedProbContent" class="fed-prob-content"><div class="fed-prob-loading">Menghitung peluang naik, tahan, dan turun dari data terbaru…</div></div><div id="fedProbConclusion" class="fed-prob-conclusion">Kesimpulan otomatis akan muncul setelah data berhasil dimuat.</div>
 <p class="fed-source-note">CME FedWatch resmi menghitung probabilitas dari 30-Day Fed Funds Futures. API integrasi langsung CME memerlukan API ID/OAuth berlisensi. Persentase di atas adalah estimasi model DaffaFx, bukan probabilitas resmi CME. <a href="https://www.cmegroup.com/markets/interest-rates/cme-fedwatch-tool.html" target="_blank" rel="noopener">CME FedWatch ↗</a></p></div></div>
             <div class="card">
@@ -4664,7 +4664,7 @@
       const target=document.getElementById("foMacroAiResult");if(!target)return;
       macroOutlookRunning=true;macroOutlookLastRun=now;target.textContent="Asisten DaffaFX sedang membaca inflasi, tenaga kerja, yield, dan berita…";
       try{
-        const response=await fetch("/api/fed-outlook",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({meetingDate:"2027-01-28"}),cache:"no-store"});
+        const response=await fetch("/api/fed-outlook",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({meetingDate:"2027-01-27"}),cache:"no-store"});
         const data=await readJsonResponse(response);if(!response.ok||!data.ok)throw new Error(data.error||"Analisis belum tersedia");
         renderFedProbabilities(data);
         const bias=String(data.goldBias||"BELUM JELAS").toUpperCase(),color=bias.includes("BULLISH")?"var(--bull-txt)":bias.includes("BEARISH")?"var(--bear-txt)":"var(--warn-txt)";
