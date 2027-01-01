@@ -2216,27 +2216,27 @@ html body .app-shell>.main-wrap>.content{display:flex!important;width:100%!impor
       { id: 6, name: "Core PCE", cat: "Inflation", fred: "PCEPILFE", freq: "MONTHLY", src: "U.S. BEA", higherGold: false, forecastRef: "-" },
       { id: 7, name: "PPI", cat: "Inflation", fred: "PPIACO", freq: "MONTHLY", src: "U.S. BLS", higherGold: false, forecastRef: "-" },
       { id: 8, name: "Core PPI", cat: "Inflation", fred: "PPIACO", freq: "MONTHLY", src: "U.S. BLS", higherGold: false, forecastRef: "-" },
-      { id: 9, name: "Inflation Expectations", cat: "Inflation", fred: null, freq: "MONTHLY", src: "Univ. of Michigan / Fed", higherGold: false, forecastRef: "-" },
-      { id: 10, name: "5Y & 10Y Breakeven Inflation", cat: "Inflation", fred: null, freq: "DAILY", src: "FRED / US Treasury", higherGold: true, forecastRef: "-" },
+      { id: 9, name: "Inflation Expectations (1Y)", cat: "Inflation", fred: "EXPINF1YR", freq: "MONTHLY", src: "Federal Reserve Bank of Cleveland / FRED", higherGold: false, forecastRef: "-" },
+      { id: 10, name: "10Y Breakeven Inflation", cat: "Inflation", fred: "T10YIE", freq: "DAILY", src: "FRED / US Treasury", higherGold: true, forecastRef: "-" },
       { id: 11, name: "Nonfarm Payrolls (NFP)", cat: "Employment", fred: "PAYEMS", freq: "MONTHLY", src: "U.S. BLS / FMP", higherGold: false, forecastRef: "-" },
       { id: 12, name: "Unemployment Rate (Tingkat Pengangguran)", cat: "Employment", fred: "UNRATE", freq: "MONTHLY", src: "U.S. BLS / FMP", higherGold: true, forecastRef: "-" },
-      { id: 13, name: "Average Hourly Earnings", cat: "Employment", fred: null, freq: "MONTHLY", src: "U.S. BLS", higherGold: false, forecastRef: "-" },
+      { id: 13, name: "Average Hourly Earnings", cat: "Employment", fred: "CES0500000003", freq: "MONTHLY", src: "U.S. BLS / FRED", higherGold: false, forecastRef: "-" },
       { id: 14, name: "Initial Jobless Claims", cat: "Employment", fred: "ICSA", freq: "WEEKLY", src: "U.S. DOL / FMP", higherGold: true, forecastRef: "-" },
       { id: 15, name: "Continuing Jobless Claims", cat: "Employment", fred: "CCSA", freq: "WEEKLY", src: "U.S. Dept. of Labor", higherGold: true, forecastRef: "-" },
-      { id: 16, name: "Labor Force Participation", cat: "Employment", fred: null, freq: "MONTHLY", src: "U.S. BLS", higherGold: false, forecastRef: "-" },
-      { id: 17, name: "JOLTS Job Openings", cat: "Employment", fred: null, freq: "MONTHLY", src: "U.S. BLS", higherGold: false, forecastRef: "-" },
+      { id: 16, name: "Labor Force Participation", cat: "Employment", fred: "CIVPART", freq: "MONTHLY", src: "U.S. BLS / FRED", higherGold: false, forecastRef: "-" },
+      { id: 17, name: "JOLTS Job Openings", cat: "Employment", fred: "JTSJOL", freq: "MONTHLY", src: "U.S. BLS / FRED", higherGold: false, forecastRef: "-" },
       { id: 18, name: "ADP Employment", cat: "Employment", fred: null, freq: "MONTHLY", src: "ADP Research", higherGold: false, forecastRef: "-" },
       { id: 19, name: "Fed Funds Rate (Suku Bunga Acuan)", cat: "Rates", fred: "FEDFUNDS", freq: "FOMC / DAILY", src: "Federal Reserve / FRED", higherGold: false, forecastRef: "4.25%" },
       { id: 20, name: "US10Y Real Yield (TIPS)", cat: "Rates", fred: "DFII10", freq: "DAILY", src: "U.S. Treasury / FRED", higherGold: false, forecastRef: "-" },
-      { id: 21, name: "GDP Growth", cat: "Growth", fred: "GDP", freq: "QUARTERLY", src: "U.S. BEA / FMP", higherGold: false, forecastRef: "-" },
-      { id: 22, name: "Retail Sales", cat: "Growth", fred: "RETAIL", freq: "MONTHLY", src: "U.S. Census / FMP", higherGold: false, forecastRef: "-" },
+      { id: 21, name: "GDP Growth", cat: "Growth", fred: "GDP", freq: "QUARTERLY", src: "U.S. BEA / FRED", higherGold: false, forecastRef: "-" },
+      { id: 22, name: "Retail Sales", cat: "Growth", fred: "RSAFS", freq: "MONTHLY", src: "U.S. Census / FRED", higherGold: false, forecastRef: "-" },
       { id: 23, name: "Industrial Production", cat: "Growth", fred: "INDPRO", freq: "MONTHLY", src: "Federal Reserve / FMP", higherGold: false, forecastRef: "-" },
-      { id: 24, name: "ISM Manufacturing PMI", cat: "Growth", fred: null, freq: "MONTHLY", src: "ISM", higherGold: false, forecastRef: "-" },
+      { id: 24, name: "ISM Manufacturing PMI", cat: "Growth", fred: "NAPM", freq: "MONTHLY", src: "ISM / FRED", higherGold: false, forecastRef: "-" },
       { id: 25, name: "ISM Services PMI", cat: "Growth", fred: null, freq: "MONTHLY", src: "ISM", higherGold: false, forecastRef: "-" },
-      { id: 26, name: "Consumer Confidence / Sentiment", cat: "Growth", fred: "SENTIMENT", freq: "MONTHLY", src: "Univ. of Michigan / FMP", higherGold: false, forecastRef: "-" },
-      { id: 27, name: "Durable Goods Orders", cat: "Growth", fred: "DURABLE", freq: "MONTHLY", src: "U.S. Census / FMP", higherGold: false, forecastRef: "-" },
-      { id: 28, name: "Housing Starts", cat: "Growth", fred: "HOUSING", freq: "MONTHLY", src: "U.S. Census / FMP", higherGold: false, forecastRef: "-" },
-      { id: 29, name: "Existing Home Sales", cat: "Growth", fred: null, freq: "MONTHLY", src: "NAR", higherGold: false, forecastRef: "-" }
+      { id: 26, name: "Consumer Confidence / Sentiment", cat: "Growth", fred: "UMCSENT", freq: "MONTHLY", src: "Univ. of Michigan / FRED", higherGold: false, forecastRef: "-" },
+      { id: 27, name: "Durable Goods Orders", cat: "Growth", fred: "DGORDER", freq: "MONTHLY", src: "U.S. Census / FRED", higherGold: false, forecastRef: "-" },
+      { id: 28, name: "Housing Starts", cat: "Growth", fred: "HOUST", freq: "MONTHLY", src: "U.S. Census / FRED", higherGold: false, forecastRef: "-" },
+      { id: 29, name: "Existing Home Sales", cat: "Growth", fred: "EXHOSLUSM495S", freq: "MONTHLY", src: "NAR / FRED", higherGold: false, forecastRef: "-" }
     ];
 
     const INTERMARKET_GUIDE = {
@@ -4026,7 +4026,32 @@ html body .app-shell>.main-wrap>.content{display:flex!important;width:100%!impor
       return formatCalendarValue(match, match.forecast);
     }
 
+    function deriveIndexRateSeries(seriesId, lagMonths) {
+      const raw = (state.fred?.[seriesId]?.history || []).slice().sort((a,b)=>String(a.date).localeCompare(String(b.date)));
+      if (raw.length <= lagMonths) return null;
+      const derived = [];
+      for (let i=lagMonths;i<raw.length;i++) {
+        const current=Number(raw[i].value), base=Number(raw[i-lagMonths].value);
+        if (!Number.isFinite(current) || !Number.isFinite(base) || base===0) continue;
+        derived.push({date:raw[i].date,value:Number((((current/base)-1)*100).toFixed(3))});
+      }
+      if (!derived.length) return null;
+      const last=derived[derived.length-1], prev=derived[derived.length-2];
+      return {actual:last.value.toFixed(2)+"%",previous:prev ? prev.value.toFixed(2)+"%" : "-",forecast:getIndicatorForecastFromCalendar(seriesId==="CPIAUCSL"||seriesId==="CPILFESL"?"CPI":seriesId),date:last.date,status:"DERIVED_FRED_RATE",history:derived};
+    }
+
     function getIndicatorSeriesData(ind) {
+      const derivedSpecs = {
+        1:["CPIAUCSL",12], 2:["CPIAUCSL",1],
+        3:["CPILFESL",12], 4:["CPILFESL",1],
+        5:["PCEPI",12], 6:["PCEPILFE",12],
+        7:["PPIACO",1], 8:["PPICOR",1]
+      };
+      if (derivedSpecs[ind.id]) {
+        const [seriesId,lag] = derivedSpecs[ind.id];
+        const derived = deriveIndexRateSeries(seriesId,lag);
+        if (derived) return {...derived,forecast:getIndicatorForecastFromCalendar(ind.name)};
+      }
       if (ind.fred === "FEDFUNDS") {
         const fedInfo = resolveLatestFedFundsRate();
         const upper = state.fred?.DFEDTARU?.history || [];
@@ -4088,7 +4113,7 @@ html body .app-shell>.main-wrap>.content{display:flex!important;width:100%!impor
             forecast: formatNfpValue(calNfp.forecast),
             date: String(calNfp.date || "").slice(0, 10) || "-",
             status: "LIVE_NFP",
-            history: []
+            history: state.fred?.PAYEMS?.history || []
           };
         }
       }
