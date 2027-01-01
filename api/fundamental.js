@@ -27,5 +27,5 @@ export default async function handler(req,res){
  const ai=await callGemini(SYSTEM,task+"\n\nSNAPSHOT:\n"+JSON.stringify(s),mode==="quick"?420:2200); const analysis=ai.text;
  const parsed = extractBias(mode, analysis);
  return res.status(200).json({ok:true,mode,engine:ai.engine,model:ai.model,analysis,...parsed,dataTimestamp:s.timestamp,generatedAt:Date.now(),dataQuality:{fredConfigured:!!s.apiStatus?.fredConfigured,fmpConfigured:!!s.apiStatus?.fmpConfigured,newsProvider:s.apiStatus?.fmpNewsProvider,newsCount:s.news.length,calendarCount:s.calendar.length,quoteKeys:Object.keys(s.quotes),fredKeys:Object.keys(s.fred),cotAvailable:s.cot?.available!==false,cotReportDate:s.cot?.reportDate||null,cotStale:Boolean(s.cot?.stale)}});
- }catch(e){return res.status(200).json({ok:false,mode,error:String(e&&e.message||e),analysis:"AI tidak tersedia. Periksa GEMINI_API_KEY dan log deployment. Tidak ada bias yang dibuat.",generatedAt:Date.now()});}
+ }catch(e){return res.status(200).json({ok:false,mode,error:String(e&&e.message||e),analysis:"Layanan AI Cloudflare Workers AI belum dapat dihubungi. Periksa konfigurasi Cloudflare pada Environment Variables Vercel. Tidak ada bias yang dibuat.",generatedAt:Date.now()});}
 }
