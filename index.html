@@ -4082,8 +4082,12 @@ html body .app-shell>.main-wrap>.content{display:flex!important;width:100%!impor
       } : null;
 
       const inflationEvent = latest(/(?:consumer price index|\bcpi\s*y\/y\b|\bcpi\s*year over year\b)/i);
-      const inflation = asCalendarRecord(inflationEvent);
-      setMacroCard("Inflation", inflation, "BLS · CPI / Economic Calendar");
+      let inflation = asCalendarRecord(inflationEvent);
+      if (!inflation && state.fred?.CPIAUCSL && hasCleanValue(state.fred.CPIAUCSL.actual)) {
+        const f = state.fred.CPIAUCSL;
+        inflation = { actual: f.actual, previous: f.previous, date: f.date, source: "FRED · CPIAUCSL (indeks CPI)" };
+      }
+      setMacroCard("Inflation", inflation, "BLS / FRED · CPI");
 
       let fedEvent = latest(/(?:fomc interest rate|fed interest rate|federal funds rate)/i);
       let fed = asCalendarRecord(fedEvent);
