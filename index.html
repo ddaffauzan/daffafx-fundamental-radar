@@ -312,6 +312,34 @@
     .fo-outlook-layout > .card { width:100%; min-width:0; }
     .fo-outlook-layout #foChart { min-height:300px !important; }
     .fo-outlook-layout .svg-chart { height:320px; }
+    .inflation-monitor-card { border-color:rgba(214,174,82,.42); background:linear-gradient(145deg,#11100d 0%,#090909 58%,#0d0c09 100%); }
+    .inflation-monitor-hero { display:grid;grid-template-columns:minmax(220px,.82fr) minmax(0,1.5fr);gap:12px;margin:14px 0;padding:14px;border:1px solid rgba(214,174,82,.28);border-radius:10px;background:radial-gradient(circle at 8% 0%,rgba(214,174,82,.13),transparent 48%),#090909; }
+    .inflation-lead,.inflation-insight { min-width:0;padding:8px 10px; }
+    .inflation-lead { border-right:1px solid rgba(214,174,82,.22); }
+    .inflation-eyebrow { color:#c5a45a;font-size:10px;font-weight:800;letter-spacing:1.5px; }
+    .inflation-big { color:#f2d58d;font-size:38px;font-weight:850;letter-spacing:-1.2px;line-height:1.15;margin:9px 0 5px;font-variant-numeric:tabular-nums; }
+    .inflation-muted { color:var(--muted);font-size:11px;line-height:1.65; }
+    .inflation-source-line { color:#9c8757;font-size:10px;margin-top:12px; }
+    .inflation-status-title { color:#e8d5a4;font-size:17px;font-weight:800;margin:7px 0; }
+    .inflation-insight p { color:#bcb8ae;font-size:12px;line-height:1.7;margin:5px 0; }
+    .inflation-impact-pills { display:flex;gap:8px;flex-wrap:wrap;margin-top:10px; }
+    .inflation-impact-pills span { border:1px solid rgba(214,174,82,.3);border-radius:20px;padding:5px 10px;color:#e4d1a0;font-size:10px;font-weight:800; }
+    .inflation-stat-strip { display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin:10px 0 14px; }
+    .inflation-stat-strip>div { background:#0a0a0a;border:1px solid var(--border);border-radius:8px;padding:11px 13px;min-width:0; }
+    .inflation-stat-strip small { display:block;color:var(--muted);font-size:10px;font-weight:800;letter-spacing:.7px; }
+    .inflation-stat-strip strong { display:block;color:var(--text);font-size:22px;margin:6px 0 3px;font-variant-numeric:tabular-nums; }
+    .inflation-stat-strip span { display:block;color:var(--muted);font-size:10px;line-height:1.5; }
+    .inflation-chart-wrap { border:1px solid var(--border);border-radius:8px;background:#080808;padding:12px;margin:12px 0 16px; }
+    .inflation-chart-head { display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;color:#d8c28b;font-size:10px;letter-spacing:.7px;margin-bottom:8px; }
+    .inflation-chart { width:100%;min-height:180px; }
+    .inflation-prob-grid { display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin-top:12px; }
+    .inflation-prob-card { background:#090909;border:1px solid var(--border);border-radius:8px;padding:12px;min-width:0; }
+    .inflation-prob-card>span { display:block;color:var(--muted);font-size:10px;font-weight:800;letter-spacing:1px; }
+    .inflation-prob-card strong { display:block;font-size:24px;color:#e7d5a4;margin:6px 0; }
+    .inflation-prob-card small { color:var(--muted);font-size:10px; }
+    .inflation-track { height:6px;background:#26231c;border-radius:10px;overflow:hidden;margin:8px 0; }
+    .inflation-track i { display:block;height:100%;border-radius:10px; }
+    @media(max-width:700px){.inflation-monitor-hero{grid-template-columns:1fr}.inflation-lead{border-right:0;border-bottom:1px solid rgba(214,174,82,.22);padding-bottom:14px}.inflation-big{font-size:32px}.inflation-stat-strip{grid-template-columns:1fr}.inflation-prob-grid{grid-template-columns:1fr}}
     .chart-shell.is-fullscreen {
       position: fixed;
       inset: 0;
@@ -1017,23 +1045,33 @@
           <div class="grid-2">
             <div class="card" style="grid-column:1/-1;">
               <div class="card-head"><span class="card-title">PROBABILITAS KEPUTUSAN FED — CME FEDWATCH RESMI</span><span class="badge b-bull">SUMBER RESMI CME</span></div>
-              <p style="color:var(--muted);font-size:12px;line-height:1.7;">Widget FedWatch resmi CME ditampilkan langsung di terminal ini. Pilih tanggal rapat untuk melihat distribusi peluang target rate yang dihitung CME dari harga 30-Day Fed Funds Futures. Data publik CME dapat memiliki jeda minimal satu jam.</p>
-              <div class="box-note" style="margin-top:10px;border-color:#5a4720;background:linear-gradient(135deg,#15120b,#090909);">
-                <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
-                  <span class="badge b-neut">AKSES EMBED TERBATAS</span>
-                  <strong style="font-size:14px;">CME FedWatch resmi dibuka melalui situs CME</strong>
+              <p style="color:var(--muted);font-size:12px;line-height:1.7;">Probabilitas keputusan suku bunga harus berasal dari distribusi target rate CME atau perhitungan yang dapat ditelusuri ke harga 30-Day Fed Funds Futures. Terminal tidak akan mengisi angka jika feed resmi/futures tidak tersedia.</p>
+              <div class="inflation-monitor-hero" style="margin-top:12px;">
+                <div class="inflation-lead">
+                  <div class="inflation-eyebrow">RAPAT FOMC BERIKUTNYA</div>
+                  <div class="inflation-big" style="font-size:25px;">27 JAN 2027</div>
+                  <div class="inflation-muted">Keputusan 14:00 ET · 28 Januari WIB</div>
+                  <div class="inflation-source-line">Tanggal rapat: Federal Reserve · Probabilitas: belum tersedia</div>
                 </div>
-                <p style="color:var(--muted);margin-top:8px;line-height:1.7;">CME membatasi pemuatan tool pada sebagian browser atau domain pihak ketiga. Agar tidak menampilkan panel rusak atau angka buatan, probabilitas rapat tidak direka di sini. Gunakan tautan resmi untuk melihat distribusi target rate terbaru langsung dari CME.</p>
-                <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;">
-                  <a class="btn btn-ai" href="https://www.cmegroup.com/markets/interest-rates/cme-fedwatch-tool.html" target="_blank" rel="noopener">BUKA CME FEDWATCH RESMI ↗</a>
-                  <a class="btn" href="https://www.cmegroup.com/markets/interest-rates/stirs/30-day-federal-fund.html" target="_blank" rel="noopener">30-DAY FED FUNDS FUTURES ↗</a>
+                <div class="inflation-insight">
+                  <div class="inflation-eyebrow">STATUS DATA PROBABILITAS</div>
+                  <div class="inflation-status-title">BELUM DAPAT DIVERIFIKASI</div>
+                  <p>CME menyediakan FedWatch API melalui akses berlisensi dan autentikasi. Koneksi API resmi belum tersedia pada konfigurasi server ini. Karena itu, peluang naik / tahan / turun tidak ditampilkan sebagai angka.</p>
+                  <p class="inflation-muted">Tidak menggunakan angka dari prediksi pihak ketiga sebagai pengganti data futures resmi.</p>
                 </div>
               </div>
-              <div style="display:flex;gap:12px;flex-wrap:wrap;margin-top:10px;">
-                <a class="btn" href="https://www.cmegroup.com/markets/interest-rates/cme-fedwatch-tool.html" target="_blank" rel="noopener">BUKA CME FEDWATCH ↗</a>
-                <a class="btn" href="https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm" target="_blank" rel="noopener">KALENDER FOMC RESMI ↗</a>
+              <div class="inflation-prob-grid" aria-label="Probabilitas keputusan FOMC">
+                <div class="inflation-prob-card"><span>NAIK</span><strong>—</strong><div class="inflation-track"><i style="width:0%;background:#e36b62;"></i></div><small>Feed belum tersedia</small></div>
+                <div class="inflation-prob-card"><span>TAHAN</span><strong>—</strong><div class="inflation-track"><i style="width:0%;background:#d6ae52;"></i></div><small>Feed belum tersedia</small></div>
+                <div class="inflation-prob-card"><span>TURUN</span><strong>—</strong><div class="inflation-track"><i style="width:0%;background:#54b98b;"></i></div><small>Feed belum tersedia</small></div>
               </div>
-              <p style="font-size:10.5px;color:var(--muted);margin-top:9px;">Sumber probabilitas: CME FedWatch. Angka CME ditampilkan apa adanya dan dapat tertunda sesuai ketentuan feed CME; jika widget dibatasi browser/CME, gunakan tombol buka CME.</p>
+              <div class="inflation-muted" style="margin-top:10px;">Metodologi yang diperlukan: distribusi target-rate CME FedWatch dari harga 30-Day Fed Funds Futures, dengan pembobotan hari sebelum/sesudah rapat. CME menyatakan API memerlukan entitlement/OAuth; tanpa feed tersebut tidak ada estimasi yang layak dihitung di sisi browser.</div>
+              <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;">
+                <a class="btn btn-ai" href="https://www.cmegroup.com/markets/interest-rates/cme-fedwatch-tool.html" target="_blank" rel="noopener">BUKA CME FEDWATCH RESMI ↗</a>
+                <a class="btn" href="https://www.cmegroup.com/market-data/market-data-api/fedwatch-api.html" target="_blank" rel="noopener">DOKUMENTASI API CME ↗</a>
+                <a class="btn" href="https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm" target="_blank" rel="noopener">KALENDER FOMC ↗</a>
+              </div>
+              <p id="foFedwatchMeta" style="font-size:10.5px;color:var(--muted);margin-top:9px;">Sumber acuan: CME Group · 30-Day Fed Funds Futures · status: belum terhubung ke feed probabilitas.</p>
             </div>
             <div class="card">
               <div class="card-head"><span class="card-title">Perubahan Batas Atas Target Rate</span><span class="badge b-neut">FRED DFEDTARU</span></div>
@@ -1044,8 +1082,31 @@
             </div>
           </div>
 
-          <div class="card">
+          <div class="card inflation-monitor-card">
             <div class="card-head"><span class="card-title">US INFLATION MONITOR</span><span class="badge b-neut">BLS / BEA VIA FRED</span></div>
+            <div class="inflation-monitor-hero">
+              <div class="inflation-lead">
+                <div class="inflation-eyebrow">HEADLINE CPI · PERUBAHAN BULANAN</div>
+                <div class="inflation-big" id="foCpiMom">—</div>
+                <div class="inflation-muted" id="foCpiMomMeta">Menunggu observasi CPI terbaru</div>
+                <div class="inflation-source-line">CPI-U seasonally adjusted · FRED CPIAUCSL / BLS</div>
+              </div>
+              <div class="inflation-insight">
+                <div class="inflation-eyebrow">RINGKASAN DAMPAK MAKRO</div>
+                <div class="inflation-status-title" id="foInflationSignal">MENUNGGU DATA</div>
+                <p id="foInflationImpact">Perbandingan bulanan akan ditampilkan setelah data CPI dan Core CPI tersedia.</p>
+                <div class="inflation-impact-pills"><span id="foInflationUsd">USD: —</span><span id="foInflationGold">EMAS: —</span></div>
+              </div>
+            </div>
+            <div class="inflation-stat-strip">
+              <div><small>CPI YoY</small><strong id="foCpiYoY">—</strong><span id="foCpiYoYMeta">—</span></div>
+              <div><small>CORE CPI MoM</small><strong id="foCoreMom">—</strong><span id="foCoreMomMeta">—</span></div>
+              <div><small>CORE CPI YoY</small><strong id="foCoreYoY">—</strong><span id="foCoreYoYMeta">—</span></div>
+            </div>
+            <div class="inflation-chart-wrap">
+              <div class="inflation-chart-head"><strong>PERUBAHAN CPI BULANAN · 12 RILIS TERAKHIR</strong><span id="foInflationChartMeta">FRED · % MoM</span></div>
+              <div id="foInflationTrendChart" class="inflation-chart" role="img" aria-label="Grafik perubahan CPI bulanan"></div>
+            </div>
             <div class="grid-4">
               <div class="kpi kpi-compact"><div class="kpi-top"><span>CPI — Headline</span><span class="badge b-neut">CPIAUCSL</span></div><div class="kpi-val" id="foCpi">-</div><div class="kpi-sub" id="foCpiMeta">YoY: - · Data: -</div></div>
               <div class="kpi kpi-compact"><div class="kpi-top"><span>Core CPI</span><span class="badge b-neut">CPILFESL</span></div><div class="kpi-val" id="foCoreCpi">-</div><div class="kpi-sub" id="foCoreCpiMeta">YoY: - · Data: -</div></div>
@@ -4136,7 +4197,8 @@
 
     const newsAiResults = new Map();
     let newsAiAnalyzing = false;
-    async function requestNewsAiAnalysis() {
+    let newsAiLastSignature = "";
+    async function requestNewsAiAnalysis(force = true) {
       if(newsAiAnalyzing)return;
       const items=(Array.isArray(state.news)?state.news:[]).filter(n=>n&&(n.title||n.headline)).slice(0,24).map(n=>({
         title:String(n.title||n.headline||""),
@@ -4146,6 +4208,9 @@
         link:String(n.link||n.url||n.articleUrl||"")
       }));
       if(!items.length)return;
+      const signature=items.map(x=>x.title+"|"+x.publishedAt).join("||");
+      if(!force && signature===newsAiLastSignature)return;
+      newsAiLastSignature=signature;
       const button=document.getElementById("btnNewsAi");
       const meta=document.getElementById("newsFeedMeta");
       newsAiAnalyzing=true;
@@ -4242,13 +4307,12 @@
         const ageLabel = ageMinutes === null ? "" : (ageMinutes < 60 ? `${ageMinutes} menit lalu` : `${Math.floor(ageMinutes/60)} jam lalu`);
         const cat = classifyNewsItem(n);
         const catLabel = ({US:"US ECONOMY / FED",GEO:"GEOPOLITICAL",GOLD:"GOLD / METALS",USD:"USD / YIELDS",OTHER:"GLOBAL MARKETS"})[cat];
-        const heuristic = getHeadlineBias(n);
         const ai = newsAiResults.get(n.title);
         const label = value => value==="BULLISH"?"BULLISH":value==="BEARISH"?"BEARISH":value==="NETRAL"?"NETRAL":"BUTUH VERIFIKASI";
         const cls = value => value==="BULLISH"?"b-bull":value==="BEARISH"?"b-bear":"b-neut";
-        const usd = ai ? label(ai.usdBias) : (heuristic.us===0?"BUTUH VERIFIKASI":heuristic.us>0?"BEARISH":"BULLISH");
-        const gold = ai ? label(ai.goldBias) : (heuristic.gold===0?"BUTUH VERIFIKASI":heuristic.gold>0?"BULLISH":"BEARISH");
-        const reason = ai ? ai.reason : "Belum diperiksa AI. Penilaian kata kunci hanya petunjuk awal dan tidak dianggap sebagai kesimpulan.";
+        const usd = ai ? label(ai.usdBias) : "BUTUH VERIFIKASI";
+        const gold = ai ? label(ai.goldBias) : "BUTUH VERIFIKASI";
+        const reason = ai ? ai.reason : "Konteks berita sedang menunggu pembacaan otomatis. Bias tidak ditebak dari kata kunci judul.";
         return `<article class="news-item">
           <div class="news-item-top">
             <span class="badge b-neut">${catLabel}</span>
@@ -4258,7 +4322,7 @@
           <div style="display:flex;flex-wrap:wrap;gap:6px;margin:7px 0;">
             <span class="badge ${cls(usd)}">USD: ${usd}</span>
             <span class="badge ${cls(gold)}">GOLD: ${gold}</span>
-            <span class="badge b-neut">${ai?"AI "+ai.confidence:"AI BELUM ANALISIS"}</span>
+            <span class="badge b-neut">${ai?"AI "+ai.confidence:"KONTEKS DIPERIKSA OTOMATIS"}</span>
           </div>
           <div class="news-desc"><strong>Analisis dampak:</strong> ${escapeHtml(reason)}${ai&&ai.watch?"<br><strong>Perlu dipantau:</strong> "+escapeHtml(ai.watch):""}${desc ? '<br>'+desc : ''}</div>
           ${href ? `<div class="news-actions"><a class="btn news-source-btn" href="${escapeHtml(href)}" target="_blank" rel="noopener noreferrer nofollow" aria-label="Buka berita asli dari ${safeSource}">↗ BUKA BERITA ASLI</a></div>` : ""}
@@ -4268,6 +4332,8 @@
       renderGeopoliticalMonitor();
       updateOfficialSpeechRadar();
       renderFedProbabilityOutlook();
+      const pendingSignature=filtered.slice(0,24).map(n=>String(n.title||"")+"|"+String(n.pubDate||"")).join("||");
+      if(pendingSignature && pendingSignature!==newsAiLastSignature && !newsAiAnalyzing) setTimeout(()=>requestNewsAiAnalysis(false),180);
     }
 
     let tvWidgetsInitialized = false;
@@ -4639,6 +4705,53 @@
       const yoy=showYoy?foYoY(s):null;
       foSet(id+"Meta", (showYoy?"YoY: "+(yoy===null?"belum cukup histori":foFmt(yoy,2)+"%")+" · ":"")+"Data: "+(s?.date||"tidak tersedia"));
     }
+    function renderInflationMonitor() {
+      const getHistory=id=>(foSeries(id)?.history||[]).map(x=>({date:String(x.date||""),value:foNum(x.value)})).filter(x=>x.date&&x.value!==null);
+      const mom=(h,i)=>i>0&&h[i-1].value!==0?(h[i].value/h[i-1].value-1)*100:null;
+      const yoy=(h,i)=>i>=12&&h[i-12].value!==0?(h[i].value/h[i-12].value-1)*100:null;
+      const cpi=getHistory("CPIAUCSL"),core=getHistory("CPILFESL");
+      const i=cpi.length-1,ci=core.length-1;
+      const cpiMom=i>=1?mom(cpi,i):null,prevMom=i>=2?mom(cpi,i-1):null,cpiYoy=i>=12?yoy(cpi,i):null;
+      const coreMom=ci>=1?mom(core,ci):null,corePrev=ci>=2?mom(core,ci-1):null,coreYoy=ci>=12?yoy(core,ci):null;
+      const monthLabel=date=>date?new Date(date+"T00:00:00Z").toLocaleDateString("id-ID",{month:"long",year:"numeric",timeZone:"UTC"}):"tanggal tidak tersedia";
+      const signed=v=>v===null?"—":(v>0?"+":"")+v.toFixed(2)+"%";
+      foSet("foCpiMom",signed(cpiMom));
+      foSet("foCpiMomMeta",cpi.length?monthLabel(cpi[i].date)+" · bulan sebelumnya "+signed(prevMom):"Observasi CPI belum tersedia");
+      foSet("foCpiYoY",cpiYoy===null?"—":cpiYoy.toFixed(2)+"%");
+      foSet("foCpiYoYMeta",cpi.length?"12 bulan hingga "+monthLabel(cpi[i].date):"—");
+      foSet("foCoreMom",signed(coreMom));
+      foSet("foCoreMomMeta",core.length?monthLabel(core[ci].date)+" · sebelumnya "+signed(corePrev):"—");
+      foSet("foCoreYoY",coreYoy===null?"—":coreYoy.toFixed(2)+"%");
+      foSet("foCoreYoYMeta",core.length?"12 bulan hingga "+monthLabel(core[ci].date):"—");
+      const signal=document.getElementById("foInflationSignal"),impact=document.getElementById("foInflationImpact");
+      const usd=document.getElementById("foInflationUsd"),gold=document.getElementById("foInflationGold");
+      if(cpiMom===null||coreMom===null){if(signal)signal.textContent="DATA BELUM LENGKAP";if(impact)impact.textContent="Belum ada dua observasi bulanan CPI dan Core CPI yang dapat dibandingkan. Tidak ada kesimpulan arah yang dipaksakan.";if(usd)usd.textContent="USD: BELUM DINILAI";if(gold)gold.textContent="EMAS: BELUM DINILAI";}
+      else {
+        const easing=cpiMom<prevMom && coreMom<=Math.max(corePrev??coreMom,0.25);
+        const sticky=coreMom>0.25 || (cpiMom>prevMom && coreMom>corePrev);
+        if(signal)signal.textContent=easing?"TEKANAN INFLASI MELANDAI":sticky?"TEKANAN INFLASI MASIH LENGKET":"DATA INFLASI CAMPURAN";
+        if(impact)impact.textContent=easing
+          ?"CPI bulanan melambat dibanding rilis sebelumnya dan Core CPI tidak menunjukkan percepatan besar. Ini dapat mengurangi tekanan untuk kebijakan Fed yang lebih ketat; konfirmasi tetap perlu dari PCE, tenaga kerja, DXY, dan yield."
+          :sticky
+            ?"Core CPI masih kuat atau laju inflasi meningkat dibanding bulan sebelumnya. Ini dapat menjaga ekspektasi suku bunga lebih tinggi lebih lama; satu rilis tidak cukup untuk memastikan keputusan Fed."
+            :"Headline dan Core CPI belum memberi sinyal yang searah. Perhatikan komponen energi, jasa, PCE, serta reaksi yield dan DXY sebelum menyimpulkan arah.";
+        if(usd)usd.textContent="USD: "+(easing?"BERPOTENSI TERTEKAN":sticky?"BERPOTENSI DIDUKUNG":"CAMPURAN");
+        if(gold)gold.textContent="EMAS: "+(easing?"BERPOTENSI DIDUKUNG":sticky?"BERPOTENSI TERTEKAN":"CAMPURAN");
+      }
+      const chart=document.getElementById("foInflationTrendChart");
+      if(chart){
+        const pts=cpi.slice(-13).map((x,j,a)=>({date:x.date,value:j?mom(a,j):null})).filter(x=>x.value!==null);
+        if(pts.length>=2){
+          const W=760,H=180,L=42,R=14,T=12,B=30,vals=pts.map(x=>x.value),min=Math.min(0,...vals),max=Math.max(0,...vals),span=(max-min)||1;
+          const zeroY=T+max*(H-T-B)/span,barW=Math.max(8,(W-L-R)/pts.length*.48);
+          const bars=pts.map((p,j)=>{const x=L+(j+.5)*(W-L-R)/pts.length,y=T+(max-p.value)*(H-T-B)/span,h=Math.abs(zeroY-y);return '<rect x="'+(x-barW/2).toFixed(1)+'" y="'+Math.min(y,zeroY).toFixed(1)+'" width="'+barW.toFixed(1)+'" height="'+Math.max(2,h).toFixed(1)+'" rx="2" fill="'+(p.value>=0?"#d6ae52":"#54b98b")+'"><title>'+monthLabel(p.date)+": "+signed(p.value)+'</title></rect><text x="'+x.toFixed(1)+'" y="'+(H-7)+'" text-anchor="middle" fill="#929292" font-size="10">'+monthLabel(p.date).split(" ")[0].slice(0,3)+'</text>';}).join("");
+          const grid=[0,.5,1].map(k=>{const y=T+k*(H-T-B),v=max-k*span;return '<line x1="'+L+'" y1="'+y+'" x2="'+(W-R)+'" y2="'+y+'" stroke="#292929"/><text x="3" y="'+(y+4)+'" fill="#999" font-size="10">'+v.toFixed(1)+'%</text>';}).join("");
+          chart.innerHTML='<svg viewBox="0 0 '+W+' '+H+'" style="width:100%;height:auto;display:block" role="img" aria-label="CPI bulanan 12 observasi terakhir">'+grid+'<line x1="'+L+'" y1="'+zeroY+'" x2="'+(W-R)+'" y2="'+zeroY+'" stroke="#777" stroke-dasharray="3 3"/>'+bars+'</svg>';
+          foSet("foInflationChartMeta","CPI-U SA · "+pts[0].date+" s.d. "+pts[pts.length-1].date+" · perubahan dihitung dari indeks FRED.");
+        } else chart.textContent="Histori bulanan belum cukup untuk menggambar grafik.";
+      }
+    }
+
     function renderFedOutlookChart() {
       const id=document.getElementById("foChartSelect")?.value||"CPIAUCSL";
       const s=foSeries(id), host=document.getElementById("foChart");
@@ -4678,9 +4791,12 @@
       foSet("foWageMeta","Data: "+(wage?.date||"tidak tersedia"));
       foSet("foYields",y2?.actual!=null&&y10?.actual!=null?foFmt(y2.actual,2)+"% / "+foFmt(y10.actual,2)+"%":"—");
       foSet("foYieldsMeta","US02Y / US10Y · "+(y2?.date||y10?.date||"data tidak tersedia"));
-      const upperHistory=(f.DFEDTARU?.history||[]).slice(-14);
+      const upperHistory=(f.DFEDTARU?.history||[]).map(x=>({date:x.date,value:foNum(x.value)})).filter(x=>x.value!==null);
+      const rateChanges=upperHistory.filter((x,i)=>i===0 || x.value!==upperHistory[i-1].value);
+      const latestUpper=upperHistory[upperHistory.length-1];
+      if(latestUpper && !rateChanges.some(x=>x.date===latestUpper.date))rateChanges.push(latestUpper);
       const body=document.getElementById("foRateHistory");
-      if(body) body.innerHTML=upperHistory.length?upperHistory.map((x,i)=>{const prev=upperHistory[i-1],v=foNum(x.value),pv=foNum(prev?.value),d=v===null||pv===null?"—":v>pv?"▲ "+foFmt(v-pv,2)+" pp":v<pv?"▼ "+foFmt(pv-v,2)+" pp":"—";return '<tr><td>'+x.date+'</td><td><strong>'+foFmt(v,2)+'%</strong></td><td>'+d+'</td></tr>';}).reverse().join(""):'<tr><td colspan="3">Riwayat target rate tidak tersedia.</td></tr>';
+      if(body) body.innerHTML=rateChanges.length?rateChanges.slice(-24).map(x=>{const i=upperHistory.findIndex(y=>y.date===x.date),prev=upperHistory[i-1],pv=foNum(prev?.value),v=x.value,d=pv===null?"Awal histori":v>pv?"▲ +"+foFmt(v-pv,2)+" pp":v<pv?"▼ -"+foFmt(pv-v,2)+" pp":"Tidak berubah";return '<tr><td>'+x.date+'</td><td><strong>'+foFmt(v,2)+'%</strong></td><td>'+d+'</td></tr>';}).reverse().join(""):'<tr><td colspan="3">Riwayat target rate belum tersedia dari FRED.</td></tr>';
       const required=["DFEDTARL_DAILY","DFEDTARU_DAILY","CPIAUCSL","CPILFESL","PCEPI","PCEPILFE","PPIACO","UNRATE","PAYEMS"];
       const missing=required.filter(id=>!f[id] && !(id==="DFEDTARL_DAILY"&&f.DFEDTARL) && !(id==="DFEDTARU_DAILY"&&f.DFEDTARU));
       const ready=Boolean(Object.keys(f).length);
@@ -4688,6 +4804,7 @@
       const status=document.getElementById("foDataStatus");if(status)status.className="badge "+(ready&&!missing.length?"b-bull":"b-neut");
       if(!ready&&state.fredError)foSet("foUpdatedAt","Status feed: "+String(state.fredError).slice(0,140));
       renderFedOutlookChart();
+      renderInflationMonitor();
       renderFedProbabilityOutlook();
     }
     function renderFedProbabilityOutlook() {
