@@ -4500,6 +4500,10 @@
 
     function applyLiveApiResponse(liveRes) {
       if (!liveRes || liveRes.ok === false) return false;
+      const safeUiCall = (name, fn) => {
+        try { fn(); }
+        catch (error) { console.error("[DaffaFx live render] " + name, error); }
+      };
       const q = liveRes.quotes || {};
       if (q.xau?.price) applyRealtimeQuoteTick("xau", Number(q.xau.price), Number(q.xau.chgPct || 0), "API Live");
       if (q.dxy?.price) applyRealtimeQuoteTick("dxy", Number(q.dxy.price), Number(q.dxy.chgPct || 0), "API Live");
@@ -4514,11 +4518,10 @@
       if (Array.isArray(liveRes.news)) {
         state.news = liveRes.news;
         saveCachedSnapshot();
-        renderNewsFeed();
+        safeUiCall("news feed", renderNewsFeed);
       }
       if (liveRes.apiStatus?.fmpNewsProvider) state.newsProvider = liveRes.apiStatus.fmpNewsProvider;
       if (typeof liveRes.apiStatus?.newsStale === "boolean") state.newsStale = liveRes.apiStatus.newsStale;
-      if (Array.isArray(liveRes.news)) renderNewsFeed();
       state.calendarFeedError = liveRes.apiStatus?.calendarError || null;
       state.calendarUpdatedAt = liveRes.apiStatus?.calendarUpdatedAt || state.calendarUpdatedAt;
 
@@ -4526,15 +4529,12 @@
         state.calFromCacheOnly = Boolean(liveRes.apiStatus?.calendarStale);
         const calChanged = mergeCalendarUpdates(liveRes.calendarLive);
         state.calFromCacheOnly = Boolean(liveRes.apiStatus?.calendarStale);
-        if (calChanged) {
-          renderDataCenter();
-        } else {
-          updateCalendarSourceBadges();
-        }
+        if (calChanged) safeUiCall("data center after calendar merge", renderDataCenter);
+        else safeUiCall("calendar source badges", updateCalendarSourceBadges);
       }
-      updateOfficialSpeechRadar();
-      updateOverviewKpis();
-      recalcFundamentalScore();
+      safeUiCall("official speech radar", updateOfficialSpeechRadar);
+      safeUiCall("overview KPIs", updateOverviewKpis);
+      safeUiCall("fundamental score", recalcFundamentalScore);
       saveCachedSnapshot();
       return true;
     }
