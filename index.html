@@ -1110,25 +1110,25 @@
             <div class="card-head"><span class="card-title">US INFLATION MONITOR</span><span class="badge b-neut">BLS / BEA VIA FRED</span></div>
             <div class="inflation-monitor-hero">
               <div class="inflation-lead">
-                <div class="inflation-eyebrow">HEADLINE CPI · PERUBAHAN BULANAN</div>
+                <div class="inflation-eyebrow" id="foHeroEyebrow">HEADLINE CPI · PERUBAHAN BULANAN</div>
                 <div class="inflation-big" id="foCpiMom">—</div>
                 <div class="inflation-muted" id="foCpiMomMeta">Menunggu observasi CPI terbaru</div>
-                <div class="inflation-source-line">CPI-U seasonally adjusted · FRED CPIAUCSL / BLS</div>
+                <div class="inflation-source-line" id="foHeroSource">CPI-U seasonally adjusted · FRED CPIAUCSL / BLS</div>
               </div>
               <div class="inflation-insight">
-                <div class="inflation-eyebrow">RINGKASAN DAMPAK MAKRO</div>
+                <div class="inflation-eyebrow" id="foImpactEyebrow">RINGKASAN DAMPAK MAKRO</div>
                 <div class="inflation-status-title" id="foInflationSignal">MENUNGGU DATA</div>
                 <p id="foInflationImpact">Perbandingan bulanan akan ditampilkan setelah data CPI dan Core CPI tersedia.</p>
                 <div class="inflation-impact-pills"><span id="foInflationUsd">USD: —</span><span id="foInflationGold">EMAS: —</span></div>
               </div>
             </div>
             <div class="inflation-stat-strip">
-              <div><small>CPI YoY</small><strong id="foCpiYoY">—</strong><span id="foCpiYoYMeta">—</span></div>
-              <div><small>CORE CPI MoM</small><strong id="foCoreMom">—</strong><span id="foCoreMomMeta">—</span></div>
-              <div><small>CORE CPI YoY</small><strong id="foCoreYoY">—</strong><span id="foCoreYoYMeta">—</span></div>
+              <div><small id="foMetric1Label">CPI YoY</small><strong id="foCpiYoY">—</strong><span id="foCpiYoYMeta">—</span></div>
+              <div><small id="foMetric2Label">CORE CPI MoM</small><strong id="foCoreMom">—</strong><span id="foCoreMomMeta">—</span></div>
+              <div><small id="foMetric3Label">CORE CPI YoY</small><strong id="foCoreYoY">—</strong><span id="foCoreYoYMeta">—</span></div>
             </div>
             <div class="inflation-chart-wrap">
-              <div class="inflation-chart-head"><strong>PERUBAHAN CPI BULANAN · 12 RILIS TERAKHIR</strong><span id="foInflationChartMeta">FRED · % MoM</span></div>
+              <div class="inflation-chart-head"><strong id="foInflationChartTitle">PERUBAHAN CPI BULANAN · 12 RILIS TERAKHIR</strong><span id="foInflationChartMeta">FRED · % MoM</span></div>
               <div id="foInflationTrendChart" class="inflation-chart" role="img" aria-label="Grafik perubahan CPI bulanan"></div>
             </div>
             <div class="toolbar-row macro-filter-bar" role="group" aria-label="Pilih kelompok data ekonomi AS">
@@ -1139,16 +1139,11 @@
               <button type="button" class="btn" data-macro-filter="LABOR" onclick="setInflationGroup('LABOR')">NFP &amp; LABOR</button>
               <button type="button" class="btn" data-macro-filter="RATES" onclick="setInflationGroup('RATES')">YIELD</button>
             </div>
-            <div class="grid-4" id="macroIndicatorGrid">
-              <div class="kpi kpi-compact" data-macro-group="CPI"><div class="kpi-top"><span>CPI — Headline</span><span class="badge b-neut">CPIAUCSL</span></div><div class="kpi-val" id="foCpi">-</div><div class="kpi-sub" id="foCpiMeta">YoY: - · Data: -</div></div>
-              <div class="kpi kpi-compact" data-macro-group="CPI"><div class="kpi-top"><span>Core CPI</span><span class="badge b-neut">CPILFESL</span></div><div class="kpi-val" id="foCoreCpi">-</div><div class="kpi-sub" id="foCoreCpiMeta">YoY: - · Data: -</div></div>
-              <div class="kpi kpi-compact" data-macro-group="PCE"><div class="kpi-top"><span>PCE Price Index</span><span class="badge b-neut">PCEPI</span></div><div class="kpi-val" id="foPce">-</div><div class="kpi-sub" id="foPceMeta">YoY: - · Data: -</div></div>
-              <div class="kpi kpi-compact" data-macro-group="PCE"><div class="kpi-top"><span>Core PCE</span><span class="badge b-neut">PCEPILFE</span></div><div class="kpi-val" id="foCorePce">-</div><div class="kpi-sub" id="foCorePceMeta">YoY: - · Data: -</div></div>
-              <div class="kpi kpi-compact" data-macro-group="PPI"><div class="kpi-top"><span>PPI — Producer Prices</span><span class="badge b-neut">PPIACO</span></div><div class="kpi-val" id="foPpi">-</div><div class="kpi-sub" id="foPpiMeta">Data: -</div></div>
-              <div class="kpi kpi-compact" data-macro-group="LABOR"><div class="kpi-top"><span>Unemployment Rate</span><span class="badge b-neut">UNRATE</span></div><div class="kpi-val" id="foUnrate">-</div><div class="kpi-sub" id="foUnrateMeta">Data: -</div></div>
-              <div class="kpi kpi-compact" data-macro-group="LABOR"><div class="kpi-top"><span>Nonfarm Payrolls (NFP)</span><span class="badge b-neut">PAYEMS</span></div><div class="kpi-val" id="foPayroll">-</div><div class="kpi-sub" id="foPayrollMeta">Perubahan bulanan: -</div></div>
-              <div class="kpi kpi-compact" data-macro-group="LABOR"><div class="kpi-top"><span>Average Hourly Earnings</span><span class="badge b-neut">CES0500000003</span></div><div class="kpi-val" id="foWage">-</div><div class="kpi-sub" id="foWageMeta">Data: -</div></div>
-              <div class="kpi kpi-compact" data-macro-group="RATES"><div class="kpi-top"><span>US 2Y / 10Y Yield</span><span class="badge b-neut">DAILY</span></div><div class="kpi-val" id="foYields">-</div><div class="kpi-sub" id="foYieldsMeta">US02Y / US10Y · -</div></div>
+            <div class="toolbar-row macro-filter-bar" role="group" aria-label="Pilih panel analisis data ekonomi AS">
+              <button type="button" class="btn btn-active" data-macro-filter="CPI" onclick="setInflationGroup('CPI')">CPI &amp; CORE CPI</button>
+              <button type="button" class="btn" data-macro-filter="PPI" onclick="setInflationGroup('PPI')">PPI &amp; CORE PPI</button>
+              <button type="button" class="btn" data-macro-filter="PCE" onclick="setInflationGroup('PCE')">PCE &amp; CORE PCE</button>
+              <button type="button" class="btn" data-macro-filter="LABOR" onclick="setInflationGroup('LABOR')">NFP &amp; LABOR</button>
             </div>
           </div>
 
@@ -4751,51 +4746,94 @@
       const yoy=showYoy?foYoY(s):null;
       foSet(id+"Meta", (showYoy?"YoY: "+(yoy===null?"belum cukup histori":foFmt(yoy,2)+"%")+" · ":"")+"Data: "+(s?.date||"tidak tersedia"));
     }
+    let activeMacroPanel = "CPI";
+    function setInflationGroup(group) {
+      activeMacroPanel = ["CPI","PPI","PCE","LABOR"].includes(String(group).toUpperCase()) ? String(group).toUpperCase() : "CPI";
+      document.querySelectorAll("[data-macro-filter]").forEach(button => {
+        const active = button.dataset.macroFilter === activeMacroPanel;
+        button.classList.toggle("btn-active", active);
+        button.setAttribute("aria-pressed", active ? "true" : "false");
+      });
+      renderInflationMonitor();
+    }
     function renderInflationMonitor() {
       const getHistory=id=>(foSeries(id)?.history||[]).map(x=>({date:String(x.date||""),value:foNum(x.value)})).filter(x=>x.date&&x.value!==null);
       const mom=(h,i)=>i>0&&h[i-1].value!==0?(h[i].value/h[i-1].value-1)*100:null;
       const yoy=(h,i)=>i>=12&&h[i-12].value!==0?(h[i].value/h[i-12].value-1)*100:null;
-      const cpi=getHistory("CPIAUCSL"),core=getHistory("CPILFESL");
-      const cpiNsa=getHistory("CPIAUCNS"),coreNsa=getHistory("CPILFENS");
-      const i=cpi.length-1,ci=core.length-1,ni=cpiNsa.length-1,cni=coreNsa.length-1;
-      const cpiMom=i>=1?mom(cpi,i):null,prevMom=i>=2?mom(cpi,i-1):null,cpiYoy=ni>=12?yoy(cpiNsa,ni):null;
-      const coreMom=ci>=1?mom(core,ci):null,corePrev=ci>=2?mom(core,ci-1):null,coreYoy=cni>=12?yoy(coreNsa,cni):null;
       const monthLabel=date=>date?new Date(date+"T00:00:00Z").toLocaleDateString("id-ID",{month:"long",year:"numeric",timeZone:"UTC"}):"tanggal tidak tersedia";
       const signed=v=>v===null?"—":(v>0?"+":"")+v.toFixed(1)+"%";
-      foSet("foCpiMom",signed(cpiMom));
-      foSet("foCpiMomMeta",cpi.length?monthLabel(cpi[i].date)+" · bulan sebelumnya "+signed(prevMom):"Observasi CPI belum tersedia");
-      foSet("foCpiYoY",cpiYoy===null?"—":cpiYoy.toFixed(2)+"%");
-      foSet("foCpiYoYMeta",cpiNsa.length?"NSA · 12 bulan hingga "+monthLabel(cpiNsa[ni].date):"Data YoY NSA belum tersedia");
-      foSet("foCoreMom",signed(coreMom));
-      foSet("foCoreMomMeta",core.length?monthLabel(core[ci].date)+" · sebelumnya "+signed(corePrev):"—");
-      foSet("foCoreYoY",coreYoy===null?"—":coreYoy.toFixed(2)+"%");
-      foSet("foCoreYoYMeta",coreNsa.length?"NSA · 12 bulan hingga "+monthLabel(coreNsa[cni].date):"Data YoY NSA belum tersedia");
+      const setText=(id,v)=>foSet(id,v);
+      const config={
+        CPI:{title:"HEADLINE CPI · PERUBAHAN BULANAN",source:"CPI-U seasonally adjusted · FRED CPIAUCSL / BLS",main:"CPIAUCSL",mainLabel:"CPI",secondary:"CPILFESL",secondaryLabel:"CORE CPI",yoy:"CPIAUCNS",coreYoy:"CPILFENS",metric:["CPI YoY","CORE CPI MoM","CORE CPI YoY"],chart:"PERUBAHAN CPI BULANAN · 12 RILIS TERAKHIR",description:"CPI mengukur perubahan harga yang dibayar konsumen. Baca headline bersama Core CPI untuk melihat apakah tekanan harga meluas atau hanya berasal dari komponen volatil.",threshold:.25},
+        PPI:{title:"HEADLINE PPI · PERUBAHAN BULANAN",source:"Producer Price Index · FRED PPIACO / PPICOR · BLS",main:"PPIACO",mainLabel:"PPI ALL COMMODITIES",secondary:"PPICOR",secondaryLabel:"CORE PPI",yoy:"PPIACO",coreYoy:"PPICOR",metric:["PPI YoY (indikatif)","CORE PPI MoM","CORE PPI YoY"],chart:"PERUBAHAN PPI BULANAN · 12 OBSERVASI TERAKHIR",description:"PPI mengukur harga di tingkat produsen. Perubahan biaya produsen dapat diteruskan ke harga konsumen, tetapi tidak otomatis bergerak satu banding satu dengan CPI.",threshold:.25},
+        PCE:{title:"PCE PRICE INDEX · PERUBAHAN BULANAN",source:"Personal Consumption Expenditures · FRED PCEPI / PCEPILFE · BEA",main:"PCEPI",mainLabel:"PCE PRICE INDEX",secondary:"PCEPILFE",secondaryLabel:"CORE PCE",yoy:"PCEPI",coreYoy:"PCEPILFE",metric:["PCE YoY","CORE PCE MoM","CORE PCE YoY"],chart:"PERUBAHAN PCE BULANAN · 12 OBSERVASI TERAKHIR",description:"PCE dan Core PCE menjadi ukuran inflasi penting bagi Federal Reserve. Core PCE membantu membaca tren harga di luar makanan dan energi.",threshold:.2},
+        LABOR:{title:"NONFARM PAYROLLS · PERUBAHAN TENAGA KERJA",source:"U.S. Labor Market · FRED PAYEMS / UNRATE / CES0500000003 · BLS",main:"PAYEMS",mainLabel:"NONFARM PAYROLLS",secondary:"UNRATE",secondaryLabel:"UNEMPLOYMENT RATE",yoy:"CES0500000003",coreYoy:"PAYEMS",metric:["UNEMPLOYMENT RATE","AVERAGE HOURLY EARNINGS","NFP MONTHLY CHANGE"],chart:"PERUBAHAN NONFARM PAYROLLS · 12 RILIS TERAKHIR",description:"NFP menunjukkan perubahan jumlah pekerjaan non-pertanian. Gabungkan dengan tingkat pengangguran dan upah per jam untuk menilai kekuatan pasar tenaga kerja dan tekanan upah.",threshold:150}
+      }[activeMacroPanel];
+      const main=getHistory(config.main), secondary=getHistory(config.secondary), extra=getHistory(config.yoy), coreExtra=getHistory(config.coreYoy);
+      const i=main.length-1, si=secondary.length-1, ei=extra.length-1, cei=coreExtra.length-1;
+      const mainChange=i>=1?mom(main,i):null, prevChange=i>=2?mom(main,i-1):null;
+      const secondaryChange=si>=1?mom(secondary,si):null, prevSecondary=si>=2?mom(secondary,si-1):null;
+      const mainYoy=ei>=12?yoy(extra,ei):null, secondaryYoy=cei>=12?yoy(coreExtra,cei):null;
+      const payroll=activeMacroPanel==="LABOR";
+      const wages=getHistory("CES0500000003"), unemployment=getHistory("UNRATE");
+      const wageChange=wages.length>=2?mom(wages,wages.length-1):null;
+      const payrollDelta=main.length>=2?main[i].value-main[i-1].value:null;
+      setText("foHeroEyebrow",config.title);
+      setText("foHeroSource",config.source);
+      setText("foImpactEyebrow","RINGKASAN DAMPAK MAKRO");
+      setText("foInflationChartTitle",config.chart);
+      setText("foInflationChartMeta","FRED · perubahan bulanan");
+      const mainValue=payroll?(payrollDelta===null?"—":(payrollDelta>0?"+":"")+foFmt(payrollDelta,0)+" ribu"):signed(mainChange);
+      setText("foCpiMom",mainValue);
+      setText("foCpiMomMeta",main.length?monthLabel(main[i].date)+" · sebelumnya "+(payroll&&main.length>1?foFmt(main[i-1].value,0)+" ribu":signed(prevChange)):"Observasi belum tersedia");
+      setText("foMetric1Label",config.metric[0]);setText("foMetric2Label",config.metric[1]);setText("foMetric3Label",config.metric[2]);
+      if(payroll){
+        const un=unemployment.at(-1),wage=wages.at(-1);
+        setText("foCpiYoY",un?foFmt(un.value,1)+"%":"—");setText("foCpiYoYMeta",un?monthLabel(un.date):"Data pengangguran belum tersedia");
+        setText("foCoreMom",wage?"$"+foFmt(wage.value,2):"—");setText("foCoreMomMeta",wage?monthLabel(wage.date)+" · upah per jam": "Data upah belum tersedia");
+        setText("foCoreYoY",payrollDelta===null?"—":(payrollDelta>0?"+":"")+foFmt(payrollDelta,0)+" ribu");
+        setText("foCoreYoYMeta",main.length?monthLabel(main[i].date)+" · perubahan payroll bulanan":"Data payroll belum tersedia");
+      } else {
+        setText("foCpiYoY",mainYoy===null?"—":mainYoy.toFixed(2)+"%");
+        setText("foCpiYoYMeta",extra.length?"12 bulan hingga "+monthLabel(extra[ei].date):"YoY belum tersedia");
+        setText("foCoreMom",signed(secondaryChange));setText("foCoreMomMeta",secondary.length?monthLabel(secondary[si].date)+" · sebelumnya "+signed(prevSecondary):"—");
+        setText("foCoreYoY",secondaryYoy===null?"—":secondaryYoy.toFixed(2)+"%");
+        setText("foCoreYoYMeta",coreExtra.length?"12 bulan hingga "+monthLabel(coreExtra[cei].date):"YoY belum tersedia");
+      }
       const signal=document.getElementById("foInflationSignal"),impact=document.getElementById("foInflationImpact");
       const usd=document.getElementById("foInflationUsd"),gold=document.getElementById("foInflationGold");
-      if(cpiMom===null||coreMom===null){if(signal)signal.textContent="DATA BELUM LENGKAP";if(impact)impact.textContent="Belum ada dua observasi bulanan CPI dan Core CPI yang dapat dibandingkan. Tidak ada kesimpulan arah yang dipaksakan.";if(usd)usd.textContent="USD: BELUM DINILAI";if(gold)gold.textContent="EMAS: BELUM DINILAI";}
+      let easing=false,heating=false,ready=mainChange!==null&&secondaryChange!==null;
+      if(payroll){
+        const unNow=unemployment.at(-1)?.value,unPrev=unemployment.length>1?unemployment.at(-2).value:null;
+        easing=payrollDelta!==null&&payrollDelta<config.threshold*1000 || (unNow!==undefined&&unPrev!==null&&unNow>unPrev);
+        heating=payrollDelta!==null&&payrollDelta>200 || (unNow!==undefined&&unPrev!==null&&unNow<unPrev);
+        ready=payrollDelta!==null&&unNow!==undefined&&wageChange!==null;
+      } else {
+        easing=ready&&mainChange<prevChange&&secondaryChange<=Math.max(prevSecondary??secondaryChange,config.threshold);
+        heating=ready&&(secondaryChange>config.threshold||(mainChange>prevChange&&secondaryChange>(prevSecondary??secondaryChange)));
+      }
+      if(!ready){setText("foInflationSignal","DATA BELUM LENGKAP");setText("foInflationImpact",config.description+" Belum cukup observasi untuk menyimpulkan arah USD dan emas.");setText("foInflationUsd","USD: BELUM DINILAI");setText("foInflationGold","EMAS: BELUM DINILAI");}
       else {
-        const easing=cpiMom<prevMom && coreMom<=Math.max(corePrev??coreMom,0.25);
-        const sticky=coreMom>0.25 || (cpiMom>prevMom && coreMom>corePrev);
-        if(signal)signal.textContent=easing?"TEKANAN INFLASI MELANDAI":sticky?"TEKANAN INFLASI MASIH LENGKET":"DATA INFLASI CAMPURAN";
-        if(impact)impact.textContent=easing
-          ?"CPI bulanan melambat dibanding rilis sebelumnya dan Core CPI tidak menunjukkan percepatan besar. Ini dapat mengurangi tekanan untuk kebijakan Fed yang lebih ketat; konfirmasi tetap perlu dari PCE, tenaga kerja, DXY, dan yield."
-          :sticky
-            ?"Core CPI masih kuat atau laju inflasi meningkat dibanding bulan sebelumnya. Ini dapat menjaga ekspektasi suku bunga lebih tinggi lebih lama; satu rilis tidak cukup untuk memastikan keputusan Fed."
-            :"Headline dan Core CPI belum memberi sinyal yang searah. Perhatikan komponen energi, jasa, PCE, serta reaksi yield dan DXY sebelum menyimpulkan arah.";
-        if(usd)usd.textContent="USD: "+(easing?"BERPOTENSI TERTEKAN":sticky?"BERPOTENSI DIDUKUNG":"CAMPURAN");
-        if(gold)gold.textContent="EMAS: "+(easing?"BERPOTENSI DIDUKUNG":sticky?"BERPOTENSI TERTEKAN":"CAMPURAN");
+        const title=easing?"TEKANAN MAKRO MELANDAI":heating?"TEKANAN MAKRO MENGUAT":"DATA MAKRO CAMPURAN";
+        setText("foInflationSignal",title);
+        const explanation=payroll
+          ?(easing?"Pertumbuhan payroll melambat atau pengangguran meningkat. Ini dapat mengurangi tekanan pengetatan Fed, tetapi perlu dikonfirmasi oleh tren upah, revisi payroll, dan data berikutnya.":heating?"Pertumbuhan payroll kuat atau pengangguran menurun. Ini dapat menjaga ekspektasi suku bunga lebih tinggi, terutama bila pertumbuhan upah ikut menguat.":"Sinyal tenaga kerja belum searah. Periksa payroll, pengangguran, upah, dan revisi bulan sebelumnya bersama-sama.")
+          :config.description+" "+(easing?"Laju bulanan melambat dibanding observasi sebelumnya, berpotensi mengurangi tekanan kebijakan Fed.":heating?"Laju harga menguat atau komponen inti masih tinggi, berpotensi menjaga suku bunga lebih tinggi lebih lama.":"Data belum memberi sinyal yang searah; konfirmasi dengan indikator makro lain dan reaksi pasar.");
+        setText("foInflationImpact",explanation);
+        setText("foInflationUsd","USD: "+(easing?"BERPOTENSI TERTEKAN":heating?"BERPOTENSI DIDUKUNG":"CAMPURAN"));
+        setText("foInflationGold","EMAS: "+(easing?"BERPOTENSI DIDUKUNG":heating?"BERPOTENSI TERTEKAN":"CAMPURAN"));
       }
       const chart=document.getElementById("foInflationTrendChart");
       if(chart){
-        const pts=cpi.slice(-13).map((x,j,a)=>({date:x.date,value:j?mom(a,j):null})).filter(x=>x.value!==null);
+        const pts=main.slice(-13).map((x,j,a)=>({date:x.date,value:payroll?(j?x.value-a[j-1].value:null):(j?mom(a,j):null)})).filter(x=>x.value!==null);
         if(pts.length>=2){
-          const W=760,H=180,L=42,R=14,T=12,B=30,vals=pts.map(x=>x.value),min=Math.min(0,...vals),max=Math.max(0,...vals),span=(max-min)||1;
+          const W=760,H=180,L=48,R=14,T=12,B=30,vals=pts.map(x=>x.value),min=Math.min(0,...vals),max=Math.max(0,...vals),span=(max-min)||1;
           const zeroY=T+max*(H-T-B)/span,barW=Math.max(8,(W-L-R)/pts.length*.48);
-          const bars=pts.map((p,j)=>{const x=L+(j+.5)*(W-L-R)/pts.length,y=T+(max-p.value)*(H-T-B)/span,h=Math.abs(zeroY-y);return '<rect x="'+(x-barW/2).toFixed(1)+'" y="'+Math.min(y,zeroY).toFixed(1)+'" width="'+barW.toFixed(1)+'" height="'+Math.max(2,h).toFixed(1)+'" rx="2" fill="'+(p.value>=0?"#d6ae52":"#54b98b")+'"><title>'+monthLabel(p.date)+": "+signed(p.value)+'</title></rect><text x="'+x.toFixed(1)+'" y="'+(H-7)+'" text-anchor="middle" fill="#929292" font-size="10">'+monthLabel(p.date).split(" ")[0].slice(0,3)+'</text>';}).join("");
-          const grid=[0,.5,1].map(k=>{const y=T+k*(H-T-B),v=max-k*span;return '<line x1="'+L+'" y1="'+y+'" x2="'+(W-R)+'" y2="'+y+'" stroke="#292929"/><text x="3" y="'+(y+4)+'" fill="#999" font-size="10">'+v.toFixed(1)+'%</text>';}).join("");
-          chart.innerHTML='<svg viewBox="0 0 '+W+' '+H+'" style="width:100%;height:auto;display:block" role="img" aria-label="CPI bulanan 12 observasi terakhir">'+grid+'<line x1="'+L+'" y1="'+zeroY+'" x2="'+(W-R)+'" y2="'+zeroY+'" stroke="#777" stroke-dasharray="3 3"/>'+bars+'</svg>';
-          foSet("foInflationChartMeta","CPI-U SA · "+pts[0].date+" s.d. "+pts[pts.length-1].date+" · perubahan dihitung dari indeks FRED.");
-        } else chart.textContent="Histori bulanan belum cukup untuk menggambar grafik.";
+          const bars=pts.map((p,j)=>{const x=L+(j+.5)*(W-L-R)/pts.length,y=T+(max-p.value)*(H-T-B)/span,h=Math.abs(zeroY-y);return '<rect x="'+(x-barW/2).toFixed(1)+'" y="'+Math.min(y,zeroY).toFixed(1)+'" width="'+barW.toFixed(1)+'" height="'+Math.max(2,h).toFixed(1)+'" rx="2" fill="'+(p.value>=0?"#d6ae52":"#54b98b")+'"><title>'+monthLabel(p.date)+": "+(payroll?foFmt(p.value,0)+" ribu":signed(p.value))+'</title></rect><text x="'+x.toFixed(1)+'" y="'+(H-7)+'" text-anchor="middle" fill="#929292" font-size="10">'+monthLabel(p.date).split(" ")[0].slice(0,3)+'</text>';}).join("");
+          const grid=[0,.5,1].map(k=>{const y=T+k*(H-T-B),v=max-k*span;return '<line x1="'+L+'" y1="'+y+'" x2="'+(W-R)+'" y2="'+y+'" stroke="#292929"/><text x="3" y="'+(y+4)+'" fill="#999" font-size="10">'+(payroll?foFmt(v,0):v.toFixed(1)+"%")+'</text>';}).join("");
+          chart.innerHTML='<svg viewBox="0 0 '+W+' '+H+'" style="width:100%;height:auto;display:block" role="img" aria-label="'+config.chart+'">'+grid+'<line x1="'+L+'" y1="'+zeroY+'" x2="'+(W-R)+'" y2="'+zeroY+'" stroke="#777" stroke-dasharray="3 3"/>'+bars+'</svg>';
+          setText("foInflationChartMeta",config.main+" · "+pts[0].date+" s.d. "+pts.at(-1).date+" · "+(payroll?"perubahan ribu pekerjaan":"perubahan MoM dari indeks FRED"));
+        } else chart.textContent="Histori belum cukup untuk menggambar grafik.";
       }
     }
 
