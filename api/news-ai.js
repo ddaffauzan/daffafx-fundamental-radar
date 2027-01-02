@@ -1,5 +1,8 @@
 import { callCalendarGemini } from "../lib/gemini.js";
 
+// Reuse analysis for identical headlines during rapid dashboard refreshes.
+let newsAiCache = { key: "", value: null, ts: 0 };
+
 function parseBody(req) {
   if (req.body && typeof req.body === "object") return req.body;
   if (typeof req.body === "string") { try { return JSON.parse(req.body); } catch {} }
@@ -49,6 +52,10 @@ export default async function handler(req,res) {
   const rawItems=Array.isArray(parseBody(req).items)?parseBody(req).items.slice(0,24):[];
   if(!rawItems.length)return res.status(400).json({ok:false,error:"Tidak ada headline untuk dianalisis."});
   const input=rawItems.map((item,id)=>({id,title:String(item.title||"").slice(0,180),description:String(item.description||"").slice(0,280),source:String(item.source||"").slice(0,70),publishedAt:String(item.publishedAt||"").slice(0,32)}));
+  const cacheKey = JSON.stringify(input);
+  if (newsAiCache.value && newsAiCache.key === cacheKey && Date.now() - newsAiCache.ts < 180000) {
+    return res.status(200).json({ ...newsAiCache.value, cached: true });
+  }
   const results=[],engines=[],models=[];
   const system=`Analis berita makro AS dan emas. Bahasa Indonesia. Gunakan hanya judul, deskripsi, sumber, tanggal; jangan mengaku membaca artikel penuh. Nilai transmisi ke USD dan XAUUSD melalui Fed, inflasi, tenaga kerja, DXY, yield/real yield, energi, dan risk sentiment. Geopolitik tidak otomatis bullish emas. Jika konteks kurang, gunakan BUTUH VERIFIKASI. Pilihan bias: BULLISH, BEARISH, NETRAL, BUTUH VERIFIKASI. Kembalikan JSON valid saja: {"results":[{"id":0,"usdBias":"...","goldBias":"...","confidence":"LOW","needsVerification":true,"reason":"maksimal 1 kalimat","watch":"konfirmasi singkat"}]}.`;
   for(let offset=0;offset<input.length;offset+=6){
@@ -69,5 +76,7 @@ export default async function handler(req,res) {
   const ruleBasedCount=results.filter(x=>x.analysisSource==="RULE-BASED").length;
   const verificationCount=results.filter(x=>x.needsVerification).length;
   const engineParts=[...new Set(engines)];if(ruleBasedCount)engineParts.push("aturan konservatif");
-  return res.status(200).json({ok:true,engine:engineParts.join(" + ")||"verifikasi konteks",model:[...new Set(models)].join(" + ")||"fallback",results,verifiedCount:aiCount+ruleBasedCount,aiCount,ruleBasedCount,verificationCount});
+  const response = {ok:true,engine:engineParts.join(" + ")||"verifikasi konteks",model:[...new Set(models)].join(" + ")||"fallback",results,verifiedCount:aiCount+ruleBasedCount,aiCount,ruleBasedCount,verificationCount};
+  newsAiCache = { key: cacheKey, value: response, ts: Date.now() };
+  return res.status(200).json(response);
 }
