@@ -40,5 +40,12 @@ Setelah itu tulis 3-5 poin ringkas: (a) kesimpulan utama hari ini, (b) 2-3 bukti
  const ai=await callGemini(SYSTEM,task+"\n\nSNAPSHOT:\n"+JSON.stringify(s),mode==="quick"?420:2200); const analysis=ai.text;
  const parsed = extractBias(mode, analysis);
  return res.status(200).json({ok:true,mode,engine:ai.engine,model:ai.model,analysis,...parsed,dataTimestamp:s.timestamp,generatedAt:Date.now(),dataQuality:{fredConfigured:!!s.apiStatus?.fredConfigured,fmpConfigured:!!s.apiStatus?.fmpConfigured,newsProvider:s.apiStatus?.fmpNewsProvider,newsCount:s.news.length,calendarCount:s.calendar.length,quoteKeys:Object.keys(s.quotes),fredKeys:Object.keys(s.fred),cotAvailable:s.cot?.available!==false,cotReportDate:s.cot?.reportDate||null,cotStale:Boolean(s.cot?.stale)}});
- }catch(e){return res.status(200).json({ok:false,mode,error:String(e&&e.message||e),analysis:"Layanan AI belum dapat dihubungi. Periksa GROQ_API_KEY, GEMINI_API_KEY, atau konfigurasi provider pada Vercel. Tidak ada angka atau bias yang direkayasa.",generatedAt:Date.now()});}
+ }catch(e){
+   const message=String(e&&e.message||e);
+   if(mode==="quick"){
+     const analysis="BIAS XAUUSD: NEUTRAL-WAIT\\nCONVICTION: LOW\\nAI belum dapat memberi arah yang terverifikasi karena kuota/rate limit penyedia AI sedang tercapai. Sistem tidak akan mengarang bias. Tunggu provider pulih dan konfirmasi kembali DXY, US Treasury yield, real yield, kalender, serta berita terbaru.";
+     return res.status(200).json({ok:true,mode,engine:"data-guard",model:"fallback-konservatif",analysis,...extractBias(mode,analysis),fallback:true,warning:"Provider AI sedang terkena batas kuota. Bias netral sementara dipilih agar tidak memaksakan arah.",error:message,generatedAt:Date.now(),dataTimestamp:null});
+   }
+   return res.status(200).json({ok:false,mode,error:message,analysis:"Layanan AI sedang terkena batas kuota atau tidak merespons. Tidak ada angka atau bias yang direkayasa.",generatedAt:Date.now()});
+ }
 }
