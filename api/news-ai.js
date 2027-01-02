@@ -67,7 +67,12 @@ export default async function handler(req,res) {
       for(const item of chunk){const row=byId.get(item.id);results.push(row?cleanRow(row,item):safeRow(item,"AI tidak mengembalikan hasil terstruktur; penilaian konservatif digunakan jika konteks cukup."));}
       if(ai.engine)engines.push(ai.engine);if(ai.model)models.push(ai.model);
     }catch(error){
-      console.error("[News AI batch]",offset,String(error?.message||error));
+      const failureMessage=String(error?.message||error);
+      if (/quota|rate limit|belum ada provider ai/i.test(failureMessage)) {
+        console.info("[News AI] Provider sedang cooldown; memakai hasil konservatif untuk batch", offset);
+      } else {
+        console.error("[News AI batch]",offset,failureMessage);
+      }
       for(const item of chunk)results.push(safeRow(item,"Layanan AI sedang terbatas; penilaian aturan konservatif digunakan bila sinyal headline jelas."));
     }
   }
